@@ -1,4 +1,4 @@
-export const SITE_TITLE = "怪物猎人：荒野数据站";
+export const SITE_TITLE = "怪物猎人: 荒野 解包资料站";
 
 export const SITE_ORIGIN = __SITE_ORIGIN__;
 
