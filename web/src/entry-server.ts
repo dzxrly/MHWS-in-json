@@ -4,14 +4,14 @@ import { renderToString } from "vue/server-renderer";
 import App from "./App.vue";
 import { SSR_DATA_KEY, type JsonLoader, type SsrDataContext } from "./composables/data";
 import { pageHeader } from "./composables/page_header";
-import { SEO_CONTEXT_KEY, routeSeoMeta, type SeoContext } from "./composables/seo";
+import { SEO_CONTEXT_KEY, hasStandaloneIndex, resolveSiteEntryPath, routeSeoMeta, type SeoContext } from "./composables/seo";
 import { createAppRouter } from "./router";
 import type { RedirectRule } from "./seo/types";
 import { sites } from "./sites";
 
 export { buildAbsoluteUrl, buildHeadTags } from "./composables/seo";
 
-export function collectStaticSite(readJson: <T>(path: string) => T) {
+export function collectStaticSite(readJson: JsonLoader) {
   const router = createAppRouter(createMemoryHistory());
   const paths = new Set(["/"]);
   const redirects: RedirectRule[] = [{ from: "/index.html", to: "/" }];
@@ -30,6 +30,12 @@ export function collectStaticSite(readJson: <T>(path: string) => T) {
         }
         paths.add(path);
         if (route.meta.legacyHtml) redirects.push({ from: `${path}.html`, to: path });
+      }
+    }
+    if (!hasStandaloneIndex(site)) {
+      const entryPath = resolveSiteEntryPath(router, site, readJson);
+      if (entryPath === site.path || !paths.has(entryPath)) {
+        throw new Error(`栏目默认入口缺少静态详情页：${site.path}（${entryPath}）`);
       }
     }
   }

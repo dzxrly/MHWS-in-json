@@ -2,6 +2,8 @@ import { inject, toValue, watchEffect, type InjectionKey, type MaybeRefOrGetter 
 import { useRoute, useRouter, type RouteLocationNormalized, type Router } from "vue-router";
 import { OG_IMAGE_PATH, SITE_DESCRIPTION, SITE_ORIGIN, SITE_TITLE } from "../seo/config";
 import type { BreadcrumbItem, SeoMeta } from "../seo/types";
+import type { SiteDefinition } from "../site_types";
+import type { JsonLoader } from "./data";
 
 export interface SeoContext {
   readMeta?: () => SeoMeta;
@@ -129,11 +131,23 @@ export function applySeoMeta(meta: SeoMeta) {
   }
 }
 
+export function hasStandaloneIndex(site: SiteDefinition): boolean {
+  return !site.routes.some((route) => Boolean(route.meta?.defaultParams));
+}
+
+export function resolveSiteEntryPath(router: Router, site: SiteDefinition, readJson: JsonLoader): string {
+  const route = site.routes.find((route) => Boolean(route.meta?.defaultParams));
+  if (!route) return site.path;
+  if (!route.name) throw new Error(`默认入口路由缺少名称：${site.path}${route.path}`);
+  const params = route.meta?.defaultParams?.(readJson);
+  return params ? router.resolve({ name: route.name, params }).path : site.path;
+}
+
 export function routeSeoMeta(router: Router, route: RouteLocationNormalized): SeoMeta {
   const site = route.meta.site;
   const title = route.meta.title ?? site?.title;
   const breadcrumbs: BreadcrumbItem[] = [{ name: "首页", path: "/" }];
-  if (site) breadcrumbs.push({ name: site.title, path: site.path });
+  if (site && hasStandaloneIndex(site)) breadcrumbs.push({ name: site.title, path: site.path });
   const path = route.name ? router.resolve({ name: route.name, params: route.params }).path : route.path;
   const canonicalPath = site && path.replace(/\/$/, "") === site.path.replace(/\/$/, "") ? site.path : path;
   return {

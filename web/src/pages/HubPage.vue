@@ -1,15 +1,27 @@
 <script setup lang="ts">
-import { onServerPrefetch } from "vue";
+import { onServerPrefetch, shallowRef } from "vue";
+import { useRouter } from "vue-router";
 import Icon from "../components/Icon.vue";
 import SiteCard from "../components/SiteCard.vue";
-import { loadSiteInfo, siteInfo, useSsrDataContext } from "../composables/data";
-import { useSeoMeta } from "../composables/seo";
+import { getPreloadedSlice, loadSiteInfo, setPreloadedSlice, siteInfo, useSsrDataContext } from "../composables/data";
+import { resolveSiteEntryPath, useSeoMeta } from "../composables/seo";
 import { SITE_DESCRIPTION, SITE_ORIGIN, SITE_TITLE } from "../seo/config";
 import { sites } from "../sites";
 
 const RELEASES = "https://github.com/dzxrly/MHWS-in-json/releases/latest";
 const ssr = useSsrDataContext();
-onServerPrefetch(() => loadSiteInfo(ssr));
+const router = useRouter();
+const siteEntries = shallowRef(getPreloadedSlice<Record<string, string>>("hub:entries", ssr) ?? {});
+
+onServerPrefetch(async () => {
+  if (!ssr) return;
+  const entries = Object.fromEntries(
+    sites.map((site) => [site.id, resolveSiteEntryPath(router, site, ssr.readJson)]),
+  );
+  siteEntries.value = entries;
+  setPreloadedSlice("hub:entries", entries, ssr);
+  await loadSiteInfo(ssr);
+});
 
 useSeoMeta({
   jsonLd: [
@@ -29,7 +41,7 @@ useSeoMeta({
   <div class="page hub">
     <ul class="site-grid">
       <li v-for="site in sites" :key="site.id">
-        <SiteCard class="site-card" :to="site.path">
+        <SiteCard class="site-card" :to="siteEntries[site.id] ?? site.path">
           <span class="site-icon"><Icon :name="site.icon" /></span>
           <span class="site-text">
             <h2 class="card-title">{{ site.title }}</h2>

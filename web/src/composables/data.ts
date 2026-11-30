@@ -1,6 +1,6 @@
 import { inject, ref, type InjectionKey } from "vue";
 
-export type JsonLoader = <T>(path: string) => T | Promise<T>;
+export type JsonLoader = <T>(path: string) => T;
 
 export interface SsrDataContext {
   readJson: JsonLoader;
@@ -48,7 +48,7 @@ export function getCachedJson<T>(path: string): T | undefined {
 
 export async function loadJson<T>(path: string, context?: SsrDataContext | null): Promise<T> {
   if (context) {
-    return await context.readJson<T>(path);
+    return context.readJson<T>(path);
   }
   if (jsonCache.has(path)) {
     return jsonCache.get(path) as T;

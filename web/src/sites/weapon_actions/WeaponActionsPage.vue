@@ -92,16 +92,15 @@ onMounted(() => {
 });
 
 useSeoMeta(() => {
+  if (!ready.value) return {};
   if (!props.weaponId) {
+    if (!sheet.value) return { indexable: false };
     return {
       description: "按武器种类查询怪物猎人：荒野招式的动作值、眩晕值、属性倍率、异常倍率与部位破坏倍率。",
-      ...sheet.value && {
-        canonicalPath: router.resolve({ name: "weapon_actions", params: { weaponId: sheet.value.id } }).path,
-      },
-      indexable: false,
+      canonicalPath: router.resolve({ name: "weapon_actions", params: { weaponId: sheet.value.id } }).path,
+      breadcrumbName: sheet.value.name,
     };
   }
-  if (!ready.value) return {};
   if (!sheet.value) {
     return {
       title: `未找到武器动作值 · ${SITE_TITLE}`,
@@ -157,7 +156,7 @@ function format(column: (typeof columns)[number][0], row: Hit) {
     <LoadState v-if="!ready" :error="error" />
     <section v-else-if="!sheet" class="surface no-weapon">
       <p>没有编号为 {{ props.weaponId }} 的武器数据。</p>
-      <RouterLink class="tonal-button" :to="{ name: 'weapon_actions', params: { weaponId: '' } }">返回武器动作值</RouterLink>
+      <RouterLink class="tonal-button" :to="{ name: 'weapon_actions', params: { weaponId: tabs[0]?.id ?? '' } }">返回武器动作值</RouterLink>
     </section>
     <section v-else class="surface weapon-sheet">
       <nav class="weapons" aria-label="武器种类">

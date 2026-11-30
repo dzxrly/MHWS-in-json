@@ -161,17 +161,16 @@ const missingSkill = computed(() => Boolean(data.value && props.skillId && !curr
 const withEffects = computed(() => data.value?.items.filter((s) => s.effectCount > 0).length ?? 0);
 
 useSeoMeta(() => {
+  if (!data.value) return {};
   const skill = current.value;
   if (!props.skillId) {
+    if (!skill) return { indexable: false };
     return {
-      ...data.value && {
-        description: `查询怪物猎人：荒野 ${data.value.items.length} 个技能的等级效果、触发条件与适用武器（已提取 ${withEffects.value} 个技能的详细数值）。`,
-      },
-      ...skill && { canonicalPath: router.resolve({ name: "skill_details", params: { skillId: skill.id } }).path },
-      indexable: false,
+      description: `查询怪物猎人：荒野 ${data.value.items.length} 个技能的等级效果、触发条件与适用武器（已提取 ${withEffects.value} 个技能的详细数值）。`,
+      canonicalPath: router.resolve({ name: "skill_details", params: { skillId: skill.id } }).path,
+      breadcrumbName: skill.name,
     };
   }
-  if (!data.value) return {};
   if (!skill) {
     return {
       title: `未找到技能 · 技能效果数值 · ${SITE_TITLE}`,

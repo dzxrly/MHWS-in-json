@@ -24,6 +24,11 @@ export default {
         staticParams: (readJson) => readJson<{ skills: Skill[] }>("skill_details/skills.json").skills.map(
           ({ id }) => ({ skillId: id }),
         ),
+        defaultParams: (readJson) => {
+          const { skills } = readJson<{ skills: Skill[] }>("skill_details/skills.json");
+          const first = skills.find((skill) => skill.effects.length > 0) ?? skills[0];
+          return first ? { skillId: first.id } : undefined;
+        },
       },
     },
     // The former single-file page addressed skills by hash.

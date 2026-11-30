@@ -16,6 +16,10 @@ export default {
         staticParams: (readJson) => readJson<{ id: string }[]>("weapon_actions/actions.json").map(
           ({ id }) => ({ weaponId: id }),
         ),
+        defaultParams: (readJson) => {
+          const [first] = readJson<{ id: string }[]>("weapon_actions/actions.json");
+          return first ? { weaponId: first.id } : undefined;
+        },
       },
     },
   ],

@@ -110,7 +110,7 @@ async function main() {
 
     for (const path of paths) {
       const rendered = await mod.renderRoute(path, readJson);
-      if (!preview && rendered.seoMeta.indexable !== false) {
+      if (!preview && rendered.seoMeta.indexable !== false && rendered.seoMeta.canonicalPath === path) {
         urls.add(mod.buildAbsoluteUrl(rendered.seoMeta.canonicalPath));
       }
       const headTags = mod.buildHeadTags(rendered.seoMeta);

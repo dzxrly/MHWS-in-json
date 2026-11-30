@@ -16,6 +16,7 @@ declare module "vue-router" {
     workspace?: boolean;
     indexable?: boolean;
     staticParams?: (readJson: <T>(path: string) => T) => RouteParamsRaw[];
+    defaultParams?: (readJson: <T>(path: string) => T) => RouteParamsRaw | undefined;
     legacyHtml?: boolean;
   }
 }
