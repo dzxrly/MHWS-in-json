@@ -1,6 +1,6 @@
 # 怪物行动逻辑提取与维护
 
-本目录是离线研究 SDK，代码统一使用 Python。它读取从内存 dump 出的游戏 EXE（如 `MonsterHunterWilds_dump.exe`，不使用原版 EXE）和 REFramework 的 IL2CPP JSON，提取原生方法证据，再用人工核实过的配方固化语义与控制流。公共分析代码位于 `shared/`，按原生证据、游戏资源、语义恢复、模型构建和离线流程分组；JSON 文件统一放在 `data/`。每个大型怪物（含独立变种，排除训练靶）在 `monster/<完整ID小写>.py` 有独立入口。与单只怪物强相关的常量和处理代码只放在它自己的模块里，例如专用命令的字段、偏移、枚举含义、阶段与状态规则和原生配方；`shared/` 只放共通逻辑，以及向怪物模块分派的接口（`shared/logic/monster_rules.py`），不写任何怪物编号或专用常量；名单本身是数据（`data/roster.v1.json`），由 `roster` 从 EnemyData 与 BTableList 生成。大多数怪物的判断都能由共通规则和自动恢复的 `leafRules` 覆盖，它们的模块只是调用共通配方的薄入口，这是正常的；只有出现必须人工核实的专用命令、阶段或状态时，才在该怪物模块中加入常量和处理函数，并通过 `monster_rules.py` 的钩子接入。SDK 与 `src`、`web` 之间只通过 JSON 文件交接，双方禁止导入或调用对方的代码。模型与校验位于 `src/processed_data/enemy_battle_logic`，网站 JSON 由 `src/site_data/enemy_battle_logic.py` 写出，页面位于 `web/src/sites/enemy_battle_logic` 且只读取这份 JSON；它们都不能读取游戏资源、IL2CPP 或 EXE。
+本目录是离线研究 SDK，代码统一使用 Python。它读取从内存 dump 出的游戏 EXE（如 `MonsterHunterWilds_dump.exe`，不使用原版 EXE）和 REFramework 的 IL2CPP JSON，提取原生方法证据，再用人工核实过的配方固化语义与控制流。公共分析代码位于 `shared/`，按原生证据、游戏资源、语义恢复、模型构建和离线流程分组；JSON 文件统一放在 `data/`。每个大型怪物（含独立变种，排除训练靶）在 `monster/<完整ID小写>.py` 有独立入口。与单只怪物强相关的常量和处理代码只放在它自己的模块里，例如专用命令的字段、偏移、枚举含义、阶段与状态规则和原生配方；`shared/` 只放共通逻辑，以及向怪物模块分派的接口（`shared/logic/monster_rules.py`），不写任何怪物编号或专用常量；名单本身是数据（`data/roster.v1.json`），由 `roster` 从 EnemyData 与 BTableList 生成。大多数怪物的判断都能由共通规则和自动恢复的 `leafRules` 覆盖，它们的模块只是调用共通配方的薄入口，这是正常的；只有出现必须人工核实的专用命令、阶段或状态时，才在该怪物模块中加入常量和处理函数，并通过 `monster_rules.py` 的钩子接入。SDK 与 `src`、`web` 之间只通过 JSON 文件交接，双方禁止导入或调用对方的代码。模型与校验位于 `src/processed_data/enemy_battle_logic`。网站 JSON 由 `src/site_data/enemy_battle_logic.py` 使用发布模型、游戏消息和部位表生成。网站位于 `web/src/sites/enemy_battle_logic`，只读取生成的网站 JSON。IL2CPP 和 EXE 由 SDK 离线读取。
 
 ## 维护边界
 
@@ -13,9 +13,9 @@
 - EM166 的历史图与原始分析只能作为对照，不能作为其他怪物图的节点、连接或判断依据。
 - 原生地址、参数索引、字段偏移、静态权重地址、方法名后缀均随游戏更新变化。更新后要重新生成 profile 并核对，不能只改地址绕过检查。
 - 证据行以“类型 + 方法名 + 起止地址”标识（`config.EVIDENCE_KEYS`），按当前 EXE 的原生字节核对；代码和 `data/` 中的 JSON 不逐行保存 SHA-256。SDK 不记录游戏版本，也不保存 EXE 与 il2cpp 的文件摘要：游戏更新后，符号无法定位或原生字节不一致时命令直接报错，按“游戏更新与扩展”处理。EXE 是 dump 出的内存镜像，节名和属性反映保护壳及运行时状态，更新后可以重命名。常量段按线程局部存储、加载配置、延迟导入三个目录共同所属的非执行段定位，不能按 `.sdata` 等节名判断，也不能把其他可写段放行；原生求值仍受运行时数据阈值限制。按字节特征查找 helper 只扫描可执行节。资源文件与模型分片不再保存字节摘要；`.tmp` 研究缓存保留内容寻址摘要（原生字节、压缩体），只在缓存内部使用。
-- 怪物名、部位名、gimmick 等专有名称使用游戏消息（`*.msg.23.json`，简体中文列）中的官方文本，由 `Resources.message`、`enemy_name`、`part_name` 读取；找不到对应条目时显示原始类名或枚举名，不自行翻译。
+- SDK 研究模型中的怪物名、部位名和 gimmick 等专有名称由 `Resources.message`、`enemy_name`、`part_name` 读取游戏消息（`*.msg.23.json`）的简体中文官方文本。缺少对应条目时保留原始类名或枚举名。网站导出使用稳定的怪物编号和部位标识取得当前语言的官方名称，动作说明按语言维护。
 - 保留用户已有暂存改动；本目录的迁移或维护不自动授权提交、推送或发布。
-- **同步更新用户文档**：面向使用者的说明在 `sdk/README.md`（英文）、`sdk/docs/README.zh-Hans.md`、`sdk/docs/README.zh-Hant.md`，三份内容必须一致；三份 README 的“项目工具”一节只保留简介并链接到它们。新增、删除或改名命令与参数，改变默认路径、环境变量、依赖版本、安装脚本、输出位置或报错信息时，在同一次改动中更新三份 SDK 文档（必要时也更新 README 简介），并更新本文件。只改 AGENTS.md 不算完成。
+- **同步更新用户文档**：面向使用者的说明在 `sdk/README.md`（英文）、`sdk/docs/README.zh-Hans.md`、`sdk/docs/README.ja.md` 和 `sdk/docs/README.zh-Hant.md`。四份主 README 的“项目工具”一节保留简介并链接到相应语言的 SDK 文档。新增、删除或改名命令与参数，改变默认路径、环境变量、依赖版本、安装脚本、输出位置或报错信息时，在同一次改动中更新四份 SDK 文档和本文件，必要时也更新主 README 的简介。只改 AGENTS.md 不算完成。
 
 ## 构建思路（先读这一节）
 
@@ -84,7 +84,7 @@
 
 ### 7. 交付：SDK 与网页只通过 JSON 交接
 
-完整研究模型（含原生证据、恢复证明）只放在 `.tmp`；`publish` 删除研究字段并共享重复值后写入 `src/processed_data/enemy_battle_logic/models`。`src/site_data` 只读取这些 JSON 写出网站数据（提交在 `src/site_data/data/`，发布时 PROCESSED_DATA 另附完整的 `enemy_battle_logic.json`），`web/src/sites/enemy_battle_logic` 用它画单棵可交互树；CI 不读取 EXE、IL2CPP 或资源，构建网站不导入 SDK（回归测试会安装 `sdk/requirements.txt` 并运行 `tests/sdk`，缺少依赖时测试失败而不是跳过）。Cloudflare Pages 从 Git 推送构建并部署网站；发布工作流在 PR 和默认分支上都构建一次网站作为校验，只在合并到默认分支（或手动触发于默认分支）时发布 Release，Release 链接网站并附带完整数据 JSON，不含网页。
+完整研究模型（含原生证据、恢复证明）只放在 `.tmp`。`publish` 删除研究字段并共享重复值后写入 `src/processed_data/enemy_battle_logic/models`。`src/site_data` 根据发布模型、游戏名称和部位资源及翻译说明生成四语网站数据，提交在 `src/site_data/data/`。`web/src/sites/enemy_battle_logic` 从生成的数据绘制交互树。前端构建只读取已生成的网站数据，回归测试通过 `sdk/requirements.txt` 安装依赖并执行 `tests/sdk`。默认分支的手动发布工作流部署 Cloudflare Pages 后发布同一提交的数据库包，PROCESSED_DATA 附完整的 `enemy_battle_logic.json`。
 
 ### 必须坚持的原则
 
@@ -203,7 +203,7 @@
 
 ## 开发环境（Windows）
 
-面向使用者的同一套步骤写在 `sdk/docs/README.zh-Hans.md`、`sdk/README.md`、`sdk/docs/README.zh-Hant.md`；本节修改后要同步这三份文档。
+面向使用者的同一套步骤写在 `sdk/README.md`、`sdk/docs/README.zh-Hans.md`、`sdk/docs/README.ja.md` 和 `sdk/docs/README.zh-Hant.md`。本节修改后同步这四份文档。
 
 只考虑 Windows。网站构建（`npm --prefix web run build`）只需要 Node.js 与已提交的网站 JSON；下面的研究依赖只在重新提取时需要。已验证组合：Python 3.13、Capstone 5.0.6、PyGhidra 3.0.2、Ghidra 12.0.4 及其支持的 JDK。JVM 只是 Ghidra 的运行依赖，本项目不写 Java。
 
@@ -222,7 +222,7 @@
    - **IL2CPP dump**：REFramework 对同一游戏导出的 `il2cpp_dump.json`，由使用者提供，仓库不保存副本。用 `-i/--il2cpp` 指定或设环境变量 `MHWS_IL2CPP`。
    - **资源导出**：`MHWS-in-json/natives`，随仓库检出。`.gitattributes` 对它设了 `-text`，Git 不再改换行；若检出早于这条规则（`check-env` 报“资源换行”），删除 `MHWS-in-json` 目录后执行 `git checkout -- MHWS-in-json` 重新取出。
    - **研究缓存**（`--index`、`--helpers`、`--inventory`、`--requests`）：位于工作目录的标准位置（见 `environment.STANDARD_INPUTS`），`extract`/`extract-all` 省略这些参数时自动使用。新机器可以从旧机器复制整个 `.tmp/enemy-logic-exporter`，或按“导出流程”用 `analyze`、`requests`、`recover` 重新生成（需要 Ghidra）。
-   - **工作目录**：默认 `.tmp/enemy-logic-exporter`，可用 `MHWS_SDK_WORK_DIR` 或 `--work-dir` 改变，但必须位于项目 `.tmp` 之内。缓存放在其他磁盘时，用目录联接把 `.tmp` 指过去：`New-Item -ItemType Junction -Path .tmp -Target D:\mhws-agents`（路径检查按解析后的真实路径比较，`config.in_tmp`）。
+   - **工作目录**：默认 `.tmp/enemy-logic-exporter`，可用 `MHWS_SDK_WORK_DIR` 或 `--work-dir` 改变，但必须位于项目 `.tmp` 之内。缓存放在其他磁盘时，将 `$cacheRoot` 设置为本机缓存目录，再用目录联接接入 `.tmp`：`New-Item -ItemType Junction -Path .tmp -Target $cacheRoot`（路径检查按解析后的真实路径比较，`config.in_tmp`）。
    - **Ghidra**（只有 `decompile`、`analyze` 需要）：设 `GHIDRA_INSTALL_DIR` 与 `JAVA_HOME`。
 3. 用一只怪物试跑：`extract --enemy EM0002_00_0 --output .tmp/enemy-logic-exporter/try`，再按“迭代与度量”跑全量。
 
@@ -307,7 +307,7 @@ python -m src.site_data   # 重新生成已提交的网站 JSON，与模型一�
 
 `playerView` 保存声明式条件、准确的分支与动作继续位置。情境（`scenario`）明确写出：单人或作为主机的玩家是当前目标，怪物处于战斗 AI 状态，没有待切换状态，也没有待处理或已存在的诱导、骑乘、登场、退场中断，行为表动作请求未被屏蔽；这些都是可见的情境输入，不是隐含假设。计时器检查按 `variableCatalog` 的初始值作为“计时器到期”输入，布尔变量比较作为“行为表布尔变量”输入，浮点变量比较按阈值区间作为“行为表浮点变量”输入，站立状态与专用状态命令合成为“当前姿态”输入，`leafRules` 恢复的专用字段作为“专用状态 <字段>”输入（枚举字段显示枚举名），专用等级值作为“专用等级值 <类别>”输入，`cSetDest` 的返回结果按资源参数作为“能设置移动目的地（<类别>）”输入，地形高低与遮挡判定作为单个布尔输入，随机余数分支标为“随机”类别并给出按均匀分布估算的比例（随机源分布未核实）。入口按 `schedulerSlots` 分组：普通战斗选招之外，每个行为表槽（受击、闪光、骑乘、状态提示等）都是独立入口并列出请求它的 AI 状态或中断；没有已证实上游的局部树单独归入“接入位置待核查”组，不伪造接入线。命令上下文、目标模块与目标玩家有效性在“目标是该玩家、正在战斗”的情境中作为显式情境输入，不再让每个条件都显示为未知。网页把整只怪物画成同一棵可交互树：怪物 → 分组 → 行为表 → 条件分支 → 动作，节点就地展开或收起，内部检查保留为小节点，相同判断状态只在首次出现处展开，其他位置显示“同前”并可跳转；顶部可搜索动作/条件、按距离角度和怒/疲劳等设定情境。SDK 与网页端继续只通过 JSON 交接。动作说明名来自已绑定动作类的解释，不代表官方招式名或游戏内验证。游戏资源中没有动作中文名，也没有分支参数名：没有说明名的动作直接以 ActionID 中的类名为标题（`nameStatus=unresolved`），每个动作节点都带 `technicalName`，网页显示为副标题并可搜索。`technicalName` 在同一怪物内唯一：同类的分支参数按 `_BranchedParamsList` 中的位置写成“分支参数 n”，参数类与动作类不同时注明参数类，变种请求其他怪物 ActionID 表中的动作时注明“<主人> 动作表”，同一表中重复的类名再附加动作 GUID 前 8 位。不要用“未命名动作 N”之类的序号代替。
 
-网站只发布 `data/enemy_battle_logic/index.json` 和各怪物的 `<enemyId>.json`（语义模型加技术图数据），由网站的怪物页面读取；发布压缩包不含网页，也不另外发布研究索引、伪 C 或重复 JSON。同一怪物只能有一个正式模型；重复版本、来源冲突、断开的连接或图数据不一致会阻止发布。CI 构建网站时只读取已解析的图 JSON，不读取资源、IL2CPP、EXE，也不运行 SDK；SDK 依赖只为回归测试安装。网页显示离线提取时记录的来源核对状态；CI 的 JSON 校验不能证明之后的游戏原生代码没有变化。
+网站发布共用的 `data/enemy_battle_logic/index.json` 和每只怪物的 `tree.json`、`tables.json`、`flow.json`。每种语言在 `data/<locale>/enemy_battle_logic/` 发布索引和各怪物的 `<enemyId>/text.json`，怪物页面用它们显示官方名称与本地化的行动说明。发布压缩包不含网页，也不另外发布研究索引、伪 C 或重复 JSON。同一怪物只能有一个正式模型；重复版本、来源冲突、断开的连接或图数据不一致会阻止发布。CI 构建网站时读取已生成的网站 JSON，无需读取游戏资源、IL2CPP、EXE 或运行 SDK。SDK 依赖只为回归测试安装。网页显示离线提取时记录的来源核对状态；CI 的 JSON 校验不能证明之后的游戏原生代码没有变化。
 
 正式范围是 EnemyData 中基础编号小于 1000 的完整 ID，排除训练靶 `EM0165_00_0`，当前为 34 个。全部怪物统一使用语义行动图；不得用资源清单或原生方法索引替代。默认构建校验 34 个模型、实际连接、方法/动作请求覆盖和网页数据一致性；按用户已确认的发布范围保留 partial 图，不再以全部语义审核完成或完整 Combat 总入口作为网页发布前提。发现记录与摘要必须一致。这些静态验收不代替人工语义审核或游戏内验证。
 
@@ -367,7 +367,7 @@ $w = '.tmp/enemy-logic-exporter/fix'
 - 纯重构必须得到逐字节一致的模型；有意的语义变化要能逐条解释。
 - 先用 `census` 找最大的类别，再看 `uncertainty` 的排行；后者只覆盖玩家战斗树，会漏掉生态、怪物间战斗等大类。
 - 改了已被导入的模块后，正在运行的提取不会用到新代码，需要重启。
-- 收尾前检查文档：命令、参数、默认路径、环境变量、依赖或输出有变化时，三份 SDK 文档（`sdk/README.md`、`sdk/docs/README.*.md`）与 README 简介已同步更新（见“维护边界”）。
+- 收尾前检查文档：命令、参数、默认路径、环境变量、依赖或输出有变化时，同步更新四份 SDK 文档（`sdk/README.md`、`sdk/docs/README.*.md`）与受影响的主 README 简介（见“维护边界”）。
 
 ### 为一个未知命令选择恢复方式
 
@@ -400,7 +400,7 @@ $w = '.tmp/enemy-logic-exporter/fix'
 5. 核对 `shared/config.py` 的结构偏移（命令工作、目标模块、Extend 持有者等）与 `monster/<id>.py` 头部常量。x64 识别器按元数据中的字段名和偏移命名，字段偏移变化会自动跟随；入口寄存器约定、类继承检查 helper 与栈 cookie helper 来自 profile 符号，出现在 `changed` 中时要复核。
 6. 全量提取，用 `census`、`uncertainty` 与上一版本对比：新出现的大类通常是新逻辑或识别器失效的位置；某类条件突然变多时，先查对应 helper 的字节是否变化。
 7. 发布、构建网页，并在浏览器中检查（见“游戏更新后的维护顺序”第 7 步）。
-8. 更新三份 SDK 文档（`sdk/README.md`、`sdk/docs/README.*.md`）与三份 README 中受影响的步骤，再更新本文件中的统计数字。
+8. 更新四份 SDK 文档（`sdk/README.md`、`sdk/docs/README.*.md`）与四份主 README 中受影响的步骤，再更新本文件中的统计数字。
 
 ### 网页标签约定
 

@@ -13,7 +13,7 @@ SDK 与 `src` 之间只通过这份 JSON 交接：`src` 不导入本目录的代
 - 原生布局常量（对象头、数组与 ``List`1`` 偏移、调用约定、栈对齐、扫描用的字节模式）只放在 `config.py` 的“native layout constants”一节；类型名、方法名和字段名也集中在 `config.py`。其他模块不写字面偏移。
 - 函数地址、全局变量地址、字段偏移都不写进代码：每次运行按类型名、去后缀方法名和字段名从当前 il2cpp dump 重新定位（`scan.py`、`heap.Layouts`）。
 - 共通代码只放在 `shared/`。单个技能的提取处理、常量、人工说明和数值含义写在它的 `skills/hunterskill_<编号>.py`，所有技能共用的说明写在 `notes.py`（简体中文）。说明引用已核对的游戏版本，版本号只在[仓库根 config.py](../../config.py) 定义。本目录的 `config.GAME_VERSION` 直接引用根配置，说明用 f-string 取值。缺乏证据的内容留空或标明未核实。
-- 同步更新用户文档：命令或参数变化时，同一次改动中更新 `sdk/README.md`、`sdk/docs/README.zh-Hans.md`、`sdk/docs/README.zh-Hant.md`（三份内容一致），必要时更新三份 README 的“项目工具”简介，并更新本文件。
+- 同步更新用户文档：命令或参数变化时，同一次改动中更新 `sdk/README.md`、`sdk/docs/README.zh-Hans.md`、`sdk/docs/README.ja.md` 和 `sdk/docs/README.zh-Hant.md`，使四种语言说明一致。必要时更新四份主 README 的“项目工具”简介，并更新本文件。
 
 ## 构建思路（先读这一节）
 
