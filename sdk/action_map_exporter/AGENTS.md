@@ -1,7 +1,5 @@
 # 武器动作映射提取与维护
 
-> ActionMap 是武器动作与碰撞 requestSet 的静态映射 JSON，由表格构建器消费；精确身份为 scope、RCOL 路径、requestSet ID、key hash 和源序号的五元组。
-
 本目录是离线 Python SDK。输入为同一游戏导出的内存 dump EXE、IL2CPP JSON，以及 `MHWS-in-json/natives` 中转换后的 MOTBANK、MOTLIST、PFB、RCOL 和 USER JSON。入口为 `python -m sdk.action_map_exporter extract`，默认输出 `MHWS-in-json/ActionMap.json`。EXE 与 IL2CPP 用 `-e/-i` 或 `MHWS_EXE/MHWS_IL2CPP` 指定，不猜测安装路径。
 
 ## 维护边界
@@ -19,6 +17,6 @@
 
 1. 转换新版资源并复制进项目，使用同一更新后的 EXE 和 IL2CPP 重建 ActionMap。
 2. 碰撞规则中的版本常量必须由 `shared/native_validation.py` 和 `data/native_rules.v1.json` 核对。方法按类型、去后缀名称和签名定位；完整指令、被调方身份、引用表、布局或枚举变化时先复核原生代码。不能只刷新证明以绕过检查，也不能因所有 ID 仍存在就认定规则有效。
-3. 对比关系、条件、证据等级、未解析项和统计，再用实际 RCOL 按完整五元组绑定。地址移动与业务规则改变分开判断。
+3. 对比关系、条件、证据等级、未解析项和统计，再对照实际 RCOL，按 scope、RCOL 路径、requestSet ID、key hash 和源序号核对工作簿使用的绑定。地址移动与业务规则改变分开判断。
 4. 运行相关 SDK 与消费者测试，实际导出 `WeaponActionValues.xlsx`；其他技能、怪物 JSON 由各自 SDK 更新。
 5. 命令或参数变化时同步更新 `sdk/README.md`、`sdk/docs/README.zh-Hans.md`、`sdk/docs/README.ja.md`、`sdk/docs/README.zh-Hant.md` 及四份主 README 的相关入口。

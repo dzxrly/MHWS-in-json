@@ -2,7 +2,7 @@
 
 # MHWS-in-json
 
-English | [简体中文](docs/README.zh-Hans.md) | [日本語](docs/README.ja.md) | [繁體中文](docs/README.zh-Hant.md)
+[日本語](docs/README.ja.md) | English | [繁體中文](docs/README.zh-Hant.md) | [简体中文](docs/README.zh-Hans.md)
 
 </div>
 
@@ -21,9 +21,7 @@ Converts the bundled MHWS JSON data into Excel workbooks and release archives. T
 
 ## Website
 
-The website's root URL uses your saved language preference or matches your browser language. If neither is available, it opens in Simplified Chinese. The menu in the upper right lets you switch languages and stay on the same quest, monster, skill, or weapon. [Open the website](https://mhws-info.eggtargaryen.com/)
-
-[Simplified Chinese](https://mhws-info.eggtargaryen.com/zh-hans/) · [English](https://mhws-info.eggtargaryen.com/en/) · [Japanese](https://mhws-info.eggtargaryen.com/ja/) · [Traditional Chinese](https://mhws-info.eggtargaryen.com/zh-hant/)
+[Open the website](https://mhws-info.eggtargaryen.com/)
 
 - Monster battle logic: each monster's attack decision tree, filterable by distance, angle and state. Covers 34 monsters, with a page for each variant.
 - Skill effect values: the effect values and activation conditions of every skill at each level.
@@ -49,7 +47,7 @@ src/
   processed_data/            # Processed workbooks and JSON; monster battle models
   shared/                    # Source data, text, RCOL, Excel, and logging utilities
   pipeline/                  # Export, validation, packaging, and publication
-  site_data/                 # Four-language website export; generated data/ is committed
+  site_data/                 # Multilingual website export; generated data/ is committed
 sdk/                         # Offline SDK that reads the game files
   enemy_logic_exporter/      # Monster battle logic
     shared/  data/  monster/ #   shared code, rules and evidence, one module per monster
@@ -62,7 +60,7 @@ tests/
 
 After a data change, regenerate the static JSON with `python -m src.site_data`. The exporter resolves localized game text and writes each language's module data to `src/site_data/data/<locale>/<module>/`, served at `/data/<locale>/<module>/`. The larger monster graph files are shared across languages under `enemy_battle_logic/<enemyId>/` in the same data directory. The test suite compares the committed JSON to a fresh export. Run `npm --prefix web ci` followed by `npm --prefix web run build` to type-check and build the website independently with Node.js 22.12 or later.
 
-The build writes prerendered pages for each language, `sitemap.xml` and `robots.txt` to `web/dist/`. Localized pages include canonical links and links to their language equivalents. For a different hosting domain, set `SITE_ORIGIN` to its origin, such as `https://example.com`, before building. Set `MHWS_SITE_PREVIEW=1` to generate crawler restrictions for a preview deployment. Research preview exports enable those restrictions automatically.
+The build writes prerendered pages in multiple languages, `sitemap.xml` and `robots.txt` to `web/dist/`. Localized pages include canonical links and links to their language equivalents. For a different hosting domain, set `SITE_ORIGIN` to its origin, such as `https://example.com`, before building. Set `MHWS_SITE_PREVIEW=1` to generate crawler restrictions for a preview deployment. Research preview exports enable those restrictions automatically.
 
 ## Release archives
 
@@ -96,7 +94,7 @@ skill_details.json
 skill_pool.json
 ```
 
-`enemy_battle_logic.json` and `skill_details.json` contain the full processed monster battle logic and skill-effect data, respectively. The four-language website JSON is generated separately with `python -m src.site_data`.
+`enemy_battle_logic.json` and `skill_details.json` contain the full processed monster battle logic and skill-effect data, respectively. The multilingual website JSON is generated separately with `python -m src.site_data`.
 
 `MHWS-in-json_<version>.zip` contains the source JSON, packaged separately from the workbooks.
 

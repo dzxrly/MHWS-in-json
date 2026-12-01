@@ -1,6 +1,6 @@
 # SDK guide
 
-English | [简体中文](docs/README.zh-Hans.md) | [日本語](docs/README.ja.md) | [繁體中文](docs/README.zh-Hant.md)
+[日本語](docs/README.ja.md) | English | [繁體中文](docs/README.zh-Hant.md) | [简体中文](docs/README.zh-Hans.md)
 
 The `sdk/` directory is an offline SDK that reads the game files. `python -m sdk` opens its [menu](#menu-tui); each feature is also a module run from the repository root with `python -m`. One setup script and one requirements file (`sdk/setup_env.ps1`, `sdk/requirements.txt`) cover all of them:
 
@@ -62,8 +62,6 @@ In the examples below, `python` is the interpreter of that virtual environment, 
 
 ## Weapon action mapping SDK (`sdk.action_map_exporter`)
 
-> ActionMap is the static JSON that connects weapon action names to the exact collision requestSet identity: scope, RCOL path, requestSet ID, key hash and source ordinal. The workbook builder reads it without loading the SDK.
-
 ```powershell
 python -B -m sdk.action_map_exporter extract
 python -B -m sdk.action_map_exporter extract -e <dumped EXE> -i <il2cpp_dump.json> -n MHWS-in-json/natives -o .tmp/action-map/ActionMap.json
@@ -73,7 +71,7 @@ The default output is `MHWS-in-json/ActionMap.json`. First export the converted 
 
 Native rule checks and action method selection share one streaming read of the IL2CPP JSON during each build; the build retains a method index and only the type records needed by the rules.
 
-The v2 mapping contract retains confidence, conditions, unresolved entries and native evidence. Version-dependent collider rules are checked against method identities, normalized instructions, referenced tables and metadata before generation; a game update that changes them requires review. The schema lives in `sdk/action_map_exporter/data`, with producer tests in `tests/sdk/action_map`; `src` validates the JSON independently. After a game update, copy the new JSON exports, rebuild ActionMap, re-extract the skill and monster JSON, then build the workbooks and website. See the [maintenance rules](action_map_exporter/AGENTS.md).
+ActionMap matches each collision requestSet by scope, RCOL path, requestSet ID, key hash and source ordinal. The workbook builder reads this JSON directly. The v2 mapping retains confidence, conditions, unresolved entries and native evidence. Version-dependent collider rules are checked against method identities, normalized instructions, referenced tables and metadata before generation; a game update that changes them requires review. The schema lives in `sdk/action_map_exporter/data`, with producer tests in `tests/sdk/action_map`; `src` validates the JSON independently. After a game update, copy the new JSON exports, rebuild ActionMap, re-extract the skill and monster JSON, then build the workbooks and website. See the [maintenance rules](action_map_exporter/AGENTS.md).
 
 ## Monster battle logic SDK (`sdk.enemy_logic_exporter`)
 
@@ -115,9 +113,7 @@ Compare `unknownConditions` from `census` and `total.uncertain` from `uncertaint
 
 Compound conditions short-circuit in native order. The player view applies reviewed variable updates and resource limits before evaluating later conditions that read them. Ordinary state inputs still need confirmation after an action or an effect whose implementation is only partly recovered.
 
-> Previous random interval: the last selection range saved in a behaviour table's private parameters, used to redirect the next random value.
-
-Recovered intervals update along the selected path and survive an action. Only histories supported by evidence are expanded; other histories remain unknown. A constructor default is not the value on every table entry, and these selections must not be treated as independent draws.
+When native code redirects a random value using the preceding interval saved in the behavior table’s private parameters, the model updates that interval along the selected path and retains it after an action. Only histories supported by evidence are expanded; other histories remain unknown. A constructor default is not the value on every table entry, and these selections must not be treated as independent draws.
 
 A history gate is omitted only when a separate native trace reaches a real return without reading or escaping private parameters. Its proof stays in the full research model as `historyGateElisions`; matching results for the enumerated histories alone do not justify removing the unknown fallback.
 
@@ -138,8 +134,6 @@ Unfair eligibility uses the verified player action attribute, two navigation que
 Large full research models use compact JSON to retain all logic. If the compact file still exceeds 25 MiB, extraction fails and requires deduplication or sharding.
 
 ### Runtime diagnostics
-
-> JSONL stores one JSON event per line. These diagnostic files are separate from model JSON.
 
 After argument parsing, every monster SDK command writes a run log to `<work-dir>/logs/<command>-<UTC time>-<pid>-<run id>.jsonl` and prints its absolute path. The default work directory is `.tmp/enemy-logic-exporter`; `--work-dir` comes before the subcommand, and `MHWS_SDK_WORK_DIR` also configures it. Extraction records native/table context, declared and matched manual policies, requested and active capabilities, and unknown summaries; errors retain their traceback and original failure behavior. Existing unknowns can remain in successful exports. If a log cannot be created or written, the SDK prints a warning and preserves the command result; the log may be missing or incomplete.
 
@@ -166,8 +160,6 @@ python -B -m sdk.enemy_logic_exporter new-monster --enemy <new monster ID>     #
 ```
 
 When several evidence ranges name the same method, the profile retains each old range in `rowVariants`. Migration selects by the old address and row length; an unregistered range requires the matching old EXE and manual review. It does not infer old authorization from a new byte string.
-
-> Portable Executable (PE) is the Windows executable format. Here its headers locate sections, directories and function boundaries without executing the program.
 
 PE section names may change between dumps. Constant reads use the shared section identified by the thread-local storage, load-configuration and delay-import directories, with writable runtime data still excluded. For a leaf function without unwind information, digest scheme 3 uses a bounded control-flow walk; an unresolved indirect jump or incomplete decode retains the conservative bound. Explicit evidence ranges are never shortened. Upgrading the digest scheme requires recomputing the old proof from the old EXE, metadata and evidence originals.
 
@@ -202,8 +194,6 @@ Then run [Re-extract after a code change](#re-extract-after-a-code-change). Ever
 ## Skill effect SDK (`sdk.skill_effect_exporter`)
 
 A selected skill method whose entry jumps to unreadable code outside the dumped image makes extraction fail before writing. Obtain a complete dump; changing the image base or skipping the jump cannot establish the missing behavior.
-
-> Hooking intercepts game function calls by modifying the running process, including function entry instructions. A memory dump can contain those modified instructions.
 
 Before exporting the memory dump, disable autorun scripts and DLL plugins that register hooks, then restart the game so they have not been loaded in that process. Hiding the REFramework window or stopping a trace callback does not unregister existing hooks. Use the clean dump for all three SDK features; extraction needs no second EXE.
 

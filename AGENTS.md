@@ -1,8 +1,6 @@
 # MHWS 数据维护约定
 
-> MHWS 指《怪物猎人 荒野》。SDK 指本仓库离线运行的游戏数据提取工具。dump EXE 是从游戏进程内存导出的可执行文件，IL2CPP 元数据指同一构建的 `il2cpp_dump.json`，记录类型、字段布局、方法签名和地址。GUID 是资源间引用记录的全局唯一标识符，EM 编号标识怪物及其变种。下文仓库路径均相对于根目录。
-
-文档中的项目路径使用仓库相对路径，本机目录通过参数、变量或占位符表示。配置示例只写凭据和账户标识的变量名，保留公开服务的官方说明链接。
+项目文档直接说明操作、数据和适用条件，通用术语无需单设释义块。文档中的项目路径使用仓库相对路径，本机目录通过参数、变量或占位符表示。配置示例只写凭据和账户标识的变量名，保留公开服务的官方说明链接。
 
 ## 三个目录如何交接
 
@@ -29,15 +27,13 @@
 | 页面、样式和视觉资源 | 单个栏目放在 `web/src/sites/<模块>/`，包含 `.vue` 页面、该栏目的 TypeScript 数据类型、交互和样式。模块 `index.ts` 定义栏目标识和路由，在 `web/src/sites.ts` 注册。栏目标题和介绍在 `web/src/i18n/index/` 的语言词库维护。首页卡片、路由表和静态页面构建都读取栏目注册表。需要逐条生成详情页时，由该命名路由的 `staticParams` 从静态 JSON 提取参数，页面根据实际数据给出元数据，站点地图读取静态渲染的结果。全站页面放 `pages/`，共用组件放 `components/`，主题与布局放 `styles/`，共用数据加载和交互逻辑放 `composables/`（均在 `web/src/`）。随模块导入的字体等资源放 `web/src/assets/`，按固定 URL 提供的图标和雪碧图放 `web/public/`。[栏目注册表](web/src/sites.ts) |
 | 测试、用户文档和发布 | 测试按职责放在 `tests/database/`、`tests/processed_data/`、`tests/site_data/`、`tests/sdk/`、`tests/shared/`、`tests/pipeline/` 或 `tests/release/`。多个测试使用的小型输入放 `tests/fixtures/`。英文用户文档为根 `README.md` 和 `sdk/README.md`，各自的简体中文、日语和繁体中文版本放在对应的 `docs/` 目录。发布工作流在 `.github/workflows/`，发布说明脚本在 `.github/scripts/`。 |
 
-正式输出写入 `output/<语言代码>/` 和 `output/processed_data/`，压缩包和 `manifest.json` 位于 `output/` 顶层，前端构建结果在 `web/dist/`。修正产物时修改生成端，再重新生成。
+各语言的数据库工作簿写入 `output/<语言代码>/`，按语言打包为 `DATABASE` 压缩包。关联、计算后的加工数据写入 `output/processed_data/`，另行打包为 `PROCESSED_DATA`。压缩包和 `manifest.json` 位于 `output/` 顶层，前端构建结果在 `web/dist/`。修正产物时修改生成端，再重新生成。
 
 本项目的临时文件统一放在根 `.tmp/`。一次性调查脚本、截图、试导出、测试输出、导出暂存、SDK 环境和分析缓存，以及 GitHub Actions 在仓库内产生的临时文件都按此约定放置。SDK 各工具沿用自己的工作子目录。临时文件、本机 EXE、完整 IL2CPP 转储、依赖安装目录和本地构建结果均不提交。
 
 游戏资源遇到 Git 单文件大小限制时，先确认具体文件的实际大小，再在 `.gitignore` 写入该文件相对仓库根目录的精确路径。避免用整个目录、后缀或资源类型代替文件名。可以用 `git check-ignore -v -- <路径>` 对照超限文件与同目录可正常提交的文件。更新后按实际文件重新核对。此规则针对源资源，开发缓存仍可按目录忽略。
 
 ## Python 导出逻辑与多语言数据
-
-> `DATABASE` 是按游戏语言导出的数据库工作簿，`PROCESSED_DATA` 是把原始记录关联、计算后单独交付的加工数据。
 
 - 按产物分配职责。`src/pipeline/` 编排生成、校验和打包，调用业务入口。`src/database/` 和 `src/processed_data/` 各按功能建子目录，彼此不导入，也不反向调用流水线。两者都可以使用 `src/shared/`，公共层不能反向依赖业务包或流水线。网站数据在 `src/site_data/` 组装，可以复用 `src` 内已经解析好的业务关系。
 - 单个功能的模型、源表关系、计算和专属版式留在该功能目录。职责较多时可在目录内拆成读取、构建和写出等小文件。多个功能确实需要同一含义的逻辑时再抽到公共层。例如动作与命中判定的关联归 `src/shared/action_values/`，工作表的列顺序和合并方式归 `src/database/action_values/`。新增产物在对应的 `exporter.py` 显式登记入口和文件名。
@@ -64,9 +60,7 @@
 
 ## SDK 的输入与使用入口
 
-> TUI 指在终端里用方向键和回车操作的交互菜单。Hook 指工具或模组对游戏原生函数入口或指令的拦截、替换。
-
-- 原生提取只读取使用者提供的**一份纯净的内存 dump EXE**、同一游戏构建的 IL2CPP 元数据，以及该构建的解包资源和枚举。导出前停用会安装 Hook 的脚本或插件并重启游戏。入口已被改写时重新取得纯净 dump。禁止混用安装目录中的原版 EXE、另一份 dump 或不同构建的元数据拼接证据。表格和网站从已交付的静态文件构建，构建阶段无需 EXE 或 IL2CPP，二者也不作为 Release 附件。
+- 原生提取只读取使用者提供的**一份纯净的内存 dump EXE**、同一游戏构建的 IL2CPP 元数据文件 `il2cpp_dump.json`，以及该构建的解包资源和枚举。导出前停用会安装 Hook 的脚本或插件并重启游戏。入口已被改写时重新取得纯净 dump。禁止混用安装目录中的原版 EXE、另一份 dump 或不同构建的元数据拼接证据。表格和网站从已交付的静态文件构建，构建阶段无需 EXE 或 IL2CPP，二者也不作为 Release 附件。
 - 安装脚本放在 SDK 根目录，Windows 使用 `sdk/setup_env.ps1`。SDK 保留独立命令和 `python -m sdk` 菜单。常用的文件参数同时给出长短形式，EXE 用 `--exe/-e`，IL2CPP 用 `--il2cpp/-i`，也可显式提供 `MHWS_EXE` 和 `MHWS_IL2CPP`。未提供时由菜单询问或由命令提示缺少输入，禁止猜测安装路径。
 - 长时间运行的提取、全怪物处理和发布步骤在终端及 TUI 中显示进度，能确定总量时显示完成数、总数、用时及预计剩余时间。可以复用适用的原生分析库及现有进度组件。安装方式、参数、菜单和输入变化时，同步维护 SDK 的英文、简体中文、日语和繁体中文说明。
 
@@ -132,7 +126,7 @@
 
 - 数据库 Release 和网站共用 `Publish database and website` 工作流。仅在默认分支手动运行 `workflow_dispatch`。同一次运行完成回归测试、数据库导出和前端构建，上传 `web/dist/` 到现有 Cloudflare Pages 项目 `mhws-in-json` 后，再发布同一提交的数据库压缩包。推送、标签和 PR 不触发构建。
 - 切换到手动发布时，在仓库 Actions 配置中添加 `CLOUDFLARE_API_TOKEN`（Secret，所属账户的 Cloudflare Pages 编辑权限）和 `CLOUDFLARE_ACCOUNT_ID`（Variable）。同时在 Pages 项目的 **Build → Branch control** 关闭生产分支自动部署，并把预览分支设为 **None**。GitHub 工作流和 Pages 的 Git 集成各自控制触发方式。[Cloudflare 分支控制说明](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
-- 根 `README.md` 和 `sdk/README.md` 默认英文。各自的简体中文、日语和繁体中文版本分别放在对应 `docs/` 目录下的 `README.zh-Hans.md`、`README.ja.md` 和 `README.zh-Hant.md`，每组四语互链。改动影响用户的功能、配置、命令或产物时，同批更新对应文档的各语言版本。
+- 根 `README.md` 和 `sdk/README.md` 默认英文。各自的日语、繁体中文和简体中文版本分别放在对应 `docs/` 目录下的 `README.ja.md`、`README.zh-Hant.md` 和 `README.zh-Hans.md`。每组四语互链，顶部导航按游戏语言顺序排列为日本語、English、繁體中文、简体中文，当前语种使用纯文本。改动影响用户的功能、配置、命令或产物时，同批更新对应文档的各语言版本。
 - 根 README 面向下载数据或运行导出的用户，目录树与当前代码对应，简洁说明网站、数据用途和运行方式，保留既有 PyREUser3 品牌区块。工作簿文档应解释 `MappingNameSource` 表示名称从哪里获得，`MappingConfidence` 表示映射依据的确定程度。Cloudflare 部署教程不放进根 README。公开文档和 PR 说明避免披露私有上游项目的名称和地址。
 - 提交按功能分批，使用符合 gitmoji 规范的 emoji 和详细中文提交说明，写清改了什么、涉及哪个产物及原因。Codex 参与时，在正文后空一行并保留一次 `Co-authored-by: Codex <noreply@openai.com>`。PR 说明使用详细中文，写明动机、主要变化及相关验证，Codex 参与时末尾按全局约定署名。
 - 本地提交、推送、创建 PR 和合并分别按当次授权执行。例如用户只要求分批提交并在本地预览时，完成本地提交与预览即止。

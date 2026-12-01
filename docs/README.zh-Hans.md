@@ -2,7 +2,7 @@
 
 # MHWS-in-json
 
-[English](../README.md) | 简体中文 | [日本語](README.ja.md) | [繁體中文](README.zh-Hant.md)
+[日本語](README.ja.md) | [English](../README.md) | [繁體中文](README.zh-Hant.md) | 简体中文
 
 </div>
 
@@ -21,9 +21,7 @@
 
 ## 网站
 
-从网站根地址打开时，网站优先采用上次手动选择的语言，其次匹配浏览器语言。无匹配时使用简体中文。可以用右上角的菜单切换语言，继续查看当前的任务、怪物、技能或武器。[打开网站](https://mhws-info.eggtargaryen.com/)
-
-[简体中文](https://mhws-info.eggtargaryen.com/zh-hans/) · [English](https://mhws-info.eggtargaryen.com/en/) · [日本語](https://mhws-info.eggtargaryen.com/ja/) · [繁體中文](https://mhws-info.eggtargaryen.com/zh-hant/)
+[打开网站](https://mhws-info.eggtargaryen.com/)
 
 - 怪物行动逻辑：每只怪物的出招决策树，可按距离、角度和状态筛选。共 34 只怪物，变种各有独立页面。
 - 技能效果数值：每个技能在各等级下的效果数值与生效条件。
@@ -49,7 +47,7 @@ src/
   processed_data/            # 后处理工作簿与 JSON；怪物行动模型
   shared/                    # 源数据、文本、RCOL、Excel 和日志工具
   pipeline/                  # 导出、校验、打包和发布
-  site_data/                 # 四语网站数据，生成的 data/ 随代码提交
+  site_data/                 # 多语言网站数据，生成的 data/ 随代码提交
 sdk/                         # 读取游戏文件的离线 SDK
   enemy_logic_exporter/      # 怪物行动逻辑
     shared/  data/  monster/ #   公共代码、规则与证据、每只怪物一个模块
@@ -60,9 +58,9 @@ web/                         # Vue + TypeScript 网站，使用 Vite 构建
 tests/
 ```
 
-源数据变化后，运行 `python -m src.site_data` 重新生成静态 JSON。导出时解析各语言的游戏文本，按 `src/site_data/data/<语言前缀>/<模块>/` 写出，网站通过 `/data/<语言前缀>/<模块>/` 读取。体积较大的怪物图数据按怪物存放在数据目录的 `enemy_battle_logic/<enemyId>/`，四语共用。测试会逐个比较已提交的 JSON 与重新生成的结果。使用 Node.js 22.12 或更新版本，先运行 `npm --prefix web ci`，再运行 `npm --prefix web run build`，即可独立构建网站并检查 TypeScript 类型。
+源数据变化后，运行 `python -m src.site_data` 重新生成静态 JSON。导出时解析各语言的游戏文本，按 `src/site_data/data/<语言前缀>/<模块>/` 写出，网站通过 `/data/<语言前缀>/<模块>/` 读取。体积较大的怪物图数据按怪物存放在数据目录的 `enemy_battle_logic/<enemyId>/`，由各语言版本共用。测试会逐个比较已提交的 JSON 与重新生成的结果。使用 Node.js 22.12 或更新版本，先运行 `npm --prefix web ci`，再运行 `npm --prefix web run build`，即可独立构建网站并检查 TypeScript 类型。
 
-构建将四语预渲染页面、`sitemap.xml` 和 `robots.txt` 写入 `web/dist/`。各语言页面包含规范链接和对应语言版本的链接。换域名时，在构建前将 `SITE_ORIGIN` 设为新站点的源地址，例如 `https://example.com`。预览部署可设置 `MHWS_SITE_PREVIEW=1` 生成限制抓取的规则。研究预览数据会自动启用这些规则。
+构建将多语言预渲染页面、`sitemap.xml` 和 `robots.txt` 写入 `web/dist/`。各语言页面包含规范链接和对应语言版本的链接。换域名时，在构建前将 `SITE_ORIGIN` 设为新站点的源地址，例如 `https://example.com`。预览部署可设置 `MHWS_SITE_PREVIEW=1` 生成限制抓取的规则。研究预览数据会自动启用这些规则。
 
 ## 发布压缩包
 
@@ -96,7 +94,7 @@ skill_details.json
 skill_pool.json
 ```
 
-`enemy_battle_logic.json` 和 `skill_details.json` 分别包含怪物行动逻辑和技能效果的完整加工数据。四语网站 JSON 由 `python -m src.site_data` 单独生成。
+`enemy_battle_logic.json` 和 `skill_details.json` 分别包含怪物行动逻辑和技能效果的完整加工数据。多语言网站 JSON 由 `python -m src.site_data` 单独生成。
 
 `MHWS-in-json_<版本>.zip` 包含源 JSON，与工作簿分开打包。
 

@@ -2,7 +2,7 @@
 
 # MHWS-in-json
 
-[English](../README.md) | [简体中文](README.zh-Hans.md) | 日本語 | [繁體中文](README.zh-Hant.md)
+日本語 | [English](../README.md) | [繁體中文](README.zh-Hant.md) | [简体中文](README.zh-Hans.md)
 
 </div>
 
@@ -21,9 +21,7 @@
 
 ## ウェブサイト
 
-サイトの入口では、前回手動で選んだ言語が優先されます。選択が保存されていない場合はブラウザーの言語設定に合わせ、対応する言語がなければ簡体字中国語で表示します。右上のメニューで言語を切り替えても、表示中のクエスト、モンスター、スキル、武器のページを引き続き閲覧できます。[サイトを開く](https://mhws-info.eggtargaryen.com/)
-
-[简体中文](https://mhws-info.eggtargaryen.com/zh-hans/) · [English](https://mhws-info.eggtargaryen.com/en/) · [日本語](https://mhws-info.eggtargaryen.com/ja/) · [繁體中文](https://mhws-info.eggtargaryen.com/zh-hant/)
+[サイトを開く](https://mhws-info.eggtargaryen.com/)
 
 - **モンスターの行動ロジック**。距離、角度、状態を指定して、攻撃を選ぶ条件を分岐図で確認できます。34 体を収録し、種類や形態ごとに個別ページを用意しています。
 - **スキル効果**。各スキルの効果量と発動条件をレベルごとに確認できます。
@@ -41,8 +39,6 @@ python main.py
 
 ## ディレクトリ構成
 
-> SDK（Software Development Kit）は、ここではゲームファイルをオフラインで解析し、データを抽出する `sdk/` のツール群を指します。
-
 ```text
 main.py, config.py           # 実行入口と設定
 MHWS-in-json/                # 入力 JSON
@@ -51,7 +47,7 @@ src/
   processed_data/            # 加工済みブックと JSON、モンスターの行動モデル
   shared/                    # 入力データ、テキスト、RCOL、Excel、ログの共通処理
   pipeline/                  # 出力、検証、アーカイブ作成、公開処理
-  site_data/                 # 4 言語分のサイトデータ。生成した data/ はリポジトリに収録
+  site_data/                 # 多言語のサイトデータ。生成した data/ はリポジトリに収録
 sdk/                         # ゲームファイルを読み取るオフライン SDK
   enemy_logic_exporter/      # モンスターの行動ロジック
     shared/  data/  monster/ #   共通処理、ルールと根拠、モンスターごとのモジュール
@@ -62,9 +58,9 @@ web/                         # Vue と TypeScript で実装し、Vite でビル�
 tests/
 ```
 
-入力データを更新したら、`python -m src.site_data` で静的 JSON を生成し直します。書き出し時に各言語のゲーム内テキストを解決し、`src/site_data/data/<言語コード>/<モジュール>/` に保存します。サイトからは `/data/<言語コード>/<モジュール>/` で読み込みます。容量の大きいモンスターのグラフデータは、同じデータディレクトリの `enemy_battle_logic/<enemyId>/` にモンスターごとに置き、4 言語で共有します。テストでは、収録済みの JSON と再生成した JSON を照合します。サイトは Node.js 22.12 以降で単独ビルドできます。`npm --prefix web ci` に続けて `npm --prefix web run build` を実行すると、TypeScript の型チェックとビルドを行います。
+入力データを更新したら、`python -m src.site_data` で静的 JSON を生成し直します。書き出し時に各言語のゲーム内テキストを解決し、`src/site_data/data/<言語コード>/<モジュール>/` に保存します。サイトからは `/data/<言語コード>/<モジュール>/` で読み込みます。容量の大きいモンスターのグラフデータは、同じデータディレクトリの `enemy_battle_logic/<enemyId>/` にモンスターごとに置き、各言語版で共有します。テストでは、収録済みの JSON と再生成した JSON を照合します。サイトは Node.js 22.12 以降で単独ビルドできます。`npm --prefix web ci` に続けて `npm --prefix web run build` を実行すると、TypeScript の型チェックとビルドを行います。
 
-ビルドすると、各言語の事前レンダリング済みページ、`sitemap.xml`、`robots.txt` が `web/dist/` に出力されます。各言語のページには正規 URL と、対応する他言語版へのリンクが含まれます。別のドメインで公開する場合は、ビルド前に `SITE_ORIGIN` に `https://example.com` のようなオリジンを設定します。プレビューの公開時は `MHWS_SITE_PREVIEW=1` でクローラーのアクセスを制限できます。調査用のプレビューデータを使う場合は、この制限が自動で有効になります。
+ビルドすると、多言語の事前レンダリング済みページ、`sitemap.xml`、`robots.txt` が `web/dist/` に出力されます。各言語のページには正規 URL と、対応する他言語版へのリンクが含まれます。別のドメインで公開する場合は、ビルド前に `SITE_ORIGIN` に `https://example.com` のようなオリジンを設定します。プレビューの公開時は `MHWS_SITE_PREVIEW=1` でクローラーのアクセスを制限できます。調査用のプレビューデータを使う場合は、この制限が自動で有効になります。
 
 ## 配布用アーカイブ
 
@@ -98,7 +94,7 @@ skill_details.json
 skill_pool.json
 ```
 
-`enemy_battle_logic.json` と `skill_details.json` には、それぞれモンスターの行動ロジックとスキル効果の加工済みデータ一式を収録しています。サイト用の 4 言語の JSON は `python -m src.site_data` で別途生成します。
+`enemy_battle_logic.json` と `skill_details.json` には、それぞれモンスターの行動ロジックとスキル効果の加工済みデータ一式を収録しています。多言語サイト用の JSON は `python -m src.site_data` で別途生成します。
 
 `MHWS-in-json_<バージョン>.zip` には、入力 JSON を Excel ブックとは別に収録しています。
 

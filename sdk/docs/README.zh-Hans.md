@@ -1,6 +1,6 @@
 # SDK 使用说明
 
-[English](../README.md) | 简体中文 | [日本語](README.ja.md) | [繁體中文](README.zh-Hant.md)
+[日本語](README.ja.md) | [English](../README.md) | [繁體中文](README.zh-Hant.md) | 简体中文
 
 仓库的 `sdk/` 目录是读取游戏文件的离线 SDK。`python -m sdk` 打开它的[菜单界面](#菜单界面tui)；各项功能也可以在项目根目录用 `python -m` 单独运行。安装脚本 `sdk/setup_env.ps1` 和依赖清单 `sdk/requirements.txt` 由所有功能共用：
 
@@ -62,8 +62,6 @@
 
 ## 武器动作映射 SDK（`sdk.action_map_exporter`）
 
-> ActionMap 是把武器动作名称连接到精确碰撞 requestSet 身份的静态 JSON；身份包含 scope、RCOL 路径、requestSet ID、key hash 和源序号。表格构建器只读取这份 JSON。
-
 ```powershell
 python -B -m sdk.action_map_exporter extract
 python -B -m sdk.action_map_exporter extract -e <dump 出的 EXE> -i <il2cpp_dump.json> -n MHWS-in-json/natives -o .tmp/action-map/ActionMap.json
@@ -73,7 +71,7 @@ python -B -m sdk.action_map_exporter extract -e <dump 出的 EXE> -i <il2cpp_dum
 
 每次生成只流式读取一次 IL2CPP JSON，原生规则校验和动作方法选择共用这份索引；只保留方法索引和规则所需的类型记录。
 
-v2 映射契约保留证据等级、条件、未解析项及原生证据。生成前按方法身份、规范化指令、引用表和元数据核对依赖版本的碰撞规则，游戏更新后规则变化需要复核。Schema 位于 `sdk/action_map_exporter/data`，生成端测试位于 `tests/sdk/action_map`；`src` 独立校验 JSON。游戏更新时依次复制新版 JSON、重建 ActionMap、重新提取技能与怪物 JSON，再构建表格和网站。维护规则见 [AGENTS.md](../action_map_exporter/AGENTS.md)。
+ActionMap 按 scope、RCOL 路径、requestSet ID、key hash 和源序号精确匹配碰撞 requestSet，工作簿构建器直接读取这份 JSON。v2 映射保留证据等级、条件、未解析项及原生证据。生成前按方法身份、规范化指令、引用表和元数据核对依赖版本的碰撞规则，游戏更新后规则变化需要复核。Schema 位于 `sdk/action_map_exporter/data`，生成端测试位于 `tests/sdk/action_map`；`src` 独立校验 JSON。游戏更新时依次复制新版 JSON、重建 ActionMap、重新提取技能与怪物 JSON，再构建表格和网站。维护规则见 [AGENTS.md](../action_map_exporter/AGENTS.md)。
 
 ## 怪物行动逻辑 SDK（`sdk.enemy_logic_exporter`）
 
@@ -115,9 +113,7 @@ python -B -m unittest discover -s tests/sdk -t .
 
 组合条件按原生顺序短路。玩家视图会应用已核实的变量更新和资源上下限，并重新判断依赖这些变量的后续条件；动作或未完整核实的副作用之后，普通状态输入仍需重新确认。
 
-> 前次随机区间：行为表私有参数中保存的上一次选择范围，用于下一次随机值的重定向。
-
-已恢复的前次随机区间会随路径更新，并在动作后保留。模型只展开有证据的历史情况，其他历史继续显示未知；构造初值不代表每次进入表时的值。此类选择不能按每次独立抽样解释。
+原生代码按行为表私有参数中保存的前次区间重定向随机值时，模型沿所选路径更新该区间，并在动作后保留。模型只展开有证据的历史情况，其他历史继续显示未知；构造初值不代表每次进入表时的值。此类选择不能按每次独立抽样解释。
 
 只有独立的原生追踪证明该恢复位置直接到达真实返回，且不读取或泄漏私有参数时，才省去历史分派。证明保留在完整研究模型的 `historyGateElisions` 中；仅凭已枚举历史得到相同结果，不能删除未知兜底。
 
@@ -138,8 +134,6 @@ Unfair 资格使用已核实的玩家动作属性、两次导航查询、原始�
 较大的完整研究模型会紧凑写出以保留全部逻辑；紧凑后仍超过 25 MiB 时会报错，要求去重或分片。
 
 ### 运行诊断日志
-
-> JSONL 每行保存一个 JSON 事件，诊断日志与模型 JSON 分开。
 
 怪物 SDK 的每次命令在参数解析成功后，将本次日志写入 `<work-dir>/logs/<命令>-<UTC时间>-<进程号>-<运行标识>.jsonl`，终端打印绝对路径。默认工作目录为 `.tmp/enemy-logic-exporter`；`--work-dir` 放在子命令前，也可用 `MHWS_SDK_WORK_DIR` 设置。提取日志记录当前表／原生方法、人工策略的声明与匹配状态、请求和实际启用能力及未知汇总；异常保留 traceback 和原有失败含义。已有未知可继续存在于成功导出的模型中。日志无法创建或写入时仅打印警告，不改变原命令的执行结果；此时日志可能缺失或不完整。
 
@@ -166,8 +160,6 @@ python -B -m sdk.enemy_logic_exporter new-monster --enemy <新怪物ID>         
 ```
 
 同一方法具有多种证据范围时，profile 在 `rowVariants` 中分别保存各个旧范围。迁移按旧地址和行长度选择；未登记的范围需要对应旧 EXE 和人工复核，不依据新字节串补造旧授权。
-
-> PE（Portable Executable，可移植可执行文件）是 Windows EXE 格式；这里仅通过其文件头定位节、数据目录和函数边界。
 
 PE 文件的节名可以随 dump 改变。常量读取按线程局部存储、加载配置和延迟导入目录共同所属的段定位，其他可写运行时数据仍保持未知。没有展开信息的短函数用有界控制流恢复结束位置；遇到未闭合的间接跳转或解码失败时保留保守范围。摘要方案 3 始终保留显式证据范围；升级方案必须用旧 EXE、旧元数据和旧证据原件重新计算旧证明。
 
@@ -202,8 +194,6 @@ PE 文件的节名可以随 dump 改变。常量读取按线程局部存储、�
 ## 技能效果 SDK（`sdk.skill_effect_exporter`）
 
 本次选定技能函数的入口若跳到 dump 映像外的不可读代码，提取会在写出前失败。需要取得完整 dump；不能通过改映像基址或跳过入口来确定缺失行为。
-
-> Hook（函数拦截）通过修改运行中的游戏进程来接管函数调用，其中包括改写函数入口指令。内存 dump 可能包含这些改写后的指令。
 
 导出内存 dump 前，停用会注册 Hook 的 autorun 脚本和 DLL 插件，再重启游戏，确保这些组件未在本次进程中加载。收起 REFramework 界面或停止采集回调不会撤销已有 Hook。三个 SDK 功能统一使用这份纯净 dump，提取时不需要第二份 EXE。
 
