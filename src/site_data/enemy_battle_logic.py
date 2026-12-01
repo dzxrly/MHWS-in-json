@@ -1,4 +1,4 @@
-"""Monster battle logic data for the website; game files and the SDK are not inputs.
+"""Monster battle logic from the published graphs and the game's message table.
 
 Only what the pages read, split per monster so no file comes near GitHub's
 file size limits:
@@ -7,6 +7,8 @@ file size limits:
   enemy_battle_logic/<enemyId>/tree.json    decision tree (player view) and names
   enemy_battle_logic/<enemyId>/tables.json  behaviour table nodes shown as raw data
   enemy_battle_logic/<enemyId>/flow.json    technical flow chart (loaded on demand)
+  <locale>/enemy_battle_logic/index.json   localized monster list
+  <locale>/enemy_battle_logic/<enemyId>/text.json   localized player text
 
 The release download is one file with every monster's full graph instead
 (export_battle_release).
@@ -25,6 +27,12 @@ from src.processed_data.enemy_battle_logic.definitions import (
 from src.processed_data.enemy_battle_logic.diagram import combined_diagram
 from src.processed_data.enemy_battle_logic.model_io import load_model
 from src.processed_data.enemy_battle_logic.validation import validate_graph
+
+from .enemy_battle_text import (
+    localized_battle_text,
+    official_monster_names,
+    part_types,
+)
 
 BUNDLE_DIR = "enemy_battle_logic"
 INDEX_NAME = f"{BUNDLE_DIR}/index.json"
@@ -56,6 +64,14 @@ def page_files(graph):
 
 def page_names(enemy_id):
     return tuple(f"{BUNDLE_DIR}/{enemy_id}/{name}" for name in PAGE_FILES)
+
+
+def localized_index_name(locale):
+    return f"{locale}/{INDEX_NAME}"
+
+
+def localized_text_name(locale, enemy_id):
+    return f"{locale}/{BUNDLE_DIR}/{enemy_id}/text.json"
 
 
 def monsters(models_dir=MODEL_DIR, *, template_path=None, preview=False):
@@ -92,25 +108,102 @@ def monsters(models_dir=MODEL_DIR, *, template_path=None, preview=False):
 
 
 def export_battle_data(
-    output_dir, *, models_dir=MODEL_DIR, template_path=None, research_preview=False
+    output_dir,
+    *,
+    models_dir=MODEL_DIR,
+    template_path=None,
+    research_preview=False,
+    repository=None,
+    text_source=None,
 ):
     output_dir = Path(output_dir)
     preview = template_path is not None or research_preview
+    if (repository is None) != (text_source is None):
+        raise ValueError(
+            "Monster localization requires both the resource repository and text source"
+        )
+    names = {}
+    if text_source is not None:
+        names = official_monster_names(
+            repository=repository,
+            text_source=text_source,
+        )
     records, results = [], []
+    localized_records = {locale: [] for locale in names}
     for enemy_id, graph, record in monsters(
-        models_dir, template_path=template_path, preview=preview
+        models_dir=models_dir,
+        template_path=template_path,
+        preview=preview,
     ):
-        for name, content in page_files(graph).items():
+        files = page_files(graph=graph)
+        for name, content in files.items():
             results.append((f"{BUNDLE_DIR}/{enemy_id}/{name}", content))
+        parts = (
+            part_types(
+                tree=files["tree.json"],
+                tables=files["tables.json"],
+                repository=repository,
+            )
+            if names
+            else {}
+        )
+        for locale, monster_names in names.items():
+            enemy_name = monster_names.get(
+                enemy_id,
+                enemy_id,
+            )
+            localized_records[locale].append(
+                dict(
+                    record,
+                    enemyName=enemy_name,
+                )
+            )
+            results.append(
+                (
+                    localized_text_name(
+                        locale=locale,
+                        enemy_id=enemy_id,
+                    ),
+                    localized_battle_text(
+                        tree=files["tree.json"],
+                        flow=files["flow.json"],
+                        locale=locale,
+                        enemy_name=enemy_name,
+                        monster_names=monster_names,
+                        parts=parts,
+                        text_source=text_source,
+                    ),
+                )
+            )
         records.append(record)
-    index = dict(schemaVersion=1, releaseReady=not preview, monsters=records)
+    index = dict(
+        schemaVersion=1,
+        releaseReady=not preview,
+        monsters=records,
+    )
     results.append((INDEX_NAME, index))
-    folder = output_dir / BUNDLE_DIR
-    if folder.exists() and any(folder.iterdir()):
-        raise ValueError("行动图输出目录必须为空，避免混入旧版或范围不一致的文件")
+    for locale, localized in localized_records.items():
+        results.append(
+            (
+                localized_index_name(locale=locale),
+                dict(
+                    index,
+                    monsters=localized,
+                ),
+            )
+        )
+    for folder in (
+        output_dir / BUNDLE_DIR,
+        *(output_dir / locale / BUNDLE_DIR for locale in names),
+    ):
+        if folder.exists() and any(folder.iterdir()):
+            raise ValueError("行动图输出目录必须为空，避免混入旧版或范围不一致的文件")
     for relative, content in results:
         path = output_dir / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
+        path.parent.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
         path.write_text(
             json.dumps(content, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8",

@@ -230,6 +230,7 @@ def target_combat(
             actions.append(
                 {
                     "name": action["name"],
+                    "variant": action["variant"],
                     "speed": speeds,
                     "attack": action["attack"],
                     "speedRate": action["speed"],

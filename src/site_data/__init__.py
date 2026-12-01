@@ -4,14 +4,16 @@ The web app imports nothing from src or sdk and runs no Python. It reads the
 committed folder src/site_data/data:
 
   site.json                                  schema version and preview flag
-  enemy_battle_logic/index.json              monster list of the overview page
-  enemy_battle_logic/<enemyId>/tree.json     decision tree and names
+  enemy_battle_logic/index.json              shared model index
+  enemy_battle_logic/<enemyId>/tree.json     shared decision tree
   enemy_battle_logic/<enemyId>/tables.json   behaviour table nodes (raw data)
   enemy_battle_logic/<enemyId>/flow.json     technical flow chart
-  skill_details/skills.json                  skill effect values and meanings
-  missions/index.json                        categorized quest summaries
-  missions/quests/<questId>.json             full parameters of one quest
-  weapon_actions/actions.json                weapon actions in workbook order
+  <locale>/enemy_battle_logic/index.json     localized monster list
+  <locale>/enemy_battle_logic/<id>/text.json localized graph text
+  <locale>/skill_details/skills.json         skill effect values and meanings
+  <locale>/missions/index.json               categorized quest summaries
+  <locale>/missions/quests/<questId>.json    full parameters of one quest
+  <locale>/weapon_actions/actions.json       weapon actions in workbook order
 
 Regenerate it offline with ``python -m src.site_data`` when the source data
 changes. The release's PROCESSED_DATA bundles the battle logic and skill
@@ -27,19 +29,8 @@ from src.processed_data.enemy_battle_logic.definitions import (
     MODEL_DIR,
 )
 
-from .enemy_battle_logic import (
-    INDEX_NAME,
-    export_battle_data,
-    export_battle_release,
-    page_names,
-)
-from .skill_details import OUTPUT_NAME as SKILLS_NAME, export_skill_data
-from .missions import (
-    INDEX_NAME as MISSIONS_INDEX_NAME,
-    export_mission_data,
-    quest_file_name,
-)
-from .weapon_actions import OUTPUT_NAME as ACTIONS_NAME, export_weapon_actions
+from . import enemy_battle_logic, missions, skill_details, weapon_actions
+from .locales import SITE_LANGUAGES
 
 DEFAULT_DIR = Path(__file__).with_name("data")
 RELEASE_NAMES = ("enemy_battle_logic.json", "skill_details.json")
@@ -48,18 +39,41 @@ SITE_NAME = "site.json"
 
 def output_names(data_dir=DEFAULT_DIR):
     """Release file set, for the full 34-monster data."""
-    mission_index = json.loads(
-        s=(Path(data_dir) / MISSIONS_INDEX_NAME).read_text(encoding="utf-8"),
-    )
-    return (
+    names = [
         SITE_NAME,
-        SKILLS_NAME,
-        MISSIONS_INDEX_NAME,
-        *(quest_file_name(quest_id=quest["id"]) for quest in mission_index["quests"]),
-        ACTIONS_NAME,
-        INDEX_NAME,
-        *(name for enemy_id in EXPECTED_ENEMY_IDS for name in page_names(enemy_id)),
+        enemy_battle_logic.INDEX_NAME,
+        *(
+            name
+            for enemy_id in EXPECTED_ENEMY_IDS
+            for name in enemy_battle_logic.page_names(enemy_id=enemy_id)
+        ),
+    ]
+    mission_index = json.loads(
+        s=(Path(data_dir) / "zh-hans" / missions.INDEX_NAME).read_text(
+            encoding="utf-8"
+        ),
     )
+    for locale in SITE_LANGUAGES:
+        names.extend(
+            [
+                f"{locale}/{skill_details.OUTPUT_NAME}",
+                f"{locale}/{weapon_actions.OUTPUT_NAME}",
+                f"{locale}/{missions.INDEX_NAME}",
+                *(
+                    f"{locale}/{missions.quest_file_name(quest_id=quest['id'])}"
+                    for quest in mission_index["quests"]
+                ),
+                enemy_battle_logic.localized_index_name(locale=locale),
+                *(
+                    enemy_battle_logic.localized_text_name(
+                        locale=locale,
+                        enemy_id=enemy_id,
+                    )
+                    for enemy_id in EXPECTED_ENEMY_IDS
+                ),
+            ]
+        )
+    return tuple(names)
 
 
 def export_site_data(
@@ -78,24 +92,32 @@ def export_site_data(
             raise ValueError(f"输出目录不是网站数据目录，拒绝覆盖：{output_dir}")
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    export_skill_data(output_dir, repository, text_source)
-    export_mission_data(
+    skill_details.export_skill_locales(
         output_dir=output_dir,
         repository=repository,
         text_source=text_source,
     )
-    export_weapon_actions(
+    missions.export_mission_locales(
         output_dir=output_dir,
         repository=repository,
         text_source=text_source,
     )
-    export_battle_data(
-        output_dir,
+    weapon_actions.export_weapon_locales(
+        output_dir=output_dir,
+        repository=repository,
+        text_source=text_source,
+    )
+    enemy_battle_logic.export_battle_data(
+        output_dir=output_dir,
+        repository=repository,
+        text_source=text_source,
         models_dir=models_dir,
         template_path=template_path,
         research_preview=preview,
     )
-    index = json.loads((output_dir / INDEX_NAME).read_text(encoding="utf-8"))
+    index = json.loads(
+        s=(output_dir / enemy_battle_logic.INDEX_NAME).read_text(encoding="utf-8")
+    )
     # Only content-derived fields: the committed data must not change between
     # runs. The web build adds its own date and commit.
     site = {"schemaVersion": 1, "preview": not index["releaseReady"]}
@@ -109,6 +131,11 @@ def export_release_files(output_dir, repository, text_source):
     """The release's PROCESSED_DATA carries the complete data as two single
     files, not the website's split copies."""
     output_dir = Path(output_dir)
-    export_battle_release(output_dir / RELEASE_NAMES[0])
-    export_skill_data(output_dir, repository, text_source, name=RELEASE_NAMES[1])
+    enemy_battle_logic.export_battle_release(path=output_dir / RELEASE_NAMES[0])
+    skill_details.export_skill_data(
+        output_dir=output_dir,
+        repository=repository,
+        text_source=text_source,
+        name=RELEASE_NAMES[1],
+    )
     return [output_dir / name for name in RELEASE_NAMES]

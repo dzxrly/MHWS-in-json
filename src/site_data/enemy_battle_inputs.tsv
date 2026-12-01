@@ -1,0 +1,96 @@
+这是另一只怪物或本怪物所在小队的内部字段：游戏先用 TargetAccessKeyUtil.getEnemyManageInfo（按键查找怪物）或 EnemyManager.findSquad（查找所在小队）找到对象，再读取该字段。没有官方中文名，按原字段名显示。	Internal field of another monster or of this monster’s squad. The game looks up the monster by key with TargetAccessKeyUtil.getEnemyManageInfo or the squad with EnemyManager.findSquad, then reads the original field.	別のモンスターまたは自身の群れの内部フィールドです。TargetAccessKeyUtil.getEnemyManageInfo でキーからモンスターを、または EnemyManager.findSquad で所属する群れを検索してから、元のフィールドを読み取ります。	另一隻魔物或此魔物所在小隊的內部欄位。遊戲先用 TargetAccessKeyUtil.getEnemyManageInfo 依鍵查詢魔物，或用 EnemyManager.findSquad 查詢所在小隊，再讀取原始欄位。
+游戏代码用掩码检查该字段的若干位，任一位为 1 即成立。	The game checks the bits covered by the mask. The check passes if any of them is set.	ゲームはマスクに含まれるビットを調べます。いずれかが 1 なら成立します。	遊戲以遮罩檢查欄位的對應位元。有任一位元為 1 即成立。
+方括号内是数组下标，取自另一个字段（可能加减常数）。	Square brackets contain an array index read from another field, possibly adjusted by a constant.	角括弧内は別のフィールドから取得した配列インデックスで、定数を加減する場合があります。	方括號內為取自另一欄位的陣列索引，可能加減常數。
+带括号的是虚方法：游戏按对象的实际类型调用，各个实现都直接返回固定值，因此它的结果等于对象类型对应的值。	Parentheses indicate a virtual method. The game selects the implementation using the object’s actual type. Each implementation returns a fixed value for that type.	丸括弧は仮想メソッドを示します。ゲームはオブジェクトの実際の型で実装を選び、各実装はその型に対応する固定値を返します。	圓括號表示虛擬方法。遊戲依物件實際類型選擇實作，各實作傳回對應到該類型的固定值。
+已经请求、尚未切换过去的 AI 中断。	An AI interrupt has been requested and the switch is still pending.	要求済みで切り替え待ちの AI 割り込みです。	此 AI 中斷已提出要求，仍在等待切換。
+怪物内部的状态信号（StateSign），同一时刻只有一个。	Internal monster state signal (StateSign). Only one is active at a time.	モンスターの内部状態シグナル（StateSign）です。同時に有効なのは1つです。	魔物內部的狀態訊號（StateSign），同一時間只有一個。
+按当前任务或探索环境判定。活动任务为 1～3 星时是下位，4 星起是上位。	Determined by the current quest or exploration environment. Event Quests of 1–3 stars are Low Rank and those with 4 or more are High Rank.	現在のクエストや探索環境で決まります。イベントクエストは★1〜3が下位、★4以上が上位です。	依目前任務或探索環境判定。活動任務 1～3 星為下位，4 星起為上位。
+选项为游戏内部的机关类型枚举名。	The options show the game’s internal enumeration of environmental device types.	選択肢はギミック種類の内部列挙名です。	選項是遊戲內部的機關類型列舉名稱。
+玩家比怪物高时为正数，比怪物低时为负数。	Positive when the player is above the monster and negative when below.	プレイヤーがモンスターより上なら正、下なら負です。	玩家高於魔物時為正值，低於魔物時為負值。
+游戏按优先级合成当前姿态：怪物处于本怪物专用的状态时，以专用状态为准；没有专用状态时，看潜地、天花板等额外状态；两者都没有时，才是地面、飞行等普通站立状态。标有“专用姿态”的选项是本怪物独有的状态，按游戏内部枚举名显示。	The game chooses the current stance in this order: monster-specific stance, extra stance such as burrowing or ceiling, then ordinary state such as grounded or flying. Options marked Monster-specific stance display the game’s internal enumeration.	現在の姿勢は、モンスター専用姿勢、潜行や天井などの追加姿勢、地上や飛行などの通常姿勢の順に決まります。「専用姿勢」の選択肢はゲーム内部の列挙名です。	遊戲依下列優先順序選擇姿態：魔物專用姿態、潛地或天花板等額外姿態、地面或飛行等一般姿態。「專用姿態」選項顯示遊戲內部列舉名稱。
+目标位置可取得，且满足该腿关节的水平距离与方位条件	The target position is available and satisfies the leg joint’s horizontal distance and direction checks.	対象の位置を取得でき、その脚の関節に対する水平距離と方位の条件を満たします。	可以取得目標位置，且符合該腿關節的水平距離和方位條件。
+Accessor.Character 非空；独立的引用存在事实，不是目标更新命令的结果。	Accessor.Character is present. This reference check is independent of the target update command’s result.	Accessor.Character が存在します。参照の有無は対象更新コマンドの結果とは独立しています。	Accessor.Character 有值。此參照檢查獨立於目標更新命令的結果。
+Accessor.Character 的 GameObject 非空；需先有 Character。	Accessor.Character has a GameObject. Character must be available first.	Accessor.Character に GameObject が存在します。先に Character が存在する必要があります。	Accessor.Character 有 GameObject。必須先有 Character。
+Context.Obstacle.ObstacleType；命令只在 STEP_UP_WALL 时设置目标。	Context.Obstacle.ObstacleType. The command sets a target only for STEP_UP_WALL.	Context.Obstacle.ObstacleType。コマンドが対象を設定するのは STEP_UP_WALL の場合だけです。	Context.Obstacle.ObstacleType。命令只在 STEP_UP_WALL 時設定目標。
+Context.Obstacle.CurrentNode 非空；通过类型判定后本方法直接读取其 Position。	Context.Obstacle.CurrentNode is present. This method reads its Position directly after the type check.	Context.Obstacle.CurrentNode が存在します。このメソッドは型チェック後に Position を直接読み取ります。	Context.Obstacle.CurrentNode 有值。本方法通過類型檢查後會直接讀取其 Position。
+Context.Obstacle.WallNode 非空；读取其 Normal，不重新执行碰撞查询。	Context.Obstacle.WallNode is present. The game reads its Normal without rerunning collision detection.	Context.Obstacle.WallNode が存在します。衝突検索をやり直さず、その Normal を読み取ります。	Context.Obstacle.WallNode 有值。遊戲讀取其 Normal，沿用先前的碰撞查詢結果。
+按当前 MODEL_SIZE 查到 EmParamCommon.cSizeSetting；读取 CharaCtrlRadius。	Look up EmParamCommon.cSizeSetting using the current MODEL_SIZE and read CharaCtrlRadius.	現在の MODEL_SIZE から EmParamCommon.cSizeSetting を取得し、CharaCtrlRadius を読み取ります。	依目前的 MODEL_SIZE 查到 EmParamCommon.cSizeSetting，再讀取 CharaCtrlRadius。
+Character+0x160清除引用标记后，读取+0x18处指针，再读取该对象+0x78的float；正式字段名尚未核实。	Clear the reference tag at Character+0x160, read the pointer at +0x18, then read the float at +0x78 of that object. The field’s name is unverified.	Character+0x160 の参照タグを外し、+0x18 のポインターから、その先のオブジェクトの +0x78 にある float を読み取ります。正式なフィールド名は未確認です。	清除 Character+0x160 的參照標記後，讀取 +0x18 的指標，再讀取該物件 +0x78 的 float。正式欄位名稱待查證。
+Gimmick._ContextHolder非空；原生直接解引用	Gimmick._ContextHolder is present. Native code dereferences it directly.	Gimmick._ContextHolder が存在し、ネイティブコードが直接参照します。	Gimmick._ContextHolder 有值。原生程式會直接解參照。
+第一次 getTargetPosition(FIRST, false) 的 Nullable.HasValue；不是投掷成功。	Nullable.HasValue for the first getTargetPosition(FIRST, false). It describes the lookup result.	最初の getTargetPosition(FIRST, false) の Nullable.HasValue です。位置検索で値が得られたかを示します。	第一次 getTargetPosition(FIRST, false) 的 Nullable.HasValue。此值反映位置查詢結果。
+第二次 getTargetPosition(FIRST, false) 的独立返回值；不假定两次查询相同。	Independent return value from the second getTargetPosition(FIRST, false). Each lookup has its own result.	2回目の getTargetPosition(FIRST, false) の独立した戻り値です。それぞれの検索結果を個別に扱います。	第二次 getTargetPosition(FIRST, false) 的獨立傳回值。兩次查詢各自取值。
+cEnemyBTableCommandWork.ThisObject 非空；缺失时不能沿普通 false 返回。	cEnemyBTableCommandWork.ThisObject is present. A missing reference prevents ordinary false return.	cEnemyBTableCommandWork.ThisObject が存在します。欠落時は通常の false リターンに進めません。	cEnemyBTableCommandWork.ThisObject 有值。缺少參照時無法循一般流程傳回 false。
+ThisObject.Transform 非空；缺失时调用错误处理0x46。	ThisObject.Transform is present. A missing reference calls error handler 0x46.	ThisObject.Transform が存在します。欠落時はエラー処理 0x46 を呼び出します。	ThisObject.Transform 有值。缺少參照時會呼叫錯誤處理 0x46。
+已选 cEnemyManageInfo.Character 非空；目标 setter 自身检查，缺失时不写但仍进入持有请求链。	The chosen cEnemyManageInfo.Character is present. The target setter checks it. If absent, the write is skipped and the hold-request chain still runs.	選択した cEnemyManageInfo.Character が存在します。対象のセッターが確認し、欠落時は書き込みを省いて保持要求の処理に進みます。	選取的 cEnemyManageInfo.Character 有值。目標 setter 會檢查它，缺少時略過寫入並繼續持有請求流程。
+传给 setTarget 的 Character.GameObject 非空；缺失时 setter 不写，但调用方不返回 false。	The Character.GameObject passed to setTarget is present. A missing reference skips the write and the caller continues without returning false.	setTarget に渡す Character.GameObject が存在します。欠落時は書き込みを省き、呼び出し側は false を返さずに続行します。	傳給 setTarget 的 Character.GameObject 有值。缺少參照時略過寫入，呼叫端繼續執行，不傳回 false。
+本怪物专用等级值的类别，按游戏内部枚举名显示。	The monster-specific level category is shown using the game’s internal enumeration.	専用レベル値のカテゴリをゲーム内部の列挙名で表示します。	此魔物的專用等級值類型依遊戲內部列舉名稱顯示。
+主目标经 getTarget(FIRST, true, false) 和 getEnemyManageInfo 查到有效 ContextHolder，且 _FlagArray[DONE_CONTEXT_SETUP_END=7] 为真。	The primary target has a valid ContextHolder through getTarget(FIRST, true, false) and getEnemyManageInfo, with _FlagArray[DONE_CONTEXT_SETUP_END=7] set.	主対象は getTarget(FIRST, true, false) と getEnemyManageInfo で有効な ContextHolder が得られ、_FlagArray[DONE_CONTEXT_SETUP_END=7] が真です。	透過 getTarget(FIRST, true, false) 和 getEnemyManageInfo 查到主目標的有效 ContextHolder，且 _FlagArray[DONE_CONTEXT_SETUP_END=7] 為真。
+角色 GameObject 的 Transform 非空；SideWalkOffset 中缺失时调用错误处理，不返回普通 false。	The character GameObject has a Transform. If missing in SideWalkOffset, native code calls the error handler instead of returning ordinary false.	キャラクターの GameObject に Transform が存在します。SideWalkOffset で欠落時はエラー処理を呼び出し、通常の false は返しません。	角色 GameObject 有 Transform。SideWalkOffset 中缺少參照時會呼叫錯誤處理，無法循一般流程傳回 false。
+useBegin(GIMMICK=1, makeTargetAccessKey(ThisObject), false) 的原始对象返回值非空	The object returned by useBegin(GIMMICK=1, makeTargetAccessKey(ThisObject), false) is present.	useBegin(GIMMICK=1, makeTargetAccessKey(ThisObject), false) の元の戻りオブジェクトが存在します。	useBegin(GIMMICK=1, makeTargetAccessKey(ThisObject), false) 傳回的原始物件有值。
+返回对象 cExclusivePoint._SubUniqueID.HasValue	Returned object’s cExclusivePoint._SubUniqueID.HasValue.	返されたオブジェクトの cExclusivePoint._SubUniqueID.HasValue。	傳回物件的 cExclusivePoint._SubUniqueID.HasValue。
+独占点_SubUniqueID.Value；此处已检查HasValue。	The exclusive point’s _SubUniqueID.Value after checking HasValue.	専有ポイントの _SubUniqueID.Value。HasValue は確認済みです。	獨占點的 _SubUniqueID.Value。此處已檢查 HasValue。
+getGimmickUniqueIndex(_SubUniqueID.Value) 返回非空；INVALID编号正常返回	getGimmickUniqueIndex(_SubUniqueID.Value) returns a value. An INVALID index takes the normal return path.	getGimmickUniqueIndex(_SubUniqueID.Value) の戻り値が存在します。インデックスが INVALID なら通常復帰します。	getGimmickUniqueIndex(_SubUniqueID.Value) 傳回值。編號為 INVALID 時循一般流程返回。
+返回对象精确类型为app.Gm001_004；不匹配时正常返回	The returned object’s exact type is app.Gm001_004. Mismatches take the normal return path.	戻りオブジェクトの正確な型は app.Gm001_004 です。不一致なら通常復帰します。	傳回物件的精確類型為 app.Gm001_004。不相符時循一般流程返回。
+Gimmick.GameObject非空；缺失时正常返回	Gimmick.GameObject is present. A missing object takes the normal return path.	Gimmick.GameObject が存在します。欠落時は通常復帰します。	Gimmick.GameObject 有值。缺少物件時循一般流程返回。
+_BaseComponents读取的参数精确类型为app.user_data.Gm001_004_BbbUniqueParam；失败的cast随后被裸解引用，属于异常边界	The exact type of the parameter read from _BaseComponents is app.user_data.Gm001_004_BbbUniqueParam. A failed cast is dereferenced directly and leads to an exception boundary.	_BaseComponents から読むパラメーターの正確な型は app.user_data.Gm001_004_BbbUniqueParam です。キャスト失敗時はそのまま参照される例外境界です。	_BaseComponents 讀取的參數精確類型為 app.user_data.Gm001_004_BbbUniqueParam。轉型失敗後仍直接解參照，形成例外邊界。
+Gm001_004_BbbUniqueParam._AttackPointInfo非空；直接读取Length	Gm001_004_BbbUniqueParam._AttackPointInfo is present. Its Length is read directly.	Gm001_004_BbbUniqueParam._AttackPointInfo が存在し、Length が直接読み取られます。	Gm001_004_BbbUniqueParam._AttackPointInfo 有值，直接讀取 Length。
+自身 Extend.TargetGimmickUniqueIndex；-1为无值，未把此编号直接当目标位置。	The monster’s Extend.TargetGimmickUniqueIndex. −1 indicates no value. This index identifies a device, and the target position is obtained separately.	自身の Extend.TargetGimmickUniqueIndex。−1 は値がないことを示します。対象の位置はこのインデックスと別に取得されます。	自身的 Extend.TargetGimmickUniqueIndex。−1 表示無值。此編號識別機關，目標位置另行取得。
+getGimmickUniqueIndex(Extend.TargetGimmickUniqueIndex) 的返回值非空	getGimmickUniqueIndex(Extend.TargetGimmickUniqueIndex) returned a value.	getGimmickUniqueIndex(Extend.TargetGimmickUniqueIndex) が値を返します。	getGimmickUniqueIndex(Extend.TargetGimmickUniqueIndex) 有傳回值。
+返回 Gimmick 的 GameObject 非空	The returned Gimmick has a GameObject.	返された Gimmick に GameObject が存在します。	傳回的 Gimmick 有 GameObject。
+GimmickContext.BaseParam非空；原生直接读取BaseState	GimmickContext.BaseParam is present. Native code reads BaseState directly.	GimmickContext.BaseParam が存在し、ネイティブコードは BaseState を直接読み取ります。	GimmickContext.BaseParam 有值。原生程式直接讀取 BaseState。
+Gimmick._ContextHolder.Gimmick.BaseParam.BaseState 的原始枚举值；原生仅接受0或3，不自行翻译状态名称。	Original enumeration value of Gimmick._ContextHolder.Gimmick.BaseParam.BaseState. Native code accepts 0 or 3.	Gimmick._ContextHolder.Gimmick.BaseParam.BaseState の元の列挙値です。ネイティブコードは 0 または 3 を受け付けます。	Gimmick._ContextHolder.Gimmick.BaseParam.BaseState 的原始列舉值。原生程式只接受 0 或 3。
+已确认 GameObject 存在之后，其 Transform 非空；缺失时调用错误处理0x46并触发陷阱。	After confirming the GameObject is present, check that its Transform exists. A missing Transform calls error handler 0x46 and triggers a trap.	GameObject の存在確認後、その Transform が存在するかを調べます。欠落時はエラー処理 0x46 を呼び出し、トラップを発生させます。	確認 GameObject 存在後，再檢查其 Transform。缺少 Transform 時呼叫錯誤處理 0x46 並觸發陷阱。
+目标 Basic.RoleID；ROLE_COLLAB_01=5 的正式含义未由本配方扩展解释。	Target Basic.RoleID. The full meaning of ROLE_COLLAB_01=5 is unverified here.	対象の Basic.RoleID。ROLE_COLLAB_01=5 の詳しい意味はここでは未確認です。	目標的 Basic.RoleID。ROLE_COLLAB_01=5 的完整含義在此仍待查證。
+自身 Parts._BreakParts 数组中 _BreakCount>0 且 _BreakParamIndex==0 的元素数；空数组为0。它不是伤害量、未破坏部位数或整个抓取检查的结果。	Count of elements in the monster’s Parts._BreakParts array with _BreakCount > 0 and _BreakParamIndex == 0. An empty array returns 0.	自身の Parts._BreakParts 配列で _BreakCount > 0 かつ _BreakParamIndex == 0 を満たす要素数です。空配列なら 0 です。	自身 Parts._BreakParts 陣列中符合 _BreakCount > 0 且 _BreakParamIndex == 0 的元素數。空陣列為 0。
+自身 Extend._CarryManager 非空。命令正常计算结果后直接写 IsCapture；空引用不返回普通 false。	The monster’s Extend._CarryManager is present. After a normal result, the command writes IsCapture directly. A missing reference prevents ordinary false return.	自身の Extend._CarryManager が存在します。結果が正常に求まると IsCapture に直接書き込みます。参照が空の場合は通常の false を返しません。	自身的 Extend._CarryManager 有值。命令正常算出結果後直接寫入 IsCapture。空參照無法循一般流程傳回 false。
+cEm0046_00Extend._IsSwimCombatPhase；不是当前姿态或是否接触水面。	cEm0046_00Extend._IsSwimCombatPhase marks the swim combat phase, independently of stance or contact with water.	cEm0046_00Extend._IsSwimCombatPhase は遊泳戦闘フェーズを示します。姿勢や水面との接触とは別に扱います。	cEm0046_00Extend._IsSwimCombatPhase 表示游泳戰鬥階段，姿態與水面接觸另行判定。
+计时器派生值输入，不是命令最终结果。先将t和L按float32读取：t≤FLT_EPSILON时p=0；否则L≤FLT_EPSILON时p=1；否则p=float32(t/L)。比例=float32(100.0-double(p)*100.0)。原生不夹取到0–100，缺少该值保持未知。	Input derived from the timer. Read t and L as float32. Use p=0 if t≤FLT_EPSILON, p=1 if L≤FLT_EPSILON, and p=float32(t/L) otherwise. The percentage is float32(100.0-double(p)*100.0), without clamping to 0–100. A missing value stays unknown.	タイマーから派生する入力です。t と L を float32 として読み取り、t≤FLT_EPSILON なら p=0、そうでなく L≤FLT_EPSILON なら p=1、残りは p=float32(t/L) とします。割合は float32(100.0-double(p)*100.0) で、0〜100 に制限しません。値がなければ不明のままです。	計時器衍生輸入值。先以 float32 讀取 t 和 L。若 t≤FLT_EPSILON 則 p=0，否則若 L≤FLT_EPSILON 則 p=1，其餘情況 p=float32(t/L)。比例為 float32(100.0-double(p)*100.0)，保留超出 0–100 的值。缺值時維持未知。
+读取ace.cTimer._Param._IsTimeOut，不能仅据本函数替换成t≥L。	Read ace.cTimer._Param._IsTimeOut. Using t≥L instead would require evidence of the timer’s expiration rule.	ace.cTimer._Param._IsTimeOut を読み取ります。t≥L で置き換えるには、タイマーの満了条件の確認が必要です。	讀取 ace.cTimer._Param._IsTimeOut。若改用 t≥L，需先查證計時器的到期規則。
+取怪物 ThisObject 的 Transform 位置，不是玩家位置；射线起点上移3单位，终点下移3单位。	Use the monster’s ThisObject.Transform position. The ray starts 3 units above and ends 3 units below that position.	モンスターの ThisObject.Transform の位置を使います。レイの始点はその位置の3単位上、終点は3単位下です。	採用魔物 ThisObject 的 Transform 位置。射線起點在該位置上方 3 單位，終點在下方 3 單位。
+遍历全部命中；取命中 userdata 虚调用返回结构首32位。代码1的正式分类名尚未核实。	Visit every hit and read the first 32 bits of the structure returned by the hit userdata virtual call. The formal category name for code 1 is unverified.	すべてのヒットを走査し、ヒットの userdata の仮想呼び出しが返す構造体の先頭32ビットを読み取ります。コード 1 の正式な分類名は未確認です。	逐一處理所有命中，讀取命中 userdata 虛擬呼叫傳回結構的前 32 位元。代碼 1 的正式分類名稱待查證。
+没有 userdata 的命中不计；代码2的正式分类名尚未核实，不将其命名为深水或浅水。	Count hits that have userdata. The formal category name for code 2 is unverified.	userdata を持つヒットを数えます。コード 2 の正式な分類名は未確認です。	只計入含 userdata 的命中。代碼 2 的正式分類名稱待查證。
+自身 Basic.RoleID；不把角色分类解释为战斗阶段。	The monster’s Basic.RoleID gives the character’s role category.	自身の Basic.RoleID はキャラクターの役割分類です。	自身的 Basic.RoleID 表示角色的職責分類。
+目标怪物 Parts._BreakParts 数组中 _BreakCount>0 且 _BreakParamIndex==0 的元素数；空数组为0。它不是伤害量、未破坏部位数或整个抓取检查的结果。	Count of elements in the target monster’s Parts._BreakParts array with _BreakCount > 0 and _BreakParamIndex == 0. An empty array returns 0.	対象モンスターの Parts._BreakParts 配列で _BreakCount > 0 かつ _BreakParamIndex == 0 を満たす要素数です。空配列なら 0 です。	目標魔物 Parts._BreakParts 陣列中符合 _BreakCount > 0 且 _BreakParamIndex == 0 的元素數。空陣列為 0。
+Context.Target.getTargetPosition(0,false)；目标可为角色、位置或路线，不固定指玩家。	Context.Target.getTargetPosition(0,false). The target may be a character, position, or route.	Context.Target.getTargetPosition(0,false)。対象にはキャラクター、位置、または経路を使えます。	Context.Target.getTargetPosition(0,false)。目標可為角色、位置或路線。
+胶囊端点为P和P−(0,3,0)，半径4.5；没有在本次离线构建中执行实际地图查询。	The capsule endpoints are P and P−(0,3,0), with a radius of 4.5. This offline graph records the query without executing it in the game map.	カプセルの端点は P と P−(0,3,0)、半径は 4.5 です。オフラインのグラフには検索を記録し、マップ上での実行は行っていません。	膠囊端點為 P 和 P−(0,3,0)，半徑為 4.5。此離線圖記錄查詢規則，未在遊戲地圖中執行。
+仅考虑位置Q.y≤P.y+1的候选，按到P的三维距离平方选最近项；距离相同时保留先遇到的项。	Consider candidates with Q.y≤P.y+1. Select the smallest squared 3D distance to P, keeping the first candidate on a tie.	Q.y≤P.y+1 の候補を対象にし、P までの三次元距離の二乗が最も小さい候補を選びます。同距離なら最初の候補を残します。	只考慮 Q.y≤P.y+1 的候選項目。選擇至 P 的三維距離平方最小者，若相同則保留較早遇到的項目。
+只检查已选最近项的_GroundAttr & EM0078_HILL(0x2000)，不是检查范围内任意体素。	Check _GroundAttr & EM0078_HILL(0x2000) on the selected nearest candidate only.	選んだ最も近い候補だけを対象に _GroundAttr & EM0078_HILL(0x2000) を確認します。	只檢查選取的最近項目之 _GroundAttr & EM0078_HILL(0x2000)。
+诱导	Lure	誘導	誘導
+骑乘	Mount	乗り	騎乘
+登场	Enter	登場	登場
+退场	Exit	退場	退場
+对其他怪物的威吓反应	Intimidation response toward another monster	他のモンスターへの威嚇反応	對其他魔物的威嚇反應
+怪物间战斗刚结束	Monster combat just ended	モンスター同士の戦闘が終了した直後	魔物間戰鬥剛結束
+环境机关反应开始	Started reacting to an environmental device	環境ギミックへの反応開始	開始對環境機關反應
+开始引导	Luring started	誘導開始	開始引導
+环境机关反应结束	Finished reacting to an environmental device	環境ギミックへの反応終了	環境機關反應結束
+刚进入战斗	Just entered combat	戦闘に入った直後	剛進入戰鬥
+没有反应对象	No reaction target	反応の対象なし	沒有反應對象
+愤怒刚结束	Enrage just ended	怒りが終了した直後	憤怒剛結束
+潜地	Burrowed	潜行	潛地
+刚进入愤怒	Just enraged	怒り状態に入った直後	剛進入憤怒
+刚进入疲劳	Just became exhausted	疲労状態に入った直後	剛進入疲勞
+没有	None	なし	沒有
+至少一个	At least one	1つ以上	至少一個
+游泳	Swimming	遊泳	游泳
+柱子	Pillar	柱	柱子
+天花板	Ceiling	天井	天花板
+墙面	Wall	壁面	牆面
+登场结束	Entry ended	登場終了	登場結束
+原始随机余数	Raw random remainder	変換前の乱数の余り	原始隨機餘數
+重定向后的随机余数	Remapped random remainder	変換後の乱数の余り	重新對應後的隨機餘數
+本怪物	This monster	このモンスター	此魔物
+ContextHolder.Gimmick非空；原生直接解引用	ContextHolder.Gimmick is present and native code dereferences it directly.	ContextHolder.Gimmick が存在し、ネイティブコードが直接参照します。	ContextHolder.Gimmick 有值。原生程式直接解參照。
+按此处的资源参数，条件恒成立	The resource parameters make this condition always true.	ここのリソースパラメーターでは条件が常に成立します。	依此處資源參數，條件恆成立。
+按此处的资源参数，条件恒不成立	The resource parameters make this condition always false.	ここのリソースパラメーターでは条件が常に不成立です。	依此處資源參數，條件恆不成立。
+该局部入口来自本资源调度器。不能据此断言普通战斗会在当前条件下进入这里。	This local entry comes from the resource scheduler. Its ordinary combat entry conditions remain unverified.	この局所入口はリソースのスケジューラーに由来します。通常戦闘から入るための条件は未確認です。	此局部入口來自資源排程器。一般戰鬥進入此處的條件仍待查證。
+怪物的行为表命令上下文有效	The monster’s behavior table command context is valid	モンスターの行動テーブルのコマンドコンテキストが有効	魔物的行為表命令情境有效
+怪物的目标模块有效	The monster’s target module is valid	モンスターの対象モジュールが有効	魔物的目標模組有效
+当前目标玩家的角色有效	The target player’s character is valid	対象プレイヤーのキャラクターが有効	目前目標玩家的角色有效
+能查到当前目标玩家	The target player can be found	対象プレイヤーを取得できる	能查到目前的目標玩家
+怪物自身的专用扩展对象有效	The monster’s extension object is valid	モンスター専用の拡張オブジェクトが有効	魔物自身的專用擴充物件有效
+目标为怪物时，其 Context 已完成初始化	The target monster’s Context is initialized	対象モンスターの Context が初期化済み	目標魔物的 Context 已完成初始化
+当前 AI 状态	Current AI state	現在の AI 状態	目前 AI 狀態
+待切换 AI 状态	Pending AI state	切り替え待ちの AI 状態	待切換 AI 狀態
+行为表动作请求屏蔽标志	Behavior table action request mask	行動テーブルのアクション要求マスク	行為表動作要求遮罩旗標
+actor 含有网络信息	Actor has network information	アクターにネットワーク情報がある	actor 含有網路資訊

@@ -1,144 +1,301 @@
-"""The player-facing columns of WeaponActionValues, in workbook order."""
+"""Localize player-facing weapon action values without changing workbook rows."""
 
 import json
 import os
 from pathlib import Path
 
-from config import ACTION_MAP_ENV_VAR, ZH_HANS_LANGUAGE_ID
+from config import ACTION_MAP_ENV_VAR
 from src.database.action_values.build import SHEET_NAMES, build_action_value_workbook
-from src.processed_data.skill_details.labels import ENUMS, WEAPON_CODES, WEAPONS
-from src.shared.action_values.catalog import load_action_value_catalog
+from src.shared.action_values.catalog import (
+    load_action_value_catalog,
+    mapping_representatives,
+)
 from src.shared.source.user3 import normalize
 
+from .locales import SITE_LANGUAGES
+
 OUTPUT_NAME = "weapon_actions/actions.json"
-COLLISION_ROLES = {
-    "primary": "主判定",
-    "sub_collision": "副判定",
-    "additional_collision": "附加判定",
+_COPY = json.loads(
+    s=Path(__file__).with_name("weapon_action_labels.json").read_text(encoding="utf-8"),
+)
+
+ELEMENT_MESSAGES = {
+    "FIRE": "EnemyReportWeaponAttributeText_NAME_1",
+    "WATER": "EnemyReportWeaponAttributeText_NAME_2",
+    "ELEC": "EnemyReportWeaponAttributeText_NAME_3",
+    "ICE": "EnemyReportWeaponAttributeText_NAME_4",
+    "DRAGON": "EnemyReportWeaponAttributeText_NAME_5",
 }
-HORN_EFFECTS = {
-    "BLOW": "打击",
-    "SLASH": "斩击",
-    "ELEM_FIRE": "火",
-    "ELEM_WATER": "水",
-    "ELEM_ELEC": "雷",
-    "ELEM_ICE": "冰",
-    "ELEM_DRAGON": "龙",
-    "ELEM_BLAST": "爆破",
-    "ELEM_POISON": "毒",
-    "ELEM_PARALYZE": "麻痹",
-    "ELEM_SLEEP": "睡眠",
+# The shell rules use WP05_MUSIC_SKILL_HIGH_FREQ_TYPE, the same 1-based order
+# used by HighFreqDataText_Wp05.
+HORN_MESSAGES = {
+    "BLOW": 1,
+    "SLASH": 2,
+    "ELEM_FIRE": 3,
+    "ELEM_WATER": 4,
+    "ELEM_ELEC": 5,
+    "ELEM_ICE": 6,
+    "ELEM_DRAGON": 7,
+    "ELEM_POISON": 8,
+    "ELEM_PARALYZE": 9,
+    "ELEM_SLEEP": 10,
+    "ELEM_BLAST": 11,
 }
-LEVELS = {"S": "小", "M": "中", "L": "大"}
-ARROW_TYPES = {
-    "DASH_CLIMB": "攀登射击",
-    "GOSHA": "刚射",
-    "GOSHA_RAPID": "刚连射",
-    "JUMP": "跳跃",
-    "NORMAL": "通常射击",
-    "QUICK_SHOT": "迅雷闪击",
-    "TWIN": "龙之千矢",
+PHIAL_MESSAGES = {
+    "GRENADE": "RefStatus_0006_003_02_01",
+    "ELEMENT": "RefStatus_0006_003_02_02",
 }
-INSECT_ATTACKS = {
-    "NORMAL": "通常攻击",
-    "NORMAL_MULTI": "通常连续攻击",
-    "DIVE": "俯冲",
-    "TOGETHER": "协同攻击",
-    "TOGETHER_MULTI": "协同连续攻击",
-    "FINAL_UPPER": "终结上挑",
-    "AIM_ATTACK": "瞄准攻击",
-    "AIM_ATTACK_DITECT": "瞄准攻击检测",
-    "W_SLASH": "双斩",
+BOW_GUIDE_MESSAGES = {
+    "NORMAL": "m94638112",
+    "QUICK_SHOT": "m1018903168",
+    "GOSHA": "713120064",
+    "GOSHA_RAPID": "m1871211648",
+    "KYOKUSHA": "m1364116608",
+    "SPECIAL": "m125532448",
+    "SPECIAL_SHORT": "374745664",
+    "TWIN": "m1657138304",
+    "TSUGIYA": "m966116480",
+    "JUMP": "m1212153600",
+    "DASH_CLIMB": "1517435520",
+    "MULTI_LOCKON": "169799632",
+    "STEALTH_SHOT": "5360",
+}
+# These symbols expose separate hit resources under the same guide action.
+BOW_VARIANTS = {
+    "KYOKUSHA_CHILD": ("KYOKUSHA", "child_projectile"),
+    "SPECIAL_HOMING_SHORT": ("SPECIAL_SHORT", "bow_homing"),
+    "TSUGIYA_BLAST": ("TSUGIYA", "blast"),
+    "TSUGIYA_HOMING_BODY_HIT": ("TSUGIYA", "body_hit"),
+    "MULTI_LOCKON_SCAR_HIT": ("MULTI_LOCKON", "scar_hit"),
+    "MULTI_LOCKON_SCAR_BLAST": ("MULTI_LOCKON", "scar_blast"),
+    "MULTI_LOCKON_SCAR_BLAST_SMALL": ("MULTI_LOCKON", "small_scar_blast"),
+    "MULTI_LOCKON_DERIVATION": ("MULTI_LOCKON", "child_projectile"),
+    "MULTI_LOCKON_BODY_HIT": ("MULTI_LOCKON", "body_hit"),
+    "KYOKUSHA_TSUGIYA": ("KYOKUSHA", "TSUGIYA"),
+    "KYOKUSHA_TSUGIYA_BLAST": ("KYOKUSHA", "TSUGIYA", "blast"),
+    "EM_RIDE_TSUGIYA": ("TSUGIYA", "mounted"),
+    "EM_RIDE_TSUGIYA_BLAST": ("TSUGIYA", "mounted", "blast"),
 }
 
 
-def _describe_condition(condition):
-    kind = condition["kind"]
-    if kind == "collision_configuration":
-        labels = [COLLISION_ROLES.get(role, role) for role in condition["roles"]]
-        if condition["ammoLevel"] is not None:
-            labels.insert(0, f"弹药 Lv.{condition['ammoLevel']}")
-        return " · ".join(labels)
-    if kind == "resource_family_membership":
-        return "同组弹体，触发方式待核实"
-    if kind == "action_name_hash_candidates":
-        return f"动作指南有 {len(condition['candidateGuideIds'])} 个候选匹配"
-    if kind == "inherited_action_method":
-        return "沿用基础动作判定"
-    if kind == "external_attack_collision":
-        return "由外部动作处理调用"
-    if kind == "horn_high_freq":
-        effect = condition["highFreqType"].removeprefix("HIGH_FREQ_")
-        level = condition["musicLevel"]
-        return (
-            f"响周波（{HORN_EFFECTS.get(effect, effect)} · {LEVELS.get(level, level)}）"
+class WeaponText:
+    def __init__(self, *, locale, text):
+        self.locale = locale
+        self.text = text
+
+    def label(self, key, **values):
+        return _COPY["labels"][key][self.locale].format(**values)
+
+    def game_name(self, key):
+        value = self.text.name_text.get(
+            key,
+            "",
+        ).strip()
+        if not value:
+            raise ValueError(f"Missing game message {key!r} for {self.locale}")
+        return value
+
+    def bow_name(self, arrow):
+        if arrow not in BOW_GUIDE_MESSAGES:
+            return arrow
+        return self.game_name(
+            key=f"ActionGuideDataNameText_Wp11_{BOW_GUIDE_MESSAGES[arrow]}"
         )
-    if kind == "horn_hibiki_damage":
-        level = condition["damageType"].removeprefix("DAMAGE_")
-        return f"回响伤害（{LEVELS.get(level, level)}）"
-    if kind == "charge_blade_phial":
-        phial = condition["binType"]
-        labels = [{"ELEMENT": "强属性瓶", "GRENADE": "榴弹瓶"}.get(phial, phial)]
-        if condition["overCharged"]:
-            labels.append("过充")
-        if condition["comboDischarge"]:
-            labels.append("连携解放")
+
+    def group_name(self, binding):
+        if binding is None:
+            return self.label(key="unmapped")
+        if binding.scope == "Wp11" and binding.kind == "Resource":
+            bow_name = self.bow_resource_name(binding=binding)
+            if bow_name:
+                return bow_name
+            if binding.name_source.startswith("weapon_gun_static_item_table"):
+                return f"{self.label(key='bow_projectile')} · {binding.internal_name}"
+        official = (
+            ""
+            if self.text.is_rejected(guid=binding.name_guid)
+            else (self.text.get(guid=binding.name_guid) or "").strip()
+        )
+        if official:
+            return official
+        guide_fallback = _COPY["guide_fallbacks"].get(
+            binding.internal_name,
+            {},
+        )
+        if self.locale in guide_fallback:
+            return guide_fallback[self.locale]
+        if binding.scope == "Wp05" and binding.kind == "Resource":
+            match binding.fallback_name:
+                case "HIGH_FREQ":
+                    return self.label(key="horn_high_freq")
+                case "HIBIKI_DAMAGE":
+                    return self.label(key="horn_hibiki_damage")
+                case "HIBIKI":
+                    return self.game_name(key="RefStatus_0006_000_01")
+        if binding.name_source == "insect_attack_type_enum":
+            attack = binding.internal_name.removeprefix("INSECT_").lower()
+            return (
+                f"{self.label(key='kinsect')} · {self.label(key=f'kinsect_{attack}')}"
+            )
+        if binding.name_source == "rcol_filename":
+            label = self.label(key="rcol")
+        elif binding.kind == "Resource":
+            label = self.label(key="unnamed_resource")
+        else:
+            label = self.label(key="unnamed_action")
+        return f"{label} · {binding.internal_name}" if binding.internal_name else label
+
+    def bow_resource_name(self, binding):
+        # Bow normal arrows share the bowgun Normal Ammo GUID in ActionMap.
+        # The group still shares its original identity and all of its hits.
+        if binding.name_source == "weapon_gun_static_item_table":
+            return (
+                f"{self.label(key='bow_projectile')} · {self.bow_name(arrow='NORMAL')}"
+            )
+        symbol = binding.fallback_name
+        if binding.name_source.startswith("weapon_gun_static_item_table+"):
+            symbol = binding.internal_name.removesuffix(
+                "_PENETRATE_BOTTLE"
+            ).removesuffix("_TSUGIYA_HOMING_SINGLE_HIT")
+        if symbol == "NORMAL_ASKILL_005":
+            return f"{self.label(key='additional_arrow')} (ASkill005)"
+        if symbol == "EM_RIDE_FINISH":
+            return self.label(key="mounted_finisher")
+        stem, separator, level = symbol.rpartition("_LV")
+        if not separator or not level.isdecimal():
+            stem, level = symbol, ""
+        if stem in BOW_VARIANTS:
+            labels = [
+                (
+                    self.bow_name(arrow=part)
+                    if part in BOW_GUIDE_MESSAGES
+                    else self.label(key=part)
+                )
+                for part in BOW_VARIANTS[stem]
+            ]
+        elif stem.endswith("_HOMING"):
+            labels = [
+                self.bow_name(arrow=stem.removesuffix("_HOMING")),
+                self.label(key="bow_homing"),
+            ]
+        elif stem in BOW_GUIDE_MESSAGES:
+            labels = [self.bow_name(arrow=stem)]
+        else:
+            return None
+        if level:
+            labels.append(
+                self.label(
+                    key="charge_level",
+                    level=level,
+                )
+            )
         return " · ".join(labels)
-    if kind == "insect_attack_type":
-        attack = condition["attackType"]
-        return f"猎虫 · {INSECT_ATTACKS.get(attack, attack)}"
-    if kind == "bow_bottle":
-        bottle = condition["bottleType"]
-        return "贯穿瓶" if bottle == "PENETRATE" else f"弓瓶 · {bottle}"
-    if kind == "bow_tsugiya_homing":
-        return "引导箭 · 贯穿" if condition["penetrate"] else "引导箭 · 单次命中"
-    if kind == "bow_normal_askill005":
-        level = condition["parentArrowLevel"]
-        return f"原箭矢 · {'引导' if level == 'HOMING' else level}"
-    if kind in {"bow_homing_body_hit", "bow_arrow_type_override"}:
-        arrow = condition.get("parentArrowType") or condition["arrowType"]
-        return f"箭矢类型 · {ARROW_TYPES.get(arrow, arrow)}"
-    return f"待核实的判定条件（{kind}）"
+
+    def condition(self, *, condition, scope):
+        kind = condition["kind"]
+        if kind == "collision_configuration":
+            labels = [self.label(key=role) for role in condition["roles"]]
+            if condition["ammoLevel"] is not None:
+                level = self.label(
+                    key="charge_level" if scope == "Wp11" else "ammo_level",
+                    level=condition["ammoLevel"],
+                )
+                return " · ".join([level, *labels])
+            return " · ".join(labels)
+        if kind in {
+            "resource_family_membership",
+            "inherited_action_method",
+            "external_attack_collision",
+        }:
+            return self.label(key=kind)
+        if kind == "action_name_hash_candidates":
+            return self.label(
+                key=kind,
+                count=len(condition["candidateGuideIds"]),
+            )
+        if kind == "horn_high_freq":
+            effect = condition["highFreqType"].removeprefix("HIGH_FREQ_")
+            message = self.game_name(
+                key=f"HighFreqDataText_Wp05_{HORN_MESSAGES[effect]}"
+            )
+            level = self.label(key=f"level_{condition['musicLevel'].lower()}")
+            return f"{message} · {level}"
+        if kind == "horn_hibiki_damage":
+            level = condition["damageType"].removeprefix("DAMAGE_").lower()
+            return f"{self.label(key=kind)} · {self.label(key=f'level_{level}')}"
+        if kind == "charge_blade_phial":
+            labels = [self.game_name(key=PHIAL_MESSAGES[condition["binType"]])]
+            if condition["overCharged"]:
+                labels.append(self.label(key="overcharged"))
+            if condition["comboDischarge"]:
+                labels.append(self.label(key="combo_discharge"))
+            return " · ".join(labels)
+        if kind == "insect_attack_type":
+            attack = self.label(key=f"kinsect_{condition['attackType'].lower()}")
+            return f"{self.label(key='kinsect')} · {attack}"
+        if kind == "bow_bottle":
+            bottle = condition["bottleType"]
+            if bottle == "PENETRATE":
+                return self.game_name(key="Item_IT_678")
+            return f"{self.label(key='bow_coating')} · {bottle}"
+        if kind == "bow_tsugiya_homing":
+            mode = self.label(
+                key="piercing" if condition["penetrate"] else "single_hit"
+            )
+            return f"{self.label(key='bow_homing')} · {mode}"
+        if kind == "bow_normal_askill005":
+            level = condition["parentArrowLevel"]
+            mode = (
+                self.label(key="bow_homing")
+                if level == "HOMING"
+                else self.label(
+                    key="charge_level",
+                    level=level.removeprefix("LV"),
+                )
+            )
+            return f"{self.label(key='bow_original_arrow')} · {mode}"
+        if kind in {"bow_homing_body_hit", "bow_arrow_type_override"}:
+            arrow = condition.get("parentArrowType") or condition["arrowType"]
+            return f"{self.label(key='bow_arrow_type')} · {self.bow_name(arrow=arrow)}"
+        return self.label(
+            key="unverified_condition",
+            kind=kind,
+        )
 
 
-def _describe_workbook_conditions(cell):
+def _workbook_conditions(*, cell):
     if not cell:
-        return None
-    # Workbook cells join JSON objects with "; ". Decode each object first so
-    # punctuation inside string values cannot split a condition in two.
+        return ()
+    # Decode before splitting so punctuation in string values remains intact.
     decoder = json.JSONDecoder()
-    labels = []
+    conditions = []
     while True:
         condition, end = decoder.raw_decode(s=cell)
-        labels.append(_describe_condition(condition=condition))
+        conditions.append(condition)
         if end == len(cell):
-            return "；".join(labels)
-        if not cell.startswith("; ", end):
+            return conditions
+        if not cell.startswith(
+            "; ",
+            end,
+        ):
             raise ValueError(f"Invalid MappingCondition separator in {cell!r}")
         cell = cell[end + 2 :]
 
 
-def _fixed_element(row):
-    symbol = normalize(value=row["_AttackAttrFixed._Value"])
-    if symbol == "NONE":
-        return None
-    return {"name": ENUMS["受击属性"][symbol], "value": row["_AttrValue"]}
-
-
-def export_weapon_actions(*, output_dir, repository, text_source):
-    action_map = (
+def _action_sheets(*, repository):
+    map_path = (
         os.environ.get(ACTION_MAP_ENV_VAR) or repository.root.parent / "ActionMap.json"
     )
     catalog = load_action_value_catalog(
         natives_dir=repository.root,
-        action_map_path=Path(action_map),
+        action_map_path=Path(map_path),
     )
-    text = text_source.build(lang_id=ZH_HANS_LANGUAGE_ID)
+    names = mapping_representatives(catalog=catalog)
     workbook = build_action_value_workbook(
         catalog=catalog,
-        resolve_text=text.get,
+        resolve_text=lambda _guid: "",
     )
-    sheets = []
+    sheets = {}
     for scope, sheet_name in SHEET_NAMES.items():
         groups = []
         for group in workbook.groups[sheet_name]:
@@ -146,46 +303,127 @@ def export_weapon_actions(*, output_dir, repository, text_source):
             records = workbook.sheets[sheet_name][
                 group.start_row - 3 : group.end_row - 2
             ]
-            first = records[0]
-            groups.append(
-                {
-                    "name": first["MappingName"] or "未匹配动作",
-                    "internal": first["MappingInternalName"],
-                    "rows": [
+            rows = []
+            for row in records:
+                fixed_element = normalize(value=row["_AttackAttrFixed._Value"])
+                bow_variant = None
+                if (
+                    scope == "Wp11"
+                    and row["MappingNameSource"] == "weapon_gun_static_item_table"
+                ):
+                    bow_variant = row["MappingInternalName"]
+                rows.append(
+                    (
                         {
                             "request": row["requestSetID"],
-                            "condition": _describe_workbook_conditions(
-                                cell=row["MappingCondition"]
-                            ),
                             "attack": row["_Attack"],
-                            "fixedElement": _fixed_element(row=row),
                             "fixed": row["_FixAttack"],
                             "stun": row.get("_StunDamage"),
                             "breakRate": row.get("_PartsBreakRate"),
                             "elementRate": row.get("_StatusAttrRate"),
                             "statusRate": row.get("_StatusConditionRate"),
-                        }
-                        for row in records
-                    ],
+                        },
+                        _workbook_conditions(cell=row["MappingCondition"]),
+                        fixed_element,
+                        row["_AttrValue"] if fixed_element != "NONE" else None,
+                        bow_variant,
+                    )
+                )
+            binding = None if group.unmapped else names[(scope, group.identity)]
+            groups.append((binding, rows))
+        sheets[scope] = groups
+    return sheets
+
+
+def _localized_sheets(*, sheets, text):
+    result = []
+    for scope, groups in sheets.items():
+        weapon_message = (
+            "RefItem_0023_03"
+            if scope == "Ammo"
+            else f"RefEquipment_0001_{int(scope[2:]):03d}"
+        )
+        localized_groups = []
+        for binding, rows in groups:
+            localized_rows = []
+            for numbers, conditions, element, attr, bow_variant in rows:
+                labels = [
+                    text.condition(
+                        condition=condition,
+                        scope=scope,
+                    )
+                    for condition in conditions
+                ]
+                if bow_variant == "NORMAL_HOMING":
+                    labels.insert(
+                        0,
+                        text.label(key="bow_homing"),
+                    )
+                elif bow_variant == "NORMAL_TSUGIYA":
+                    labels.insert(
+                        0,
+                        text.bow_name(arrow="TSUGIYA"),
+                    )
+                localized_rows.append(
+                    {
+                        **numbers,
+                        "condition": text.label(key="named_separator").join(labels)
+                        or None,
+                        "fixedElement": (
+                            {
+                                "name": text.game_name(key=ELEMENT_MESSAGES[element]),
+                                "value": attr,
+                            }
+                            if element != "NONE"
+                            else None
+                        ),
+                    }
+                )
+            localized_groups.append(
+                {
+                    "name": text.group_name(binding=binding),
+                    "internal": binding.internal_name if binding else None,
+                    "rows": localized_rows,
                 }
             )
-        sheets.append(
+        result.append(
             {
                 "id": scope,
-                "name": "弹药" if scope == "Ammo" else WEAPONS[WEAPON_CODES[scope]],
-                "groups": groups,
+                "name": text.game_name(key=weapon_message),
+                "groups": localized_groups,
             }
         )
-    path = output_dir / OUTPUT_NAME
+    return result
+
+
+def _write_locale(*, path, locale, sheets, text_source):
+    text = WeaponText(
+        locale=locale,
+        text=text_source.build(lang_id=SITE_LANGUAGES[locale]),
+    )
     path.parent.mkdir(
         parents=True,
         exist_ok=True,
     )
     path.write_text(
         data=json.dumps(
-            obj=sheets,
+            obj=_localized_sheets(
+                sheets=sheets,
+                text=text,
+            ),
             ensure_ascii=False,
             separators=(",", ":"),
         ),
         encoding="utf-8",
     )
+
+
+def export_weapon_locales(*, output_dir, repository, text_source):
+    sheets = _action_sheets(repository=repository)
+    for locale in SITE_LANGUAGES:
+        _write_locale(
+            path=output_dir / locale / OUTPUT_NAME,
+            locale=locale,
+            sheets=sheets,
+            text_source=text_source,
+        )

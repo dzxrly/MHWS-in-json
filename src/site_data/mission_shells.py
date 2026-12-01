@@ -4,15 +4,6 @@ from pathlib import Path
 
 from src.database.missions.health import _record
 
-SHELL_NAMES = {
-    "FacialTongueGas": "面前舌部喷气",
-    "ApproachTongueGas": "近身舌部喷气",
-    "AllureDetonationSign": "诱爆预兆",
-    "TongueGasBreath_00": "舌部喷气吐息（近段）",
-    "TongueGasBreath_01": "舌部喷气吐息（中段）",
-    "AutoGasEruptionSign_Event": "自动喷气预兆（活动）",
-}
-
 
 def load_shell_names(stm: Path, pack: dict, legendary: dict) -> dict[int, str]:
     ids = {
@@ -50,7 +41,7 @@ def load_shell_names(stm: Path, pack: dict, legendary: dict) -> dict[int, str]:
             name = (
                 Path(path).stem.split("_", 2)[-1].removesuffix("MainParam").rstrip("_")
             )
-            names[entry["_FixedID"]] = SHELL_NAMES.get(name, name)
+            names[entry["_FixedID"]] = name
     return names
 
 
@@ -75,8 +66,8 @@ def shell_modifiers(
     # them to 16/17 and 85/86. Their ShellCreate tracks emit creator IDs
     # 0 and 1/43, respectively, which resolve to fixed shell IDs 0 and 1.
     sources = {
-        0: ("b3675870-15ae-422d-bd13-a287d193390b", "面前舌部喷气"),
-        1: ("6c066818-c9b0-44da-b950-abf9847d2e43", "毒气漂移"),
+        0: ("b3675870-15ae-422d-bd13-a287d193390b", "FacialTongueGas"),
+        1: ("6c066818-c9b0-44da-b950-abf9847d2e43", "PoisonGasDrift"),
     }
     for fixed_id, row in sorted(selected.items()):
         if row["AttackRate"] == 1 and not row["IsIgnoreActionAttackRate"]:

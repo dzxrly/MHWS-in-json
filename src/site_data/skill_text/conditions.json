@@ -1,0 +1,932 @@
+{
+  "Lv4 起不为 1": [
+    "The value differs from 1 starting at Lv4.",
+    "Lv4 から 1 以外になる。",
+    "自 Lv4 起，數值不為 1。"
+  ],
+  "体力槽有红色部分时（游戏说明）": [
+    "When the health gauge has a red portion (in-game description).",
+    "体力ゲージに赤い部分がある時（ゲーム内説明）。",
+    "體力計量表有紅色部分時（遊戲說明）。"
+  ],
+  "回避时机与怪物攻击重合后的一定时间内（游戏说明）": [
+    "For a set time after timing an evade to coincide with a monster's attack (in-game description).",
+    "モンスターの攻撃に回避を合わせた後、一定時間（ゲーム内説明）。",
+    "迴避時機與魔物攻擊重合後的一段時間內（遊戲說明）。"
+  ],
+  "回避时机与怪物攻击重合时开始计时（游戏说明）": [
+    "The timer starts when an evade is timed to coincide with a monster's attack (in-game description).",
+    "モンスターの攻撃に回避を合わせた時に計測を開始する（ゲーム内説明）。",
+    "迴避時機與魔物攻擊重合時開始計時（遊戲說明）。"
+  ],
+  "技能发动时（游戏说明）": [
+    "When the skill activates (in-game description).",
+    "スキル発動時（ゲーム内説明）。",
+    "技能發動時（遊戲說明）。"
+  ],
+  "逐帧更新中写入；计时用途未核实": [
+    "Written during the per-frame update. The timer's purpose is unconfirmed.",
+    "毎フレームの更新処理で書き込まれる。タイマーの用途は未確認。",
+    "在逐幀更新時寫入。計時用途尚未確認。"
+  ],
+  "体力全满时（游戏说明）": [
+    "While at full health (in-game description).",
+    "体力が最大の時（ゲーム内説明）。",
+    "體力全滿時（遊戲說明）。"
+  ],
+  "被击飞后（游戏说明）": [
+    "After being knocked back (in-game description).",
+    "吹き飛ばされた後（ゲーム内説明）。",
+    "被擊飛後（遊戲說明）。"
+  ],
+  "被击飞后的持续时间内（游戏说明）": [
+    "For the duration of the effect after being knocked back (in-game description).",
+    "吹き飛ばされた後、効果が持続している間（ゲーム内説明）。",
+    "被擊飛後的效果持續時間內（遊戲說明）。"
+  ],
+  "会心攻击时": [
+    "On a critical hit.",
+    "会心攻撃時。",
+    "發動會心攻擊時。"
+  ],
+  "攻击对该部位颇为有效时（游戏说明）": [
+    "When an attack is particularly effective against the part hit (in-game description).",
+    "攻撃が当たった部位に対して特に有効な時（ゲーム内説明）。",
+    "攻擊對命中部位頗為有效時（遊戲說明）。"
+  ],
+  "攻击伤口时（游戏说明）": [
+    "When attacking a wound (in-game description).",
+    "傷口への攻撃時（ゲーム内説明）。",
+    "攻擊傷口時（遊戲說明）。"
+  ],
+  "拔刀攻击（游戏说明）": [
+    "Applies to draw attacks (in-game description).",
+    "抜刀攻撃（ゲーム内説明）。",
+    "拔刀攻擊（遊戲說明）。"
+  ],
+  "开始拔刀动作时写入；计时结束前的攻击视为拔刀攻击（推测，未核实）": [
+    "Written when the draw action begins. Attacks before the timer expires appear to count as draw attacks (inferred, unverified).",
+    "抜刀動作の開始時に書き込まれる。タイマー終了前の攻撃は抜刀攻撃として扱われるとみられる（推定、未確認）。",
+    "開始拔刀動作時寫入。推測計時結束前的攻擊視為拔刀攻擊，尚未確認。"
+  ],
+  "耐力槽全满维持一段时间后（游戏说明）": [
+    "After keeping the stamina gauge full for a set time (in-game description).",
+    "スタミナゲージが満タンの状態を一定時間維持した後（ゲーム内説明）。",
+    "耐力計量表維持全滿一段時間後（遊戲說明）。"
+  ],
+  "会心攻击时（游戏说明）": [
+    "On a critical hit (in-game description).",
+    "会心攻撃時（ゲーム内説明）。",
+    "發動會心攻擊時（遊戲說明）。"
+  ],
+  "蓄力攻击命中时（判断蓄力的条件在命中处理中，未完整追踪）": [
+    "When a charged attack lands. The charge check occurs in hit processing and has only been partially traced.",
+    "溜め攻撃の命中時。溜めの判定条件は命中処理内にあり、一部のみ追跡済み。",
+    "蓄力攻擊命中時。判斷是否蓄力的條件位於命中處理中，目前僅追查到部分流程。"
+  ],
+  "弓的蓄力射击；调用处未追踪到": [
+    "Applies to charged Bow shots. The call site remains untraced.",
+    "弓の溜め射撃。呼び出し箇所は未追跡。",
+    "弓的蓄力射擊。尚未追查到呼叫位置。"
+  ],
+  "效果发动时（游戏说明）": [
+    "When the effect activates (in-game description).",
+    "効果発動時（ゲーム内説明）。",
+    "效果發動時（遊戲說明）。"
+  ],
+  "累积属性伤害后（游戏说明）；调用处未追踪到": [
+    "After accumulating elemental damage (in-game description). The call site remains untraced.",
+    "属性ダメージが蓄積した後（ゲーム内説明）。呼び出し箇所は未追跡。",
+    "累積屬性傷害後（遊戲說明）。尚未追查到呼叫位置。"
+  ],
+  "受到属性伤害时写入": [
+    "Written when taking elemental damage.",
+    "属性ダメージを受けた時に書き込まれる。",
+    "受到屬性傷害時寫入。"
+  ],
+  "（游戏说明）延长锋利度槽，不超过上限": [
+    "Extends the sharpness gauge without exceeding its limit (in-game description).",
+    "上限を超えない範囲で斬れ味ゲージを延長する（ゲーム内説明）。",
+    "延長銳利度計量表，且不超過上限（遊戲說明）。"
+  ],
+  "攻击消耗锋利度时": [
+    "When an attack consumes sharpness.",
+    "攻撃で斬れ味を消費する時。",
+    "攻擊消耗銳利度時。"
+  ],
+  "打磨武器后": [
+    "After sharpening the weapon.",
+    "武器を研いだ後。",
+    "磨利武器後。"
+  ],
+  "命中部位肉质 ≤ 阈值 _Shingan_MeatThreshold（44）时": [
+    "When the hitzone value of the part struck is ≤ the threshold _Shingan_MeatThreshold (44).",
+    "命中部位の肉質 ≤ しきい値 _Shingan_MeatThreshold（44）の時。",
+    "命中部位肉質 ≤ 閾值 _Shingan_MeatThreshold（44）時。"
+  ],
+  "攻击会被弹开时": [
+    "When the attack would bounce.",
+    "攻撃が弾かれる場合。",
+    "攻擊會被彈開時。"
+  ],
+  "锋利度为黄色或以下（Lv3 为绿色或以下）时（游戏说明）": [
+    "When sharpness is yellow or lower (green or lower at Lv3), per the in-game description.",
+    "斬れ味が黄色以下の時（Lv3 では緑色以下、ゲーム内説明）。",
+    "銳利度為黃色或以下時（Lv3 為綠色或以下，遊戲說明）。"
+  ],
+  "弩炮通常弹、弓的通常射击和飞燕射击命中时（游戏说明）": [
+    "When Bowgun Normal Ammo, or the Bow's normal arrows or Flying Swallow Shot, hit (in-game description).",
+    "ボウガンの通常弾、弓の通常射撃または飛燕射ちが命中した時（ゲーム内説明）。",
+    "弩槍的通常彈，或弓的通常射擊、飛燕射擊命中時（遊戲說明）。"
+  ],
+  "弩炮贯穿弹、弓的龙之箭和龙之千矢命中时（游戏说明）": [
+    "When Bowgun Pierce Ammo, or the Bow's Dragon Piercer or Thousand Dragons, hit (in-game description).",
+    "ボウガンの貫通弾、弓の竜の一矢または竜の千々矢が命中した時（ゲーム内説明）。",
+    "弩槍的貫通彈，或弓的龍之箭、龍之千矢命中時（遊戲說明）。"
+  ],
+  "弩炮散弹、弓的刚射和迅雷闪击命中时": [
+    "When Bowgun Spread Ammo, or the Bow's Power Shot or Quick Shot, hit.",
+    "ボウガンの散弾、弓の剛射またはクイックショットが命中した時。",
+    "弩槍的散彈，或弓的剛射、迅雷閃擊命中時。"
+  ],
+  "弩炮瞄准时": [
+    "While aiming a Bowgun.",
+    "ボウガンで照準を合わせている時。",
+    "使用弩槍瞄準時。"
+  ],
+  "弓瞄准时": [
+    "While aiming a Bow.",
+    "弓で照準を合わせている時。",
+    "使用弓瞄準時。"
+  ],
+  "Lv3 起；命中的攻击数据中一个未命名的标志为 1（推测为在最佳距离命中，未核实）": [
+    "From Lv3, when an unnamed flag in the attack data for the hit is 1 (possibly a hit within critical range, unverified).",
+    "Lv3 から。命中した攻撃データ内の名称不明のフラグが 1 の時（適正距離での命中と推定、未確認）。",
+    "自 Lv3 起，命中的攻擊資料中有一個未命名旗標為 1 時生效（推測為在最有效距離命中，尚未確認）。"
+  ],
+  "轻弩速射命中时": [
+    "When Light Bowgun rapid fire hits.",
+    "ライトボウガンの速射が命中した時。",
+    "輕弩槍的速射命中時。"
+  ],
+  "调用处未追踪到": [
+    "The call site remains untraced.",
+    "呼び出し箇所は未追跡。",
+    "尚未追查到呼叫位置。"
+  ],
+  "弩炮装填、装填回避、跳跃攻击等动作开始时": [
+    "At the start of Bowgun actions such as reloading, Evading Reload, or jumping attacks.",
+    "ボウガンのリロード、回避装填、ジャンプ攻撃などの動作開始時。",
+    "弩槍開始裝填、迴避裝填、跳躍攻擊等動作時。"
+  ],
+  "技能发动中，且命中的弹丸对象中一个未命名的状态值为 0（含义未核实）": [
+    "While the skill is active and an unnamed state value on the projectile that hit is 0 (meaning unconfirmed).",
+    "スキル発動中で、命中した弾丸オブジェクト内の名称不明の状態値が 0 の時（値の意味は未確認）。",
+    "技能發動中，且命中的彈丸物件中有一個未命名的狀態值為 0（該值含義尚未確認）。"
+  ],
+  "与轻弩相同（重弩的调用处未单独追踪）": [
+    "Same as for Light Bowgun. The Heavy Bowgun call site was not traced separately.",
+    "ライトボウガンと同じ。ヘビィボウガンの呼び出し箇所は個別に追跡していない。",
+    "與輕弩槍相同。重弩槍的呼叫位置未另行追查。"
+  ],
+  "装填瓶后的第 4、第 6 发射击（游戏说明）；调用处未追踪到": [
+    "On the 4th and 6th shots after loading a coating (in-game description). The call site remains untraced.",
+    "ビン装着後の 4 発目と 6 発目の射撃（ゲーム内説明）。呼び出し箇所は未追跡。",
+    "裝填瓶後的第 4 發及第 6 發射擊（遊戲說明）。尚未追查到呼叫位置。"
+  ],
+  "装填瓶后第 4 发及后续射击（游戏说明）": [
+    "From the 4th shot onward after loading a coating (in-game description).",
+    "ビン装着後の 4 発目以降の射撃（ゲーム内説明）。",
+    "裝填瓶後自第 4 發起的射擊（遊戲說明）。"
+  ],
+  "装填瓶后的第 4、第 6 发射击（游戏说明）": [
+    "On the 4th and 6th shots after loading a coating (in-game description).",
+    "ビン装着後の 4 発目と 6 発目の射撃（ゲーム内説明）。",
+    "裝填瓶後的第 4 發及第 6 發射擊（遊戲說明）。"
+  ],
+  "弩炮特殊弹药、弓的龙之箭等命中时": [
+    "When attacks such as Bowgun special ammo or the Bow's Dragon Piercer hit.",
+    "ボウガンの特殊弾や弓の竜の一矢などが命中した時。",
+    "弩槍的特殊彈藥或弓的龍之箭等攻擊命中時。"
+  ],
+  "Lv3 起不为 1": [
+    "The value differs from 1 starting at Lv3.",
+    "Lv3 から 1 以外になる。",
+    "自 Lv3 起，數值不為 1。"
+  ],
+  "Lv4 起不为 0": [
+    "The value differs from 0 starting at Lv4.",
+    "Lv4 から 0 以外になる。",
+    "自 Lv4 起，數值不為 0。"
+  ],
+  "受到伤害时": [
+    "When taking damage.",
+    "ダメージを受けた時。",
+    "受到傷害時。"
+  ],
+  "加护发动时": [
+    "When Divine Blessing activates.",
+    "精霊の加護が発動した時。",
+    "精靈加護發動時。"
+  ],
+  "Lv3 起不为 0": [
+    "The value differs from 0 starting at Lv3.",
+    "Lv3 から 0 以外になる。",
+    "自 Lv3 起，數值不為 0。"
+  ],
+  "中毒时（游戏说明）": [
+    "While poisoned (in-game description).",
+    "毒状態の時（ゲーム内説明）。",
+    "中毒時（遊戲說明）。"
+  ],
+  "陷入麻痹时": [
+    "When afflicted with paralysis.",
+    "麻痺状態になった時。",
+    "陷入麻痺時。"
+  ],
+  "陷入睡眠时": [
+    "When afflicted with sleep.",
+    "睡眠状態になった時。",
+    "陷入睡眠時。"
+  ],
+  "陷入防御力下降时": [
+    "When afflicted with defense down.",
+    "防御力DOWN状態になった時。",
+    "陷入防禦力下降狀態時。"
+  ],
+  "陷入属性异常时": [
+    "When afflicted with an elemental blight.",
+    "属性やられになった時。",
+    "陷入屬性異常時。"
+  ],
+  "陷入昏厥时": [
+    "When stunned.",
+    "気絶状態になった時。",
+    "陷入昏厥時。"
+  ],
+  "裂伤状态中（游戏说明）": [
+    "While bleeding (in-game description).",
+    "裂傷状態の時（ゲーム内説明）。",
+    "處於裂傷狀態時（遊戲說明）。"
+  ],
+  "陷入丝线束缚或冻结时": [
+    "When afflicted with webbed status or frostblight.",
+    "糸拘束状態または凍結状態になった時。",
+    "陷入繩束縛狀態或凍結狀態時。"
+  ],
+  "陷入爆破异常时": [
+    "When afflicted with blastblight.",
+    "爆破やられ状態になった時。",
+    "陷入爆破異常時。"
+  ],
+  "爆破时（游戏说明）": [
+    "When the blast goes off (in-game description).",
+    "爆破が起きた時（ゲーム内説明）。",
+    "發生爆破時（遊戲說明）。"
+  ],
+  "陷入恶臭时": [
+    "When afflicted with stench.",
+    "悪臭状態になった時。",
+    "陷入惡臭狀態時。"
+  ],
+  "体力回复时": [
+    "When health is restored.",
+    "体力回復時。",
+    "體力回復時。"
+  ],
+  "体力槽有红色部分时": [
+    "When the health gauge has a red portion.",
+    "体力ゲージに赤い部分がある時。",
+    "體力計量表有紅色部分時。"
+  ],
+  "使用可任意发动效果的环境物时（游戏说明）": [
+    "When using an environmental feature whose effect can be triggered at will (in-game description).",
+    "任意のタイミングで効果を発動できる環境ギミックを使った時（ゲーム内説明）。",
+    "使用可自行觸發效果的環境物時（遊戲說明）。"
+  ],
+  "固定消耗耐力的行动（游戏说明）": [
+    "Applies to actions that consume a fixed amount of stamina (in-game description).",
+    "スタミナを一定量消費する行動（ゲーム内説明）。",
+    "會固定消耗一定耐力的動作（遊戲說明）。"
+  ],
+  "持续消耗耐力的行动中（游戏说明）": [
+    "During actions that continuously drain stamina (in-game description).",
+    "スタミナを継続的に消費する行動中（ゲーム内説明）。",
+    "執行持續消耗耐力的動作時（遊戲說明）。"
+  ],
+  "逐帧更新中写入；字段名中的 InTent 含义未核实": [
+    "Written during the per-frame update. The meaning of InTent in the field name is unconfirmed.",
+    "毎フレームの更新処理で書き込まれる。フィールド名の InTent が何を指すかは未確認。",
+    "在逐幀更新時寫入。欄位名稱中 InTent 的含義尚未確認。"
+  ],
+  "逐帧更新中写入；与另一行的区别在于所处情形（字段名中的 InTent 含义未核实）": [
+    "Written during the per-frame update. This row applies in a different situation from the other row (the meaning of InTent in the field name is unconfirmed).",
+    "毎フレームの更新処理で書き込まれる。もう一方の行とは適用される状況が異なる（フィールド名の InTent が何を指すかは未確認）。",
+    "在逐幀更新時寫入。與另一列的差異在於適用情境（欄位名稱中 InTent 的含義尚未確認）。"
+  ],
+  "体力在最大值的 35% 以下时（游戏说明）": [
+    "When health is at or below 35% of maximum (in-game description).",
+    "体力が最大値の 35% 以下の時（ゲーム内説明）。",
+    "體力為最大值的 35% 或以下時（遊戲說明）。"
+  ],
+  "攻击连续命中时": [
+    "When attacks land in succession.",
+    "攻撃が連続で命中した時。",
+    "攻擊連續命中時。"
+  ],
+  "对陷入毒或麻痹状态的大型怪物（游戏说明）": [
+    "Applies against large monsters afflicted with poison or paralysis (in-game description).",
+    "毒または麻痺状態の大型モンスターに対して（ゲーム内説明）。",
+    "對陷入中毒或麻痺狀態的大型魔物生效（遊戲說明）。"
+  ],
+  "攻击大型怪物时": [
+    "When attacking a large monster.",
+    "大型モンスターを攻撃した時。",
+    "攻擊大型魔物時。"
+  ],
+  "攻击积蓄达到阈值时": [
+    "When buildup from attacks reaches the threshold.",
+    "攻撃による蓄積値がしきい値に達した時。",
+    "攻擊累積值達到閾值時。"
+  ],
+  "蓄力动作中": [
+    "During a charging action.",
+    "溜め動作中。",
+    "進行蓄力動作時。"
+  ],
+  "槽增加时": [
+    "When the gauge increases.",
+    "ゲージが増加した時。",
+    "計量表增加時。"
+  ],
+  "对应强化状态中": [
+    "While the corresponding powered-up state is active.",
+    "該当する強化状態の間。",
+    "處於對應的強化狀態時。"
+  ],
+  "攻击命中时": [
+    "When an attack hits.",
+    "攻撃が命中した時。",
+    "攻擊命中時。"
+  ],
+  "铳枪炮击命中时": [
+    "When Gunlance shelling hits.",
+    "ガンランスの砲撃が命中した時。",
+    "銃槍砲擊命中時。"
+  ],
+  "龙击炮待机时": [
+    "While readying Wyvern's Fire.",
+    "竜撃砲の発射待機中。",
+    "龍擊砲待機時。"
+  ],
+  "盾斧榴弹瓶的爆炸命中时": [
+    "When an Impact Phial explosion from the Charge Blade hits.",
+    "チャージアックスの榴弾ビンの爆発が命中した時。",
+    "充能斧的榴彈瓶爆炸命中時。"
+  ],
+  "变形动作中": [
+    "During a morph action.",
+    "変形動作中。",
+    "進行變形動作時。"
+  ],
+  "变形攻击命中时": [
+    "When a morph attack hits.",
+    "変形攻撃が命中した時。",
+    "變形攻擊命中時。"
+  ],
+  "攻击大型怪物部位时": [
+    "When attacking a body part of a large monster.",
+    "大型モンスターの部位を攻撃した時。",
+    "攻擊大型魔物的部位時。"
+  ],
+  "集中弱点攻击破坏伤口时（游戏说明）": [
+    "When a Focus Strike destroys a wound (in-game description).",
+    "集中弱点攻撃で傷口を破壊した時（ゲーム内説明）。",
+    "以集中弱點攻擊破壞傷口時（遊戲說明）。"
+  ],
+  "解除状态异常或属性异常后的一定时间内（游戏说明）": [
+    "For a set time after clearing a status ailment or elemental blight (in-game description).",
+    "状態異常または属性やられを解除した後、一定時間（ゲーム内説明）。",
+    "解除狀態異常或屬性異常後的一段時間內（遊戲說明）。"
+  ],
+  "解除状态异常或属性异常时开始计时（游戏说明）": [
+    "The timer starts when a status ailment or elemental blight is cleared (in-game description).",
+    "状態異常または属性やられを解除した時に計測を開始する（ゲーム内説明）。",
+    "解除狀態異常或屬性異常時開始計時（遊戲說明）。"
+  ],
+  "成功奇袭大型怪物后的一定时间内（游戏说明）": [
+    "For a set time after landing a successful Sneak Attack on a large monster (in-game description).",
+    "大型モンスターへの奇襲攻撃が成功した後、一定時間（ゲーム内説明）。",
+    "成功對大型魔物發動突襲攻擊後的一段時間內（遊戲說明）。"
+  ],
+  "成功奇袭大型怪物后": [
+    "After landing a successful Sneak Attack on a large monster.",
+    "大型モンスターへの奇襲攻撃が成功した後。",
+    "成功對大型魔物發動突襲攻擊後。"
+  ],
+  "感染狂龙病毒时，攻击命中、回避等增加克服值时": [
+    "While infected with the Frenzy, when hits, evades, or similar actions add to Frenzy recovery progress.",
+    "狂竜ウイルス感染中に、攻撃の命中や回避などで克服値が増える時。",
+    "感染狂龍病毒期間，攻擊命中、迴避等動作增加克服值時。"
+  ],
+  "克服状态时（游戏说明）": [
+    "While in the recovered state after overcoming the Frenzy (in-game description).",
+    "狂竜症の克服状態の時（ゲーム内説明）。",
+    "處於狂龍症的克服狀態時（遊戲說明）。"
+  ],
+  "受到属性攻击后发动时（游戏说明）": [
+    "When the effect activates after taking an elemental attack (in-game description).",
+    "属性攻撃を受けた後に効果が発動した時（ゲーム内説明）。",
+    "受到屬性攻擊後，效果發動時（遊戲說明）。"
+  ],
+  "大锤蓄力攻击命中时": [
+    "When a charged Hammer attack hits.",
+    "ハンマーの溜め攻撃が命中した時。",
+    "大錘的蓄力攻擊命中時。"
+  ],
+  "跳跃攻击命中时": [
+    "When a jumping attack hits.",
+    "ジャンプ攻撃が命中した時。",
+    "跳躍攻擊命中時。"
+  ],
+  "任务开始后经过的时间达到这一档时（档位推测为分钟：游戏说明称 30 分钟后达到上限）": [
+    "When the time since the quest began reaches this tier. The tiers are presumed to be in minutes because the in-game description says the effect caps out after 30 minutes.",
+    "クエスト開始からの経過時間がこの段階に達した時。段階の単位は分と推定（ゲーム内説明では 30 分で上限に達する）。",
+    "任務開始後經過的時間達到此級距時。推測級距以分鐘為單位，因為遊戲說明指出 30 分鐘後達到上限。"
+  ],
+  "使怪物中毒时（游戏说明）": [
+    "When you poison a monster (in-game description).",
+    "モンスターを毒状態にした時（ゲーム内説明）。",
+    "使魔物中毒時（遊戲說明）。"
+  ],
+  "格挡时（游戏说明）": [
+    "When guarding (in-game description).",
+    "ガード時（ゲーム内説明）。",
+    "防禦時（遊戲說明）。"
+  ],
+  "格挡时": [
+    "When guarding.",
+    "ガード時。",
+    "防禦時。"
+  ],
+  "回避时": [
+    "When evading.",
+    "回避時。",
+    "迴避時。"
+  ],
+  "受到咆哮【小】时": [
+    "When affected by a weak monster roar.",
+    "咆哮【小】を受けた時。",
+    "受到咆哮【小】時。"
+  ],
+  "受到咆哮【大】时": [
+    "When affected by a strong monster roar.",
+    "咆哮【大】を受けた時。",
+    "受到咆哮【大】時。"
+  ],
+  "格挡时；与 EnableGuard 倍率的分工未核实（游戏说明：满足条件时再减少伤害）": [
+    "When guarding. Its role relative to the EnableGuard multiplier is unconfirmed (the in-game description says damage is reduced further when the condition is met).",
+    "ガード時。EnableGuard の倍率との使い分けは未確認（ゲーム内説明では条件を満たすとさらにダメージを軽減する）。",
+    "防禦時。此倍率與 EnableGuard 倍率如何分工尚未確認（遊戲說明指出，滿足條件時會額外減輕傷害）。"
+  ],
+  "格挡时；与另一倍率的分工未核实": [
+    "When guarding. Its role relative to the other multiplier is unconfirmed.",
+    "ガード時。もう一方の倍率との使い分けは未確認。",
+    "防禦時。此倍率與另一個倍率如何分工尚未確認。"
+  ],
+  "收刀动作中": [
+    "During the sheathing animation.",
+    "納刀動作中。",
+    "進行收刀動作時。"
+  ],
+  "居合收刀动作中": [
+    "During the Special Sheathe animation.",
+    "特殊納刀の動作中。",
+    "進行特殊收刀動作時。"
+  ],
+  "受到风压【小】时": [
+    "When affected by minor wind pressure.",
+    "風圧【小】を受けた時。",
+    "受到風壓【小】時。"
+  ],
+  "受到风压【大】时": [
+    "When affected by major wind pressure.",
+    "風圧【大】を受けた時。",
+    "受到風壓【大】時。"
+  ],
+  "受到龙风压时": [
+    "When affected by dragon wind pressure.",
+    "龍風圧を受けた時。",
+    "受到龍風壓時。"
+  ],
+  "受到震动【极小】时": [
+    "When affected by a very minor ground tremor.",
+    "振動やられ【極小】を受けた時。",
+    "受到震動【極小】時。"
+  ],
+  "受到震动【小】时": [
+    "When affected by a minor ground tremor.",
+    "振動やられ【小】を受けた時。",
+    "受到震動【小】時。"
+  ],
+  "受到震动【大】时": [
+    "When affected by a major ground tremor.",
+    "振動やられ【大】を受けた時。",
+    "受到震動【大】時。"
+  ],
+  "怪物察觉猎人时；Lower 与 Upper 分别对应哪类怪物或情形未核实": [
+    "When a monster detects the hunter. Which monster types or situations Lower and Upper correspond to is unconfirmed.",
+    "モンスターがハンターに気づいた時。Lower と Upper がそれぞれどの種類のモンスターや状況に対応するかは未確認。",
+    "魔物察覺獵人時。Lower 與 Upper 分別對應哪類魔物或情境，尚未確認。"
+  ],
+  "铳枪装填、盾斧充能动作开始时": [
+    "When the Gunlance reload or Charge Blade phial charge action begins.",
+    "ガンランスのリロード、またはチャージアックスのチャージ動作の開始時。",
+    "銃槍裝填或充能斧的充能動作開始時。"
+  ],
+  "Lv2 起（游戏说明）": [
+    "Starting at Lv2 (in-game description).",
+    "Lv2 から（ゲーム内説明）。",
+    "自 Lv2 起（遊戲說明）。"
+  ],
+  "攀爬藤蔓时（游戏说明）": [
+    "While climbing vines (in-game description).",
+    "ツタを登っている時（ゲーム内説明）。",
+    "攀爬藤蔓時（遊戲說明）。"
+  ],
+  "使用对应道具时": [
+    "When using the corresponding item.",
+    "該当するアイテムを使用した時。",
+    "使用對應道具時。"
+  ],
+  "冷却中": [
+    "During cooldown.",
+    "クールダウン中。",
+    "冷卻期間。"
+  ],
+  "炸弹类攻击命中时": [
+    "When a bomb attack hits.",
+    "爆弾系の攻撃が命中した時。",
+    "爆彈類攻擊命中時。"
+  ],
+  "使用饮食类道具时": [
+    "When using food or drink items.",
+    "飲食系アイテムを使用した時。",
+    "使用飲食類道具時。"
+  ],
+  "使用砥石时": [
+    "When using a whetstone.",
+    "砥石を使用した時。",
+    "使用砥石時。"
+  ],
+  "怪物受到猎人主动引发的闪光时": [
+    "When a monster is affected by a flash deliberately triggered by the hunter.",
+    "ハンターが能動的に発生させた閃光をモンスターが受けた時。",
+    "魔物受到獵人主動引發的閃光時。"
+  ],
+  "采集时": [
+    "When gathering.",
+    "採集時。",
+    "採集時。"
+  ],
+  "以攻击讨伐昆虫型小型怪物时（游戏说明）": [
+    "When slaying an insect-type small monster with an attack (in-game description).",
+    "昆虫型の小型モンスターを攻撃で討伐した時（ゲーム内説明）。",
+    "以攻擊討伐昆蟲型小型魔物時（遊戲說明）。"
+  ],
+  "烤肉时": [
+    "While grilling meat.",
+    "肉焼き中。",
+    "烤肉時。"
+  ],
+  "搬运蛋等物品时": [
+    "While carrying an egg or a similar item.",
+    "卵などのアイテムを運搬している時。",
+    "搬運蛋等道具時。"
+  ],
+  "使用钩索移动时": [
+    "When moving via the Grappler.",
+    "ワイヤー移動時。",
+    "使用鉤索移動時。"
+  ],
+  "在原野采集蜂蜜时（游戏说明）": [
+    "When gathering honey in the field (in-game description).",
+    "フィールドでハチミツを採集した時（ゲーム内説明）。",
+    "在原野採集蜂蜜時（遊戲說明）。"
+  ],
+  "蹲下移动时（游戏说明）；调用处未追踪到": [
+    "While moving in a crouch (in-game description). The call site remains untraced.",
+    "しゃがみ移動中（ゲーム内説明）。呼び出し箇所は未追跡。",
+    "蹲下移動時（遊戲說明）。尚未追查到呼叫位置。"
+  ],
+  "蹲下移动时": [
+    "While moving in a crouch.",
+    "しゃがみ移動中。",
+    "蹲下移動時。"
+  ],
+  "调用处未追踪到（游戏说明）": [
+    "The condition comes from the in-game description. The call site remains untraced.",
+    "ゲーム内説明に基づく。呼び出し箇所は未追跡。",
+    "條件依遊戲說明。尚未追查到呼叫位置。"
+  ],
+  "体力降至 40% 或以下时（游戏说明）": [
+    "When health drops to 40% or below (in-game description).",
+    "体力が 40% 以下に低下した時（ゲーム内説明）。",
+    "體力降至 40% 或以下時（遊戲說明）。"
+  ],
+  "效果持续时间内（游戏说明）": [
+    "While the effect lasts (in-game description).",
+    "効果持続中（ゲーム内説明）。",
+    "效果持續期間（遊戲說明）。"
+  ],
+  "效果结束时；冷却时间的用途未核实": [
+    "When the effect ends. The purpose of the cooldown is unconfirmed.",
+    "効果終了時。クールダウンの用途は未確認。",
+    "效果結束時。冷卻時間的用途尚未確認。"
+  ],
+  "采集、采掘时": [
+    "When gathering or mining.",
+    "採集・採掘時。",
+    "採集或採掘時。"
+  ],
+  "利用地形滑行时；用法未追踪到": [
+    "While sliding along the terrain. How the value is used remains untraced.",
+    "地形を利用したスライディング中。使われ方は未追跡。",
+    "利用地形滑行時。尚未追查到此值的用法。"
+  ],
+  "利用地形滑行后（游戏说明）": [
+    "After sliding along the terrain (in-game description).",
+    "地形を利用したスライディングの後（ゲーム内説明）。",
+    "利用地形滑行後（遊戲說明）。"
+  ],
+  "利用地形滑行后的一定时间内（游戏说明）": [
+    "For a set time after sliding along the terrain (in-game description).",
+    "地形を利用したスライディングの後、一定時間（ゲーム内説明）。",
+    "利用地形滑行後的一段時間內（遊戲說明）。"
+  ],
+  "任务中力尽倒下后（最多 2 次）（游戏说明）": [
+    "After fainting during a quest (up to 2 times), per the in-game description.",
+    "クエスト中に力尽きた後（最大 2 回、ゲーム内説明）。",
+    "任務中力竭倒下後（最多 2 次，遊戲說明）。"
+  ],
+  "攻击命中时（游戏说明）": [
+    "When an attack hits (in-game description).",
+    "攻撃が命中した時（ゲーム内説明）。",
+    "攻擊命中時（遊戲說明）。"
+  ],
+  "发动对范围内同伴生效的效果（如旋律）后（游戏说明）": [
+    "After activating an effect that applies to allies in range, such as a melody (in-game description).",
+    "旋律など、範囲内の仲間に効果が及ぶものを発動した後（ゲーム内説明）。",
+    "發動對範圍內同伴生效的效果後，例如旋律（遊戲說明）。"
+  ],
+  "发动对范围内同伴生效的效果后（游戏说明）": [
+    "After activating an effect that applies to allies in range (in-game description).",
+    "範囲内の仲間に効果が及ぶものを発動した後（ゲーム内説明）。",
+    "發動對範圍內同伴生效的效果後（遊戲說明）。"
+  ],
+  "陷入状态异常时（游戏说明）": [
+    "When afflicted with a status ailment (in-game description).",
+    "状態異常になった時（ゲーム内説明）。",
+    "陷入狀態異常時（遊戲說明）。"
+  ],
+  "接近龙乳结晶时（游戏说明）": [
+    "When near Wylkrystals (in-game description).",
+    "竜乳結晶の近くにいる時（ゲーム内説明）。",
+    "接近龍乳結晶時（遊戲說明）。"
+  ],
+  "接近龙乳结晶时开始计时（游戏说明）": [
+    "The timer starts when you approach Wylkrystals (in-game description).",
+    "竜乳結晶に近づいた時に計測を開始する（ゲーム内説明）。",
+    "接近龍乳結晶時開始計時（遊戲說明）。"
+  ],
+  "位于龙都遗迹时（游戏说明）": [
+    "While in the Ruins of Wyveria (in-game description).",
+    "竜都の跡形にいる時（ゲーム内説明）。",
+    "位於龍都遺跡時（遊戲說明）。"
+  ],
+  "位于龙都遗迹时开始计时（游戏说明）": [
+    "The timer starts when you are in the Ruins of Wyveria (in-game description).",
+    "竜都の跡形にいる時に計測を開始する（ゲーム内説明）。",
+    "位於龍都遺跡時開始計時（遊戲說明）。"
+  ],
+  "角力或抵消成功后的一定时间内（游戏说明）": [
+    "For a set time after a successful Power Clash or Offset Attack (in-game description).",
+    "鍔迫り合いまたは相殺が成功した後、一定時間（ゲーム内説明）。",
+    "角力或連消帶打成功後的一段時間內（遊戲說明）。"
+  ],
+  "角力或抵消成功后（游戏说明）": [
+    "After a successful Power Clash or Offset Attack (in-game description).",
+    "鍔迫り合いまたは相殺が成功した後（ゲーム内説明）。",
+    "角力或連消帶打成功後（遊戲說明）。"
+  ],
+  "食用烤熟的肉等道具后（游戏说明）": [
+    "After eating an item such as a Well-done Steak (in-game description).",
+    "こんがり肉などのアイテムを食べた後（ゲーム内説明）。",
+    "食用全熟肉等道具後（遊戲說明）。"
+  ],
+  "食用烤熟的肉等道具后的一定时间内（游戏说明）": [
+    "For a set time after eating an item such as a Well-done Steak (in-game description).",
+    "こんがり肉などのアイテムを食べた後、一定時間（ゲーム内説明）。",
+    "食用全熟肉等道具後的一段時間內（遊戲說明）。"
+  ],
+  "使用肢体动作“咆哮”时（游戏说明）": [
+    "When using the “To Victory!” gesture (in-game description).",
+    "ジェスチャー「雄叫び」を使用した時（ゲーム内説明）。",
+    "使用肢體動作「吼叫」時（遊戲說明）。"
+  ],
+  "使用肢体动作“咆哮”后，持续时间内（游戏说明）": [
+    "For the duration of the effect after using the “To Victory!” gesture (in-game description).",
+    "ジェスチャー「雄叫び」を使用した後、効果が持続している間（ゲーム内説明）。",
+    "使用肢體動作「吼叫」後的效果持續時間內（遊戲說明）。"
+  ],
+  "“连击”效果发动时（游戏说明）": [
+    "When the Burst effect activates (in-game description).",
+    "「連撃」の効果発動時（ゲーム内説明）。",
+    "「連擊」效果發動時（遊戲說明）。"
+  ],
+  "“连击”开始时": [
+    "When Burst begins.",
+    "「連撃」の開始時。",
+    "「連擊」開始時。"
+  ],
+  "使用特殊装备（装衣）后的一定时间内（游戏说明）": [
+    "For a set time after using a specialized tool (mantle), per the in-game description.",
+    "特殊装具（装衣）を使用した後、一定時間（ゲーム内説明）。",
+    "使用特殊裝備（衣裝）後的一段時間內（遊戲說明）。"
+  ],
+  "Lv4，使用特殊装备后的一定时间内（游戏说明）": [
+    "At Lv4, for a set time after using a specialized tool (in-game description).",
+    "Lv4 で、特殊装具を使用した後、一定時間（ゲーム内説明）。",
+    "Lv4 時，使用特殊裝備後的一段時間內（遊戲說明）。"
+  ],
+  "使用特殊装备（装衣）时开始计时（游戏说明）": [
+    "The timer starts when a specialized tool (mantle) is used (in-game description).",
+    "特殊装具（装衣）を使用した時に計測を開始する（ゲーム内説明）。",
+    "使用特殊裝備（衣裝）時開始計時（遊戲說明）。"
+  ],
+  "“力量解放”发动时": [
+    "When Latent Power activates.",
+    "「力の解放」が発動した時。",
+    "「力量解放」發動時。"
+  ],
+  "“怨恨”技能发动时（游戏说明）": [
+    "When the Resentment skill activates (in-game description).",
+    "「逆恨み」スキルが発動した時（ゲーム内説明）。",
+    "「怨恨」技能發動時（遊戲說明）。"
+  ],
+  "从束缚或冻结中回复、从束缚攻击解放、角力后（游戏说明）": [
+    "After clearing webbed status or frostblight, breaking free from a pin, or completing a Power Clash (in-game description).",
+    "糸拘束状態か凍結状態から回復した後、拘束攻撃から解放された後、または鍔迫り合いの後（ゲーム内説明）。",
+    "從繩束縛狀態或凍結狀態回復後、從拘束攻擊中脫身後，或角力後（遊戲說明）。"
+  ],
+  "Lv4，感染狂龙病毒时（游戏说明）": [
+    "At Lv4, while infected with the Frenzy (in-game description).",
+    "Lv4 で、狂竜ウイルスに感染している時（ゲーム内説明）。",
+    "Lv4 時，感染狂龍病毒期間（遊戲說明）。"
+  ],
+  "Lv4，克服狂龙症后（游戏说明）": [
+    "At Lv4, after overcoming the Frenzy (in-game description).",
+    "Lv4 で、狂竜症を克服した後（ゲーム内説明）。",
+    "Lv4 時，克服狂龍症後（遊戲說明）。"
+  ],
+  "命中怪物时累计次数：距上次计数不足 PlayerSkillParam._AccHealData[1]（1 秒）的命中不计，满 _AccHealData[0]（5 次）回复一次并清零；处于 FORCE_ACC_HEAL_LOW 状态时改用弓弩一档的数值（同时处于 DK_COUNTER_BUFF 状态时改用单手剑一档）；EX_FIELD 状态下不计数": [
+    "Hits on monsters build a counter. A hit counts only if at least PlayerSkillParam._AccHealData[1] (1 second) has elapsed since the last counted hit. At _AccHealData[0] (5 hits), heal once and reset the counter. While FORCE_ACC_HEAL_LOW is active, use the Bow and Bowgun tier. If DK_COUNTER_BUFF is also active, use the Sword & Shield tier. Hits do not count in EX_FIELD.",
+    "モンスターへの命中をカウントする。前回のカウントから PlayerSkillParam._AccHealData[1]（1 秒）未満の命中は数えない。_AccHealData[0]（5 回）に達すると一度回復してカウントをリセットする。FORCE_ACC_HEAL_LOW 状態では弓・ボウガン用の値を使い、DK_COUNTER_BUFF 状態も同時に有効なら片手剣用の値を使う。EX_FIELD 状態ではカウントしない。",
+    "命中魔物時累計次數。距上次計數未滿 PlayerSkillParam._AccHealData[1]（1 秒）的命中不計。達到 _AccHealData[0]（5 次）時回復一次並將計數歸零。處於 FORCE_ACC_HEAL_LOW 狀態時改用弓與弩槍共用級距的數值，同時處於 DK_COUNTER_BUFF 狀態時則改用單手劍級距的數值。處於 EX_FIELD 狀態時不計數。"
+  ],
+  "破坏大型怪物的伤口时": [
+    "When destroying a wound on a large monster.",
+    "大型モンスターの傷口を破壊した時。",
+    "破壞大型魔物的傷口時。"
+  ],
+  "Lv4，泡沫状态中（游戏说明：强化泡沫状态下的回避能力）": [
+    "At Lv4, while afflicted with bubbleblight (the in-game description says evasion is improved while afflicted).",
+    "Lv4 で、泡状態の時（ゲーム内説明では泡状態の間、回避能力が強化される）。",
+    "Lv4 時，處於泡沫狀態（遊戲說明指出，泡沫狀態下的迴避能力會強化）。"
+  ],
+  "回避数次后进入泡沫状态【小】时（游戏说明）": [
+    "When minor bubbleblight starts after several evades (in-game description).",
+    "回避を複数回行い、泡状態【小】になった時（ゲーム内説明）。",
+    "迴避數次後陷入泡沫狀態【小】時（遊戲說明）。"
+  ],
+  "身体淋湿时（游戏说明）": [
+    "When wet (in-game description).",
+    "水に濡れている時（ゲーム内説明）。",
+    "身體被水沾濕時（遊戲說明）。"
+  ],
+  "泡沫状态时（游戏说明）": [
+    "While afflicted with bubbleblight (in-game description).",
+    "泡状態の時（ゲーム内説明）。",
+    "處於泡沫狀態時（遊戲說明）。"
+  ],
+  "逐帧更新中写入": [
+    "Written during the per-frame update.",
+    "毎フレームの更新処理で書き込まれる。",
+    "在逐幀更新時寫入。"
+  ],
+  "持续回复直至体力槽上限（游戏说明）": [
+    "Continuously restores health until the gauge is full (in-game description).",
+    "体力ゲージの上限まで継続して回復する（ゲーム内説明）。",
+    "持續回復體力，直至體力計量表全滿（遊戲說明）。"
+  ],
+  "减轻致命伤害的效果尚未触发时（游戏说明）": [
+    "Before the effect that reduces lethal damage has triggered (in-game description).",
+    "致命的なダメージを軽減する効果の発動前（ゲーム内説明）。",
+    "減輕致命傷害的效果發動前（遊戲說明）。"
+  ],
+  "减轻致命伤害的效果触发后（游戏说明）": [
+    "After the effect that reduces lethal damage triggers (in-game description).",
+    "致命的なダメージを軽減する効果の発動後（ゲーム内説明）。",
+    "減輕致命傷害的效果發動後（遊戲說明）。"
+  ],
+  "Lv4，活动之仪期间（游戏说明）": [
+    "At Lv4, during the corresponding Festival of Accord (in-game description).",
+    "Lv4 で、対象の「交わりの祭事」の期間中（ゲーム内説明）。",
+    "Lv4 時，於對應的交匯慶典期間生效（遊戲說明）。"
+  ],
+  "特殊动作命中时": [
+    "When a special action hits.",
+    "特殊アクションが命中した時。",
+    "特殊動作命中時。"
+  ],
+  "豪鬼专用动作命中时": [
+    "When an Akuma action hits.",
+    "豪鬼専用アクションが命中した時。",
+    "豪鬼專用動作命中時。"
+  ],
+  "豪鬼专用动作命中时（游戏说明）": [
+    "When an Akuma action hits (in-game description).",
+    "豪鬼専用アクションが命中した時（ゲーム内説明）。",
+    "豪鬼專用動作命中時（遊戲說明）。"
+  ],
+  "发动后": [
+    "After activation.",
+    "発動後。",
+    "發動後。"
+  ],
+  "以攻击累积伤害后发动时（游戏说明）": [
+    "When the effect activates after accumulating damage through attacks (in-game description).",
+    "攻撃によるダメージが蓄積し、効果が発動した時（ゲーム内説明）。",
+    "透過攻擊累積傷害後，效果發動時（遊戲說明）。"
+  ],
+  "Lv4，“巧击”发动期间再次满足条件时（游戏说明）": [
+    "At Lv4, when the condition is met again while Adrenaline Rush is active (in-game description).",
+    "Lv4 で、「巧撃」の発動中に再び条件を満たした時（ゲーム内説明）。",
+    "Lv4 時，「巧擊」發動期間再次滿足條件時（遊戲說明）。"
+  ],
+  "“巧击”发动期间再次满足条件时（仅限一次）（游戏说明）": [
+    "When the condition is met again while Adrenaline Rush is active (once only), per the in-game description.",
+    "「巧撃」の発動中に再び条件を満たした時（一度のみ、ゲーム内説明）。",
+    "「巧擊」發動期間再次滿足條件時（僅限一次，遊戲說明）。"
+  ],
+  "技能效果开始时": [
+    "When the skill's effect begins.",
+    "スキル効果の開始時。",
+    "技能效果開始時。"
+  ],
+  "采集矿石时": [
+    "When gathering ore.",
+    "鉱石を採集した時。",
+    "採集礦石時。"
+  ],
+  "龙击槽红光闪烁时（游戏说明）": [
+    "When the Wyvern's Fire Gauge flashes red (in-game description).",
+    "竜撃ゲージが赤く点滅している時（ゲーム内説明）。",
+    "龍擊計量表紅光閃爍時（遊戲說明）。"
+  ],
+  "烤肉完成时": [
+    "When grilling is complete.",
+    "肉焼きが完了した時。",
+    "烤肉完成時。"
+  ],
+  "处于 DK_COUNTER_BUFF 状态时命中怪物：距上次计数不足 PlayerSkillParam._AccHealData[4]（0.5 秒）的命中不计，满 _AccHealData[3]（1 次）回复一次；处于 FORCE_ACC_HEAL_LOW 状态时改用弓弩一档的数值；EX_FIELD 状态下不计数": [
+    "Applies to hits on monsters while DK_COUNTER_BUFF is active. A hit counts only if at least PlayerSkillParam._AccHealData[4] (0.5 seconds) has elapsed since the last counted hit. At _AccHealData[3] (1 hit), heal once. While FORCE_ACC_HEAL_LOW is active, use the Bow and Bowgun tier. Hits do not count in EX_FIELD.",
+    "DK_COUNTER_BUFF 状態でのモンスターへの命中が対象。前回のカウントから PlayerSkillParam._AccHealData[4]（0.5 秒）未満の命中は数えない。_AccHealData[3]（1 回）に達すると一度回復する。FORCE_ACC_HEAL_LOW 状態では弓・ボウガン用の値を使う。EX_FIELD 状態ではカウントしない。",
+    "處於 DK_COUNTER_BUFF 狀態時命中魔物。距上次計數未滿 PlayerSkillParam._AccHealData[4]（0.5 秒）的命中不計。達到 _AccHealData[3]（1 次）時回復一次。處於 FORCE_ACC_HEAL_LOW 狀態時改用弓與弩槍共用級距的數值。處於 EX_FIELD 狀態時不計數。"
+  ],
+  "Lv4 起提升（游戏说明）": [
+    "Increases starting at Lv4 (in-game description).",
+    "Lv4 から上昇する（ゲーム内説明）。",
+    "自 Lv4 起提升（遊戲說明）。"
+  ],
+  "“共鸣：远”发动且满足条件时（游戏说明）": [
+    "When Remote Resonance is active and its condition is met (in-game description).",
+    "「レゾナンス：ファー」が発動し、条件を満たした時（ゲーム内説明）。",
+    "「共鳴：遠」發動且滿足條件時（遊戲說明）。"
+  ],
+  "“共鸣：近”发动且满足条件时（游戏说明）": [
+    "When Local Resonance is active and its condition is met (in-game description).",
+    "「レゾナンス：ニアー」が発動し、条件を満たした時（ゲーム内説明）。",
+    "「共鳴：近」發動且滿足條件時（遊戲說明）。"
+  ],
+  "“共鸣：近”发动时开始计时（游戏说明）": [
+    "The timer starts when Local Resonance activates (in-game description).",
+    "「レゾナンス：ニアー」が発動した時に計測を開始する（ゲーム内説明）。",
+    "「共鳴：近」發動時開始計時（遊戲說明）。"
+  ],
+  "战斗中的大型怪物发怒时（游戏说明）": [
+    "When a large monster becomes enraged in combat (in-game description).",
+    "戦闘中の大型モンスターが怒り状態になった時（ゲーム内説明）。",
+    "戰鬥中的大型魔物發怒時（遊戲說明）。"
+  ]
+}

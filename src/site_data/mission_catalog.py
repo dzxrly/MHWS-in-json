@@ -6,14 +6,14 @@ from pathlib import Path
 from src.database.missions.build import QuestRecord
 from src.shared.source.user3 import load_user3_table
 
-# Simplified Chinese titles from RefQuest_0009 and RefQuest_0018_010.
+# Quest counter labels, in the order used by the site.
 QUEST_CATEGORIES = {
-    "MAINSTORY": "关键任务",
-    "FREEQUEST": "自由任务",
-    "STREAM_EVENTQUEST": "活动任务",
-    "TOURNAMENTQUEST": "斗技大会任务",
-    "STREAM_CHALLENGEQUEST": "挑战任务",
-    "TA_FREEQUEST": "自由挑战任务",
+    "MAINSTORY": "RefQuest_0009_000",
+    "FREEQUEST": "RefQuest_0009_001",
+    "STREAM_EVENTQUEST": "RefQuest_0009_004",
+    "TOURNAMENTQUEST": "RefQuest_0009_005",
+    "STREAM_CHALLENGEQUEST": "RefQuest_0009_006",
+    "TA_FREEQUEST": "RefQuest_0009_012",
 }
 
 
@@ -30,7 +30,7 @@ def quest_category(record: QuestRecord) -> str:
         data_type = "app.user_data.MissionData"
     with source.open(encoding="utf-8") as handle:
         data = json.load(fp=handle)[0][data_type]
-    return QUEST_CATEGORIES[data["_MissionTypeSerial"].split()[-1]]
+    return data["_MissionTypeSerial"].split()[-1]
 
 
 def load_monster_icons(natives_dir: Path) -> dict[str, int]:

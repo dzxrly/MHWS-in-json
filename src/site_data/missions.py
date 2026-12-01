@@ -5,19 +5,21 @@ import json
 from pathlib import Path
 import re
 
-from config import ZH_HANS_LANGUAGE_ID
 from src.database.missions.build import (
     _enemy_name,
     _enum_symbol,
     _quest_text,
     _typed_conditions,
+    MissionCatalog,
     load_mission_catalog,
 )
 from src.database.missions.text import MissionTextResolver
 from src.shared.source.repository import SourceRepository
 from src.shared.text.catalog import TextSource
 
+from .locales import SITE_LANGUAGES
 from .mission_catalog import QUEST_CATEGORIES, load_monster_icons, quest_category
+from .mission_labels import MISSION_LABELS
 from .mission_rates import load_combat_profile, load_speed_bounds, target_combat
 from .mission_speed_variation import load_motion_sizes, motion_phases, target_sizes
 
@@ -36,26 +38,31 @@ STAGE_TEXT = {
     "ST403": "RefEnvironment_0001_0003",
     "ST405": "RefEnvironment_0001_0005",
 }
-QUEST_TYPES = {
-    "HUNTING": "狩猎",
-    "KILL": "讨伐",
-    "CAPTURE": "捕获",
-    "BOSSRUSH": "连续狩猎",
-    "TRANSPORT": "交货",
-    "SPECIAL": "特殊",
-    "ARENA": "斗技",
+QUEST_TYPE_TEXT = {
+    "HUNTING": "RefQuest_0001_000",
+    "KILL": "RefQuest_0001_001",
+    "CAPTURE": "RefQuest_0001_002",
+    "TRANSPORT": "RefQuest_0001_003",
+    "SPECIAL": "RefQuest_0001_005",
+}
+RANK_TEXT = {"low": "RefQuest_0018_002_000", "high": "RefQuest_0018_002_001"}
+FORM_TEXT = {
+    "NORMAL": "EnemyText_LEGENDARY_NAME",
+    "KING": "EnemyText_LEGENDARY_KING_NAME",
 }
 OBJECTIVES = {
-    "EM_BOSS_HUNTING": "狩猎",
-    "EM_BOSS_KILL": "讨伐",
-    "EM_BOSS_CAPTURE": "捕获",
-    "EM_ZAKO_KILL": "讨伐",
-    "ITEM": "交货",
+    "EM_BOSS_HUNTING": "HUNTING",
+    "EM_BOSS_KILL": "KILL",
+    "EM_BOSS_CAPTURE": "CAPTURE",
+    "EM_ZAKO_KILL": "KILL",
+    "ITEM": "TRANSPORT",
 }
-MESSAGE_TAG = re.compile(r"</?STYLE(?: [^>]+)?>|<REF [^>]+>")
+MESSAGE_TAG = re.compile(pattern=r"</?(?:STYLE|COLOR)(?: [^>]+)?>|<REF [^>]+>")
+JAPANESE_EPITHET = re.compile(pattern=r"<EMIDJP ([^>]+)>")
+LISTENER_VARIANT = re.compile(pattern=r'<LSNR "([^"]*)" "([^"]*)"(?: "([^"]*)")?>')
 
 
-def _reward_pools(repository: SourceRepository, item_names: dict) -> dict:
+def _reward_pools(repository: SourceRepository) -> dict:
     tables = {}
     for name in ("CommonRewardData", "AddRewardData"):
         groups = defaultdict(list)
@@ -63,7 +70,7 @@ def _reward_pools(repository: SourceRepository, item_names: dict) -> dict:
             if row["itemId"] != "NONE" and row["num"] > 0:
                 groups[row["tableId"]].append(
                     {
-                        "name": item_names[row["itemId"]],
+                        "item": row["itemId"],
                         "quantity": row["num"],
                         "probability": row["probability"],
                     }
@@ -76,9 +83,9 @@ def _reward_pools(repository: SourceRepository, item_names: dict) -> dict:
     ):
         rewards = []
         for field, table, group in (
-            ("commonRewardTableId", "CommonRewardData", "基础报酬"),
-            ("targetAddRewardTableId", "AddRewardData", "目标追加报酬"),
-            ("questAddRewardTableId", "AddRewardData", "任务追加报酬"),
+            ("commonRewardTableId", "CommonRewardData", "commonReward"),
+            ("targetAddRewardTableId", "AddRewardData", "targetReward"),
+            ("questAddRewardTableId", "AddRewardData", "questReward"),
         ):
             if row[field]:
                 rewards.extend(
@@ -88,13 +95,13 @@ def _reward_pools(repository: SourceRepository, item_names: dict) -> dict:
     return result
 
 
-def _story_rewards(repository: SourceRepository, item_names: dict) -> dict:
+def _story_rewards(repository: SourceRepository) -> dict:
     rewards = defaultdict(list)
     for row in repository.table(
         relative_path=f"{REWARDS_DIR}/MissionRewardData.user.3.json"
     ):
         items = [
-            {"name": item_names[item], "quantity": count}
+            {"item": item, "quantity": count}
             for item, count in zip(row["ItemId"], row["ItemNum"], strict=True)
             if count > 0
         ]
@@ -127,22 +134,25 @@ def _common_reward_slots(repository: SourceRepository) -> list[dict]:
     ]
 
 
-def _spawn_text(entry: dict, names: list[str]) -> str:
+def _spawn_text(entry: dict, names: list[str], labels: dict[str, str]) -> str:
     condition = entry["_PopType"].split()[-1]
     value, extra = entry["_ConditionValue_1"], entry["_ConditionValue_2"]
-    if condition == "BEGINNING":
-        return "开场"
     if condition == "REMAIN_HP":
-        return f"第 {value + 1} 个目标（{names[value]}）剩余体力降至 {extra}%"
-    if condition == "HUNT_NUM":
-        return f"累计狩猎 {value} 只后"
-    if condition in {"HUNT_NUM_OR_TIME", "HUNT_NUM_AND_TIME"}:
-        join = "或" if condition == "HUNT_NUM_OR_TIME" else "且"
-        return f"累计狩猎 {value} 只{join}达到计时条件（{extra}）"
-    raise ValueError(f"Unknown quest spawn condition {condition}")
+        return labels[condition].format(
+            index=value + 1,
+            name=names[value],
+            extra=extra,
+        )
+    return labels[condition].format(
+        count=value,
+        extra=extra,
+    )
 
 
-def build_site_data(repository: SourceRepository, text_source: TextSource) -> dict:
+def _prepare_site_data(
+    repository: SourceRepository,
+) -> tuple[MissionCatalog, dict, list]:
+    """Resolve resource relationships and combat values before choosing a locale."""
     natives = repository.root
     enums_path = natives.parent / "Enums_Internal.json"
     catalog = load_mission_catalog(
@@ -150,12 +160,8 @@ def build_site_data(repository: SourceRepository, text_source: TextSource) -> di
         enums_path=enums_path,
         repository=repository,
     )
-    text = MissionTextResolver(
-        source=text_source,
-        language_id=ZH_HANS_LANGUAGE_ID,
-    )
-    item_names = {
-        row["ItemId"]: text.get_guid(guid=row["RawName"])
+    item_guids = {
+        row["ItemId"]: row["RawName"]
         for row in repository.table(relative_path=ITEM_TABLE)
     }
     fixed_items = {
@@ -164,41 +170,19 @@ def build_site_data(repository: SourceRepository, text_source: TextSource) -> di
             "app.ItemDef.ID_Fixed"
         ].items()
     }
-    reward_pools = _reward_pools(
-        repository=repository,
-        item_names=item_names,
-    )
+    reward_pools = _reward_pools(repository=repository)
     reward_slots = _common_reward_slots(repository=repository)
-    story_rewards = _story_rewards(
-        repository=repository,
-        item_names=item_names,
-    )
+    story_rewards = _story_rewards(repository=repository)
     icons = load_monster_icons(natives_dir=natives)
     speed_bounds = load_speed_bounds(natives=natives)
     size_tables = load_motion_sizes(natives=natives)
     profiles = {}
+    phases = {}
     quests = []
     for record in catalog.quests:
         q = record.data
         mission_id = _enum_symbol(value=q["_MissionId"])
         order = q["_OrderCondition"]["app.user_data.QuestData.cOrderCondition"]
-        msg = q["_QuestMsg"]["app.user_data.QuestData.cQuestMsg"]
-        messages = {}
-        for key, field, suffix in (
-            ("name", "_TitleMsg", "100"),
-            ("client", "_ClientNameMsg", "101"),
-            ("description", "_DetailMsg", "102"),
-        ):
-            messages[key] = MESSAGE_TAG.sub(
-                repl="",
-                string=_quest_text(
-                    record=record,
-                    text=text,
-                    guid=msg[field],
-                    suffix=suffix,
-                    mission_id=mission_id,
-                ),
-            )
         targets = []
         for i, clear in enumerate(
             _typed_conditions(
@@ -211,28 +195,23 @@ def build_site_data(repository: SourceRepository, text_source: TextSource) -> di
                 target = wrapped["app.user_data.QuestData.cClearCondition.cTargetInfo"]
                 fixed_id = target["_TargetIDValue"] & 0xFFFFFFFF
                 enemy = None
+                item = None
                 if kind == "ITEM":
-                    name = item_names[fixed_items[fixed_id]]
+                    item = fixed_items[fixed_id]
                 else:
                     enemy = catalog.fixed_enemy_ids[fixed_id]
-                    name = _enemy_name(
-                        catalog=catalog,
-                        text=text,
-                        enemy_id=enemy,
-                    )
                 value = target["_TargetValue"]
                 is_hp = kind == "EM_BOSS_REMAIN_HP"
                 state = _enum_symbol(value=target["_LegendaryID"])
                 data = {
                     "id": enemy,
-                    "name": name,
+                    "item": item,
                     "icon": icons.get(enemy),
                     "state": state,
                     "count": 1 if is_hp else value,
-                    "objective": (
-                        f"将剩余体力削减至 {value}%" if is_hp else OBJECTIVES[kind]
-                    ),
-                    "spawn": "",
+                    "objective": kind,
+                    "value": value,
+                    "spawn": None,
                     "combat": None,
                 }
                 row = catalog.difficulty.targets.get((mission_id, i, j))
@@ -255,29 +234,30 @@ def build_site_data(repository: SourceRepository, text_source: TextSource) -> di
                         max_players=order["_MaxPlayerNum"],
                         speed_bounds=speed_bounds,
                     )
-                    combat["phases"] = motion_phases(
-                        natives=natives, enemy=enemy, upper=upper
-                    )
+                    phase_key = (enemy, upper)
+                    if phase_key not in phases:
+                        phases[phase_key] = motion_phases(
+                            natives=natives,
+                            enemy=enemy,
+                            upper=upper,
+                        )
+                    combat["phases"] = phases[phase_key]
                     combat["sizes"] = target_sizes(row=row, size_tables=size_tables)
                     data["combat"] = combat
                 targets.append(data)
         waves = q["_BossRushParams"]
         if waves:
-            names = [target["name"] for target in targets]
             for target, wave in zip(targets, waves, strict=True):
-                target["spawn"] = _spawn_text(
-                    entry=wave["app.user_data.QuestData.cBossRushParam"],
-                    names=names,
-                )
+                target["spawn"] = wave["app.user_data.QuestData.cBossRushParam"]
         quest_type = _enum_symbol(value=q["_QuestType"])
         stage = _enum_symbol(value=q["_Stage"])
         quests.append(
             {
                 "id": mission_id,
-                **messages,
-                "category": quest_category(record=record),
-                "type": QUEST_TYPES[quest_type],
-                "rank": "上位" if q["_QuestLv"] >= 4 else "下位",
+                "record": record,
+                "categoryKey": quest_category(record=record),
+                "type": quest_type,
+                "rankKey": "high" if q["_QuestLv"] >= 4 else "low",
                 "stars": q["_QuestLv"],
                 "hr": order["_OrderHR"],
                 "maxPlayers": order["_MaxPlayerNum"],
@@ -286,7 +266,7 @@ def build_site_data(repository: SourceRepository, text_source: TextSource) -> di
                 "money": q["_RemMoney"],
                 "points": q["_AddPoint"],
                 "hrPoints": q["_HRPoint"],
-                "stage": text.get_name(name=STAGE_TEXT[stage]),
+                "stage": STAGE_TEXT[stage],
                 "prerequisite": _enum_symbol(value=order["_PremiseMission"]),
                 "targets": targets,
                 "rewards": reward_pools[mission_id],
@@ -294,23 +274,6 @@ def build_site_data(repository: SourceRepository, text_source: TextSource) -> di
                 "rankRewards": story_rewards.get(mission_id, []),
             }
         )
-    by_id = {mission["id"]: mission["name"] for mission in quests}
-    for quest in quests:
-        key = quest["prerequisite"]
-        quest["prerequisite"] = ""
-        if key.startswith("MISSION_"):
-            quest["prerequisite"] = by_id.get(key) or next(
-                (
-                    label
-                    for suffix in ("100", "000")
-                    if (label := text.get_name(name=f"Mission{key[8:]}_{suffix}"))
-                ),
-                key,
-            )
-    listed_categories = {quest["category"] for quest in quests}
-    categories = [
-        name for name in QUEST_CATEGORIES.values() if name in listed_categories
-    ]
     counter_order = {
         row["MissionId"]: row["Index"]
         for table in ("MainStorySortData", "FreeQuestSortData")
@@ -319,16 +282,245 @@ def build_site_data(repository: SourceRepository, text_source: TextSource) -> di
         )
     }
     # Categories without a counter sort table retain the catalog's mission ID order.
+    category_order = {key: index for index, key in enumerate(iterable=QUEST_CATEGORIES)}
     quests.sort(
         key=lambda quest: (
-            categories.index(quest["category"]),
+            category_order[quest["categoryKey"]],
             counter_order.get(quest["id"], float("inf")),
         )
     )
+    return catalog, item_guids, quests
+
+
+def _localize_combat(combat: dict | None, labels: dict[str, str]) -> dict | None:
+    if combat is None:
+        return None
+    actions = []
+    for raw in combat["actions"]:
+        action = raw.copy()
+        branch = action.pop("variant")
+        key = action["name"]
+        name = labels.get(
+            key,
+            key.removeprefix("arkveld."),
+        )
+        if branch is not None:
+            name += (
+                labels["actionDefault"]
+                if branch == 0
+                else labels["actionVariant"].format(index=branch)
+            )
+        actions.append({**action, "name": name})
+    shells = []
+    for raw in combat["shells"]:
+        name = raw["name"]
+        shell = {
+            **raw,
+            "name": labels.get(
+                name,
+                name,
+            ),
+        }
+        if "sources" in shell:
+            shell["sources"] = [
+                {**source, "name": labels[source["name"]]} for source in raw["sources"]
+            ]
+        shells.append(shell)
     return {
-        "categories": categories,
-        "quests": quests,
+        **combat,
+        "actions": actions,
+        "shells": shells,
+        "phases": {labels[key]: rate for key, rate in combat["phases"].items()},
+        "damageConditions": [
+            {**row, "name": labels[row["name"]]} for row in combat["damageConditions"]
+        ],
+        "incomingConditions": [
+            {**row, "name": labels[row["name"]]} for row in combat["incomingConditions"]
+        ],
     }
+
+
+def _display_text(value: str, text: MissionTextResolver) -> str:
+    value = JAPANESE_EPITHET.sub(
+        repl=lambda match: text.get_name(name=f"EnemyText_JP_NAME_{match[1]}"),
+        string=value,
+    )
+    # The website has no player character. Use the game's neutral listener
+    # wording when present, otherwise the first variant.
+    value = LISTENER_VARIANT.sub(
+        repl=lambda match: match[3] if match[3] is not None else match[1],
+        string=value,
+    )
+    return MESSAGE_TAG.sub(
+        repl="",
+        string=value,
+    )
+
+
+def _localize_site_data(
+    catalog: MissionCatalog,
+    item_guids: dict,
+    quests: list,
+    text_source: TextSource,
+    locale: str,
+) -> dict:
+    text = MissionTextResolver(
+        source=text_source,
+        language_id=SITE_LANGUAGES[locale],
+    )
+    labels = MISSION_LABELS[locale]
+    categories = {
+        key: text.get_name(name=name) for key, name in QUEST_CATEGORIES.items()
+    }
+    ranks = {key: text.get_name(name=name) for key, name in RANK_TEXT.items()}
+    types = {
+        "BOSSRUSH": labels["BOSSRUSH"],
+        "ARENA": labels["ARENA"],
+        **{key: text.get_name(name=name) for key, name in QUEST_TYPE_TEXT.items()},
+    }
+    item_names = {
+        item: text.get_guid(guid=guid) or item for item, guid in item_guids.items()
+    }
+    localized = []
+    for base in quests:
+        quest = base.copy()
+        record = quest.pop("record")
+        msg = record.data["_QuestMsg"]["app.user_data.QuestData.cQuestMsg"]
+        for key, field, suffix in (
+            ("name", "_TitleMsg", "100"),
+            ("client", "_ClientNameMsg", "101"),
+            ("description", "_DetailMsg", "102"),
+        ):
+            quest[key] = _display_text(
+                value=_quest_text(
+                    record=record,
+                    text=text,
+                    guid=msg[field],
+                    suffix=suffix,
+                    mission_id=quest["id"],
+                ),
+                text=text,
+            )
+        names = [
+            (
+                item_names[target["item"]]
+                if target["item"] is not None
+                else _enemy_name(
+                    catalog=catalog,
+                    text=text,
+                    enemy_id=target["id"],
+                )
+            )
+            for target in base["targets"]
+        ]
+        targets = []
+        for raw, name in zip(
+            base["targets"],
+            names,
+            strict=True,
+        ):
+            target = raw.copy()
+            kind = target["objective"]
+            value = target.pop("value")
+            target.pop("item")
+            wave = target["spawn"]
+            form = FORM_TEXT.get(target["state"])
+            if target["id"] is not None and form:
+                form_name = text.local_name(name=f"{form}_{target['id']}")
+                if form_name:
+                    target["formName"] = form_name
+            targets.append(
+                {
+                    **target,
+                    "name": name,
+                    "objective": (
+                        labels["remainHp"].format(hp=value)
+                        if kind == "EM_BOSS_REMAIN_HP"
+                        else types[OBJECTIVES[kind]]
+                    ),
+                    "spawn": (
+                        _spawn_text(
+                            entry=wave,
+                            names=names,
+                            labels=labels,
+                        )
+                        if wave
+                        else ""
+                    ),
+                    "combat": _localize_combat(
+                        combat=target["combat"],
+                        labels=labels,
+                    ),
+                }
+            )
+        localized.append(
+            {
+                **quest,
+                "category": categories[quest["categoryKey"]],
+                "type": types[quest["type"]],
+                "rank": ranks[quest["rankKey"]],
+                "stage": text.get_name(name=quest["stage"]),
+                "targets": targets,
+                "rewards": [
+                    {
+                        "name": item_names[row["item"]],
+                        "quantity": row["quantity"],
+                        "probability": row["probability"],
+                        "group": labels[row["group"]],
+                    }
+                    for row in base["rewards"]
+                ],
+                "rankRewards": [
+                    {
+                        **row,
+                        "items": [
+                            {
+                                "name": item_names[item["item"]],
+                                "quantity": item["quantity"],
+                            }
+                            for item in row["items"]
+                        ],
+                    }
+                    for row in base["rankRewards"]
+                ],
+            }
+        )
+    by_id = {quest["id"]: quest["name"] for quest in localized}
+    for quest in localized:
+        key = quest["prerequisite"]
+        quest["prerequisite"] = ""
+        if key.startswith("MISSION_"):
+            quest["prerequisite"] = by_id.get(key) or _display_text(
+                value=next(
+                    (
+                        label
+                        for suffix in ("100", "000")
+                        if (label := text.get_name(name=f"Mission{key[8:]}_{suffix}"))
+                    ),
+                    key,
+                ),
+                text=text,
+            )
+    listed_categories = {quest["categoryKey"] for quest in localized}
+    return {
+        "categories": [
+            {"key": key, "label": name}
+            for key, name in categories.items()
+            if key in listed_categories
+        ],
+        "quests": localized,
+    }
+
+
+def build_site_data(repository: SourceRepository, text_source: TextSource) -> dict:
+    catalog, item_guids, quests = _prepare_site_data(repository=repository)
+    return _localize_site_data(
+        catalog=catalog,
+        item_guids=item_guids,
+        quests=quests,
+        text_source=text_source,
+        locale="zh-hans",
+    )
 
 
 def quest_file_name(quest_id: str) -> str:
@@ -356,8 +548,10 @@ def build_mission_index(data: dict) -> dict:
                 "id": quest["id"],
                 "name": quest["name"],
                 "category": quest["category"],
+                "categoryKey": quest["categoryKey"],
                 "type": quest["type"],
                 "rank": quest["rank"],
+                "rankKey": quest["rankKey"],
                 "stars": quest["stars"],
                 "hr": quest["hr"],
                 "stage": quest["stage"],
@@ -368,6 +562,11 @@ def build_mission_index(data: dict) -> dict:
                         "icon": target["icon"],
                         "state": target["state"],
                         "count": target["count"],
+                        **(
+                            {"formName": target["formName"]}
+                            if "formName" in target
+                            else {}
+                        ),
                         **(
                             {"soloHp": solo_hp}
                             if (solo_hp := _solo_hp(target=target))
@@ -382,24 +581,12 @@ def build_mission_index(data: dict) -> dict:
     }
 
 
-def export_mission_data(
-    output_dir: Path,
-    repository: SourceRepository,
-    text_source: TextSource,
-) -> Path:
+def _write_missions(output_dir: Path, data: dict) -> None:
     index_path = output_dir / INDEX_NAME
     quests_dir = output_dir / QUESTS_DIR
-    index_path.parent.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
     quests_dir.mkdir(
         parents=True,
         exist_ok=True,
-    )
-    data = build_site_data(
-        repository=repository,
-        text_source=text_source,
     )
     index_data = build_mission_index(data=data)
     index_path.write_text(
@@ -420,4 +607,24 @@ def export_mission_data(
             ),
             encoding="utf-8",
         )
-    return index_path
+
+
+def export_mission_locales(
+    *,
+    output_dir: Path,
+    repository: SourceRepository,
+    text_source: TextSource,
+) -> None:
+    catalog, item_guids, quests = _prepare_site_data(repository=repository)
+    for locale in SITE_LANGUAGES:
+        data = _localize_site_data(
+            catalog=catalog,
+            item_guids=item_guids,
+            quests=quests,
+            text_source=text_source,
+            locale=locale,
+        )
+        _write_missions(
+            output_dir=output_dir / locale,
+            data=data,
+        )

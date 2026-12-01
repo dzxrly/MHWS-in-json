@@ -5,17 +5,6 @@ from pathlib import Path
 from src.database.missions.difficulty import ZERO_GUID
 from src.database.missions.health import _record
 
-# Descriptions of the Arch-tempered Arkveld action classes. Most actions have
-# no game-localized name; keep their class name when no description is known.
-ARKVELD_ACTIONS = {
-    "cHeadAttack": "头部攻击",
-    "cJabWhip": "锁刃刺击",
-    "cTailWhipSlam": "甩尾下砸",
-    "cTailWhipSpinAttackLeft": "向左回旋甩尾",
-    "cTailWhipSpinAttackRight": "向右回旋甩尾",
-    "cAllWhipCrossAttack": "双锁刃交叉攻击",
-}
-
 
 def _parameters(stm: Path, source: str, names: dict[str, str]) -> dict:
     asset = _record(
@@ -122,19 +111,18 @@ def load_action_profiles(natives: Path, enemy: str, legendary: dict) -> list[dic
                 continue
             name = names[guid]
             if species == "EM0160":
-                name = ARKVELD_ACTIONS.get(name, name)
+                # These descriptions apply only to Arkveld's action classes.
+                name = f"arkveld.{name}"
             # A default and variants with identical rates can share the same
             # row. Keep variant positions when the player-visible totals differ.
             if all(rate == rates[0] for rate in rates):
                 rates = rates[:1]
             for index, (angry, tired) in enumerate(rates):
-                suffix = ""
-                if len(rates) > 1:
-                    suffix = f"（变体 {index}）" if index else "（默认）"
                 profiles.append(
                     {
                         "guid": guid,
-                        "name": name + suffix,
+                        "name": name,
+                        "variant": index if len(rates) > 1 else None,
                         "angry": angry,
                         "tired": tired,
                     }
@@ -171,6 +159,7 @@ def action_modifiers(
                 {
                     "guid": action["guid"],
                     "name": action["name"],
+                    "variant": action["variant"],
                     "speed": speed,
                     "attack": attack,
                     "angry": action["angry"],

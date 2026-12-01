@@ -11,7 +11,6 @@ from typing import Any, Callable
 from .action_map import ActionMapRelation, ResourceMapRelation, load_action_map
 from .rcol import RequestSetKey, RequestSetRecord, load_action_value_request_sets
 
-
 ACTION_DATA_RELATIVE = Path("STM/GameDesign/Player/ActionData")
 
 
@@ -36,7 +35,9 @@ class MappingBinding:
         # resources. Its ammunition label is not a bow action translation.
         if self.scope == "Wp11" and self.name_source == "weapon_gun_static_item_table":
             return f"弓弹体 {self.internal_name}"
-        localized = (resolve_text(self.name_guid) or "").strip() if self.name_guid else ""
+        localized = (
+            (resolve_text(self.name_guid) or "").strip() if self.name_guid else ""
+        )
         fallback = self.fallback_name.strip()
         base = localized or fallback
         return f"{base} {self.suffix}".strip() if self.suffix else base
@@ -67,9 +68,7 @@ def load_action_value_catalog(
     action_map_path: Path,
 ) -> ActionValueCatalog:
     natives_dir = Path(natives_dir)
-    records = load_action_value_request_sets(
-        natives_dir / ACTION_DATA_RELATIVE
-    )
+    records = load_action_value_request_sets(natives_dir / ACTION_DATA_RELATIVE)
     record_index: dict[RequestSetKey, RequestSetRecord] = {}
     for scope_records in records.values():
         for record in scope_records:
@@ -134,6 +133,16 @@ def mapping_names(
     resolve_text: Callable[[str], str],
 ) -> dict[tuple[str, str], str]:
     """Resolve the representative MappingName per scope and mapping identity."""
+    return {
+        key: binding.display_name(resolve_text=resolve_text)
+        for key, binding in mapping_representatives(catalog=catalog).items()
+    }
+
+
+def mapping_representatives(
+    catalog: ActionValueCatalog,
+) -> dict[tuple[str, str], MappingBinding]:
+    """Select the same action name evidence for each row group in every language."""
     representatives: dict[tuple[str, str], MappingBinding] = {}
     for scope, records in catalog.records.items():
         for record in records:
@@ -142,7 +151,7 @@ def mapping_names(
                 current = representatives.get(key)
                 if current is None or binding.order < current.order:
                     representatives[key] = binding
-    return {key: binding.display_name(resolve_text) for key, binding in representatives.items()}
+    return representatives
 
 
 class _BindingCollector:
@@ -194,9 +203,7 @@ def _request_set_key(
 
 def _action_map_binding(relation: ActionMapRelation) -> MappingBinding:
     guide_order = (
-        relation.action_guide_id
-        if relation.action_guide_id is not None
-        else 2**31 - 1
+        relation.action_guide_id if relation.action_guide_id is not None else 2**31 - 1
     )
     fallback_name = (
         relation.action_japanese_name

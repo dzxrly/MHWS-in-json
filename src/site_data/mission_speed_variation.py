@@ -51,9 +51,9 @@ def motion_phases(natives: Path, enemy: str, upper: bool) -> dict[str, float]:
         ]["Common"]["app.cEm0078_00ParamUniqueInfo.cCommon"]
         # cEm0078_00Extend.updatePhase: 0x14464990e / b3b / 990.
         return {
-            "初期战斗": info["EarlySpeedRate"],
-            "中期战斗": info["MidfiledSpeedRate"],
-            "最终阶段战斗": info["FinalSpeedRate"],
+            "earlyPhase": info["EarlySpeedRate"],
+            "middlePhase": info["MidfiledSpeedRate"],
+            "finalPhase": info["FinalSpeedRate"],
         }
     if enemy == "EM0164_50_0" and upper:
         data = _record(
@@ -65,8 +65,8 @@ def motion_phases(natives: Path, enemy: str, upper: bool) -> dict[str, float]:
         # cEm0164_50Extend.doUpdateBegin: the EX rank branch reads +0xa0/a4
         # in PHASE_3 / PHASE_4 (0x1490a3156). Other phase IDs do not write.
         return {
-            "初始阶段战斗": 1.0,
-            "第三阶段战斗": info["_MotSpeedRate_Phase3_EX"],
-            "第四阶段战斗": info["_MotSpeedRate_Phase4_EX"],
+            "initialPhase": 1.0,
+            "phaseThree": info["_MotSpeedRate_Phase3_EX"],
+            "phaseFour": info["_MotSpeedRate_Phase4_EX"],
         }
     return {}
