@@ -4,11 +4,11 @@ import { useRoute, useRouter } from "vue-router";
 import type { UseLinkReturn } from "vue-router";
 import Icon from "../../components/Icon.vue";
 import LoadState from "../../components/LoadState.vue";
-import { getCachedJson, getPreloadedSlice, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
+import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
-import { SITE_TITLE } from "../../seo/config";
-import { loadMission, missionFilePath, type Mission } from "./catalog";
+import { LOCALES, dataPath, documentTitle, messages, translator, useLocale } from "../../i18n";
+import { missionFilePath, type Mission } from "./catalog";
 import MissionDetails from "./MissionDetails.vue";
 import "./missions.css";
 
@@ -16,11 +16,16 @@ const props = defineProps<{ questId: string }>();
 const route = useRoute();
 const router = useRouter();
 const ssr = useSsrDataContext();
+const locale = useLocale();
+const t = translator(locale, "missions");
+const copy = messages(locale).missions;
+const questPath = (questId: string) => dataPath(locale, missionFilePath(questId));
+const list = new Intl.ListFormat(LOCALES[locale].tag);
 const heading = ref<HTMLElement | null>(null);
 const catalogError = shallowRef<Error | null>(null);
 
 function initialQuest(): { ready: boolean; quest: Mission | null } {
-  const path = missionFilePath(props.questId);
+  const path = questPath(props.questId);
   const preloaded = getPreloadedSlice<Mission>(path, ssr);
   if (preloaded !== undefined) return { ready: true, quest: preloaded };
   const cached = getCachedJson<Mission>(path);
@@ -31,18 +36,19 @@ function initialQuest(): { ready: boolean; quest: Mission | null } {
 const initial = initialQuest();
 const ready = ref(initial.ready);
 const quest = shallowRef<Mission | null>(initial.quest);
-const title = computed(() => quest.value?.name ?? (ready.value ? "未找到任务" : "任务详情"));
+const title = computed(() => quest.value?.name ?? t(ready.value ? "missing" : "details"));
 const listRoute = computed(() => ({ name: "missions", query: route.query }));
 
 onServerPrefetch(async () => {
-  const loaded = await loadMission(props.questId, ssr);
+  const path = questPath(props.questId);
+  const loaded = await loadJson<Mission>(path, ssr);
   quest.value = loaded;
   ready.value = true;
-  setPreloadedSlice(missionFilePath(props.questId), loaded, ssr);
+  setPreloadedSlice(path, loaded, ssr);
 });
 
 async function refreshQuest(questId: string) {
-  const path = missionFilePath(questId);
+  const path = questPath(questId);
   const cached = getCachedJson<Mission>(path);
   if (cached) {
     quest.value = cached;
@@ -51,7 +57,7 @@ async function refreshQuest(questId: string) {
   }
   catalogError.value = null;
   try {
-    const loaded = await loadMission(questId);
+    const loaded = await loadJson<Mission>(path);
     if (questId !== props.questId) return;
     quest.value = loaded;
     ready.value = true;
@@ -82,18 +88,18 @@ useSeoMeta(() => {
   if (!ready.value) return {};
   if (!quest.value) {
     return {
-      title: `未找到任务 · 任务信息 · ${SITE_TITLE}`,
-      description: `任务目录中没有编号为 ${props.questId} 的任务。`,
+      title: documentTitle(locale, t("missing"), copy.title),
+      description: t("missingId", { id: props.questId }),
       indexable: false,
     };
   }
   const q = quest.value;
-  const targetNames = q.targets.map((t) => t.name).filter(Boolean).join("、");
+  const targetNames = list.format(q.targets.map((target) => target.name).filter(Boolean));
   const soloHps = q.targets
     .flatMap((t) => t.combat?.parties.find((p) => p.players === 1)?.health.map((h) => h.hp) ?? []);
-  const hpText = soloHps.length
-    ? `单人血量 ${Math.min(...soloHps) === Math.max(...soloHps) ? Math.min(...soloHps) : `${Math.min(...soloHps)}–${Math.max(...soloHps)}`}`
-    : "";
+  const minHp = Math.min(...soloHps);
+  const maxHp = Math.max(...soloHps);
+  const hpText = soloHps.length ? t("soloHealth", { hp: minHp === maxHp ? minHp : `${minHp}–${maxHp}` }) : "";
   const hasMultiHealth = q.targets.some((target) => target.combat?.parties.some(
     (party) => party.players > 1 && party.health.length > 0,
   ));
@@ -102,26 +108,26 @@ useSeoMeta(() => {
   ));
   const hasRewards = q.rewards.length || q.rankRewards?.length || q.rewardSlots?.length;
   const contents = [
-    hasMultiHealth ? "多人血量倍率" : "",
-    hasActionSpeed ? "招式速度" : "",
-    hasRewards ? "报酬表" : "",
+    hasMultiHealth ? t("seoMultiplayer") : "",
+    hasActionSpeed ? t("seoActionSpeed") : "",
+    hasRewards ? t("seoRewards") : "",
   ].filter(Boolean);
-  const contentText = contents.length
-    ? `含${contents.length > 1 ? `${contents.slice(0, -1).join("、")}与${contents[contents.length - 1]}` : contents[0]}`
-    : "";
+  const contentText = contents.length ? t("seoIncludes", { contents: list.format(contents) }) : "";
+  const info = { name: q.name, stars: q.stars, rank: q.rank, type: q.type };
   const summary = [
-    `${q.stars}星${q.rank}${q.type}任务`,
-    targetNames ? `目标：${targetNames}` : "",
+    t("questSeoLead", info),
+    targetNames ? t("seoTargets", { names: targetNames }) : "",
     hpText,
-    q.stage ? `原野：${q.stage}` : "",
+    q.stage ? t("seoStage", { stage: q.stage }) : "",
     contentText,
   ]
     .filter(Boolean)
-    .join("，");
-  const details = [soloHps.length ? "血量" : "", hasRewards ? "报酬" : ""].filter(Boolean).join("与");
+    .join(copy.seoSummarySeparator);
+  const details = soloHps.length ? t(hasRewards ? "healthAndRewards" : "healthOnly")
+    : t(hasRewards ? "rewardsOnly" : "details");
   return {
-    title: `${q.name}（★${q.stars} ${q.rank}${q.type}）- 任务${details || "详情"} · ${SITE_TITLE}`,
-    description: `怪物猎人：荒野《${q.name}》${summary}。`,
+    title: documentTitle(locale, t("questSeoTitle", info), details),
+    description: summary + copy.seoSummaryEnd,
     ogType: "article",
     breadcrumbName: q.name,
   };
@@ -143,7 +149,7 @@ function returnToList(event: MouseEvent, navigate: UseLinkReturn["navigate"]) {
   <div class="page missions-page mission-detail-page">
     <RouterLink v-slot="{ href, navigate }" :to="listRoute" custom>
       <a class="text-button mission-back" :href="href" @click="returnToList($event, navigate)">
-        <Icon name="back" />返回任务列表
+        <Icon name="back" />{{ t("back") }}
       </a>
     </RouterLink>
     <header ref="heading" class="page-heading mission-heading">
@@ -153,8 +159,8 @@ function returnToList(event: MouseEvent, navigate: UseLinkReturn["navigate"]) {
         <span v-if="quest" class="mission-stars">★ {{ quest.stars }}</span>
       </div>
     </header>
-    <LoadState v-if="!ready" :error="catalogError" label="正在读取任务数据…" />
+    <LoadState v-if="!ready" :error="catalogError" :label="t('loading')" />
     <MissionDetails v-else-if="quest" :key="quest.id" class="surface" :quest="quest" />
-    <div v-else class="surface mission-empty">任务目录中没有编号为 {{ questId }} 的任务。</div>
+    <div v-else class="surface mission-empty">{{ t("missingId", { id: questId }) }}</div>
   </div>
 </template>

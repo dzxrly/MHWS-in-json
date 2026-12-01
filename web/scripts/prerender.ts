@@ -66,16 +66,6 @@ function buildHeaders(preview: boolean) {
   return blocks.join("\n\n") + "\n";
 }
 
-function stripTemplateSeoTags(template: string) {
-  return template
-    .replace(/<meta\s+name="description"[^>]*>\s*/i, "")
-    .replace(/<meta\s+property="og:type"[^>]*>\s*/i, "")
-    .replace(/<meta\s+property="og:site_name"[^>]*>\s*/i, "")
-    .replace(/<meta\s+property="og:locale"[^>]*>\s*/i, "")
-    .replace(/<meta\s+name="twitter:card"[^>]*>\s*/i, "")
-    .replace(/<title>[\s\S]*?<\/title>\s*/i, "");
-}
-
 function outputFileForPath(routePath: string) {
   if (routePath === "/") return join(DIST_DIR, "index.html");
   const clean = routePath.replace(/^\/+/, "");
@@ -85,16 +75,17 @@ function outputFileForPath(routePath: string) {
   return join(DIST_DIR, `${clean}.html`);
 }
 
-function renderDocument(template: string, headTags: string, appHtml: string, preloaded: SsrDataContext["preloaded"]) {
+function renderDocument(template: string, lang: string, preview: boolean, headTags: string, appHtml: string, preloaded: SsrDataContext["preloaded"], notFound: boolean) {
   const preloadKeys = Object.keys(preloaded);
   const preloadScript = preloadKeys.length
     ? `<script>window.__PRELOADED_DATA__=${JSON.stringify(preloaded).replace(/</g, "\\u003c")}</script>`
     : "";
   return template
+    .replace("<html>", `<html lang="${lang}"${preview ? " data-preview" : ""}>`)
     .replace("</head>", () => `    ${headTags}\n  </head>`)
     .replace(
       '<div id="app"></div>',
-      () => `${preloadScript}<div id="app" data-ssr="1">${appHtml}</div>`,
+      () => `${preloadScript}<div id="app" data-ssr="1"${notFound ? " data-not-found" : ""}>${appHtml}</div>`,
     );
 }
 
@@ -103,30 +94,27 @@ async function main() {
   try {
     writeFileSync(join(SSR_DIR, "package.json"), '{"type":"module"}\n', "utf8");
     const mod: typeof import("../src/entry-server") = await import(pathToFileURL(join(SSR_DIR, "entry-server.js")).href);
-    const { paths, redirects } = mod.collectStaticSite(readJson);
-    const template = stripTemplateSeoTags(readFileSync(join(DIST_DIR, "index.html"), "utf8"));
+    const { paths, redirects, notFoundPaths } = mod.collectStaticSite(readJson);
+    const template = readFileSync(join(DIST_DIR, "index.html"), "utf8");
     const preview = process.env.MHWS_SITE_PREVIEW === "1" || readJson<SiteInfo>("site.json").preview === true;
     const urls = new Set<string>();
+    const alternates = new Set<string>();
 
-    for (const path of paths) {
+    for (const path of [...paths, ...notFoundPaths]) {
       const rendered = await mod.renderRoute(path, readJson);
       if (!preview && rendered.seoMeta.indexable !== false && rendered.seoMeta.canonicalPath === path) {
         urls.add(mod.buildAbsoluteUrl(rendered.seoMeta.canonicalPath));
+        for (const [, alternate] of mod.alternateUrls(rendered.seoMeta)) alternates.add(alternate);
       }
-      const headTags = mod.buildHeadTags(rendered.seoMeta);
+      const headTags = mod.buildHeadTags(preview ? { ...rendered.seoMeta, indexable: false } : rendered.seoMeta);
       const outPath = outputFileForPath(path);
       mkdirSync(dirname(outPath), { recursive: true });
-      writeFileSync(outPath, renderDocument(template, headTags, rendered.html, rendered.preloaded), "utf8");
+      writeFileSync(outPath, renderDocument(template, rendered.languageTag, preview, headTags, rendered.html, rendered.preloaded, notFoundPaths.includes(path)), "utf8");
     }
 
-    const notFound = await mod.renderRoute("/404", readJson);
-    const notFoundHead = mod.buildHeadTags(notFound.seoMeta);
-    writeFileSync(
-      join(DIST_DIR, "404.html"),
-      renderDocument(template, notFoundHead, notFound.html, notFound.preloaded),
-      "utf8",
-    );
-
+    for (const alternate of alternates) {
+      if (!urls.has(alternate)) throw new Error(`hreflang target is missing an indexable canonical page: ${alternate}`);
+    }
     writeFileSync(join(DIST_DIR, "robots.txt"), buildRobotsTxt(mod.buildAbsoluteUrl("/sitemap.xml"), preview), "utf8");
     writeFileSync(join(DIST_DIR, "sitemap.xml"), buildSitemapXml(urls), "utf8");
     writeFileSync(join(DIST_DIR, "_redirects"), buildRedirects(redirects), "utf8");
@@ -134,7 +122,7 @@ async function main() {
 
     const elapsedSec = ((Date.now() - start) / 1000).toFixed(2);
     console.log(
-      `[prerender] Rendered ${paths.size} routes + 404.html in ${elapsedSec}s (${urls.size} indexable in sitemap.xml, ${redirects.length} redirects${preview ? ", preview noindex" : ""}).`,
+      `[prerender] Rendered ${paths.size} routes and ${notFoundPaths.length} error pages in ${elapsedSec}s (${urls.size} indexable in sitemap.xml, ${redirects.length} redirects${preview ? ", preview noindex" : ""}).`,
     );
   } finally {
     rmSync(SSR_DIR, { recursive: true, force: true });

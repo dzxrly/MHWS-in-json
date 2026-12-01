@@ -1,6 +1,7 @@
 import { inject, toValue, watchEffect, type InjectionKey, type MaybeRefOrGetter } from "vue";
 import { useRoute, useRouter, type RouteLocationNormalized, type Router } from "vue-router";
-import { OG_IMAGE_PATH, SITE_DESCRIPTION, SITE_ORIGIN, SITE_TITLE } from "../seo/config";
+import { ogImagePath, SITE_ORIGIN } from "../seo/config";
+import { DEFAULT_LOCALE, LOCALES, dataPath, documentTitle, localeIds, localPath, messages, pathLocale, type Locale } from "../i18n";
 import type { BreadcrumbItem, SeoMeta } from "../seo/types";
 import type { SiteDefinition } from "../site_types";
 import type { JsonLoader } from "./data";
@@ -25,6 +26,17 @@ function escapeJsonLd(data: unknown): string {
 
 export function buildAbsoluteUrl(path: string): string {
   return `${SITE_ORIGIN}${path}`;
+}
+
+export function alternateUrls(meta: SeoMeta): [string, string][] {
+  if (meta.indexable === false) return [];
+  const pairs: [string, string][] = localeIds.map((locale) => [
+    LOCALES[locale].tag, buildAbsoluteUrl(localPath(locale, meta.canonicalPath)),
+  ]);
+  if (meta.canonicalPath === "/" || meta.canonicalPath === localPath(meta.locale, "/")) {
+    pairs.push(["x-default", buildAbsoluteUrl("/")]);
+  }
+  return pairs;
 }
 
 function buildBreadcrumbJsonLd(items: BreadcrumbItem[]): Record<string, unknown> {
@@ -53,7 +65,7 @@ function buildSeoJsonLd(meta: SeoMeta): Record<string, unknown>[] {
 
 export function buildHeadTags(meta: SeoMeta): string {
   const canonicalUrl = buildAbsoluteUrl(meta.canonicalPath);
-  const ogImageUrl = buildAbsoluteUrl(OG_IMAGE_PATH);
+  const ogImageUrl = buildAbsoluteUrl(ogImagePath(meta.locale));
   const robots = meta.indexable === false ? "noindex, follow" : "index, follow";
   const ogType = meta.ogType ?? "website";
   const lines = [
@@ -61,9 +73,10 @@ export function buildHeadTags(meta: SeoMeta): string {
     `<meta name="description" content="${escapeHtml(meta.description)}" />`,
     `<meta name="robots" content="${robots}" />`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
+    ...alternateUrls(meta).map(([tag, url]) => `<link rel="alternate" hreflang="${tag}" href="${escapeHtml(url)}" />`),
     `<meta property="og:type" content="${ogType}" />`,
-    `<meta property="og:site_name" content="${escapeHtml(SITE_TITLE)}" />`,
-    `<meta property="og:locale" content="zh_CN" />`,
+    `<meta property="og:site_name" content="${escapeHtml(messages(meta.locale).seo.siteTitle)}" />`,
+    `<meta property="og:locale" content="${LOCALES[meta.locale].og}" />`,
     `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
@@ -101,15 +114,25 @@ function upsertCanonical(href: string) {
 
 export function applySeoMeta(meta: SeoMeta) {
   if (typeof document === "undefined") return;
+  if (document.documentElement.hasAttribute("data-preview")) meta = { ...meta, indexable: false };
   const canonicalUrl = buildAbsoluteUrl(meta.canonicalPath);
-  const ogImageUrl = buildAbsoluteUrl(OG_IMAGE_PATH);
+  const ogImageUrl = buildAbsoluteUrl(ogImagePath(meta.locale));
+  document.documentElement.lang = LOCALES[meta.locale].tag;
   document.title = meta.title;
   upsertMeta("name", "description", meta.description);
   upsertMeta("name", "robots", meta.indexable === false ? "noindex, follow" : "index, follow");
   upsertCanonical(canonicalUrl);
+  for (const previous of document.head.querySelectorAll('link[rel="alternate"][hreflang]')) previous.remove();
+  for (const [tag, url] of alternateUrls(meta)) {
+    const link = document.createElement("link");
+    link.rel = "alternate";
+    link.hreflang = tag;
+    link.href = url;
+    document.head.appendChild(link);
+  }
   upsertMeta("property", "og:type", meta.ogType ?? "website");
-  upsertMeta("property", "og:site_name", SITE_TITLE);
-  upsertMeta("property", "og:locale", "zh_CN");
+  upsertMeta("property", "og:site_name", messages(meta.locale).seo.siteTitle);
+  upsertMeta("property", "og:locale", LOCALES[meta.locale].og);
   upsertMeta("property", "og:title", meta.title);
   upsertMeta("property", "og:description", meta.description);
   upsertMeta("property", "og:url", canonicalUrl);
@@ -135,24 +158,29 @@ export function hasStandaloneIndex(site: SiteDefinition): boolean {
   return !site.routes.some((route) => Boolean(route.meta?.defaultParams));
 }
 
-export function resolveSiteEntryPath(router: Router, site: SiteDefinition, readJson: JsonLoader): string {
+export function resolveSiteEntryPath(router: Router, site: SiteDefinition, readJson: JsonLoader, locale: Locale): string {
   const route = site.routes.find((route) => Boolean(route.meta?.defaultParams));
-  if (!route) return site.path;
+  if (!route) return localPath(locale, site.path);
   if (!route.name) throw new Error(`默认入口路由缺少名称：${site.path}${route.path}`);
-  const params = route.meta?.defaultParams?.(readJson);
-  return params ? router.resolve({ name: route.name, params }).path : site.path;
+  const params = route.meta?.defaultParams?.((path) => readJson(dataPath(locale, path)));
+  return params ? router.resolve({ name: route.name, params: { ...params, locale } }).path : localPath(locale, site.path);
 }
 
 export function routeSeoMeta(router: Router, route: RouteLocationNormalized): SeoMeta {
+  const locale = pathLocale(route.path) ?? DEFAULT_LOCALE;
   const site = route.meta.site;
-  const title = route.meta.title ?? site?.title;
-  const breadcrumbs: BreadcrumbItem[] = [{ name: "首页", path: "/" }];
-  if (site && hasStandaloneIndex(site)) breadcrumbs.push({ name: site.title, path: site.path });
+  const text = messages(locale);
+  const copy = site && text[site.id];
+  const title = route.meta.indexable === false && !site ? text.common.notFound.title : copy?.title;
+  const breadcrumbs: BreadcrumbItem[] = route.path === "/" ? [] : [{ name: text.common.home, path: localPath(locale, "/") }];
+  if (site && copy && hasStandaloneIndex(site)) breadcrumbs.push({ name: copy.title, path: localPath(locale, site.path) });
   const path = route.name ? router.resolve({ name: route.name, params: route.params }).path : route.path;
-  const canonicalPath = site && path.replace(/\/$/, "") === site.path.replace(/\/$/, "") ? site.path : path;
+  const section = site && localPath(locale, site.path);
+  const canonicalPath = section && path.replace(/\/$/, "") === section.replace(/\/$/, "") ? section : path;
   return {
-    title: title ? `${title} · ${SITE_TITLE}` : SITE_TITLE,
-    description: site?.description ?? SITE_DESCRIPTION,
+    locale,
+    title: title ? documentTitle(locale, title) : documentTitle(locale),
+    description: copy?.description ?? text.seo.siteDescription,
     canonicalPath,
     indexable: route.meta.indexable ?? true,
     breadcrumbs,

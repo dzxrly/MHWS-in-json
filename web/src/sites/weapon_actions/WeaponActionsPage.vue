@@ -7,7 +7,11 @@ import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDa
 import { formatNumber } from "../../composables/numbers";
 import { usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
-import { SITE_TITLE } from "../../seo/config";
+import { LOCALES, dataPath, documentTitle, interpolate, messages, useLocale } from "../../i18n";
+
+const columns = [
+  "attack", "fixedElement", "fixed", "stun", "breakRate", "elementRate", "statusRate",
+] as const;
 
 interface Hit {
   request: number;
@@ -36,11 +40,15 @@ interface WeaponPreload {
 
 const props = withDefaults(defineProps<{ weaponId?: string }>(), { weaponId: "" });
 const router = useRouter();
+const locale = useLocale();
+const copy = messages(locale).weapon_actions;
+const formatCount = new Intl.NumberFormat(LOCALES[locale].tag);
+const actionsPath = dataPath(locale, "weapon_actions/actions.json");
 const ssr = useSsrDataContext();
-const preloadKey = computed(() => `weapons:page:${props.weaponId}`);
+const preloadKey = computed(() => `weapons:${locale}:page:${props.weaponId}`);
 
 const fullSheets = shallowRef<WeaponSheet[] | null>(
-  getCachedJson<WeaponSheet[]>("weapon_actions/actions.json") ?? null,
+  getCachedJson<WeaponSheet[]>(actionsPath) ?? null,
 );
 const preloaded = shallowRef<WeaponPreload | null>(
   fullSheets.value ? null : getPreloadedSlice<WeaponPreload>(preloadKey.value, ssr) ?? null,
@@ -62,11 +70,11 @@ const sheet = computed<WeaponSheet | null>(() => {
   return preloaded.value?.sheet ?? null;
 });
 const ready = computed(() => Boolean(fullSheets.value || preloaded.value));
-const pageHeading = computed(() => (sheet.value ? `${sheet.value.name}动作值` : "武器动作值"));
+const pageHeading = computed(() => (sheet.value ? interpolate(copy.heading, { weapon: sheet.value.name }) : copy.title));
 usePageHeader(pageHeading, heading);
 
 onServerPrefetch(async () => {
-  const all = await loadJson<WeaponSheet[]>("weapon_actions/actions.json", ssr);
+  const all = await loadJson<WeaponSheet[]>(actionsPath, ssr);
   const id = props.weaponId || all[0]?.id;
   const payload: WeaponPreload = {
     tabs: all.map((s) => ({ id: s.id, name: s.name })),
@@ -78,7 +86,7 @@ onServerPrefetch(async () => {
 
 onMounted(() => {
   if (!fullSheets.value) {
-    loadJson<WeaponSheet[]>("weapon_actions/actions.json").then(
+    loadJson<WeaponSheet[]>(actionsPath).then(
       (data) => {
         fullSheets.value = data;
       },
@@ -96,22 +104,26 @@ useSeoMeta(() => {
   if (!props.weaponId) {
     if (!sheet.value) return { indexable: false };
     return {
-      description: "按武器种类查询怪物猎人：荒野招式的动作值、眩晕值、属性倍率、异常倍率与部位破坏倍率。",
-      canonicalPath: router.resolve({ name: "weapon_actions", params: { weaponId: sheet.value.id } }).path,
+      description: copy.description,
+      canonicalPath: router.resolve({ name: "weapon_actions", params: { locale, weaponId: sheet.value.id } }).path,
       breadcrumbName: sheet.value.name,
     };
   }
   if (!sheet.value) {
     return {
-      title: `未找到武器动作值 · ${SITE_TITLE}`,
-      description: `未找到编号为 ${props.weaponId} 的武器动作值数据。`,
+      title: documentTitle(locale, copy.missingTitle),
+      description: interpolate(copy.missingWeapon, { id: props.weaponId }),
       indexable: false,
     };
   }
   const hitCount = sheet.value.groups.reduce((sum, group) => sum + group.rows.length, 0);
   return {
-    title: `${sheet.value.name}动作值与倍率表 · ${SITE_TITLE}`,
-    description: `怪物猎人：荒野「${sheet.value.name}」共 ${sheet.value.groups.length} 组招式、${hitCount} 条命中判定记录，含动作值、固定伤害、眩晕值、部位破坏、属性与异常倍率。`,
+    title: documentTitle(locale, interpolate(copy.seoTitle, { weapon: sheet.value.name })),
+    description: interpolate(copy.seoDescription, {
+      weapon: sheet.value.name,
+      groups: formatCount.format(sheet.value.groups.length),
+      hits: formatCount.format(hitCount),
+    }),
     ogType: "article",
     breadcrumbName: sheet.value.name,
   };
@@ -124,16 +136,15 @@ const groups = computed(() => {
   );
 });
 const count = computed(() => groups.value.reduce((sum, group) => sum + group.rows.length, 0));
-const columns = [
-  ["attack", "动作值"],
-  ["fixedElement", "固定属性值"],
-  ["fixed", "固定伤害值"],
-  ["stun", "眩晕值"],
-  ["breakRate", "部位破坏倍率"],
-  ["elementRate", "属性倍率"],
-  ["statusRate", "异常倍率"],
-] as const;
-function format(column: (typeof columns)[number][0], row: Hit) {
+function closeWeaponPicker(event: MouseEvent) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const picker = (event.currentTarget as HTMLAnchorElement).closest("details");
+  if (!picker) return;
+  picker.open = false;
+  picker.querySelector("summary")?.focus({ preventScroll: true });
+}
+
+function format(column: (typeof columns)[number], row: Hit) {
   if (column === "fixedElement") {
     const element = row.fixedElement;
     return element ? `${element.name} ${formatNumber(element.value)}` : "—";
@@ -149,47 +160,72 @@ function format(column: (typeof columns)[number][0], row: Hit) {
   <div class="page weapons-page">
     <div ref="heading" class="page-heading">
       <div>
-        <p class="eyebrow">武器动作值</p>
+        <p class="eyebrow">{{ copy.title }}</p>
         <h1>{{ pageHeading }}</h1>
       </div>
     </div>
     <LoadState v-if="!ready" :error="error" />
     <section v-else-if="!sheet" class="surface no-weapon">
-      <p>没有编号为 {{ props.weaponId }} 的武器数据。</p>
-      <RouterLink class="tonal-button" :to="{ name: 'weapon_actions', params: { weaponId: tabs[0]?.id ?? '' } }">返回武器动作值</RouterLink>
+      <p>{{ interpolate(copy.missingWeapon, { id: props.weaponId }) }}</p>
+      <RouterLink class="tonal-button" :to="{ name: 'weapon_actions', params: { weaponId: tabs[0]?.id ?? '' } }">{{ copy.back }}</RouterLink>
     </section>
     <section v-else class="surface weapon-sheet">
-      <nav class="weapons" aria-label="武器种类">
-        <RouterLink
-          v-for="item in tabs"
-          :key="item.id"
-          :to="{ name: 'weapon_actions', params: { weaponId: item.id } }"
-          class="chip"
-          :aria-current="item.id === sheet.id ? 'page' : undefined"
-        >
-          {{ item.name }}
-        </RouterLink>
-      </nav>
+      <component
+        v-for="layout in ['tabs', 'picker']"
+        :is="layout === 'picker' ? 'details' : 'div'"
+        :key="layout"
+        :class="`weapon-${layout}`"
+      >
+        <summary v-if="layout === 'picker'" class="weapon-picker-trigger">
+          <span>{{ copy.weaponTypes }}</span>
+          <strong>{{ sheet.name }}</strong>
+          <Icon name="chevronDown" />
+        </summary>
+        <nav class="weapons" :aria-label="copy.weaponTypes">
+          <RouterLink
+            v-for="item in tabs"
+            :key="item.id"
+            :to="{ name: 'weapon_actions', params: { weaponId: item.id } }"
+            class="chip"
+            :aria-current="item.id === sheet.id ? 'page' : undefined"
+            @click="closeWeaponPicker"
+          >
+            {{ item.name }}
+          </RouterLink>
+        </nav>
+      </component>
       <header class="table-bar">
-        <div class="table-title"><h2>{{ sheet.name }}</h2><output class="count-label">{{ count }} 条命中记录</output></div>
+        <div class="table-title"><h2>{{ sheet.name }}</h2><output class="count-label">{{ interpolate(count === 1 ? copy.singleHit : copy.count, { hits: formatCount.format(count) }) }}</output></div>
         <label class="search-field small">
-          <Icon name="search" /><input v-model="query" type="search" placeholder="搜索动作名称" aria-label="搜索动作名称" />
+          <Icon name="search" /><input v-model="query" type="search" :placeholder="copy.search" :aria-label="copy.search" />
         </label>
       </header>
-      <div v-if="count" class="table-scroll" role="region" tabindex="0" :aria-label="sheet.name + '动作值表'">
+      <div v-if="count" class="table-scroll" role="region" tabindex="0" :aria-label="pageHeading">
         <table class="data-table">
-          <thead><tr><th scope="col">动作名称</th><th scope="col">判定编号</th><th v-for="[key, label] in columns" :key="key" scope="col">{{ label }}</th><th scope="col" class="condition">判定说明</th></tr></thead>
+          <thead>
+            <tr>
+              <th scope="col">{{ copy.move }}</th>
+              <th scope="col">{{ copy.request }}</th>
+              <th v-for="key in columns" :key="key" scope="col">{{ copy.columns[key] }}</th>
+              <th scope="col" class="condition">{{ copy.condition }}</th>
+            </tr>
+          </thead>
           <tbody v-for="(group, index) in groups" :key="index">
             <tr v-for="(row, i) in group.rows" :key="i">
               <th v-if="i === 0" scope="rowgroup" :rowspan="group.rows.length" class="action-name" :title="group.internal || undefined">{{ group.name }}</th>
               <td class="record-id">{{ row.request }}</td>
-              <td v-for="[key] in columns" :key="key" :class="{ power: key === 'attack' }">{{ format(key, row) }}</td>
-              <td class="condition">{{ row.condition || "—" }}</td>
+              <td
+                v-for="key in columns"
+                :key="key"
+                :class="{ power: key === 'attack' }"
+                :aria-label="row[key] == null ? copy.noValue : undefined"
+              >{{ format(key, row) }}</td>
+              <td class="condition" :aria-label="row.condition ? undefined : copy.noCondition">{{ row.condition || "—" }}</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p v-else class="no-results">当前武器中没有匹配的动作。<button type="button" class="text-button" @click="query = ''">清除搜索</button></p>
+      <p v-else class="no-results">{{ copy.empty }} <button type="button" class="text-button" @click="query = ''">{{ copy.clear }}</button></p>
     </section>
   </div>
 </template>
@@ -198,6 +234,7 @@ function format(column: (typeof columns)[number][0], row: Hit) {
 .weapon-sheet { overflow: hidden; }
 .no-weapon { padding: 32px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .weapons { display: flex; flex-wrap: wrap; gap: 8px; padding: 20px 24px; border-bottom: 1px solid var(--divider); }
+.weapon-picker { display: none; }
 .table-bar, .table-title { display: flex; align-items: center; gap: 14px; }
 .table-bar { justify-content: space-between; padding: 16px 24px; }
 .table-title h2 { font-size: 21px; }
@@ -221,10 +258,44 @@ td { font-family: var(--mono); font-size: 13px; }
 .record-id { color: var(--on-surface-variant); }
 .no-results { padding: 28px 24px; }
 @media (max-width: 650px) {
-  .weapons { padding: 14px; gap: 5px; }
+  .weapon-tabs { display: none; }
+  .weapon-picker {
+    display: block;
+    padding: 14px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .weapon-picker-trigger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 48px;
+    padding: 6px 12px;
+    border-radius: var(--shape-m);
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    line-height: 1.3;
+    list-style: none;
+    cursor: pointer;
+  }
+  .weapon-picker-trigger::-webkit-details-marker { display: none; }
+  .weapon-picker-trigger span { grid-column: 1; font-size: 12px; }
+  .weapon-picker-trigger strong { grid-column: 1; font-weight: 650; }
+  .weapon-picker-trigger .icon { grid-column: 2; grid-row: 1 / span 2; }
+  .weapon-picker[open] .weapon-picker-trigger .icon { transform: rotate(180deg); }
+  .weapons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 10px 0 0;
+    border-bottom: 0;
+  }
+  .weapons .chip { min-height: 44px; padding-inline: 8px; text-align: center; }
   .table-bar { padding: 14px; align-items: start; flex-wrap: wrap; }
+  .table-title { flex-wrap: wrap; gap: 8px; }
   .table-bar .search-field { max-width: none; flex: 1 1 160px; }
   th, td { padding: 8px 10px; }
+  thead th { white-space: normal; }
   thead th:first-child, .action-name { padding-left: 14px; }
+  .action-name { width: 10rem; min-width: 10rem; }
 }
 </style>

@@ -1,19 +1,24 @@
 /* One interactive decision tree per monster: groups, BTable slots, branches. */
 import * as engine from "./player_engine";
 import { formatDecimalText } from "../../composables/numbers";
+import type { MonsterMessage, MonsterTranslator } from "../../i18n";
 import type { BattleGraph, BattleTable, Inputs, PlayerEntry, PlayerState, PlayerStep, PlayerView } from "./types";
 
 const ns = "http://www.w3.org/2000/svg";
 // Node widths follow their text per column; MIN_W/MAX_W bound a column.
 const MIN_W = 168, MAX_W = 320, PAD = 14, GAP_X = 190, GAP_Y = 12, LABEL_W = 150, MAX_LINES = 5;
 const INITIAL_BUDGET = 600, INITIAL_DEPTH = 10;
-const badges: Partial<Record<TreeKind, string>> = { condition: "条件", weighted_random: "抽选", action: "动作", mutation: "状态变化", unknown: "待核查", return: "返回", loop: "循环", ref: "别处已展开" };
-const checkBadges: Record<string, string> = { distance: "距离", angle: "角度", state: "状态", phase: "状态" };
+const badges: Partial<Record<TreeKind, MonsterMessage>> = {
+  condition: "condition", weighted_random: "weightedRandom", action: "action",
+  mutation: "mutation", unknown: "unknown", return: "return", loop: "loop", ref: "ref",
+};
+const checkBadges: Record<string, MonsterMessage> = { distance: "distance", angle: "angle", state: "state", phase: "state" };
 const HANGING = /^[，。、；：！？）】》」』”’,.;:!?)\]]$/;
 
 type TreeKind = PlayerStep["kind"] | "root" | "group" | "entry" | "ref";
 type WrappedLines = string[] & { clipped?: boolean };
 interface EntryGroup {
+  key: string;
   name: string;
   entries: PlayerEntry[];
 }
@@ -47,6 +52,7 @@ interface TreeNode extends TreeNodeOptions {
   subLines: WrappedLines;
 }
 interface DecisionTreeOptions {
+  t: MonsterTranslator;
   graph: BattleGraph & { playerView: PlayerView };
   viewport: HTMLElement;
   canvas: SVGSVGElement;
@@ -74,7 +80,7 @@ function svg<Tag extends keyof SVGElementTagNameMap>(tag: Tag, attrs?: Record<st
  * its `scene` group) and the selected node's details into `selection`.
  * `onStatus(text)` and `onSelect()` report back to the page.
  */
-export function createDecisionTree({ graph, viewport, canvas, scene, selection, onStatus, onSelect }: DecisionTreeOptions) {
+export function createDecisionTree({ t, graph, viewport, canvas, scene, selection, onStatus, onSelect }: DecisionTreeOptions) {
   const view = graph.playerView;
   const sources = new Map<string, { table: BattleTable; node: BattleTable["nodes"][number] }>();
   for (const table of graph.tables) for (const node of table.nodes) sources.set(`${table.tableGuid}/${node.id}`, { table, node });
@@ -91,7 +97,7 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
 
   // Text is measured with the page font, so wrapping holds for any installed font.
   const drawingContext = document.createElement("canvas").getContext("2d");
-  if (!drawingContext) throw new Error("无法测量决策树字体");
+  if (!drawingContext) throw new Error(t("cannotMeasure"));
   const context = drawingContext;
   const widths = new Map<string, number>();
   function measure(text: string, font: string) {
@@ -148,7 +154,7 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
     const key = stateKey(state);
     let step = records.get(key);
     if (!step) {
-      step = engine.step(view, { ...state, seen: [] });
+      step = engine.step(view, { ...state, seen: [] }, t);
       records.set(key, step);
     }
     return { key, record: step };
@@ -161,7 +167,7 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
       titleFont: fonts[kind === "root" ? "root" : kind === "group" ? "group" : "title"],
       badge: "", natural: 0, x: 0, y: 0, w: 0, h: 0, depth: 0, lines: [], subLines: [],
     };
-    if (compact) node.title = formatDecimalText((rec?.kind === "condition" && rec.checks) || "内部检查");
+    if (compact) node.title = formatDecimalText((rec?.kind === "condition" && rec.checks) || t("internal"));
     node.badge = badgeText(node);
     const text = node.compact
       ? natural(node.badge, fonts.badge.font)
@@ -173,16 +179,16 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
     if (node.compact) {
       // Only unsettled checks reach the tree; name what they read.
       const subject = node.title.length > 22 ? node.title.slice(0, 21) + "…" : node.title;
-      return "待核实 · " + subject;
+      return t("unverified") + " · " + subject;
     }
     if (node.kind === "root") return "";
-    if (node.kind === "group") return "分组";
-    if (node.kind === "entry") return node.entry?.relation === "unknown" ? "局部分支" : "行为表";
+    if (node.kind === "group") return t("group");
+    if (node.kind === "entry") return t(node.entry?.relation === "unknown" ? "localBranch" : "behaviorTable");
     if (node.kind === "condition") {
       const category = node.record?.presentation?.category;
-      return (category && checkBadges[category]) || "条件";
+      return t((category && checkBadges[category]) || "condition");
     }
-    return badges[node.kind] || "流程";
+    return t(badges[node.kind] ?? "process");
   }
   // Wrap at the column width chosen by place(); height follows the line count.
   function measureNode(node: TreeNode, width: number) {
@@ -201,7 +207,7 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
       return make("ref", rec.presentation?.title || rec.title, { label, parent, refKey: key, record: rec, ...extra });
     }
     // Actions without a reviewed explanation are titled by their ActionID class.
-    const subtitle = kind !== "action" ? undefined : rec.nameStatus === "unresolved" ? "暂无中文名" : rec.technicalName;
+    const subtitle = kind !== "action" ? undefined : rec.nameStatus === "unresolved" ? t("noActionName") : rec.technicalName;
     const node = make(kind, rec.presentation?.title || rec.title, { label, parent, record: rec, subtitle, ...extra });
     shown.set(key, node);
     return node;
@@ -212,21 +218,21 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
     return rec.children.map(child => {
       const { record: target } = record(child.state);
       let label = formatDecimalText(child.label);
-      if (target.via?.some(n => n.kind === "mutation")) label += "\n（状态更新后）";
+      if (target.via?.some(n => n.kind === "mutation")) label += "\n" + t("afterUpdate");
       return recordNode(child.state, label, parent, { role: child.role || (child.slot ? "random" : "next") });
     });
   }
   function requestedBy(entry: PlayerEntry) {
     const names = entry.requestedBy || [];
-    if (!names.length) return entry.relation === "unknown" ? "接入位置待核查" : "";
-    return "由 " + names.slice(0, 2).join("、") + (names.length > 2 ? ` 等 ${names.length} 个状态` : "") + "切入";
+    if (!names.length) return entry.relation === "unknown" ? t("unknownEntry") : "";
+    return t("requestedBy", names.slice(0, 2).join(t("listSeparator")) + (names.length > 2 ? t("additionalStates", names.length) : ""));
   }
   function children(node: TreeNode): TreeNode[] {
     if (node.children) return node.children;
-    if (node.kind === "root") node.children = groups.map(g => make("group", g.name, { parent: node, group: g, subtitle: g.entries.length + " 张行为表" }));
+    if (node.kind === "root") node.children = groups.map(g => make("group", g.name, { parent: node, group: g, subtitle: t("tableCount", g.entries.length) }));
     // The badge and subtitle already say "local branch, entry unverified".
-    else if (node.kind === "group" && node.group) node.children = node.group.entries.map(entry => make("entry", entry.relation === "unknown" ? entry.label.replace(/^局部分支：/, "").replace(/（接入待核查）$/, "") : entry.label, { parent: node, entry, subtitle: requestedBy(entry) }));
-    else if (node.kind === "entry" && node.entry) node.children = [recordNode(engine.initial(view, node.entry, inputs), "开始", node)];
+    else if (node.kind === "group" && node.group) node.children = node.group.entries.map(entry => make("entry", entry.label, { parent: node, entry, subtitle: requestedBy(entry) }));
+    else if (node.kind === "entry" && node.entry) node.children = [recordNode(engine.initial(view, node.entry, inputs), t("start"), node)];
     else if (node.record && node.kind !== "ref") node.children = project(node.record, node);
     else node.children = [];
     return node.children;
@@ -240,26 +246,26 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
 
   const groupOrder: EntryGroup[] = [];
   for (const entry of view.entries) {
-    const name = entry.group || (entry.relation === "unknown" ? "接入位置待核查的局部分支" : "其他行为表");
-    let group = groupOrder.find(g => g.name === name);
-    if (!group) { group = { name, entries: [] }; groupOrder.push(group); }
+    const key = entry.groupKey ?? (entry.relation === "unknown" ? "unattached" : "other");
+    let group = groupOrder.find(g => g.key === key);
+    if (!group) { group = { key, name: entry.group ?? t("behaviorTable"), entries: [] }; groupOrder.push(group); }
     group.entries.push(entry);
   }
   const groups = groupOrder.sort((a, b) => rank(a) - rank(b));
   function rank(group: EntryGroup) {
-    if (group.name === "与玩家战斗") return 0;
-    if (group.name === "与其他怪物") return 1;
-    if (group.name === "接入位置待核查的局部分支") return 3;
+    if (group.key === "player") return 0;
+    if (group.key === "monster") return 1;
+    if (group.key === "unattached") return 3;
     return 2;
   }
 
   function build() {
     uid = 0; shown = new Map(); records.clear(); selected = null;
-    root = make("root", graph.enemyName || graph.enemyId, { subtitle: view.entries.length + " 个行为表入口" });
+    root = make("root", graph.enemyName || graph.enemyId, { subtitle: t("tableEntries", view.entries.length) });
     root.expanded = true;
     let budget = INITIAL_BUDGET;
     for (const group of children(root)) {
-      if (group.group?.name !== "与玩家战斗") continue;
+      if (group.group?.key !== "player") continue;
       group.expanded = true;
       for (const entry of children(group)) {
         if (entry.entry?.slot !== "COMBAT") continue;
@@ -349,7 +355,7 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
       edges.append(group);
     }
     for (const node of layout) nodes.append(drawNode(node));
-    onStatus(`显示 ${layout.length} 个节点`);
+    onStatus(t("nodeCount", layout.length));
     viewport.dataset.ready = "true"; viewport.dataset.nodes = String(layout.length);
     apply();
   }
@@ -376,10 +382,11 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
     }
     if (node.compact || node.lines.clipped || node.subLines.clipped) g.append(svg("title", {}, [node.title, node.subtitle].filter(Boolean).join("\n")));
     if (expandable(node)) {
-      const t = svg("g", { class: "pt-toggle", transform: `translate(${node.w} ${node.h / 2})`, role: "button", "aria-label": node.expanded ? "收起分支" : "展开分支" });
-      t.append(svg("circle", { r: 11 }), svg("text", { y: 4.5 }, node.expanded ? "−" : "+"));
-      t.addEventListener("click", event => { event.stopPropagation(); toggle(node); });
-      g.append(t);
+      const buttonLabel = t(node.expanded ? "collapseBranch" : "expandBranch");
+      const control = svg("g", { class: "pt-toggle", transform: `translate(${node.w} ${node.h / 2})`, role: "button", "aria-label": buttonLabel });
+      control.append(svg("circle", { r: 11 }), svg("text", { y: 4.5 }, node.expanded ? "−" : "+"));
+      control.addEventListener("click", event => { event.stopPropagation(); toggle(node); });
+      g.append(control);
     }
     g.addEventListener("click", () => select(node));
     g.addEventListener("dblclick", event => { event.stopPropagation(); toggle(node); });
@@ -414,34 +421,34 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
     if (node.kind === "entry" && node.entry?.note) note(node.entry.note);
     if (node.kind === "ref" && node.refKey !== undefined) {
       const refKey = node.refKey;
-      const button = html("button", "跳到首次展开处", "tonal-button");
+      const button = html("button", t("firstExpansion"), "tonal-button");
       button.type = "button";
       button.onclick = () => { const target = shown.get(refKey); if (target) { reveal(target); focus(target); select(target); } };
-      note("同一判断已在树的其他位置展开，这里不再重复。");
+      note(t("checkReference"));
       selection.append(button);
     }
     if (rec) {
-      if (rec.kind === "action" && rec.nameStatus === "unresolved") note("游戏资源里没有这个动作的中文名，标题直接用 ActionID 的类名；同一类有多套参数时用“分支参数 n”区分。");
-      if (rec.presentation?.compact) note("这个内部检查会影响分支走向，但它读取的状态还没核实或无法由当前设定判断，所以两条分支都保留。");
+      if (rec.kind === "action" && rec.nameStatus === "unresolved") note(t("actionNameHelp"));
+      if (rec.presentation?.compact) note(t("compactCheck"));
       const checks = (rec.via || []).filter(n => n.kind === "check");
       if (checks.length) {
         const passed = html("details"), list = html("ul");
-        passed.append(html("summary", `途经的内部检查（${checks.length} 个，按当前设定已确定）`), list);
-        for (const check of checks) list.append(html("li", `${formatDecimalText(check.title)}：${check.truth ? "成立" : "不成立"}`));
+        passed.append(html("summary", t("passedChecks", checks.length)), list);
+        for (const check of checks) list.append(html("li", t("checkResult", formatDecimalText(check.title), t(check.truth ? "yes" : "no"))));
         selection.append(passed);
       }
-      if (rec.afterAction) note("这里位于动作或状态变化之后，条件会重新判断。");
-      if (rec.kind === "weighted_random") note("权重只在本次抽选的候选之间比较。");
+      if (rec.afterAction) note(t("reevaluate"));
+      if (rec.kind === "weighted_random") note(t("weightHelp"));
     }
     const steps = path(node).slice(1).map(n => n.label ? `${n.label.split("\n")[0]} → ${n.title}` : n.title);
     if (steps.length > 1) {
       const route = html("details"), list = html("ol");
-      route.append(html("summary", `从怪物到这里（${steps.length} 步）`), list);
+      route.append(html("summary", t("path", steps.length)), list);
       for (const step of steps) list.append(html("li", step));
       selection.append(route);
     }
     if (rec) {
-      const details = html("details"), summary = html("summary", "原始数据");
+      const details = html("details"), summary = html("summary", t("raw"));
       details.append(summary);
       details.addEventListener("toggle", () => {
         if (!details.open || details.querySelector("pre")) return;
@@ -478,11 +485,11 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
         if (expandable(node) && node.kind !== "ref") for (const child of children(node)) queue.push(child);
       }
     }
-    if (!matches.length) { onStatus("没有找到“" + query + "”"); return; }
+    if (!matches.length) { onStatus(t("noMatch", query)); return; }
     matchIndex = (matchIndex + 1) % matches.length;
     const node = matches[matchIndex];
     reveal(node); focus(node); select(node);
-    onStatus(`第 ${matchIndex + 1} / ${matches.length} 处`);
+    onStatus(t("match", matchIndex + 1, matches.length));
   }
 
   // ------------------------------------------------------------ toolbar & gestures
@@ -513,7 +520,7 @@ export function createDecisionTree({ graph, viewport, canvas, scene, selection, 
     clone.querySelector("g")?.setAttribute("transform", "translate(20 60)");
     clone.setAttribute("viewBox", `0 0 ${extent.w + 60} ${extent.h + 100}`);
     clone.setAttribute("width", String(extent.w + 60)); clone.setAttribute("height", String(extent.h + 100));
-    clone.prepend(svg("text", { x: 20, y: 30, "font-size": "18", fill: "currentColor", "font-family": fontFamily }, (graph.enemyName || graph.enemyId) + " · 行动决策树（当前展开部分）"));
+    clone.prepend(svg("text", { x: 20, y: 30, "font-size": "18", fill: "currentColor", "font-family": fontFamily }, t("svgTitle", graph.enemyName || graph.enemyId)));
     // Carry the colour tokens (resolved for the current theme) and the tree
     // rules into the standalone file.
     const tokens = getComputedStyle(viewport);

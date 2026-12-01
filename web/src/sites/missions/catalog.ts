@@ -1,5 +1,3 @@
-import { loadJson, type SsrDataContext } from "../../composables/data";
-
 interface StateRates {
   speed: number;
   physical: number[];
@@ -66,6 +64,7 @@ export interface TargetCombat {
 export interface MissionTarget {
   id: string | null;
   name: string;
+  formName?: string;
   icon: number | null;
   state: "NONE" | "NORMAL" | "KING";
   count: number;
@@ -95,8 +94,10 @@ export interface Mission {
   client: string;
   description: string;
   category: string;
+  categoryKey: string;
   type: string;
-  rank: "上位" | "下位";
+  rank: string;
+  rankKey: "low" | "high";
   stars: number;
   hr: number;
   maxPlayers: number;
@@ -115,6 +116,7 @@ export interface Mission {
 export interface MissionListTarget {
   id: string | null;
   name: string;
+  formName?: string;
   icon: number | null;
   state: "NONE" | "NORMAL" | "KING";
   count: number;
@@ -125,8 +127,10 @@ export interface MissionListItem {
   id: string;
   name: string;
   category: string;
+  categoryKey: string;
   type: string;
-  rank: "上位" | "下位";
+  rank: string;
+  rankKey: "low" | "high";
   stars: number;
   hr: number;
   stage: string;
@@ -134,18 +138,12 @@ export interface MissionListItem {
 }
 
 export interface MissionListCatalog {
-  categories: string[];
+  categories: { key: string; label: string }[];
   quests: MissionListItem[];
 }
 
-export function loadMissionIndex(context?: SsrDataContext | null): Promise<MissionListCatalog> {
-  return loadJson<MissionListCatalog>("missions/index.json", context);
-}
+export const MISSION_INDEX_PATH = "missions/index.json";
 
 export function missionFilePath(questId: string): string {
   return `missions/quests/${questId}.json`;
-}
-
-export function loadMission(questId: string, context?: SsrDataContext | null): Promise<Mission> {
-  return loadJson<Mission>(missionFilePath(questId), context);
 }

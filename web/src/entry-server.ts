@@ -8,38 +8,54 @@ import { SEO_CONTEXT_KEY, hasStandaloneIndex, resolveSiteEntryPath, routeSeoMeta
 import { createAppRouter } from "./router";
 import type { RedirectRule } from "./seo/types";
 import { sites } from "./sites";
+import { DEFAULT_LOCALE, LOCALES, dataPath, localPath, localeIds } from "./i18n";
 
-export { buildAbsoluteUrl, buildHeadTags } from "./composables/seo";
+export { alternateUrls, buildAbsoluteUrl, buildHeadTags } from "./composables/seo";
 
 export function collectStaticSite(readJson: JsonLoader) {
   const router = createAppRouter(createMemoryHistory());
   const paths = new Set(["/"]);
   const redirects: RedirectRule[] = [{ from: "/index.html", to: "/" }];
-  for (const site of sites) {
-    paths.add(site.path);
-    for (const route of site.routes) {
-      if (route.path === "index.html") {
-        redirects.push({ from: `${site.path}index.html`, to: site.path });
+  for (const locale of localeIds) {
+    paths.add(localPath(locale, "/"));
+    redirects.push({ from: localPath(locale, "/index.html"), to: localPath(locale, "/") });
+    for (const site of sites) {
+      const section = localPath(locale, site.path);
+      paths.add(section);
+      redirects.push({ from: `${section}index.html`, to: section });
+      if (locale === DEFAULT_LOCALE) {
+        redirects.push(
+          { from: site.path, to: section },
+          { from: site.path.replace(/\/$/, ""), to: section },
+          { from: `${site.path}index.html`, to: section },
+        );
       }
-      if (!route.meta?.staticParams) continue;
-      if (!route.name) throw new Error(`静态路由缺少名称：${site.path}${route.path}`);
-      for (const params of route.meta.staticParams(readJson)) {
-        const path: string = router.resolve({ name: route.name, params }).path;
-        if (router.resolve(path).name !== route.name || paths.has(path)) {
-          throw new Error(`静态路由无效或重复：${path}`);
+      for (const route of site.routes) {
+        if (!route.meta?.staticParams) continue;
+        if (!route.name) throw new Error(`静态路由缺少名称：${site.path}${route.path}`);
+        for (const params of route.meta.staticParams((path) => readJson(dataPath(locale, path)))) {
+          const path: string = router.resolve({ name: route.name, params: { ...params, locale } }).path;
+          if (router.resolve(path).name !== route.name || paths.has(path)) {
+            throw new Error(`静态路由无效或重复：${path}`);
+          }
+          paths.add(path);
+          if (route.meta.legacyHtml) redirects.push({ from: `${path}.html`, to: path });
+          if (locale === DEFAULT_LOCALE) {
+            const legacy = path.slice(locale.length + 1);
+            redirects.push({ from: legacy, to: path });
+            if (route.meta.legacyHtml) redirects.push({ from: `${legacy}.html`, to: path });
+          }
         }
-        paths.add(path);
-        if (route.meta.legacyHtml) redirects.push({ from: `${path}.html`, to: path });
       }
-    }
-    if (!hasStandaloneIndex(site)) {
-      const entryPath = resolveSiteEntryPath(router, site, readJson);
-      if (entryPath === site.path || !paths.has(entryPath)) {
-        throw new Error(`栏目默认入口缺少静态详情页：${site.path}（${entryPath}）`);
+      if (!hasStandaloneIndex(site)) {
+        const entryPath = resolveSiteEntryPath(router, site, readJson, locale);
+        if (entryPath === section || !paths.has(entryPath)) {
+          throw new Error(`栏目默认入口缺少静态详情页：${site.path}（${entryPath}）`);
+        }
       }
     }
   }
-  return { paths, redirects };
+  return { paths, redirects, notFoundPaths: ["/404", ...localeIds.map((locale) => localPath(locale, "/404"))] };
 }
 
 export async function renderRoute(url: string, readJson: JsonLoader) {
@@ -61,9 +77,11 @@ export async function renderRoute(url: string, readJson: JsonLoader) {
   const html = await renderToString(app);
   // Vue handles errors from onServerPrefetch and can still return HTML.
   if (errors.length) throw errors[0];
+  const seoMeta = seoContext.readMeta?.() ?? routeSeoMeta(router, router.currentRoute.value);
   return {
     html,
-    seoMeta: seoContext.readMeta?.() ?? routeSeoMeta(router, router.currentRoute.value),
+    seoMeta,
+    languageTag: LOCALES[seoMeta.locale].tag,
     preloaded: ssrData.preloaded,
   };
 }

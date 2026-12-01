@@ -5,39 +5,46 @@ import Icon from "../../components/Icon.vue";
 import LoadState from "../../components/LoadState.vue";
 import SiteCard from "../../components/SiteCard.vue";
 import SiteSelect from "../../components/SiteSelect.vue";
-import { getCachedJson, getPreloadedSlice, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
+import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
+import { LOCALES, dataPath, translator, useLocale } from "../../i18n";
 import MonsterIcon from "./MonsterIcon.vue";
-import { loadMissionIndex, type MissionListCatalog } from "./catalog";
+import { MISSION_INDEX_PATH, type MissionListCatalog, type MissionListTarget } from "./catalog";
 import { targetName } from "./format";
 import "./missions.css";
 
 const route = useRoute();
 const router = useRouter();
 const ssr = useSsrDataContext();
+const locale = useLocale();
+const t = translator(locale, "missions");
+const title = t("title");
+const indexPath = dataPath(locale, MISSION_INDEX_PATH);
+const targetList = new Intl.ListFormat(LOCALES[locale].tag, { type: "unit" });
+const displayTarget = (target: MissionListTarget) => targetName(target, t);
 const catalog = shallowRef<MissionListCatalog | null>(
-  getPreloadedSlice<MissionListCatalog>("missions/index.json", ssr) ??
-    getCachedJson<MissionListCatalog>("missions/index.json") ??
+  getPreloadedSlice<MissionListCatalog>(indexPath, ssr) ??
+    getCachedJson<MissionListCatalog>(indexPath) ??
     null,
 );
 const catalogError = shallowRef<Error | null>(null);
 const heading = ref<HTMLElement | null>(null);
 const filters = ref<HTMLElement | null>(null);
-usePageHeader("任务信息", heading);
+usePageHeader(title, heading);
 useSeoMeta(() => catalog.value ? {
-  description: `按游戏分类查询怪物猎人：荒野全部 ${catalog.value.quests.length} 项任务，查看目标血量、动作速度、多人修正与报酬概率。`,
+  description: t("listDescription", { count: catalog.value.quests.length }),
 } : {});
 
 onServerPrefetch(async () => {
-  const data = await loadMissionIndex(ssr);
-  setPreloadedSlice("missions/index.json", data, ssr);
+  const data = await loadJson<MissionListCatalog>(indexPath, ssr);
+  setPreloadedSlice(indexPath, data, ssr);
   catalog.value = data;
 });
 
 onMounted(() => {
   if (!catalog.value) {
-    loadMissionIndex().then(
+    loadJson<MissionListCatalog>(indexPath).then(
       (data) => {
         catalog.value = data;
       },
@@ -48,51 +55,65 @@ onMounted(() => {
   }
 });
 
-function filterParam(key: "category" | "q" | "stars" | "state") {
+const legacyCategories: Readonly<Record<string, string>> = {
+  关键任务: "MAINSTORY",
+  自由任务: "FREEQUEST",
+  活动任务: "STREAM_EVENTQUEST",
+  斗技大会任务: "TOURNAMENTQUEST",
+  挑战任务: "STREAM_CHALLENGEQUEST",
+  自由挑战任务: "TA_FREEQUEST",
+};
+const legacyRanks: Readonly<Record<string, string>> = { 下位: "low", 上位: "high" };
+
+function filterParam(key: "category" | "q" | "stars" | "state", legacy?: Readonly<Record<string, string>>) {
   return computed<string>({
     get: () => {
       const value = route.query[key];
-      return typeof value === "string" ? value : "";
+      if (typeof value !== "string") return "";
+      return legacy && Object.hasOwn(legacy, value) ? legacy[value] : value;
     },
     set: (value) => router.replace({ query: { ...route.query, [key]: value || undefined } }),
   });
 }
-const category = filterParam("category");
+const category = filterParam("category", legacyCategories);
 const query = filterParam("q");
-const difficulty = filterParam("stars");
+const difficulty = filterParam("stars", legacyRanks);
 const state = filterParam("state");
 const ranks = [
-  { name: "下位", stars: [1, 2, 3] },
-  { name: "上位", stars: [4, 5, 6, 7, 8, 9, 10] },
+  { key: "low", name: t("lowRank"), stars: [1, 2, 3] },
+  { key: "high", name: t("highRank"), stars: [4, 5, 6, 7, 8, 9, 10] },
 ];
 const difficultyOptions = [
-  { value: "", label: "全部星级" },
-  ...ranks.flatMap(({ name: group, stars }) => [
-    { value: group, label: group + "全部", group },
+  { value: "", label: t("allStars") },
+  ...ranks.flatMap(({ key, name: group, stars }) => [
+    { value: key, label: t("allRank", { rank: group }), group },
     ...stars.map(n => ({ value: String(n), label: `★ ${n}`, group })),
   ]),
 ];
 const stateOptions = [
-  { value: "", label: "全部目标" },
-  { value: "NONE", label: "普通个体" },
-  { value: "NORMAL", label: "历战个体" },
-  { value: "KING", label: "历战王" },
+  { value: "", label: t("allTargets") },
+  { value: "NONE", label: t("normalForm") },
+  { value: "NORMAL", label: t("tempered") },
+  { value: "KING", label: t("archTempered") },
 ];
 
 const quests = computed(() => catalog.value?.quests ?? []);
+const categories = computed(() => [{ key: "", label: t("allQuests") }, ...(catalog.value?.categories ?? [])]);
+const categoryLabel = computed(() => categories.value.find(({ key }) => key === category.value)?.label ?? t("allQuests"));
 const counts = computed(() => {
   const result = new Map<string, number>();
-  for (const quest of quests.value) result.set(quest.category, (result.get(quest.category) || 0) + 1);
+  for (const quest of quests.value) result.set(quest.categoryKey, (result.get(quest.categoryKey) || 0) + 1);
   return result;
 });
 const filtered = computed(() => {
-  const text = query.value.trim().toLocaleLowerCase();
+  const language = LOCALES[locale].tag;
+  const text = query.value.trim().toLocaleLowerCase(language);
   const matches = quests.value.filter((quest) =>
-    (!category.value || category.value === quest.category) &&
-    (!difficulty.value || difficulty.value === quest.rank || difficulty.value === String(quest.stars)) &&
+    (!category.value || category.value === quest.categoryKey) &&
+    (!difficulty.value || difficulty.value === quest.rankKey || difficulty.value === String(quest.stars)) &&
     (!state.value || quest.targets.some((target) => target.id && target.state === state.value)) &&
-    (!text || [quest.name, quest.category, quest.type, quest.id, quest.stage, ...quest.targets.map(targetName)]
-      .some((part) => part?.toLocaleLowerCase().includes(text))),
+    (!text || [quest.name, quest.category, quest.type, quest.id, quest.stage, ...quest.targets.map(displayTarget)]
+      .some((part) => part?.toLocaleLowerCase(language).includes(text))),
   );
   return matches.sort((a, b) => b.stars - a.stars);
 });
@@ -102,44 +123,44 @@ const filtered = computed(() => {
 <template>
   <div class="page missions-page">
     <header ref="heading" class="page-heading mission-list-heading">
-      <h1>任务信息</h1>
-      <span v-if="catalog" class="count-label">共 {{ catalog.quests.length }} 项任务</span>
+      <h1>{{ title }}</h1>
+      <span v-if="catalog" class="count-label">{{ t(catalog.quests.length === 1 ? "singleQuest" : "questCount", { count: catalog.quests.length }) }}</span>
     </header>
-    <LoadState v-if="!catalog" :error="catalogError" label="正在读取任务数据…" />
+    <LoadState v-if="!catalog" :error="catalogError" :label="t('loading')" />
     <div v-else class="mission-layout">
       <aside class="mission-nav surface">
-        <h2>任务分类</h2>
-        <nav aria-label="游戏内任务分类">
-          <button v-for="name in ['', ...catalog.categories]" :key="name" class="nav-option" type="button"
-            :aria-pressed="category === name" @click="category = name">
-            <span>{{ name || "全部任务" }}</span>
-            <span class="count">{{ name ? counts.get(name) : catalog.quests.length }}</span>
+        <h2>{{ t("questCategories") }}</h2>
+        <nav :aria-label="t('inGameCategories')">
+          <button v-for="{ key, label } in categories" :key="key" class="nav-option" type="button"
+            :aria-pressed="category === key" @click="category = key">
+            <span>{{ label }}</span>
+            <span class="count">{{ key ? counts.get(key) : catalog.quests.length }}</span>
           </button>
         </nav>
       </aside>
-      <section class="mission-board" aria-label="任务列表">
+      <section class="mission-board" :aria-label="t('questList')">
         <div class="mission-toolbar">
           <label class="search-field small">
             <Icon name="search" />
-            <input v-model="query" type="search" placeholder="搜索任务、目标或原野" aria-label="搜索任务、目标或原野" autocomplete="off" />
+            <input v-model="query" type="search" :placeholder="t('search')" :aria-label="t('search')" autocomplete="off" />
           </label>
           <div ref="filters" class="mission-filters">
-            <SiteSelect v-model="difficulty" label="任务位阶与星级" :options="difficultyOptions" :menu-anchor="filters" />
-            <SiteSelect v-model="state" label="目标历战状态" :options="stateOptions" :menu-anchor="filters" />
+            <SiteSelect v-model="difficulty" :label="t('rankAndStars')" :options="difficultyOptions" :menu-anchor="filters" />
+            <SiteSelect v-model="state" :label="t('targetForm')" :options="stateOptions" :menu-anchor="filters" />
           </div>
         </div>
         <div class="mission-section-heading">
-          <h2>{{ category || "全部任务" }}</h2>
-          <output aria-live="polite">{{ filtered.length }} 项</output>
-          <button v-if="query || state || difficulty" class="text-button filter-reset" type="button" @click="router.replace({ query: { category: category || undefined } })">清除筛选</button>
+          <h2>{{ categoryLabel }}</h2>
+          <output aria-live="polite">{{ t(filtered.length === 1 ? "singleResult" : "resultCount", { count: filtered.length }) }}</output>
+          <button v-if="query || state || difficulty" class="text-button filter-reset" type="button" @click="router.replace({ query: { category: category || undefined } })">{{ t("clearFilters") }}</button>
         </div>
         <ul v-if="filtered.length" class="mission-cards">
           <li v-for="quest in filtered" :key="quest.id">
             <SiteCard class="mission-card"
               :to="{ name: 'mission', params: { questId: quest.id }, query: route.query }"
-              :aria-label="`${quest.name}，${quest.stars} 星，${quest.targets.map(targetName).join('、')}`">
+              :aria-label="t('cardLabel', { name: quest.name, stars: quest.stars, targets: targetList.format(quest.targets.map(displayTarget)) })">
               <span class="card-icons" :class="{ multiple: quest.targets.length > 1 }">
-                <MonsterIcon v-for="(target, i) in quest.targets.filter((item) => item.id)" :key="i" :target="target" :title="targetName(target)" />
+                <MonsterIcon v-for="(target, i) in quest.targets.filter((item) => item.id)" :key="i" :target="target" :title="displayTarget(target)" />
               </span>
               <span class="mission-stars">★ {{ quest.stars }}</span>
               <strong class="card-title" :style="{ '--title-characters': Array.from(quest.name).length }">{{ quest.name }}</strong>
@@ -147,8 +168,8 @@ const filtered = computed(() => {
           </li>
         </ul>
         <div v-else class="mission-empty">
-          <p>没有符合条件的任务</p>
-          <button type="button" class="tonal-button" @click="router.replace({ query: {} })">查看全部任务</button>
+          <p>{{ t("noResults") }}</p>
+          <button type="button" class="tonal-button" @click="router.replace({ query: {} })">{{ t("viewAll") }}</button>
         </div>
       </section>
     </div>

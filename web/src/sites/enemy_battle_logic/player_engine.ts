@@ -1,4 +1,5 @@
 /* Evaluate only SDK-declared JSON operations. Missing input stays unknown. */
+import { DEFAULT_LOCALE, monsterTranslator, type MonsterTranslator } from "../../i18n/index.ts";
 import type { Comparison, Condition, InputField, Inputs, InputValue, NodeUpdates, PlayerEntry, PlayerState, PlayerStep, PlayerView, PlayerVisit, Scalar } from "./types";
 
 export function compare(value: InputValue | null | undefined, operator: Comparison, expected: Scalar): boolean | null {
@@ -145,15 +146,15 @@ function hasUnknown(expression: Condition): boolean {
 
 type Assumption = [Condition, [string, PlayerState["stack"]] | null];
 
-export function step(view: PlayerView, supplied: PlayerState): PlayerStep {
+export function step(view: PlayerView, supplied: PlayerState, t: MonsterTranslator = monsterTranslator(DEFAULT_LOCALE)): PlayerStep {
   let state = { ...supplied, stack: supplied.stack.slice(), seen: supplied.seen.slice(), assumptions: { ...supplied.assumptions } };
   const via: PlayerVisit[] = [];
   const next = (key: string, extras: Partial<PlayerState> = {}): PlayerState => ({ ...state, key, ...extras });
   for (let count = 0; count < 128; count++) {
     const node = view.nodes[state.key];
-    if (!node) return { title: "后续连接尚未恢复", kind: "unknown", children: [], sourceRef: state.key };
+    if (!node) return { title: t("missingContinuation"), kind: "unknown", children: [], sourceRef: state.key };
     const signature = JSON.stringify([state.key, state.stack, state.afterAction, state.inputs]);
-    if (state.seen.includes(signature)) return { title: "回到前面的判断（循环）", kind: "loop", sourceRef: node.sourceRef, children: [] };
+    if (state.seen.includes(signature)) return { title: t("previousCheck"), kind: "loop", sourceRef: node.sourceRef, children: [] };
     state.seen.push(signature);
     if (node.kind === "call") {
       via.push({ sourceRef: node.sourceRef, kind: "call" });
@@ -196,8 +197,8 @@ export function step(view: PlayerView, supplied: PlayerState): PlayerStep {
       for (const [branch, value] of [["true", true], ["false", false]] as const) {
         if (truth !== null && truth !== value) continue;
         if (state.assumptions[token] !== undefined && state.assumptions[token] !== value) continue;
-        let label = node.presentation?.[value ? "trueLabel" : "falseLabel"] ?? (value ? "满足" : "不满足");
-        if (!value && state.afterAction && node.presentation?.snapshotGuard) label += "，或状态已变";
+        let label = node.presentation?.[value ? "trueLabel" : "falseLabel"] ?? t(value ? "satisfied" : "unsatisfied");
+        if (!value && state.afterAction && node.presentation?.snapshotGuard) label += t("snapshot");
         const inputs = restrict(node.condition, value, state.inputs, view.inputs || {});
         if (Object.entries(state.assumptions).some(([previous, expected]) => {
           const [condition] = JSON.parse(previous) as Assumption;
@@ -207,18 +208,21 @@ export function step(view: PlayerView, supplied: PlayerState): PlayerStep {
         record.children.push({ label, role: branch, state: next(node[branch], { inputs, assumptions: { ...state.assumptions, [token]: value } }) });
       }
     } else if (node.kind === "weighted_random") {
-      record.children = node.candidates.map(candidate => ({ label: `权重 ${candidate.weight}${candidate.filteringUnknown ? "（可能被排除）" : ""}`, slot: candidate.id, state: next(candidate.target) }));
-      if (node.fallback && node.candidates.some(c => c.filteringUnknown)) record.children.push({ label: "候选全被排除时", state: next(node.fallback) });
-      if (!node.candidates.length && node.fallback) record.children.push({ label: "没有候选时", state: next(node.fallback) });
+      record.children = node.candidates.map(candidate => ({
+        label: t("weight", candidate.weight) + (candidate.filteringUnknown ? t("maybeExcluded") : ""),
+        slot: candidate.id, state: next(candidate.target),
+      }));
+      if (node.fallback && node.candidates.some(c => c.filteringUnknown)) record.children.push({ label: t("allExcluded"), state: next(node.fallback) });
+      if (!node.candidates.length && node.fallback) record.children.push({ label: t("noCandidates"), state: next(node.fallback) });
     } else if (node.kind === "action") {
-      record.children.push({ label: "动作结束后继续", role: "resume", state: next(node.resume, { inputs: standing(view, state.inputs), assumptions: {}, afterAction: true }) });
+      record.children.push({ label: t("afterAction"), role: "resume", state: next(node.resume, { inputs: standing(view, state.inputs), assumptions: {}, afterAction: true }) });
     } else if (node.kind === "mutation" || node.kind === "unknown") {
       const extras = node.invalidateSnapshot ? { inputs: standing(view, state.inputs), assumptions: {}, afterAction: true } : {};
-      if (node.next) record.children.push({ label: node.continuationKind === "normal_return" ? "正常返回后继续" : node.invalidateSnapshot ? "随后（状态可能已变）" : "随后", state: next(node.next, extras) });
-      if (node.resume) record.children.push({ label: "动作未识别，结束后继续", role: "resume", state: next(node.resume, { inputs: standing(view, state.inputs), assumptions: {}, afterAction: true }) });
-      if (node.dispatch) record.children.push({ label: "之后可能切换到", state: next(node.dispatch, { inputs: standing(view, state.inputs), assumptions: {}, afterAction: true, stack: [] }) });
+      if (node.next) record.children.push({ label: t(node.continuationKind === "normal_return" ? "normalReturn" : node.invalidateSnapshot ? "nextChanged" : "next"), state: next(node.next, extras) });
+      if (node.resume) record.children.push({ label: t("unidentifiedAction"), role: "resume", state: next(node.resume, { inputs: standing(view, state.inputs), assumptions: {}, afterAction: true }) });
+      if (node.dispatch) record.children.push({ label: t("possibleSwitch"), state: next(node.dispatch, { inputs: standing(view, state.inputs), assumptions: {}, afterAction: true, stack: [] }) });
     }
     return record;
   }
-  return { title: "调用层级过深，未继续展开", kind: "unknown", sourceRef: state.key, children: [] };
+  return { title: t("callDepth"), kind: "unknown", sourceRef: state.key, children: [] };
 }

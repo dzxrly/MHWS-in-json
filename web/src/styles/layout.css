@@ -276,6 +276,7 @@ pre,
 }
 .header-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 .icon-button {
@@ -872,6 +873,9 @@ details > summary {
   align-items: baseline;
   gap: 6px 10px;
 }
+.footer-repository {
+  display: none;
+}
 .site-footer a:hover {
   text-decoration: underline;
 }
@@ -881,6 +885,18 @@ details > summary {
     min-height: 76px;
     padding: 10px 20px;
     gap: 12px;
+  }
+  .site-brand {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .brand-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .site-header.home .brand-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .site-header.condensed .brand-name,
   .site-header.condensed.tools .header-title {
@@ -904,22 +920,44 @@ details > summary {
     font-size: 28px;
   }
 }
-@media (max-width: 479px) {
+@media (max-width: 480px) {
+  :root {
+    --header-height: 64px;
+  }
   .header-inner {
-    padding: 10px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: var(--header-height);
+    padding: 8px 16px;
     gap: 8px;
   }
-  .site-brand {
-    min-width: 0;
-    flex-shrink: 1;
+  .site-header:not(.condensed) .header-center {
+    display: none;
   }
-  .brand-name {
+  .site-header:not(.condensed) .brand-name {
+    min-width: 0;
+    overflow: visible;
     font-size: 15px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .site-header.condensed .site-brand {
+    display: none;
   }
   .header-actions {
     gap: 4px;
+  }
+  .header-actions > .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .header-repository {
+    display: none;
+  }
+  .footer-repository {
+    display: inline;
   }
   #main-content {
     padding: 24px 16px 36px;

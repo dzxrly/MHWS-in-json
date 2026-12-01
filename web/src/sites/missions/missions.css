@@ -17,12 +17,13 @@
 }
 .mission-nav nav { display: grid; gap: 4px; }
 .mission-nav .nav-option { justify-content: space-between; gap: 8px; }
-.mission-nav .count { font-size: 12px; font-variant-numeric: tabular-nums; }
+.mission-nav .nav-option span:first-child { text-align: start; }
+.mission-nav .count { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
 .mission-board { min-width: 0; }
 .mission-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .mission-toolbar .search-field { flex: 1 1 190px; }
-.mission-filters { display: flex; gap: 8px; margin-inline-start: auto; }
-.mission-section-heading { display: flex; align-items: center; gap: 10px; margin: 20px 4px 12px; min-height: 40px; }
+.mission-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.mission-section-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 4px 12px; min-height: 40px; }
 .mission-section-heading h2, .detail-content > h2 { font-size: clamp(20px, 2vw, 24px); line-height: 1.4; }
 .mission-section-heading output { color: var(--on-surface-variant); font-size: 13px; }
 .filter-reset { margin-left: auto; }
@@ -56,6 +57,11 @@
   font-size: min(1.125rem, calc((100cqi - 1px) / var(--title-characters)));
   white-space: nowrap;
 }
+.mission-card:lang(en) .card-title {
+  font-size: 1rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .mission-stars {
   align-self: start;
   color: var(--tertiary);
@@ -70,7 +76,7 @@
 .mission-back { margin-bottom: 12px; }
 .page-heading.mission-heading { display: block; }
 .mission-title-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
-.mission-title-row h1 { margin: 0; }
+.mission-title-row h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .mission-kind { color: var(--on-surface-variant); font-size: 13px; }
 .mission-title-row .mission-stars { align-self: center; flex: none; font-size: 20px; line-height: 1; }
 .mission-details { padding: 0 clamp(16px, 3vw, 32px); }
@@ -81,13 +87,14 @@
 }
 .mission-details dd { margin-top: 4px; font-size: 15px; }
 .quest-facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; padding: 24px 0; }
+.quest-facts > div { min-width: 0; overflow-wrap: anywhere; }
 .detail-content { padding: 24px 0; border-top: 1px solid var(--divider); }
 .detail-content > h2 { margin-bottom: 16px; }
 .detail-targets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-.detail-targets .chip { --monster-size: 32px; padding: 6px 14px; text-align: left; line-height: 1.35; }
+.detail-targets .chip { --monster-size: 32px; max-width: 100%; padding: 6px 12px; text-align: left; line-height: 1.35; }
 .detail-targets small, .detail-targets b { display: block; }
 .detail-targets small { font-size: 11px; }
-.detail-targets b { font-size: 13px; }
+.detail-targets b { font-size: 13px; overflow-wrap: anywhere; }
 .target-title { --monster-size: 44px; display: flex; align-items: center; gap: 12px; }
 .target-title h3, .reward-group h3 { font-size: 17px; }
 .target-overview {
@@ -147,5 +154,6 @@
   .card-link.mission-card { min-height: 100px; grid-template-rows: minmax(40px, auto) 1fr; padding: 12px 16px; gap: 6px; }
   .card-icons { --monster-size: 42px; --multi-size: 30px; }
   .detail-content, .quest-facts { padding: 18px 0; }
+  .quest-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
   .mission-table th, .mission-table td { padding-inline: 8px; }
 }

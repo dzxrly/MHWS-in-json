@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { formatDecimalText } from "../../composables/numbers";
+import { interpolate, messages, useLocale } from "../../i18n";
 import type { Effect } from "./types";
 
 const props = defineProps<{ effect: Effect; levels: number[] }>();
-const MEANING_FIELDS = ["作用于", "计算", "条件"];
+const meaningFields = [["作用于", "affects"], ["计算", "operation"], ["条件", "conditions"]] as const;
+const copy = messages(useLocale()).skill_details;
 const highlighted = ref<number | null>(null);
 
-const meaning = computed(() => MEANING_FIELDS.filter((field) => props.effect.meaning[field]));
+const meaning = computed(() => meaningFields.filter(([field]) => props.effect.meaning[field]));
 const plain = computed(() => {
   const rows = props.effect.rows;
   return rows.length === 1 && !rows[0].applies && !rows[0].situation;
@@ -24,9 +26,9 @@ const rows = computed(() =>
 );
 const basis = computed(() =>
   [
-    ["代码名称", props.effect.code],
-    ["含义依据", props.effect.meaning["依据"]],
-    ["条目键", props.effect.key],
+    [copy.code, props.effect.code],
+    [copy.source, props.effect.meaning["依据"]],
+    [copy.key, props.effect.key],
   ].filter(([, value]) => value),
 );
 function highlight(level: number) {
@@ -39,11 +41,11 @@ function highlight(level: number) {
     <div class="effect-head">
       <h3>{{ effect.name }}</h3>
       <span v-if="effect.meaning['单位']" class="badge unit">{{ formatDecimalText(effect.meaning["单位"]) }}</span>
-      <span v-if="effect.written" class="badge" title="技能发动等处理写入运行时字段的数值">写入值</span>
+      <span v-if="effect.written" class="badge" :title="copy.writtenTitle">{{ copy.written }}</span>
     </div>
     <dl v-if="meaning.length" class="meaning">
-      <template v-for="field in meaning" :key="field">
-        <dt>{{ field }}</dt>
+      <template v-for="[field, label] in meaning" :key="field">
+        <dt>{{ copy.meaning[label] }}</dt>
         <dd>{{ formatDecimalText(effect.meaning[field]) }}</dd>
       </template>
     </dl>
@@ -51,22 +53,22 @@ function highlight(level: number) {
       <table class="values data-table">
         <thead>
           <tr>
-            <th class="case" scope="col">{{ plain ? "适用" : "适用 / 情形" }}</th>
+            <th class="case" scope="col">{{ plain ? copy.applies : copy.appliesSituation }}</th>
             <th
               v-for="level in levels"
               :key="level"
               scope="col"
               :class="{ hl: highlighted === level }"
             >
-              <button type="button" class="level-button text-button" title="点击高亮此等级"
-                :aria-pressed="highlighted === level" @click="highlight(level)">Lv.{{ level }}</button>
+              <button type="button" class="level-button text-button" :title="copy.highlight"
+                :aria-pressed="highlighted === level" @click="highlight(level)">{{ interpolate(copy.levelLabel, { level }) }}</button>
             </th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.applies + '\u0000' + row.situation">
             <td class="case">
-              <span class="applies">{{ row.applies || (row.situation ? "" : "全部") }}</span>
+              <span class="applies">{{ row.applies || (row.situation ? "" : copy.all) }}</span>
               <span v-if="row.situation" class="situation">{{ formatDecimalText(row.situation) }}</span>
             </td>
             <td
@@ -74,7 +76,7 @@ function highlight(level: number) {
               :key="cell.level"
               class="v"
               :class="[cell.kind, { hl: highlighted === cell.level }]"
-              :title="cell.unsure ? '代码中找不到区分这几种取值的条件' : undefined"
+              :title="cell.unsure ? copy.unsure : undefined"
             >
               {{ cell.text }}
             </td>
@@ -83,7 +85,7 @@ function highlight(level: number) {
       </table>
     </div>
     <details class="basis">
-      <summary>依据</summary>
+      <summary>{{ copy.evidence }}</summary>
       <dl>
         <template v-for="[name, value] in basis" :key="name">
           <dt>{{ name }}</dt>

@@ -64,6 +64,8 @@ export default defineConfig({
     __SITE_ORIGIN__: JSON.stringify(siteOrigin.origin),
   },
   build: {
+    // Prerendered pages need their section styles before any JavaScript runs.
+    cssCodeSplit: false,
     // ELK alone is about 1.5 MB and loads only with the flow chart.
     chunkSizeWarningLimit: 2000,
   },

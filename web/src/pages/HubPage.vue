@@ -1,37 +1,54 @@
 <script setup lang="ts">
-import { onServerPrefetch, shallowRef } from "vue";
+import { onMounted, onServerPrefetch, shallowRef } from "vue";
 import { useRouter } from "vue-router";
 import Icon from "../components/Icon.vue";
 import SiteCard from "../components/SiteCard.vue";
-import { getPreloadedSlice, loadSiteInfo, setPreloadedSlice, siteInfo, useSsrDataContext } from "../composables/data";
+import { getPreloadedSlice, loadSiteInfo, setPreloadedSlice, useSsrDataContext, type SiteInfo } from "../composables/data";
 import { resolveSiteEntryPath, useSeoMeta } from "../composables/seo";
-import { SITE_DESCRIPTION, SITE_ORIGIN, SITE_TITLE } from "../seo/config";
+import { LOCALES, localPath, messages, useLocale } from "../i18n";
+import { SITE_ORIGIN } from "../seo/config";
 import { sites } from "../sites";
 
 const RELEASES = "https://github.com/dzxrly/MHWS-in-json/releases/latest";
 const ssr = useSsrDataContext();
 const router = useRouter();
-const siteEntries = shallowRef(getPreloadedSlice<Record<string, string>>("hub:entries", ssr) ?? {});
+const locale = useLocale();
+const text = messages(locale);
+const copy = text.common;
+const { siteTitle: title, siteDescription: description } = text.seo;
+const home = localPath(locale, "/");
+const entriesKey = `hub:entries:${locale}`;
+const siteEntries = shallowRef(getPreloadedSlice<Record<string, string>>(entriesKey, ssr) ?? {});
+const siteInfo = shallowRef(getPreloadedSlice<SiteInfo>("site.json", ssr));
+const cards = sites.map((site) => ({ ...site, title: text[site.id].title, description: text[site.id].description }));
 
-onServerPrefetch(async () => {
+onServerPrefetch(() => {
   if (!ssr) return;
   const entries = Object.fromEntries(
-    sites.map((site) => [site.id, resolveSiteEntryPath(router, site, ssr.readJson)]),
+    sites.map((site) => [site.id, resolveSiteEntryPath(router, site, ssr.readJson, locale)]),
   );
   siteEntries.value = entries;
-  setPreloadedSlice("hub:entries", entries, ssr);
-  await loadSiteInfo(ssr);
+  setPreloadedSlice(entriesKey, entries, ssr);
+  siteInfo.value = ssr.readJson<SiteInfo>("site.json");
+  setPreloadedSlice("site.json", siteInfo.value, ssr);
+});
+
+onMounted(async () => {
+  if (!siteInfo.value) siteInfo.value = await loadSiteInfo();
 });
 
 useSeoMeta({
+  title,
+  description,
+  canonicalPath: home,
   jsonLd: [
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: SITE_TITLE,
-      url: `${SITE_ORIGIN}/`,
-      description: SITE_DESCRIPTION,
-      inLanguage: "zh-CN",
+      name: title,
+      url: `${SITE_ORIGIN}${home}`,
+      description,
+      inLanguage: LOCALES[locale].tag,
     },
   ],
 });
@@ -40,8 +57,8 @@ useSeoMeta({
 <template>
   <div class="page hub">
     <ul class="site-grid">
-      <li v-for="site in sites" :key="site.id">
-        <SiteCard class="site-card" :to="siteEntries[site.id] ?? site.path">
+      <li v-for="site in cards" :key="site.id">
+        <SiteCard class="site-card" :href="siteEntries[site.id] ?? localPath(locale, site.path)">
           <span class="site-icon"><Icon :name="site.icon" /></span>
           <span class="site-text">
             <h2 class="card-title">{{ site.title }}</h2>
@@ -54,14 +71,14 @@ useSeoMeta({
         <SiteCard class="site-card" :href="RELEASES" target="_blank" rel="noopener noreferrer">
           <span class="site-icon"><Icon name="archive" /></span>
           <span class="site-text">
-            <h2 class="card-title">完整数据下载</h2>
-            <p>各语言数据库表格、整理数据与源 JSON。</p>
+            <h2 class="card-title">{{ copy.download }}</h2>
+            <p>{{ copy.downloadDescription }}</p>
           </span>
           <span class="card-arrow" aria-hidden="true"><Icon name="external" /></span>
         </SiteCard>
       </li>
     </ul>
-    <p v-if="siteInfo?.preview" class="preview-note">这是研究预览：怪物行动逻辑只包含部分怪物，不是正式发布的数据。</p>
+    <p v-if="siteInfo?.preview" class="preview-note">{{ copy.preview }}</p>
   </div>
 </template>
 

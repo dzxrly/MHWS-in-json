@@ -75,6 +75,7 @@ export interface PlayerEntry {
   label: string;
   relation: string;
   group?: string;
+  groupKey?: string;
   requestedBy?: string[];
   note?: string;
   slot?: string;
@@ -138,6 +139,14 @@ export interface BattleTree extends MonsterIdentity {
     shellCatalog: { uniqueId: number; name: string; comment: string }[];
   };
 }
+export interface BattleText extends MonsterIdentity {
+  actions: string[];
+  entries: Record<string, Pick<PlayerEntry, "groupKey" | "group" | "label" | "note">>;
+  nodePhrases: string[];
+  nodes: Record<string, { title?: number; presentationTitle?: number; technicalTitle?: number; trueLabel?: number; falseLabel?: number }>;
+  inputs: Record<string, { label: string; hint?: string; options: (string | null)[] }>;
+  phrases: Record<string, string>;
+}
 interface TableNode {
   id: string;
   targetTable?: string;
@@ -152,6 +161,7 @@ export type BattleGraph = BattleTree & { tables: BattleTable[] };
 
 export interface FlowEdge extends ElkExtendedEdge {
   role: string;
+  text?: string;
   continuation?: boolean;
 }
 export interface FlowNode extends ElkNode {

@@ -1,12 +1,10 @@
 import type { SiteDefinition } from "../../site_types";
-import type { MissionListCatalog } from "./catalog";
+import { MISSION_INDEX_PATH, type MissionListCatalog } from "./catalog";
 
 export default {
   id: "missions",
   path: "/missions/",
-  title: "任务信息",
   icon: "target",
-  description: "按游戏分类查找任务，查看目标血量、动作速度、多人修正和报酬。",
   routes: [
     {
       path: "",
@@ -15,7 +13,7 @@ export default {
       beforeEnter: (to) => {
         const { quest, ...query } = to.query;
         if (typeof quest === "string" && quest) {
-          return { name: "mission", params: { questId: quest }, query, replace: true };
+          return { name: "mission", params: { locale: to.params.locale, questId: quest }, query, hash: to.hash, replace: true };
         }
       },
     },
@@ -25,7 +23,7 @@ export default {
       component: () => import("./MissionPage.vue"),
       props: true,
       meta: {
-        staticParams: (readJson) => readJson<MissionListCatalog>("missions/index.json").quests.map(
+        staticParams: (readJson) => readJson<MissionListCatalog>(MISSION_INDEX_PATH).quests.map(
           ({ id }) => ({ questId: id }),
         ),
       },

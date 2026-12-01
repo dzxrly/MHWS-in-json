@@ -1,4 +1,4 @@
-import { inject, ref, type InjectionKey } from "vue";
+import { inject, type InjectionKey } from "vue";
 
 export type JsonLoader = <T>(path: string) => T;
 
@@ -59,7 +59,7 @@ export async function loadJson<T>(path: string, context?: SsrDataContext | null)
   }
   const promise = fetch(`${import.meta.env.BASE_URL}data/${path}`)
     .then(async (response) => {
-      if (!response.ok) throw new Error(`读取 ${path} 失败（HTTP ${response.status}）`);
+      if (!response.ok) throw new Error(`HTTP ${response.status} · ${path}`);
       const data = (await response.json()) as T;
       jsonCache.set(path, data);
       return data;
@@ -76,28 +76,6 @@ export interface SiteInfo {
   schemaVersion: number;
   preview: boolean;
 }
-export const siteInfo = ref<SiteInfo | null>(null);
-
-export async function loadSiteInfo(context?: SsrDataContext | null) {
-  if (siteInfo.value) return siteInfo.value;
-  const cached = getPreloadedSlice<SiteInfo>("site.json", context);
-  if (cached) {
-    siteInfo.value = cached;
-    return cached;
-  }
-  const info = await loadJson<SiteInfo>("site.json", context);
-  siteInfo.value = info;
-  if (context) {
-    setPreloadedSlice("site.json", info, context);
-  }
-  return info;
-}
-
-if (typeof window !== "undefined") {
-  const preloadedSite = getPreloadedSlice<SiteInfo>("site.json");
-  if (preloadedSite) {
-    siteInfo.value = preloadedSite;
-  } else {
-    loadSiteInfo().catch((error) => console.error(error));
-  }
+export function loadSiteInfo() {
+  return loadJson<SiteInfo>("site.json");
 }

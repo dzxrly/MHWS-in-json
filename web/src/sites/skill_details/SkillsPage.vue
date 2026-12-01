@@ -7,7 +7,7 @@ import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDa
 import { formatDecimalText } from "../../composables/numbers";
 import { usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
-import { SITE_TITLE } from "../../seo/config";
+import { dataPath, documentTitle, interpolate, messages, useLocale } from "../../i18n";
 import SkillEffect from "./SkillEffect.vue";
 import type { Skill } from "./types";
 
@@ -36,6 +36,10 @@ interface SkillsPreload {
 const props = defineProps({ skillId: { type: String, default: "" } });
 const router = useRouter();
 const ssr = useSsrDataContext();
+const locale = useLocale();
+const copy = messages(locale).skill_details;
+const pageTitle = copy.title;
+const skillsPath = dataPath(locale, "skill_details/skills.json");
 
 function toFullState(loaded: { categories: string[]; skills: Skill[] }): SkillsState {
   const items: SkillListItem[] = loaded.skills.map((skill) => ({
@@ -98,9 +102,9 @@ function fromPreload(preload: SkillsPreload): SkillsState {
   };
 }
 
-const preloadKey = computed(() => `skills:page:${props.skillId}`);
+const preloadKey = computed(() => `skills:page:${locale}:${props.skillId}`);
 function initialSkillsState(): SkillsState | null {
-  const full = getCachedJson<{ categories: string[]; skills: Skill[] }>("skill_details/skills.json");
+  const full = getCachedJson<{ categories: string[]; skills: Skill[] }>(skillsPath);
   if (full) return toFullState(full);
   const preloaded = getPreloadedSlice<SkillsPreload>(preloadKey.value, ssr);
   if (preloaded) return fromPreload(preloaded);
@@ -120,10 +124,10 @@ const showEmpty = ref(Boolean(initialTarget && !initialTarget.effects.length));
 const list = ref<HTMLElement | null>(null);
 const detail = ref<HTMLElement | null>(null);
 const heading = ref<HTMLElement | null>(null);
-usePageHeader("技能效果数值", heading);
+usePageHeader(pageTitle, heading);
 
 onServerPrefetch(async () => {
-  const loaded = await loadJson<{ categories: string[]; skills: Skill[] }>("skill_details/skills.json", ssr);
+  const loaded = await loadJson<{ categories: string[]; skills: Skill[] }>(skillsPath, ssr);
   const preload = toPreload(loaded, props.skillId);
   setPreloadedSlice(preloadKey.value, preload, ssr);
   data.value = fromPreload(preload);
@@ -133,8 +137,8 @@ onServerPrefetch(async () => {
 });
 
 onMounted(() => {
-  if (!getCachedJson("skill_details/skills.json")) {
-    loadJson<{ categories: string[]; skills: Skill[] }>("skill_details/skills.json").then(
+  if (!getCachedJson(skillsPath)) {
+    loadJson<{ categories: string[]; skills: Skill[] }>(skillsPath).then(
       (loaded) => {
         data.value = toFullState(loaded);
         if (current.value && !current.value.effects.length) showEmpty.value = true;
@@ -166,28 +170,31 @@ useSeoMeta(() => {
   if (!props.skillId) {
     if (!skill) return { indexable: false };
     return {
-      description: `查询怪物猎人：荒野 ${data.value.items.length} 个技能的等级效果、触发条件与适用武器（已提取 ${withEffects.value} 个技能的详细数值）。`,
+      description: interpolate(copy.catalogSeo, { total: data.value.items.length, have: withEffects.value }),
       canonicalPath: router.resolve({ name: "skill_details", params: { skillId: skill.id } }).path,
       breadcrumbName: skill.name,
     };
   }
   if (!skill) {
     return {
-      title: `未找到技能 · 技能效果数值 · ${SITE_TITLE}`,
-      description: `技能列表中没有编号为 ${props.skillId} 的技能。`,
+      title: documentTitle(locale, copy.notFound, pageTitle),
+      description: interpolate(copy.missingSeo, { id: props.skillId }),
       indexable: false,
     };
   }
   const hasEffects = skill.effects.length > 0;
   const maxLevel = skill.levelColumns.length ? Math.max(...skill.levelColumns) : skill.levels.length;
-  const effectNames = skill.effects.map((e) => e.name).slice(0, 4).join("、");
-  const titleName = skill.ja ? `${skill.name}（${skill.ja}）` : skill.name;
-  const description = hasEffects
-    ? `怪物猎人：荒野技能「${skill.name}」（${skill.category}，最高 Lv.${maxLevel}）：${skill.explain} 包含效果：${effectNames}。`
-    : `怪物猎人：荒野技能「${skill.name}」（${skill.category}）：${skill.explain || "暂未提取到独立效果数值"}。`;
+  const effectNames = skill.effects.slice(0, 4).map((e) => e.name);
+  const titleName = skill.ja && skill.ja !== skill.name ? interpolate(copy.nameWithJa, { name: skill.name, ja: skill.ja }) : skill.name;
   return {
-    title: `${titleName}技能效果数值 · ${SITE_TITLE}`,
-    description,
+    title: documentTitle(locale, titleName, pageTitle),
+    description: interpolate(hasEffects ? copy.skillSeo : copy.skillSeoWithoutEffects, {
+      name: skill.name,
+      category: skill.category,
+      explanation: skill.explain || (hasEffects ? "" : copy.noEffectsSeo),
+      level: maxLevel,
+      effects: effectNames.join(copy.effectSeparator),
+    }),
     indexable: hasEffects,
     ogType: "article",
     breadcrumbName: skill.name,
@@ -235,9 +242,9 @@ watch(
   <div class="page skills-page">
     <div ref="heading" class="page-heading">
       <div>
-        <p class="page-title">技能效果数值</p>
+        <p class="page-title">{{ pageTitle }}</p>
       </div>
-      <span v-if="data" class="count-label">{{ data.items.length }} 个技能 · {{ withEffects }} 个有数值</span>
+      <span v-if="data" class="count-label">{{ interpolate(copy.count, { total: data.items.length, have: withEffects }) }}</span>
     </div>
     <LoadState v-if="!data" :error="error" />
     <div v-else class="skills-layout">
@@ -245,9 +252,9 @@ watch(
         <div class="filters">
           <label class="search-field small">
             <Icon name="search" />
-            <input v-model="query" type="search" placeholder="搜索技能、效果或武器" aria-label="搜索技能、效果或武器" autocomplete="off" />
+            <input v-model="query" type="search" :placeholder="copy.search" :aria-label="copy.search" autocomplete="off" />
           </label>
-          <div class="chips" role="group" aria-label="技能类别">
+          <div class="chips" role="group" :aria-label="copy.category">
             <button
               v-for="name in ['', ...data.categories]"
               :key="name"
@@ -256,13 +263,13 @@ watch(
               :aria-pressed="category === name"
               @click="category = name"
             >
-              {{ name || "全部" }}
+              {{ name || copy.all }}
             </button>
           </div>
-          <label class="switch"><input v-model="showEmpty" type="checkbox" />显示未提取到数值的技能</label>
-          <output class="count-label" aria-live="polite">{{ shown === total ? `共 ${total} 个技能` : `${shown} / ${total} 个技能` }}</output>
+          <label class="switch"><input v-model="showEmpty" type="checkbox" />{{ copy.showEmpty }}</label>
+          <output class="count-label" aria-live="polite">{{ interpolate(shown === total ? copy.total : copy.shown, { count: shown, total }) }}</output>
         </div>
-        <nav ref="list" class="skill-list" aria-label="技能列表">
+        <nav ref="list" class="skill-list" :aria-label="copy.list">
           <section v-for="group in groups" :key="group.name">
             <h2>{{ group.name }} · {{ group.skills.length }}</h2>
             <RouterLink
@@ -274,41 +281,41 @@ watch(
               :aria-current="skill.id === current?.id ? 'page' : undefined"
             >
               <span class="name">{{ skill.name }}</span>
-              <span class="n">{{ skill.effectCount ? `${skill.effectCount} 项` : "无数值" }}</span>
+              <span class="n">{{ skill.effectCount ? interpolate(skill.effectCount === 1 ? copy.singleEffect : copy.effects, { count: skill.effectCount }) : copy.noValues }}</span>
             </RouterLink>
           </section>
-          <p v-if="!shown" class="empty-state">没有匹配的技能。</p>
+          <p v-if="!shown" class="empty-state">{{ copy.empty }}</p>
         </nav>
       </aside>
       <div v-if="current" ref="detail" class="skill-detail">
         <header class="skill-head surface">
           <p class="kicker mono">{{ current.category }} · {{ current.id }}</p>
-          <h1>{{ current.name }}<span v-if="current.ja" class="ja">{{ current.ja }}</span></h1>
+          <h1>{{ current.name }}<span v-if="current.ja && current.ja !== current.name" class="ja" lang="ja">{{ current.ja }}</span></h1>
           <p v-if="current.explain" class="explain">{{ formatDecimalText(current.explain) }}</p>
           <p v-if="current.mappedSkill" class="aside-note">
-            对应技能：<RouterLink class="mapped-skill" :to="{ name: 'skill_details', params: { skillId: current.mappedSkill.id } }">{{ current.mappedSkill.name }}（{{ current.mappedSkill.id }}）</RouterLink>。等级与效果见对应技能。
+            {{ copy.mapped }}<RouterLink class="mapped-skill" :to="{ name: 'skill_details', params: { skillId: current.mappedSkill.id } }">{{ interpolate(copy.nameWithJa, { name: current.mappedSkill.name, ja: current.mappedSkill.id }) }}</RouterLink>{{ copy.mappedNote }}
           </p>
           <p v-for="reference in current.resourceOpenSkills || []" :key="`${reference.id}-${reference.level}`" class="aside-note">
-            资源中的打开技能指向：{{ reference.name }}（{{ reference.id }}）Lv.{{ reference.level }} 指向此编号；当前代码未确认此编号的对应技能。
+            {{ interpolate(copy.reference, { name: reference.name, id: reference.id, level: reference.level }) }}
           </p>
-          <p v-if="current.openSkills" class="aside-note">打开技能：{{ current.openSkills }}</p>
+          <p v-if="current.openSkills" class="aside-note">{{ copy.openSkills }}{{ current.openSkills }}</p>
           <p v-for="note in current.notes" :key="note" class="aside-note">{{ note }}</p>
           <ul v-if="current.levels.some((l) => l.explain)" class="levels">
             <li v-for="level in current.levels" :key="level.level">
-              <b>Lv.{{ level.level }}</b><span>{{ formatDecimalText(level.explain) }}</span>
+              <b>{{ interpolate(copy.levelLabel, { level: level.level }) }}</b><span>{{ formatDecimalText(level.explain) }}</span>
             </li>
           </ul>
         </header>
         <div v-if="current.effects.length" class="effects">
           <SkillEffect v-for="effect in current.effects" :key="effect.key" :effect="effect" :levels="current.levelColumns" />
         </div>
-        <p v-else-if="current.mappedSkill" class="no-values">此编号的等级与效果见上方对应技能。</p>
-        <p v-else class="no-values">未提取到数值：当前离线结果未提供该技能的效果数值。</p>
+        <p v-else-if="current.mappedSkill" class="no-values">{{ copy.mappedValues }}</p>
+        <p v-else class="no-values">{{ copy.missingValues }}</p>
       </div>
       <div v-else-if="missingSkill" class="skill-detail">
         <div class="surface skill-head">
-          <h1>未找到技能</h1>
-          <p class="explain">技能目录中没有编号为 {{ props.skillId }} 的技能。</p>
+          <h1>{{ copy.notFound }}</h1>
+          <p class="explain">{{ interpolate(copy.missingSeo, { id: props.skillId }) }}</p>
         </div>
       </div>
     </div>

@@ -6,32 +6,36 @@ import SiteCard from "../../components/SiteCard.vue";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { pageHeader, usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
+import { dataPath, useLocale, monsterTranslator } from "../../i18n";
 import type { MonsterIndex } from "./types";
 
+const locale = useLocale();
+const t = monsterTranslator(locale);
+const indexPath = dataPath(locale, "enemy_battle_logic/index.json");
 const ssr = useSsrDataContext();
 const index = ref<MonsterIndex | null>(
-  getPreloadedSlice<MonsterIndex>("enemy_battle_logic/index.json", ssr) ??
-    getCachedJson<MonsterIndex>("enemy_battle_logic/index.json") ??
+  getPreloadedSlice<MonsterIndex>(indexPath, ssr) ??
+    getCachedJson<MonsterIndex>(indexPath) ??
     null,
 );
 const error = ref<Error | null>(null);
 const query = ref("");
 const toolbar = ref<HTMLElement>();
 const searchInput = ref<HTMLInputElement>();
-usePageHeader("怪物行动逻辑", toolbar, { tools: true, focusTarget: searchInput });
+usePageHeader(t("title"), toolbar, { tools: true, focusTarget: searchInput });
 useSeoMeta(() => index.value ? {
-  description: `查询怪物猎人：荒野 ${index.value.monsters.length} 只大型怪物的战斗行动逻辑与出招决策树，支持按距离、角度与状态筛选。`,
+  description: t("indexSeo", index.value.monsters.length),
 } : {});
 
 onServerPrefetch(async () => {
-  const data = await loadJson<MonsterIndex>("enemy_battle_logic/index.json", ssr);
-  setPreloadedSlice("enemy_battle_logic/index.json", data, ssr);
+  const data = await loadJson<MonsterIndex>(indexPath, ssr);
+  setPreloadedSlice(indexPath, data, ssr);
   index.value = data;
 });
 
 onMounted(() => {
   if (!index.value) {
-    loadJson<MonsterIndex>("enemy_battle_logic/index.json").then(
+    loadJson<MonsterIndex>(indexPath).then(
       (data) => (index.value = data),
       (failure: unknown) => (error.value = failure instanceof Error ? failure : new Error(String(failure))),
     );
@@ -51,7 +55,7 @@ const shown = computed(() => {
   <div class="page">
     <div class="page-heading">
       <div>
-        <h1>怪物行动逻辑</h1>
+        <h1>{{ t("title") }}</h1>
       </div>
     </div>
     <LoadState v-if="!index" :error="error" />
@@ -65,32 +69,32 @@ const shown = computed(() => {
                 ref="searchInput"
                 v-model="query"
                 type="search"
-                placeholder="搜索名称或编号"
-                aria-label="搜索怪物名称或编号"
+                :placeholder="t('searchMonsters')"
+                :aria-label="t('searchMonsters')"
                 autocomplete="off"
               />
             </label>
           </Teleport>
         </div>
         <span class="count-label" aria-live="polite">{{
-          query.trim() ? `${shown.length} / ${index.monsters.length}` : `共 ${index.monsters.length} 只`
+          query.trim() ? `${shown.length} / ${index.monsters.length}` : t("monsterCount", index.monsters.length)
         }}</span>
       </div>
-      <p v-if="!index.releaseReady" class="preview-note">研究预览：只包含部分怪物，不是正式发布的数据。</p>
+      <p v-if="!index.releaseReady" class="preview-note">{{ t("preview") }}</p>
       <ul class="monster-grid">
         <li v-for="monster in shown" :key="monster.enemyId">
           <SiteCard class="monster-card" :to="{ name: 'monster', params: { enemyId: monster.enemyId } }">
             <span class="monster-id mono">{{ monster.enemyId }}</span>
             <span class="card-title">{{ monster.enemyName }}</span>
             <span class="monster-stats">
-              <span v-if="monster.behaviorTables"><b>{{ monster.behaviorTables }}</b> 张行为表</span>
-              <span v-if="monster.actions"><b>{{ monster.actions }}</b> 个动作</span>
+              <span v-if="monster.behaviorTables">{{ t("tableCount", monster.behaviorTables) }}</span>
+              <span v-if="monster.actions">{{ t("actionCount", monster.actions) }}</span>
               <span class="card-arrow" aria-hidden="true"><Icon name="arrow" /></span>
             </span>
           </SiteCard>
         </li>
       </ul>
-      <p v-if="!shown.length" class="empty-state">没有匹配的怪物。</p>
+      <p v-if="!shown.length" class="empty-state">{{ t("noMonsters") }}</p>
     </template>
   </div>
 </template>
@@ -140,13 +144,9 @@ const shown = computed(() => {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-wrap: wrap;
   font-size: 13px;
   color: var(--on-surface-variant);
-}
-.monster-stats b {
-  color: var(--on-surface);
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
 }
 .monster-stats .card-arrow {
   margin-left: auto;

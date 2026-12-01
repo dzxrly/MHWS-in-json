@@ -1,23 +1,31 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import Icon from "./Icon.vue";
+import LanguageMenu from "./LanguageMenu.vue";
 import { isDark, toggleTheme } from "../composables/theme";
 import { pageHeader } from "../composables/page_header";
-import { SITE_TITLE } from "../seo/config";
+import { localPath, messages, useLocale } from "../i18n";
 
 // The information sites are reached from the home page, not from the header.
 defineProps({ wide: Boolean });
 const route = useRoute();
-const isHome = computed(() => route.path === "/");
+const locale = useLocale();
+const { common: copy, seo } = messages(locale);
+const title = seo.siteTitle;
+const home = localPath(locale, "/");
+const isHome = computed(() => route.path === home || route.path === home.slice(0, -1));
+const mounted = ref(false);
+const dark = computed(() => mounted.value && isDark.value);
+onMounted(() => { mounted.value = true; });
 </script>
 
 <template>
-  <header class="site-header" :class="{ wide, condensed: pageHeader.condensed, tools: pageHeader.tools }">
+  <header class="site-header" :class="{ wide, home: isHome, condensed: pageHeader.condensed, tools: pageHeader.tools }">
     <div class="header-inner">
-      <RouterLink class="site-brand" to="/" :aria-label="`${SITE_TITLE}，首页`">
-        <component :is="isHome ? 'h1' : 'span'" class="brand-name">{{ SITE_TITLE }}</component>
-      </RouterLink>
+      <a class="site-brand" :href="home" :aria-label="[title, copy.home].join(seo.titleSeparator)" :aria-current="isHome ? 'page' : undefined">
+        <component :is="isHome ? 'h1' : 'span'" class="brand-name">{{ title }}</component>
+      </a>
       <div class="header-center">
         <span class="header-title" :aria-hidden="!pageHeader.condensed">{{ pageHeader.title }}</span>
         <!-- Pages teleport their search here while condensed. -->
@@ -25,21 +33,22 @@ const isHome = computed(() => route.path === "/");
       </div>
       <div class="header-actions">
         <a
-          class="icon-button standard"
+          class="icon-button standard header-repository"
           href="https://github.com/dzxrly/MHWS-in-json"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="GitHub 仓库"
+          :aria-label="copy.repository"
           ><Icon name="github"
         /></a>
         <button
           class="icon-button"
           type="button"
-          :aria-label="isDark ? '切换到浅色主题' : '切换到深色主题'"
+          :aria-label="dark ? copy.lightTheme : copy.darkTheme"
           @click="toggleTheme"
         >
-          <Icon :name="isDark ? 'sun' : 'moon'" />
+          <Icon :name="dark ? 'sun' : 'moon'" />
         </button>
+        <LanguageMenu />
       </div>
     </div>
   </header>

@@ -245,9 +245,8 @@ watch(() => props.options, () => {
       <path d="m6 9 6 6 6-6" />
     </svg>
   </button>
-  <Teleport to="body">
+  <Teleport v-if="open" to="body">
     <div
-      v-if="open"
       :id="listId"
       ref="popup"
       class="site-select-list"

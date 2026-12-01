@@ -1,9 +1,12 @@
+import type { Locale } from "../i18n";
+
 export interface BreadcrumbItem {
   name: string;
   path: string;
 }
 
 export interface SeoMeta {
+  locale: Locale;
   title: string;
   description: string;
   canonicalPath: string;

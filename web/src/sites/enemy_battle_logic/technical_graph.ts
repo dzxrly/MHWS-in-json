@@ -1,6 +1,7 @@
 /* The behaviour tables' original flow, laid out by ELK, for checking against the data. */
 import { formatDecimalText } from "../../composables/numbers";
 import type { ElkShape } from "elkjs/lib/elk.bundled.js";
+import type { MonsterTranslator } from "../../i18n";
 import type { BattleGraph, FlowDiagram, FlowEdge, FlowGroup, FlowInspection, FlowNode } from "./types";
 
 const ROLES = ["true", "false", "next", "resume", "call", "dispatch", "random", "fallback"];
@@ -13,6 +14,7 @@ interface Box {
 }
 export type FlowDirection = "DOWN" | "RIGHT";
 interface TechnicalGraphOptions {
+  t: MonsterTranslator;
   graph: BattleGraph;
   diagram: FlowDiagram;
   viewport: HTMLElement;
@@ -22,14 +24,6 @@ interface TechnicalGraphOptions {
   onStatus: (text: string | null) => void;
   onZoom: (percent: number) => void;
   onInspect: (info: FlowInspection) => void;
-}
-
-function box(shape: ElkShape, ox = 0, oy = 0): Box {
-  const { x = 0, y = 0, width, height } = shape;
-  if (width === undefined || height === undefined) {
-    throw new Error(`布局缺少 ${shape.id ?? ""} 的宽度或高度`);
-  }
-  return { x: ox + x, y: oy + y, width, height };
 }
 
 function element<Tag extends keyof SVGElementTagNameMap>(tag: Tag, attributes: Record<string, string | number> = {}, text: string | null = null) {
@@ -44,7 +38,7 @@ function element<Tag extends keyof SVGElementTagNameMap>(tag: Tag, attributes: R
  * minimap in `mini`. `onStatus(text | null)`, `onZoom(percent)` and
  * `onInspect(info)` report back to the page.
  */
-export function createTechnicalGraph({ graph, diagram, viewport, svg, scene, mini, onStatus, onZoom, onInspect }: TechnicalGraphOptions) {
+export function createTechnicalGraph({ t, graph, diagram, viewport, svg, scene, mini, onStatus, onZoom, onInspect }: TechnicalGraphOptions) {
   if (graph.playerView) {
     const tables = new Map(graph.tables.map(table => [table.tableGuid, table]));
     for (const detail of Object.values(diagram.details)) {
@@ -63,6 +57,11 @@ export function createTechnicalGraph({ graph, diagram, viewport, svg, scene, min
     layoutRun = 0,
     direction: FlowDirection = "DOWN";
 
+  function box(shape: ElkShape, ox = 0, oy = 0): Box {
+    const { x = 0, y = 0, width, height } = shape;
+    if (width === undefined || height === undefined) throw new Error(t("layoutSize", shape.id ?? ""));
+    return { x: ox + x, y: oy + y, width, height };
+  }
   function apply() {
     scene.setAttribute("transform", `translate(${transform.x},${transform.y}) scale(${transform.scale})`);
     onZoom(Math.round(transform.scale * 100));
@@ -108,11 +107,11 @@ export function createTechnicalGraph({ graph, diagram, viewport, svg, scene, min
     const target = detail.node?.targetTable || detail.node?.dispatchTarget;
     onInspect({
       tableGuid: detail.tableGuid,
-      kicker: detail.table + " · 节点 " + (detail.node?.id ?? node.localId),
+      kicker: detail.table + " · " + t("node", detail.node?.id ?? node.localId),
       title: node.title,
       summary: node.subtitle,
       detail: JSON.stringify(detail, null, 2),
-      call: target ? { label: detail.node?.dispatchTarget ? "定位请求的行为表" : "定位调用子表", target } : null,
+      call: target ? { label: t(detail.node?.dispatchTarget ? "findRequested" : "findCall"), target } : null,
     });
   }
   function drawEdge(edge: FlowEdge, ox: number, oy: number) {
@@ -146,7 +145,7 @@ export function createTechnicalGraph({ graph, diagram, viewport, svg, scene, min
       scene.append(element("rect", { x, y, width, height, rx: 20, class: "group-box" }));
       scene.append(element("text", { x: x + 22, y: y + 29, class: "group-title" }, group.title));
       if (group.id === graph.entry)
-        scene.append(element("text", { x: x + 22, y: y + 44, class: "group-entry" }, "当前局部入口 · 全局入口未核实"));
+        scene.append(element("text", { x: x + 22, y: y + 44, class: "group-entry" }, t("localEntry")));
       for (const node of group.children) nodes.set(node.id, {
         ...node, ...box(node, x, y), title: formatDecimalText(node.title), subtitle: formatDecimalText(node.subtitle),
       });
@@ -160,14 +159,14 @@ export function createTechnicalGraph({ graph, diagram, viewport, svg, scene, min
         role: "button",
         tabindex: "0",
         "data-key": node.id,
-        "aria-label": `${diagram.details[node.id].table} 节点 ${node.localId} ${node.title}`,
+        "aria-label": `${diagram.details[node.id].table} · ${t("node", node.localId)} · ${node.title}`,
       });
       g.append(element("rect", { x: node.x, y: node.y, width: node.width, height: node.height, rx: 12 }));
       const foreign = element("foreignObject", { x: node.x + 16, y: node.y + 12, width: node.width - 32, height: node.height - 24 });
       const box = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
       box.setAttribute("class", "node-text");
       for (const [tag, text] of [
-        ["small", `节点 ${node.localId}${node.entry ? " · 子表入口" : ""}`],
+        ["small", t("node", node.localId) + (node.entry ? " · " + t("subtableEntry") : "")],
         ["b", node.title],
         ["span", node.subtitle],
       ]) {
@@ -200,7 +199,7 @@ export function createTechnicalGraph({ graph, diagram, viewport, svg, scene, min
   }
   async function arrange() {
     const run = ++layoutRun;
-    onStatus("正在自动排列全部子表…");
+    onStatus(t("arranging"));
     try {
       const { default: ELK } = await import("elkjs/lib/elk.bundled.js");
       const elk = new ELK(), input = structuredClone(diagram.layout);
@@ -218,8 +217,8 @@ export function createTechnicalGraph({ graph, diagram, viewport, svg, scene, min
         .filter(e => ["call", "dispatch"].includes(e.role))
         .map(e => {
           const source = e.sources[0].split("/"), target = e.targets[0].split("/");
-          const text = "节点 " + source[1] + (e.role === "dispatch" ? " 请求切换 → 入口 " : " 调用 → 入口 ") + target[1];
-          return { ...e, sources: [source[0]], targets: [target[0]], actualSources: e.sources, actualTargets: e.targets, labels: [{ text, width: 168, height: 20 }] };
+          const text = t(e.role === "dispatch" ? "crossDispatch" : "crossCall", source[1], target[1]);
+          return { ...e, sources: [source[0]], targets: [target[0]], actualSources: e.sources, actualTargets: e.targets, labels: [{ text, width: Math.max(168, text.length * 8), height: 20 }] };
         });
       const outer = await elk.layout({
         id: "monster",
@@ -230,14 +229,14 @@ export function createTechnicalGraph({ graph, diagram, viewport, svg, scene, min
       if (run !== layoutRun) return;
       const children = (outer.children ?? []).map(placed => {
         const group = local.get(placed.id);
-        if (!group) throw new Error(`找不到布局子表 ${placed.id}`);
+        if (!group) throw new Error(t("missingTable", placed.id));
         return { ...group, ...box({ ...group, x: placed.x, y: placed.y }) };
       });
       const edges = outer.edges.map(edge => ({ ...edge, sources: edge.actualSources, targets: edge.actualTargets }));
       layout = box(outer);
       render({ ...layout, children, edges });
     } catch (error) {
-      onStatus("自动布局失败：" + (error instanceof Error ? error.message : String(error)));
+      onStatus(t("layoutFailure", error instanceof Error ? error.message : String(error)));
       console.error(error);
     }
   }

@@ -327,6 +327,13 @@
   font-size: 13px;
   color: var(--on-surface-variant);
 }
+.about > summary {
+  color: var(--on-surface);
+  font-weight: 600;
+}
+.about[open] > summary {
+  margin-bottom: 10px;
+}
 .about a {
   color: var(--primary);
 }
@@ -687,6 +694,15 @@
   .monster .view-switch button {
     flex: 1;
     justify-content: center;
+    min-width: 0;
+    padding-inline: 10px;
+    white-space: normal;
+  }
+  .monster .view-switch .icon {
+    flex-shrink: 0;
+  }
+  .monster .view-switch span {
+    overflow-wrap: anywhere;
   }
   .bar {
     gap: 8px;

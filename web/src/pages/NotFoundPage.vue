@@ -2,12 +2,18 @@
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useSeoMeta } from "../composables/seo";
-import { SITE_TITLE } from "../seo/config";
+import { documentTitle, localPath, messages, useLocale } from "../i18n";
 
 // A Cloudflare-style error page, as on eggtargaryen.com.
 const route = useRoute();
+const locale = useLocale();
+const copy = messages(locale).common.notFound;
+const title = documentTitle(locale);
+const home = localPath(locale, "/");
 useSeoMeta({
-  description: "请求的页面不存在或链接已过期。",
+  title: documentTitle(locale, copy.title),
+  description: copy.description,
+  indexable: false,
   breadcrumbs: [],
 });
 const time = ref("");
@@ -15,22 +21,22 @@ onMounted(() => {
   time.value = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
 });
 const columns = [
-  { icon: "browser", status: "error", name: "404", title: "Website", state: "Not Found" },
-  { icon: "cloud", status: "ok", name: "Somewhere", title: "Cloud", state: "Working" },
-  { icon: "server", status: "ok", name: "Server", title: "Host", state: "Working" },
+  { icon: "browser", status: "error", name: "404", title: copy.website, state: copy.title },
+  { icon: "cloud", status: "ok", name: copy.location, title: copy.cloud, state: copy.working },
+  { icon: "server", status: "ok", name: copy.server, title: copy.host, state: copy.working },
 ];
 </script>
 
 <template>
   <div class="cf-page">
     <header class="cf-header">
-      <h1>Not Found <span class="code-label">Error code 404</span></h1>
-      <div class="cf-time">{{ time }}</div>
+      <h1>{{ copy.title }} <span class="code-label">{{ copy.code }}</span></h1>
+      <div v-if="time" class="cf-time">{{ time }}</div>
     </header>
     <div class="cf-band">
       <div class="cf-columns">
-        <div v-for="column in columns" :key="column.title" class="cf-column" :class="{ source: column.status === 'error' }">
-          <div class="cf-icons">
+        <div v-for="column in columns" :key="column.icon" class="cf-column" :class="{ source: column.status === 'error' }">
+          <div class="cf-icons" aria-hidden="true">
             <span class="cf-icon" :class="`cf-icon-${column.icon}`" />
             <span class="cf-badge" :class="`cf-icon-${column.status}`" />
           </div>
@@ -42,18 +48,18 @@ const columns = [
     </div>
     <div class="cf-explain">
       <div>
-        <h2>What happened?</h2>
-        <p>页面 <code>{{ route.path }}</code> 不存在，链接可能已经过期或输入有误。</p>
+        <h2>{{ copy.cause }}</h2>
+        <p>{{ copy.description }}</p>
+        <!-- The static error document is also served for unrelated request paths. -->
+        <p v-if="time" class="cf-path"><code>{{ route.path }}</code></p>
       </div>
       <div>
-        <h2>What can I do?</h2>
-        <p><RouterLink to="/">回到首页</RouterLink>，从那里进入各个信息站。</p>
+        <h2>{{ copy.next }}</h2>
+        <p><a :href="home">{{ copy.back }}</a></p>
       </div>
     </div>
     <p class="cf-footer">
-      <span>Ray ID: <strong>114514</strong></span>
-      <span class="separator">&bull;</span>
-      <span>Performance &amp; security by <RouterLink to="/">{{ SITE_TITLE }}</RouterLink></span>
+      <a :href="home">{{ title }}</a>
     </p>
   </div>
 </template>
@@ -180,6 +186,9 @@ const columns = [
 .cf-explain code {
   overflow-wrap: anywhere;
 }
+.cf-path {
+  margin-top: 8px;
+}
 .cf-page a {
   color: #2f7bbf;
   transition: color 0.15s cubic-bezier(0, 0, 0.2, 1);
@@ -195,12 +204,6 @@ const columns = [
   border-top: 1px solid var(--outline-variant);
   text-align: center;
   font-size: 13px;
-}
-.cf-footer strong {
-  font-weight: 600;
-}
-.separator {
-  margin: 0 8px;
 }
 @media (max-width: 720px) {
   .cf-header h1 {
@@ -246,12 +249,11 @@ const columns = [
   .cf-footer {
     text-align: left;
   }
-  .cf-footer span {
-    display: block;
-    margin-bottom: 4px;
-  }
-  .separator {
-    display: none !important;
+}
+@media (max-width: 479px) {
+  .cf-band {
+    margin-inline: -16px;
+    padding-inline: 16px;
   }
 }
 .cf-icon-browser {
