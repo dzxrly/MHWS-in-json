@@ -7,10 +7,9 @@ import unittest
 
 from config import BASE_DIR, NATIVES_DIR
 from src.shared.source.repository import SourceRepository
-from src.shared.text.catalog import TextSource
 from src.processed_data.enemy_battle_logic.definitions import (
+    DEFAULT_TEMPLATE,
     EXPECTED_ENEMY_IDS,
-    read_models,
 )
 from src.processed_data.enemy_battle_logic.model_io import load_model
 from src.site_data import (
@@ -20,6 +19,7 @@ from src.site_data import (
     export_site_data,
     output_names,
 )
+from tests.game_data import game_text
 
 
 def _files(folder):
@@ -37,9 +37,9 @@ class CommittedSiteDataTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=scratch) as directory:
             fresh = Path(directory) / "data"
             export_site_data(
-                fresh,
-                SourceRepository(NATIVES_DIR),
-                TextSource.from_natives(NATIVES_DIR),
+                output_dir=fresh,
+                repository=SourceRepository(natives_dir=NATIVES_DIR),
+                text_source=game_text(),
             )
             expected, committed = _files(fresh), _files(DEFAULT_DIR)
             self.assertEqual(
@@ -48,12 +48,16 @@ class CommittedSiteDataTests(unittest.TestCase):
                 "网站数据已过期：运行 python -m src.site_data 后提交",
             )
             for name, path in expected.items():
-                with self.subTest(file=name):
-                    self.assertEqual(
-                        json.loads(committed[name].read_text(encoding="utf-8")),
-                        json.loads(path.read_text(encoding="utf-8")),
-                        "网站数据已过期：运行 python -m src.site_data 后提交",
-                    )
+                fresh_bytes = path.read_bytes()
+                committed_bytes = committed[name].read_bytes()
+                # Parse only mismatches so formatting changes are still accepted.
+                if fresh_bytes != committed_bytes:
+                    with self.subTest(file=name):
+                        self.assertEqual(
+                            first=json.loads(s=committed_bytes),
+                            second=json.loads(s=fresh_bytes),
+                            msg="网站数据已过期：运行 python -m src.site_data 后提交",
+                        )
         self.assertEqual(set(committed), set(output_names()))
         # GitHub warns above 50 MB per file and rejects 100 MB.
         largest = max(path.stat().st_size for path in committed.values())
@@ -64,19 +68,25 @@ class CommittedSiteDataTests(unittest.TestCase):
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as directory:
             paths = export_release_files(
-                Path(directory),
-                SourceRepository(NATIVES_DIR),
-                TextSource.from_natives(NATIVES_DIR),
+                output_dir=Path(directory),
+                repository=SourceRepository(natives_dir=NATIVES_DIR),
+                text_source=game_text(),
             )
             self.assertEqual([p.name for p in paths], list(RELEASE_NAMES))
             battle = json.loads(paths[0].read_text(encoding="utf-8"))
             skills = json.loads(paths[1].read_text(encoding="utf-8"))
         ids = [m["enemyId"] for m in battle["monsters"]]
         self.assertEqual(set(ids), set(EXPECTED_ENEMY_IDS))
-        # Full graphs, not the website's trimmed pages.
-        first = read_models()[0]
-        self.assertEqual(battle["monsters"][0]["graph"], load_model(first.path))
-        committed = DEFAULT_DIR / "skill_details/skills.json"
+        # Compare one release graph with its complete source model.
+        expected = load_model(path=DEFAULT_TEMPLATE)
+        sample = next(
+            m for m in battle["monsters"] if m["enemyId"] == expected["enemyId"]
+        )
+        self.assertEqual(
+            first=sample["graph"],
+            second=expected,
+        )
+        committed = DEFAULT_DIR / "zh-hans/skill_details/skills.json"
         self.assertEqual(skills, json.loads(committed.read_text(encoding="utf-8")))
 
 

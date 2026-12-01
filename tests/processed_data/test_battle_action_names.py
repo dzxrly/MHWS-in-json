@@ -1,24 +1,26 @@
 """Check variant identity, raw names and explicit naming evidence boundaries."""
 
-from pathlib import Path
 import unittest
 
 from sdk.enemy_logic_exporter.shared.resources.reader import (
-    Resources,
     typed,
     action_request_guid,
 )
+from tests.game_data import enemy_resources
 
-ROOT = Path(__file__).resolve().parents[2]
+TABLE = (
+    "STM/GameDesign/Enemy/Em0002/50/BTable/Em0002_50_BTable_CommonAttack.user.3.json"
+)
 
 
 class ActionNameTests(unittest.TestCase):
     def test_inherited_action_uses_base_guid_and_keeps_instance_identity(self):
-        resources = Resources(ROOT / "MHWS-in-json/natives")
-        table = resources.read(
-            "STM/GameDesign/Enemy/Em0002/50/BTable/Em0002_50_BTable_CommonAttack.user.3.json"
+        resources = enemy_resources()
+        table = resources.read(relative=TABLE)
+        action = resources.action(
+            table=table,
+            argument=typed(value=table["_CommandArgArray"][495])[1],
         )
-        action = resources.action(table, typed(table["_CommandArgArray"][495])[1])
         self.assertEqual(action["actionGuid"], "19968770-35ed-4479-8643-795d7982ae28")
         self.assertEqual(
             action["instanceActionGuid"], "44cedecb-7ad2-06f9-3ad0-a5eb38cda2f5"
@@ -45,11 +47,12 @@ class ActionNameTests(unittest.TestCase):
         )
 
     def test_inherited_branched_parameter_is_resolved_in_declared_base_resource(self):
-        resources = Resources(ROOT / "MHWS-in-json/natives")
-        table = resources.read(
-            "STM/GameDesign/Enemy/Em0002/50/BTable/Em0002_50_BTable_CommonAttack.user.3.json"
+        resources = enemy_resources()
+        table = resources.read(relative=TABLE)
+        action = resources.action(
+            table=table,
+            argument=typed(value=table["_CommandArgArray"][119])[1],
         )
-        action = resources.action(table, typed(table["_CommandArgArray"][119])[1])
         self.assertEqual(
             action["parameterVariantGuid"], "5b642714-aae9-47f6-a590-e2394ccc4225"
         )

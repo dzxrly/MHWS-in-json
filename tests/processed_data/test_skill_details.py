@@ -18,7 +18,7 @@ from src.processed_data.skill_details.exporter import (
 )
 from src.processed_data.skill_details.labels import effect_name
 from src.shared.source.repository import SourceRepository
-from src.shared.text.catalog import TextSource
+from tests.game_data import game_text
 
 
 class SkillDetailsTests(unittest.TestCase):
@@ -26,9 +26,9 @@ class SkillDetailsTests(unittest.TestCase):
     def setUpClass(cls):
         cls.links = load_links()
         cls.sheets = build_sheets(
-            SourceRepository(NATIVES_DIR),
-            TextSource.from_natives(NATIVES_DIR),
-            cls.links,
+            repository=SourceRepository(natives_dir=NATIVES_DIR),
+            text_source=game_text(),
+            links=cls.links,
         )
 
     def value(self, skill, effect, level, applies="", situation=""):

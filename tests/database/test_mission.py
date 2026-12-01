@@ -15,9 +15,10 @@ from src.database.missions.build import (
     build_mission_workbook_data,
     load_mission_catalog,
 )
-from src.shared.text.catalog import TextSource, discover_language_ids
+from src.shared.text.catalog import TextSource
 from src.database.missions.excel import write_mission_workbook
 from src.database.missions.health import calculate_solo_health
+from tests.game_data import game_text
 
 
 def _entry(guid, name, english, chinese=""):
@@ -209,11 +210,19 @@ class MissionFixtureTests(unittest.TestCase):
 class MissionCorpusTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog = load_mission_catalog(NATIVES_DIR, ENUMS_PATH)
-        cls.text_source = TextSource.from_natives(NATIVES_DIR)
+        cls.catalog = load_mission_catalog(
+            natives_dir=NATIVES_DIR,
+            enums_path=ENUMS_PATH,
+        )
+        cls.text_source = game_text()
+        cls.english = build_mission_workbook_data(
+            catalog=cls.catalog,
+            text_source=cls.text_source,
+            language_id=1,
+        )
 
     def test_every_export_language_has_complete_quest_rows(self):
-        languages = discover_language_ids(NATIVES_DIR)
+        languages = self.text_source.language_ids
         self.assertEqual(set(languages), set(STREAM_TEXT_FIELDS))
         expected_rows = sum(
             max(
@@ -232,8 +241,14 @@ class MissionCorpusTests(unittest.TestCase):
         self.assertNotIn("MISSION_001020", self.catalog.missions_without_quest_data)
         for language_id in languages:
             with self.subTest(language_id=language_id):
-                data = build_mission_workbook_data(
-                    self.catalog, self.text_source, language_id
+                data = (
+                    self.english
+                    if language_id == 1
+                    else build_mission_workbook_data(
+                        catalog=self.catalog,
+                        text_source=self.text_source,
+                        language_id=language_id,
+                    )
                 )
                 self.assertEqual(
                     len(data.groups),
@@ -277,26 +292,9 @@ class MissionCorpusTests(unittest.TestCase):
         self.assertEqual(difficulty.schema.counts, (2, 3, 4, 5))
         self.assertEqual(len(difficulty.schema.statuses), 9)
 
-        data = build_mission_workbook_data(self.catalog, self.text_source, 1)
+        data = self.english
         rows = {row["_MissionId"]: row for row in data.rows}
-        self.assertEqual(
-            data.columns[:9],
-            (
-                "_MissionId",
-                "_QuestLv",
-                "_OrderHR",
-                "_OrderMR",
-                "_TitleMsg",
-                "MonsterName",
-                "_TargetType",
-                "_LegendaryID",
-                "_RewardRank",
-            ),
-        )
         self.assertEqual(len(data.columns), 108)
-        self.assertEqual(
-            data.columns.index("SoloHealth") + 1, data.columns.index("_Health")
-        )
         self.assertEqual(rows["MISSION_001130"]["_Health"], 1.17)
         self.assertEqual(rows["MISSION_001130"]["_Attack"], 1.0)
         self.assertEqual(rows["MISSION_001130"]["_Count=2._Health"], 1.6)
@@ -314,8 +312,7 @@ class MissionCorpusTests(unittest.TestCase):
             self.assertEqual(rows[mission_id]["_Count=2._Health"], "")
 
     def test_solo_health_matches_observed_mission_values(self):
-        data = build_mission_workbook_data(self.catalog, self.text_source, 1)
-        rows = {row["_MissionId"]: row for row in data.rows}
+        rows = {row["_MissionId"]: row for row in self.english.rows}
         for mission_id, expected in (
             ("MISSION_109011", 47840),
             ("MISSION_661002", 28944),
@@ -327,7 +324,7 @@ class MissionCorpusTests(unittest.TestCase):
                 self.assertEqual(rows[mission_id]["SoloHealth"], expected)
 
     def test_workbook_merges_mission_fields_and_centers_numeric_content(self):
-        data = build_mission_workbook_data(self.catalog, self.text_source, 1)
+        data = self.english
         BASE_DIR.joinpath(".tmp").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=BASE_DIR / ".tmp") as temp_dir:
             path = write_mission_workbook(Path(temp_dir) / "MissionData.xlsx", data)

@@ -1,6 +1,5 @@
 """Scene facts stay separate from ray/capsule commands and timer thresholds."""
 
-from pathlib import Path
 import unittest
 
 from sdk.enemy_logic_exporter.monster import em0046_00_0 as sea
@@ -10,7 +9,8 @@ from sdk.enemy_logic_exporter.shared.models.player_view import (
     PlayerCompiler,
     build_player_view,
 )
-from sdk.enemy_logic_exporter.shared.resources.reader import Resources, typed
+from sdk.enemy_logic_exporter.shared.resources.reader import typed
+from tests.game_data import enemy_resources
 
 
 def evaluate(result, **facts):
@@ -282,9 +282,11 @@ class MonsterGeometryTests(unittest.TestCase):
         self.assertEqual(definition["unit"], "%")
 
     def test_phase_thresholds_follow_own_stage_resident_unique_reference(self):
-        root = Path(__file__).resolve().parents[2] / "MHWS-in-json/natives"
-        resources = Resources(root)
-        result = phase(0, resources)
+        resources = enemy_resources()
+        result = phase(
+            mode=0,
+            resources=resources,
+        )
         source = result["thresholdSources"][0]
         self.assertEqual(source["values"]["_Level2UpTimeRate"], 40)
         self.assertEqual(source["values"]["_Level3UpTimeRate"], 20)
@@ -294,7 +296,7 @@ class MonsterGeometryTests(unittest.TestCase):
         source = (
             "STM/GameDesign/Enemy/Em0046/00/BTable/Em0046_00_BTable_Combat.user.3.json"
         )
-        table = resources.read(source)
+        table = resources.read(relative=source)
         for index, mode in ((9, "[1] ELECTRIC_LEVEL_3"), (11, "[2] FINISH")):
             argument_type, argument = typed(table["_CommandArgArray"][index])
             self.assertEqual(argument_type, sea.SWIM_PHASE_ARGUMENT)

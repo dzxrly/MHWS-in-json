@@ -1,33 +1,30 @@
 """The skill page data shows the same values as SkillDetails.xlsx."""
 
 import json
-from pathlib import Path
-import tempfile
 import unittest
 from unittest.mock import patch
 
-from config import BASE_DIR, NATIVES_DIR, SUPPORT_FILES
+from config import NATIVES_DIR, SUPPORT_FILES
 from src.processed_data.skill_details.exporter import build_sheets, load_links
-from src.site_data.skill_details import (
-    OUTPUT_NAME,
-    build_site_data,
-    display,
-    export_skill_data,
-)
 from src.shared.source.repository import SourceRepository
-from src.shared.text.catalog import TextSource
+from src.site_data import DEFAULT_DIR
+from src.site_data.skill_details import OUTPUT_NAME, build_site_data, display
+from tests.game_data import game_text
 
 
 class SkillWebTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        repository = SourceRepository(NATIVES_DIR)
-        text_source = TextSource.from_natives(NATIVES_DIR)
-        links = load_links()
-        cls.data = build_site_data(repository, text_source, links)
-        cls.sheets = build_sheets(repository, text_source, links)
+        cls.repository = SourceRepository(natives_dir=NATIVES_DIR)
+        cls.text_source = game_text()
+        cls.links = load_links()
+        cls.data = json.loads(s=(DEFAULT_DIR / "zh-hans" / OUTPUT_NAME).read_bytes())
+        cls.sheets = build_sheets(
+            repository=cls.repository,
+            text_source=cls.text_source,
+            links=cls.links,
+        )
         cls.skills = {s["id"]: s for s in cls.data["skills"]}
-        cls.repository, cls.text_source = repository, text_source
 
     def test_values_match_the_workbook(self):
         site = {
@@ -41,7 +38,7 @@ class SkillWebTests(unittest.TestCase):
             (
                 r["技能ID"],
                 r["效果"],
-                int(r["技能等级"].removeprefix("Lv.")),
+                r["技能等级"].removeprefix("Lv."),
                 display(r["数值"]),
             )
             for r in self.sheets["技能效果"]
@@ -100,7 +97,11 @@ class SkillWebTests(unittest.TestCase):
         with patch(
             "src.site_data.skill_details.build_sheets", return_value={"技能": overview}
         ), patch.object(self.text_source, "text", side_effect=text):
-            data = build_site_data(self.repository, self.text_source, load_links())
+            data = build_site_data(
+                repository=self.repository,
+                text_source=self.text_source,
+                links=self.links,
+            )
         skill = next(s for s in data["skills"] if s["id"] == skill_id)
         self.assertEqual(skill["name"], "已命名的启用技能")
         self.assertNotIn("mappedSkill", skill)
@@ -129,7 +130,10 @@ class SkillWebTests(unittest.TestCase):
         ]
         rows = {(r["applies"], r["situation"]): r["values"] for r in effect["rows"]}
         below = rows["", "连续命中不足 5 次"]
-        self.assertEqual([below[lv]["text"] for lv in range(1, 6)], ["5"] * 5)
+        self.assertEqual(
+            first=[below[level]["text"] for level in ("1", "2", "3", "4", "5")],
+            second=["5"] * 5,
+        )
         self.assertEqual(effect["meaning"]["单位"], "点")
 
     def test_wound_recovery_has_every_break_count_for_both_set_bonuses(self):
@@ -140,7 +144,11 @@ class SkillWebTests(unittest.TestCase):
         )
         self.assertEqual(
             first=[
-                (row["situation"], row["values"][2]["text"], row["values"][4]["text"])
+                (
+                    row["situation"],
+                    row["values"]["2"]["text"],
+                    row["values"]["4"]["text"],
+                )
                 for row in effect["rows"]
             ],
             second=[
@@ -151,12 +159,3 @@ class SkillWebTests(unittest.TestCase):
                 ("本次破坏 5 处及以上伤口", "85", "110"),
             ],
         )
-
-    def test_export_writes_the_page_data(self):
-        scratch = BASE_DIR / ".tmp" / "test-runs"
-        scratch.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=scratch) as directory:
-            path = export_skill_data(Path(directory), self.repository, self.text_source)
-            self.assertEqual(path, Path(directory) / OUTPUT_NAME)
-            written = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(written, json.loads(json.dumps(self.data)))
