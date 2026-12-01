@@ -1,0 +1,119 @@
+<div align="center">
+
+# MHWS-in-json
+
+[English](../README.md) | [简体中文](README.zh-Hans.md) | 日本語 | [繁體中文](README.zh-Hant.md)
+
+</div>
+
+リポジトリに収録した『モンスターハンターワイルズ』の JSON データを、Excel ブックと配布用アーカイブに変換します。JSON のディレクトリ構成は [eigeen/mhws-data-dump-scripts](https://github.com/eigeen/mhws-data-dump-scripts) と [dtlnor/MHWs-in-json](https://github.com/dtlnor/MHWs-in-json) を参考にしています。
+
+<div align="center">
+
+<a href="https://github.com/dzxrly/PyREUser3">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dzxrly/PyREUser3/branding/powered-by-pyreuser3-dark.svg">
+    <img alt="Powered by PyREUser3" src="https://raw.githubusercontent.com/dzxrly/PyREUser3/branding/powered-by-pyreuser3-light.svg">
+  </picture>
+</a>
+
+</div>
+
+## ウェブサイト
+
+サイトの入口では、前回手動で選んだ言語が優先されます。選択が保存されていない場合はブラウザーの言語設定に合わせ、対応する言語がなければ簡体字中国語で表示します。右上のメニューで言語を切り替えても、表示中のクエスト、モンスター、スキル、武器のページを引き続き閲覧できます。[サイトを開く](https://mhws-info.eggtargaryen.com/)
+
+[简体中文](https://mhws-info.eggtargaryen.com/zh-hans/) · [English](https://mhws-info.eggtargaryen.com/en/) · [日本語](https://mhws-info.eggtargaryen.com/ja/) · [繁體中文](https://mhws-info.eggtargaryen.com/zh-hant/)
+
+- **モンスターの行動ロジック**。距離、角度、状態を指定して、攻撃を選ぶ条件を分岐図で確認できます。34 体を収録し、種類や形態ごとに個別ページを用意しています。
+- **スキル効果**。各スキルの効果量と発動条件をレベルごとに確認できます。
+
+クエストは、全件表示でもゲーム内のカテゴリ別でも、星の多い順に並びます。クエストごとに共有できる詳細ページがあり、各対象の体力分布、状態や参加人数に応じた戦闘補正、報酬を確認できます。武器別のモーション値表には、各ヒット判定に設定された固定属性とその値も載せています。「—」は固定属性の設定がない判定です。
+
+## 実行方法
+
+```powershell
+python -m pip install -r requirements.txt
+python main.py
+```
+
+リポジトリ直下の [config.py](../config.py) でパスと出力言語を設定します。`GAME_VERSION` はスキル効果の説明を確認したゲームのビルドを示し、`VERSION` は配布用アーカイブのファイル名に使います。`main.py` はコマンドライン引数を取らず、結果を `output/` に書き出します。出力に失敗した場合は、前回の出力が残ります。テストは `python -B -m tests` で実行できます。
+
+## ディレクトリ構成
+
+> SDK（Software Development Kit）は、ここではゲームファイルをオフラインで解析し、データを抽出する `sdk/` のツール群を指します。
+
+```text
+main.py, config.py           # 実行入口と設定
+MHWS-in-json/                # 入力 JSON
+src/
+  database/                  # データベースの Excel ブック
+  processed_data/            # 加工済みブックと JSON、モンスターの行動モデル
+  shared/                    # 入力データ、テキスト、RCOL、Excel、ログの共通処理
+  pipeline/                  # 出力、検証、アーカイブ作成、公開処理
+  site_data/                 # 4 言語分のサイトデータ。生成した data/ はリポジトリに収録
+sdk/                         # ゲームファイルを読み取るオフライン SDK
+  enemy_logic_exporter/      # モンスターの行動ロジック
+    shared/  data/  monster/ #   共通処理、ルールと根拠、モンスターごとのモジュール
+  skill_effect_exporter/     # スキル効果とその数値
+    shared/  skills/         #   ネイティブコードのエミュレーションと実行手順、スキルごとのモジュール
+  action_map_exporter/       # ActionMap v2
+web/                         # Vue と TypeScript で実装し、Vite でビルドするサイト
+tests/
+```
+
+入力データを更新したら、`python -m src.site_data` で静的 JSON を生成し直します。書き出し時に各言語のゲーム内テキストを解決し、`src/site_data/data/<言語コード>/<モジュール>/` に保存します。サイトからは `/data/<言語コード>/<モジュール>/` で読み込みます。容量の大きいモンスターのグラフデータは、同じデータディレクトリの `enemy_battle_logic/<enemyId>/` にモンスターごとに置き、4 言語で共有します。テストでは、収録済みの JSON と再生成した JSON を照合します。サイトは Node.js 22.12 以降で単独ビルドできます。`npm --prefix web ci` に続けて `npm --prefix web run build` を実行すると、TypeScript の型チェックとビルドを行います。
+
+ビルドすると、各言語の事前レンダリング済みページ、`sitemap.xml`、`robots.txt` が `web/dist/` に出力されます。各言語のページには正規 URL と、対応する他言語版へのリンクが含まれます。別のドメインで公開する場合は、ビルド前に `SITE_ORIGIN` に `https://example.com` のようなオリジンを設定します。プレビューの公開時は `MHWS_SITE_PREVIEW=1` でクローラーのアクセスを制限できます。調査用のプレビューデータを使う場合は、この制限が自動で有効になります。
+
+## 配布用アーカイブ
+
+データベースのアーカイブとサイトは同じコミットから公開します。公開するには、メンテナーが **Actions → Publish database and website → Run workflow** で `main` を選んでワークフローを実行します。
+
+`DATABASE_<言語>_<バージョン>.zip` は言語ごとに用意し、次のデータベースブックを収録します。
+
+```text
+AmuletCollection.xlsx
+EquipCollection.xlsx
+EquipRecipeCollection.xlsx
+FullText.xlsx
+ItemDataCollection.xlsx
+MissionData.xlsx
+SkillCollection.xlsx
+WeaponActionValues.xlsx
+```
+
+`PROCESSED_DATA_<バージョン>.zip` は簡体字中国語の加工済みデータ集です。
+
+```text
+Bowgun_Custom.xlsx
+EnemyActionNames.xlsx
+HeavyBowgun.xlsx
+LightBowgun.xlsx
+SkillDetails.xlsx
+amulet_pool.json
+enemy_battle_logic.json
+graphic_preset.xlsx
+skill_details.json
+skill_pool.json
+```
+
+`enemy_battle_logic.json` と `skill_details.json` には、それぞれモンスターの行動ロジックとスキル効果の加工済みデータ一式を収録しています。サイト用の 4 言語の JSON は `python -m src.site_data` で別途生成します。
+
+`MHWS-in-json_<バージョン>.zip` には、入力 JSON を Excel ブックとは別に収録しています。
+
+## 抽出ツール
+
+`sdk/` のオフラインツールは、ゲームファイルを読み取り、静的 JSON を出力します。`python -m sdk` で抽出メニューを開けます。サイト用データやスキル効果の Excel ブックを個別に生成するコマンドもメニューで確認できます。
+
+- **モンスターの行動ロジック**（`sdk.enemy_logic_exporter`）。ゲームファイルから行動ロジックを抽出し、行動分岐図の元になる JSON を生成します。`src/processed_data/enemy_battle_logic/models` にある 34 件のモデルでは、未解明の分岐に印を付けています。
+- **スキル効果**（`sdk.skill_effect_exporter`）。各スキルを参照するネイティブ関数を特定し、レベルごとの効果を求めます。効果と処理の対応関係は `SkillDetails.xlsx` の元になる JSON に出力します。
+- **武器アクションの対応付け**（`sdk.action_map_exporter`）。同じゲームビルドのダンプと変換済み JSON から、`WeaponActionValues.xlsx` の動作名に使う `MHWS-in-json/ActionMap.json` を生成します。
+
+SDK を使うには、ゲームのメモリーダンプから取得した実行ファイル（例 `MonsterHunterWilds_dump.exe`）と、REFramework で取得した `il2cpp_dump.json` を用意してください。SDK はゲームバージョンを記録しません。セットアップ（`sdk/setup_env.ps1`）と使い方は [SDK ガイド](../sdk/docs/README.ja.md) を参照してください。サイトや Excel ブックの再生成は、収録済みデータだけで実行できます。
+
+## データの見方
+
+- `SkillDetails.xlsx` の各行には、あるレベルでの 1 つのスキル効果について、効果量、適用対象、計算方法、発動条件、単位を記載しています。効果量は対象のスキルだけを装備で付与した場合の値です。条件によって変わる値は条件ごとに行を分けています。
+- `MissionData.xlsx` では、クエストのクリア条件を 1 行ずつ記載しています。`SoloHealth` はクエスト難度、抽選される体力段階、個体の形態補正（`Legendary`）を反映した、ソロ時の開始時最大体力の候補です。
+- `WeaponActionValues.xlsx` の生成には `MHWS-in-json/ActionMap.json` が必要です。同じゲームバージョンの入力で `python -m sdk.action_map_exporter extract` を実行して再生成するか、`MHWS_ACTION_MAP_PATH` で別のファイルを指定してください。`MappingNameSource` は表示名の出典、`MappingConfidence` は動作とヒット判定を結び付ける根拠の確かさを示します。対応する動作名が見つからない判定は `MappingName` が空欄です。

@@ -1,6 +1,6 @@
 # SDK guide
 
-English | [简体中文](docs/README.zh-Hans.md) | [繁體中文](docs/README.zh-Hant.md)
+English | [简体中文](docs/README.zh-Hans.md) | [日本語](docs/README.ja.md) | [繁體中文](docs/README.zh-Hant.md)
 
 The `sdk/` directory is an offline SDK that reads the game files. `python -m sdk` opens its [menu](#menu-tui); each feature is also a module run from the repository root with `python -m`. One setup script and one requirements file (`sdk/setup_env.ps1`, `sdk/requirements.txt`) cover all of them:
 
@@ -93,7 +93,7 @@ $env:MHWS_SITE_DATA = (Resolve-Path .tmp/site-preview)        # show the preview
 npm --prefix web run dev                                       # browse at http://localhost:5173
 ```
 
-Without `--output` it rewrites the committed `src/site_data/data/`; commit it after `publish`. Previews must go elsewhere. See the [website](../README.md#website) for the web commands.
+Without `--output`, the website exporter rewrites the committed `src/site_data/data/`. It writes localized monster text under `<locale>/enemy_battle_logic/` and shares the larger graph files under `enemy_battle_logic/<enemyId>/`. Commit the regenerated site data after `publish`. Write previews to a separate directory. See the [website](../README.md#website) for the web commands.
 
 ### Re-extract after a code change
 

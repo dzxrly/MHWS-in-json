@@ -2,7 +2,7 @@
 
 # MHWS-in-json
 
-[English](../README.md) | [简体中文](README.zh-Hans.md) | 繁體中文
+[English](../README.md) | [简体中文](README.zh-Hans.md) | [日本語](README.ja.md) | 繁體中文
 
 </div>
 
@@ -21,7 +21,9 @@
 
 ## 網站
 
-[mhws-info.eggtargaryen.com](https://mhws-info.eggtargaryen.com/)（只提供簡體中文）：
+從網站根網址開啟時，網站會優先使用上次手動選擇的語言，其次比對瀏覽器的語言設定。無法配對時使用簡體中文。你可以從右上角選單切換語言，繼續查看目前的任務、魔物、技能或武器。[開啟網站](https://mhws-info.eggtargaryen.com/)
+
+[简体中文](https://mhws-info.eggtargaryen.com/zh-hans/) · [English](https://mhws-info.eggtargaryen.com/en/) · [日本語](https://mhws-info.eggtargaryen.com/ja/) · [繁體中文](https://mhws-info.eggtargaryen.com/zh-hant/)
 
 - 魔物行動邏輯：每隻魔物的出招決策樹，可按距離、角度和狀態篩選。共 34 隻魔物，變種各有獨立頁面。
 - 技能效果數值：每個技能在各等級下的效果數值與生效條件。
@@ -47,20 +49,20 @@ src/
   processed_data/            # 後處理活頁簿與 JSON；魔物行動模型
   shared/                    # 來源資料、文字、RCOL、Excel 和日誌工具
   pipeline/                  # 匯出、驗證、打包和發布
-  site_data/                 # 網站資料；產生的 data/ 已提交
+  site_data/                 # 四語網站資料，產生的 data/ 隨程式碼提交
 sdk/                         # 讀取遊戲檔案的離線 SDK
   enemy_logic_exporter/      # 魔物行動邏輯
     shared/  data/  monster/ #   共用程式碼、規則與證據、每隻魔物一個模組
   skill_effect_exporter/     # 技能效果數值
-  action_map_exporter/       # ActionMap v2
     shared/  skills/         #   原生程式碼模擬與流程、每個技能一個模組
+  action_map_exporter/       # ActionMap v2
 web/                         # Vue + TypeScript 網站，使用 Vite 建置
 tests/
 ```
 
-來源資料變更後，執行 `python -m src.site_data` 重新產生靜態 JSON。測試會逐一比對產生的結果。網站讀取 `src/site_data/data/` 下的 JSON，使用 Node.js 22.12 或更新版本即可獨立建置。先執行 `npm --prefix web ci`，再執行 `npm --prefix web run build`，建置時會檢查 TypeScript 型別。
+來源資料變更後，執行 `python -m src.site_data` 重新產生靜態 JSON。匯出時會解析各語言的遊戲文字，寫入 `src/site_data/data/<語言前綴>/<模組>/`，網站透過 `/data/<語言前綴>/<模組>/` 讀取。較大的魔物圖資料依魔物放在資料目錄的 `enemy_battle_logic/<enemyId>/`，四種語言共用。測試會逐一比對已提交的 JSON 與重新產生的結果。使用 Node.js 22.12 或更新版本，先執行 `npm --prefix web ci`，再執行 `npm --prefix web run build`，即可獨立建置網站並檢查 TypeScript 型別。
 
-建置會將預先產生的 HTML 頁面、`sitemap.xml` 和 `robots.txt` 寫入 `web/dist/`。變更網域時，在建置前將 `SITE_ORIGIN` 設為新網站的來源位址，例如 `https://example.com`。預覽部署可設定 `MHWS_SITE_PREVIEW=1`，產生限制檢索的規則。研究預覽資料會自動啟用這些規則。
+建置會將預先產生的四語頁面、`sitemap.xml` 和 `robots.txt` 寫入 `web/dist/`。各語言頁面包含標準網址與對應語言版本的連結。變更網域時，在建置前將 `SITE_ORIGIN` 設為新網站的來源位址，例如 `https://example.com`。預覽部署可設定 `MHWS_SITE_PREVIEW=1`，產生限制檢索的規則。研究預覽資料會自動啟用這些規則。
 
 ## 發布壓縮檔
 
@@ -94,7 +96,7 @@ skill_details.json
 skill_pool.json
 ```
 
-`enemy_battle_logic.json` 和 `skill_details.json` 分別包含魔物行動邏輯和技能頁面使用的完整資料。
+`enemy_battle_logic.json` 和 `skill_details.json` 分別包含魔物行動邏輯和技能效果的完整後處理資料。四語網站 JSON 由 `python -m src.site_data` 另外產生。
 
 `MHWS-in-json_<版本>.zip` 包含來源 JSON，與活頁簿分開打包。
 

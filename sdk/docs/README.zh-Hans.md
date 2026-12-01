@@ -1,6 +1,6 @@
 # SDK 使用说明
 
-[English](../README.md) | 简体中文 | [繁體中文](README.zh-Hant.md)
+[English](../README.md) | 简体中文 | [日本語](README.ja.md) | [繁體中文](README.zh-Hant.md)
 
 仓库的 `sdk/` 目录是读取游戏文件的离线 SDK。`python -m sdk` 打开它的[菜单界面](#菜单界面tui)；各项功能也可以在项目根目录用 `python -m` 单独运行。安装脚本 `sdk/setup_env.ps1` 和依赖清单 `sdk/requirements.txt` 由所有功能共用：
 
@@ -93,7 +93,7 @@ $env:MHWS_SITE_DATA = (Resolve-Path .tmp/site-preview)        # 网站改为显�
 npm --prefix web run dev                                       # 在 http://localhost:5173 浏览
 ```
 
-不带 `--output` 时重写已提交的 `src/site_data/data/`，`publish` 之后一并提交；预览必须写到其他目录。网站命令见[网站](../../docs/README.zh-Hans.md#网站)。
+不带 `--output` 时，网站导出器重写已提交的 `src/site_data/data/`。各语言的怪物文本写入 `<语言前缀>/enemy_battle_logic/`，体积较大的图数据在 `enemy_battle_logic/<enemyId>/` 中共用。运行 `publish` 并重新生成网站数据后，一并提交正式产物。预览数据写入单独目录。网站命令见[网站](../../docs/README.zh-Hans.md#网站)。
 
 ### 修改代码后重新提取
 
