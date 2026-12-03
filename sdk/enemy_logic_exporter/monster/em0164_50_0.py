@@ -50,19 +50,19 @@ EXTEND_CHECKS = {
     "cIsRequestChangeBattlePhase": (
         "isRequestChangeBattlePhase()",
         "_RequestPhase 与 _CurrentPhase 不同",
-        dict(method="onExecute1234525", address="0x146403270", end="0x1464032b0"),
+        dict(method="onExecute1234535", address="0x14640b0a0", end="0x14640b0e0"),
         dict(
             method="isRequestChangeBattlePhase554076",
-            address="0x14c91eb00",
-            end="0x14c91eb10",
+            address="0x14c924d10",
+            end="0x14c924d20",
         ),
     ),
     "cCheckRampage": (
         "isRampagePartsState(HEAD)",
         "_IsEnchantControllerSetuped 且 _EnchantController[HEAD]._PartsState 为 RAMPAGE",
-        dict(method="onExecute1234533", address="0x147346c70", end="0x147346cc0"),
+        dict(method="onExecute1234543", address="0x14734e1e0", end="0x14734e230"),
         dict(
-            method="isRampagePartsState554032", address="0x1490a52e0", end="0x1490a52fd"
+            method="isRampagePartsState554032", address="0x1490b3e10", end="0x1490b3e2d"
         ),
     ),
 }

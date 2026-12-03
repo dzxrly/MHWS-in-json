@@ -48,21 +48,21 @@ LEG_JOINT_COMMAND = "app.btable.Em0162_00BTableCommand.cCheckTargetFromLegJoint"
 LEG_JOINT_EVIDENCE = (
     dict(
         type=LEG_JOINT_COMMAND,
-        method="onExecute1234370",
-        address="0x1484b09b0",
-        end="0x1484b0ce4",
+        method="onExecute1234380",
+        address="0x1484bd320",
+        end="0x1484bd654",
     ),
     dict(
         type=LEG_JOINT_COMMAND,
-        method="checkTargetPos1234372",
-        address="0x1484b0cf0",
-        end="0x1484b0fa8",
+        method="checkTargetPos1234382",
+        address="0x1484bd660",
+        end="0x1484bd918",
     ),
     dict(
         type="app.AppMath",
-        method="diffRad1120814",
-        address="0x144b882e0",
-        end="0x144b8853f",
+        method="diffRad1120819",
+        address="0x144b97270",
+        end="0x144b974cf",
     ),
 )
 # Em0162 leg enum names; the game messages have no text for them.
@@ -82,9 +82,9 @@ LEG_DIRECTIONS = {
 BREAK_PARTS_COMMAND = "app.btable.Em0162_00BTableCommand.cCheckBreakParts"
 BREAK_PARTS_EVIDENCE = dict(
     type=BREAK_PARTS_COMMAND,
-    method="onExecute1234385",
-    address="0x148de6f10",
-    end="0x148de6fb0",
+    method="onExecute1234395",
+    address="0x148df4980",
+    end="0x148df4a20",
 )
 # PARTS_BREAK name -> element read by the native switch.
 BREAK_PARTS_ELEMENTS = {"TAIL_LOST": 7, "HEAD": 0, "CORE_WAIST": 8, "CORE_MAIN": 10}

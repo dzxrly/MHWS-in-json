@@ -16,9 +16,9 @@ FIELD_CHECKS = {
         evidence=[
             dict(
                 type="app.btable.Em0155_00BTableCommand.cCheckContractionDownReturnTimer",
-                method="onExecute1234220",
-                address="0x149d9a6d0",
-                end="0x149d9a710",
+                method="onExecute1234230",
+                address="0x149da28e0",
+                end="0x149da2920",
             )
         ],
         summary="ContractionDownReturnTimer 已启用且已超时",

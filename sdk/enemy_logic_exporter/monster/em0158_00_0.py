@@ -31,43 +31,43 @@ LOST_OPERATORS = {"EQUAL": "eq", "OR_MORE": "ge", "OR_LESS": "le"}
 FIRE_EVIDENCE = (
     dict(
         type=FIRE_COMMAND,
-        method="onExecute1234233",
-        address="0x1441953a0",
-        end="0x144195400",
+        method="onExecute1234243",
+        address="0x14419ccb0",
+        end="0x14419cd10",
     ),
     dict(
         type=EXTEND,
         method="checkFireAnyTentacle546125",
-        address="0x144914f20",
-        end="0x144914f75",
+        address="0x1449215d0",
+        end="0x144921625",
     ),
 )
 STATE_EVIDENCE = {
     "cCheckWrapNone": dict(
-        method="onExecute1234245", address="0x144a1fd00", end="0x144a1fd60"
+        method="onExecute1234255", address="0x144a2c4a0", end="0x144a2c500"
     ),
     "cCheckOilTime": dict(
-        method="onExecute1234249", address="0x1450a7b40", end="0x1450a7be0"
+        method="onExecute1234259", address="0x1450b52b0", end="0x1450b5350"
     ),
     "cCheckBodyOilTime": dict(
-        method="onExecute1234251", address="0x145393420", end="0x145393470"
+        method="onExecute1234261", address="0x1453a5760", end="0x1453a57b0"
     ),
     "cCheckFireTime": dict(
-        method="onExecute1234235", address="0x144462870", end="0x1444628c0"
+        method="onExecute1234245", address="0x14446eef0", end="0x14446ef40"
     ),
 }
 LOST_EVIDENCE = (
     dict(
         type=LOST_COMMAND,
-        method="onExecute1234264",
-        address="0x145dbc1e0",
-        end="0x145dbc262",
+        method="onExecute1234274",
+        address="0x145dc7de0",
+        end="0x145dc7e62",
     ),
     dict(
         type=EXTEND,
         method="checkLostTentacleCount546134",
-        address="0x144915090",
-        end="0x1449150e8",
+        address="0x144921740",
+        end="0x144921798",
     ),
 )
 

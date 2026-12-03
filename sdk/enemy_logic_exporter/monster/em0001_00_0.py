@@ -26,9 +26,9 @@ FIELD_CHECKS = {
         evidence=[
             dict(
                 type="app.btable.Em0001_00BTableCommand.cIsCheckNeedMoveForLeadEgg",
-                method="onExecute1233624",
-                address="0x1450a7650",
-                end="0x1450a76d0",
+                method="onExecute1233634",
+                address="0x1450b4dc0",
+                end="0x1450b4e40",
             )
         ],
         summary="非战斗 AI 状态下有诱导中断，诱导类型为 EGG，且 Egg._IsTargetUnfiar 不成立",

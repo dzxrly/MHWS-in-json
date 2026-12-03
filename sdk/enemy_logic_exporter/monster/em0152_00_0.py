@@ -18,9 +18,9 @@ ENCHANT_FIELDS["ARM_BOTH"] = ENCHANT_FIELDS["ARM_LEFT"] + ENCHANT_FIELDS["ARM_RI
 ENCHANT_ENUMS = {field: ENCHANT_TYPES for field in ENCHANT_FIELDS["ARM_BOTH"]}
 ENCHANT_TYPE_EVIDENCE = dict(
     type="app.btable.Em0152_00BTableCommand.cCheckEnchantType",
-    method="onExecute1234165",
-    address="0x144d298d0",
-    end="0x144d29930",
+    method="onExecute1234175",
+    address="0x144d38760",
+    end="0x144d387c0",
 )
 
 
@@ -70,9 +70,9 @@ FIELD_CHECKS = {
         evidence=[
             dict(
                 type="app.btable.Em0152_00BTableCommand.cCheckEnchantAny",
-                method="onExecute1234151",
-                address="0x1447458e0",
-                end="0x144745940",
+                method="onExecute1234161",
+                address="0x144750970",
+                end="0x1447509d0",
             )
         ],
         summary="EnchantTypeArmLeft 或 EnchantTypeArmRight 不为 NONE",

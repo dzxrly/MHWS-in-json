@@ -674,7 +674,7 @@ SIDE_WALK_SUPPORTING_METHODS = frozenset(
         TARGET_POSITION_GETTER,
         TARGET_POSITION_SETTER,
         TARGET_MODULE_SETTER,
-        ("via.MathEx", "rotationAxis1028658"),
+        ("via.MathEx", "rotationAxis1028663"),
         ("via.vec3", "op_Addition1752"),
         ("via.vec3", "op_Subtraction1754"),
     }

@@ -16,9 +16,9 @@ FIELD_CHECKS = {
         evidence=[
             dict(
                 type="app.btable.Em0022_00BTableCommand.cCheckNest",
-                method="onExecute1233721",
-                address="0x145393190",
-                end="0x1453931c0",
+                method="onExecute1233731",
+                address="0x1453a54d0",
+                end="0x1453a5500",
             )
         ],
         summary="怪物位于地图 3 的区域 14",
@@ -32,9 +32,9 @@ FIELD_CHECKS = {
         evidence=[
             dict(
                 type="app.btable.Em0022_00BTableCommand.cCheckThrowBall",
-                method="onExecute1233725",
-                address="0x1459df7b0",
-                end="0x1459df7f0",
+                method="onExecute1233735",
+                address="0x1459e94f0",
+                end="0x1459e9530",
             )
         ],
         summary="怪物不在地图 3 的区域 4",
