@@ -118,6 +118,8 @@
 3. 复核本次变更涉及的数值与对应源记录。任务数据可选取上下位、高星、历战王或连续狩猎中受影响的实例，并对照同一目标在不同人数、状态下的结果。`python -B -m unittest tests.site_data.test_committed_data` 比较已提交网站 JSON 与重新生成的内容，目录边界改动使用 `python -B -m unittest tests.sdk.test_package_boundary` 检查。
 4. 网站改动使用 `npm --prefix web run build` 执行 TypeScript 检查和 Vite 构建。首次准备依赖使用 `npm --prefix web ci`。要核对玩家实际看到的效果，运行 `npm --prefix web run dev` 并打开受影响的页面或任务详情直链。
 
+提交前运行与改动直接相关的检查。更新游戏版本、迁移 SDK 原生证据或调整测试环境时，按发布工作流的顺序安装依赖并运行 `python -B -m tests`，通过后再提交。
+
 只为具体且重要的回归引入必要的测试。已有测试能覆盖风险时直接复用，可以合并重复场景、简化准备过程或删除已失去用途的断言，同时保留对实际行为的检查。正式回归纳入持续集成（CI），一次性调查使用 `.tmp/`。CI 缺少必要测试依赖时，在工作流中安装兼容版本并实际执行测试。自动审查报告的问题先核对触发条件和影响，再决定是否修改。
 
 例如，增加“任务部位耐久”的展示时，从任务布局跟到难度表，先检查 `src/database/missions/` 已经提供了哪些字段，再在 `src/site_data/mission_rates.py` 组装当前目标的倍率并重新生成各语言的 `<语言前缀>/missions/quests/<questId>.json`。页面的数据类型、倍率明细和渲染都在 `web/src/sites/missions/`。如果只调整概率卡片的样式或小数显示，改前端并预览即可。如果改了倍率公式，同时用已知任务核对原始乘数、未舍入总值和最终显示。
