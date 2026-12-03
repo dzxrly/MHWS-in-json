@@ -223,7 +223,7 @@ class TargetCommandEffectsTests(unittest.TestCase):
             ("app.cEnemyBTableCommandWork", "get_TargetPosition577920"),
             ("app.cEnemyBTableCommandWork", "setTargetPosition577942"),
             ("app.cEmModuleTarget", "setTarget544366"),
-            ("via.MathEx", "rotationAxis1028658"),
+            ("via.MathEx", "rotationAxis1028663"),
             ("via.vec3", "op_Addition1752"),
             ("via.vec3", "op_Subtraction1754"),
         }
