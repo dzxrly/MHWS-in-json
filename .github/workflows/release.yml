@@ -63,6 +63,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt -r sdk/requirements.txt
 
+      - name: Install website dependencies
+        run: npm --prefix web ci
+
       - name: Run regression tests
         run: python -B -m tests
 
@@ -82,10 +85,7 @@ jobs:
         run: python main.py
 
       - name: Build website
-        run: |
-          npm --prefix web ci
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npm --prefix web run build
+        run: npm --prefix web run build
 
       - name: Deploy website to Cloudflare Pages
         shell: pwsh
