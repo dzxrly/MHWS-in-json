@@ -347,6 +347,8 @@ watch(() => props.options, () => {
   z-index: 60;
   overflow-y: auto;
   overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
   padding: 4px;
   border-radius: var(--shape-l-plus);
   background: var(--secondary-container);

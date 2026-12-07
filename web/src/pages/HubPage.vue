@@ -97,6 +97,8 @@ useSeoMeta({
   align-items: center;
   gap: 16px;
   padding: 18px 20px;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .site-icon {
   width: 48px;

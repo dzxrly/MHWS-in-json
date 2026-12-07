@@ -128,6 +128,8 @@ watch(open, (isOpen, _, onCleanup) => {
   min-height: 44px;
   padding: 6px 12px;
   border-radius: var(--shape-m);
+  -webkit-user-select: none;
+  user-select: none;
 }
 .language-options a[aria-current] {
   border-radius: 22px;

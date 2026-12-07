@@ -114,6 +114,22 @@ pre,
   color: var(--on-primary-container);
 }
 
+button,
+summary,
+.skip-link,
+.site-brand,
+.icon-button,
+.chip,
+.filled-button,
+.tonal-button,
+.text-button,
+.outlined-button,
+.nav-option,
+.switch {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* State layer: Material 3 hover, focus and press feedback as a currentColor
    wash between the container and its content. Only its opacity changes. */
 .icon-button,
@@ -640,7 +656,6 @@ pre,
   font-size: 14px;
   color: var(--on-surface-variant);
   cursor: pointer;
-  user-select: none;
 }
 .switch input {
   appearance: none;
