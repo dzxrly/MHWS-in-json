@@ -23,10 +23,10 @@ Converts the bundled MHWS JSON data into Excel workbooks and release archives. T
 
 [Open the website](https://mhws-info.eggtargaryen.com/)
 
-- Monster battle logic: each monster's attack decision tree, filterable by distance, angle and state. Covers 34 monsters, with a page for each variant.
-- Skill effect values: the effect values and activation conditions of every skill at each level.
-
-Quest cards are sorted from highest to lowest star level, both in the full list and within each in-game category. Each quest has a shareable detail page with target HP distributions, combat multipliers by state and party size, and rewards. Browse the action table by weapon to see each hit's fixed element and its value next to the motion value. A dash means the hit defines no fixed element.
+- **Quest Information**: Filter or search quests by category, star level, and tempered form, sorted from highest to lowest star level in every list. Each quest page shows target HP rolls, combat multipliers by state and party size, and rewards.
+- **Monster Battle Logic**: Covers 34 large monsters, each variant with its own page. Features a decision tree filtered by distance, angle, and state (with search and SVG export), plus a raw flowchart and action name reference.
+- **Skill Effects**: Inspect each skill's effect values, calculations, and activation conditions by level, with category filters and keyword search. Each skill page includes applicable situations and code evidence.
+- **Weapon Motion Values**: Covers all 14 weapon types and ammo, with weapon switching and move search. Lists each hit's motion value, fixed element and value (“—” means no fixed element), fixed damage, stun, element, status, and part break multipliers, and hit conditions.
 
 ## Run
 
