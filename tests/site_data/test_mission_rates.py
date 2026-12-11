@@ -33,14 +33,14 @@ class MissionRateTests(unittest.TestCase):
                 )
 
     def test_master_state_parameters_parts_and_icons(self):
-        for mission, normal, angry, tired, parts, stage in (
-            ("810000", 4.7, 5.64, 0.9, 36.995, "云居遗迹群"),
-            ("810001", 6.25, 6.875, 1.0, 31.255, "涌油谷"),
+        for mission, icon, normal, angry, tired, parts, stage in (
+            ("810000", 217, 4.7, 5.64, 0.9, 36.995, "云居遗迹群"),
+            ("810001", 207, 6.25, 6.875, 1.0, 31.255, "涌油谷"),
         ):
             quest = self.quest(quest_id="MISSION_" + mission)
             target = quest["targets"][0]
             party = target["combat"]["parties"][3]
-            self.assertIsNone(target["icon"])
+            self.assertEqual(target["icon"], icon)
             self.assertEqual(
                 (quest["rankKey"], quest["rank"], quest["stage"]),
                 ("master", "大师等级", stage),
