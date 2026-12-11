@@ -17,7 +17,7 @@ class MotlistRelationTests(unittest.TestCase):
             path = (
                 root
                 / "future"
-                / "MHWS-in-json"
+                / "MHWA_OBT-in-json"
                 / "natives"
                 / "arbitrary"
                 / "wp00_00.motlist.992.json"
@@ -27,8 +27,16 @@ class MotlistRelationTests(unittest.TestCase):
                 path,
                 "STM/Motion/Player/Weapon/Wp00/wp00_00/wp00_00.motlist.992",
                 [
-                    {"motionId": 358, "motionName": "wp00_00_352", "requestSetId": 1060},
-                    {"motionId": 359, "motionName": "wp00_00_352", "requestSetId": 1060},
+                    {
+                        "motionId": 358,
+                        "motionName": "wp00_00_352",
+                        "requestSetId": 1060,
+                    },
+                    {
+                        "motionId": 359,
+                        "motionName": "wp00_00_352",
+                        "requestSetId": 1060,
+                    },
                     {"motionId": 360, "motionName": "", "requestSetId": 1061},
                 ],
             )

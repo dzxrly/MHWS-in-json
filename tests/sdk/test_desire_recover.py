@@ -260,10 +260,10 @@ class DesireRecoverTests(unittest.TestCase):
     def test_exact_real_resource_argument_is_bound_without_relabeling_mode(self):
         source = (
             Path(__file__).resolve().parents[2]
-            / "MHWS-in-json/natives/STM/GameDesign/Enemy/Em0002/50/BTable/Em0002_50_BTable_DepletionRetryCharge.user.3.json"
+            / "MHWA_OBT-in-json/natives/STM/GameDesign/Enemy/Em0152/00/BTable/Em0152_00_BTable_Life.user.3.json"
         )
         body = next(iter(json.loads(source.read_text(encoding="utf8"))[0].values()))
-        argument_type, argument = next(iter(body["_CommandArgArray"][7].items()))
+        argument_type, argument = next(iter(body["_CommandArgArray"][1].items()))
         self.assertEqual(argument_type, desire.ARGUMENT)
         result = desire.desire_recover_effect(
             dict(
@@ -273,7 +273,10 @@ class DesireRecoverTests(unittest.TestCase):
             ),
             evidence(),
         )
-        self.assertEqual(result["requestSource"]["actionGuid"], SOURCE_GUID)
+        self.assertEqual(
+            result["requestSource"]["actionGuid"],
+            "634319e5-75d2-4eec-8fca-c33690599101",
+        )
         self.assertEqual(result["requestSource"]["assetIndex"], 0)
         self.assertEqual(result["convertedActionId"]["status"], "unknown")
 

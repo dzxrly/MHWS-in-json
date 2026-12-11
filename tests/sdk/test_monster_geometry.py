@@ -281,37 +281,11 @@ class MonsterGeometryTests(unittest.TestCase):
         )
         self.assertEqual(definition["unit"], "%")
 
-    def test_phase_thresholds_follow_own_stage_resident_unique_reference(self):
+    def test_swim_phase_assets_are_outside_the_beta_roster(self):
         resources = enemy_resources()
-        result = phase(
-            mode=0,
-            resources=resources,
-        )
-        source = result["thresholdSources"][0]
-        self.assertEqual(source["values"]["_Level2UpTimeRate"], 40)
-        self.assertEqual(source["values"]["_Level3UpTimeRate"], 20)
-        self.assertEqual(len(source["resources"]), 2)
-        self.assertIn("Em0046_00_0_StageResident", source["resources"][0])
-        self.assertIn("Em0046_00_Param_Unique", source["resources"][1])
-        source = (
-            "STM/GameDesign/Enemy/Em0046/00/BTable/Em0046_00_BTable_Combat.user.3.json"
-        )
-        table = resources.read(relative=source)
-        for index, mode in ((9, "[1] ELECTRIC_LEVEL_3"), (11, "[2] FINISH")):
-            argument_type, argument = typed(table["_CommandArgArray"][index])
-            self.assertEqual(argument_type, sea.SWIM_PHASE_ARGUMENT)
-            self.assertEqual(argument, {"_SwimCombatPhase": mode})
-            node = dict(
-                commandType=sea.SWIM_PHASE_COMMAND,
-                argumentType=argument_type,
-                argument=argument,
-                argumentIndex=index,
-                sourceResource=source,
-            )
-            recovered = sea.recover_condition(node, sea.ENEMY_ID, resources)
-            self.assertIsNotNone(recovered)
-            expected = sea.SWIM_REMAINING_KEY if index == 9 else sea.SWIM_TIMEOUT_KEY
-            self.assertIn(expected, recovered["inputDefinitions"])
+        self.assertNotIn(sea.ENEMY_ID, resources.large_enemy_ids())
+        with self.assertRaises(FileNotFoundError):
+            phase(mode=0, resources=resources)
 
     def test_swim_phase_rejects_wrong_argument_shape_without_compatibility(self):
         node = dict(

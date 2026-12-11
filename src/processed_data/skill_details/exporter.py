@@ -24,18 +24,18 @@ from config import (
 from src.shared.excel.styles import StylePalette
 from src.shared.excel.writer import write_workbook
 from src.shared.source.repository import SourceRepository
-from src.shared.text.catalog import TextSource
+from src.shared.text.catalog import REJECTED_LABEL, TextSource
 
 from .labels import (
     DIMENSION_NAMES,
     EFFECT_DIMENSION_NAMES,
     ENUMS,
     WEAPON_CODES,
-    effect_name,
     enum_label,
 )
 
 OUTPUT_NAME = "SkillDetails.xlsx"
+PROBE_NOTE = "OBT 原表未收录此技能。以下按探测等级 Lv.1–5 检查原生代码与参数表，正式等级上限未知。"
 LINKS_DIR = Path(__file__).resolve().parent / "data" / "skill_links"
 # Reviewed meaning of each shown effect, written by the SDK from its skill
 # modules into the link JSON ("meanings": skill ID -> effect key (see
@@ -65,7 +65,7 @@ BAND_FILLS = ("FFFFFF", "EAF1FB")
 VALUE_FILLS = ("FFF4D6", "FBE8B5")
 VALUE_COLUMN = "数值"
 DIMENSION_EXCLUDED = {"INVALID", "MAX"}
-OWN_SOURCES = {"PlayerSkillParam", "SkillData"}
+OWN_SOURCES = {"PlayerSkillParam", "PlayerSkillParam02", "SkillData"}
 OTHER_SOURCES = {"PlayerMealSkillParam"}
 # A condition that another effect is running: a meal effect
 # ("_MealEffect._IsEffectActive != 0", "_MealEffect...Timer > 0.0"), a hunting
@@ -85,10 +85,10 @@ READING_NOTES = [
     "仍写作“a / b”的数值，是代码中找不到区分条件的几种取值",
     "时间、距离等数值保留游戏内部单位，未换算",
     "动作、射击类型或效果名称中尚未核实的术语保留游戏内部名称",
-    "只列出从游戏参数读取到的数值；只有发动条件、没有数值的技能在“技能”表中标为“未提取到”",
+    "探测技能除参数表数值外，也列出原生等级分支直接返回的数值。只有发动条件的技能，其数值状态见“技能”表。",
     "“代码名称”是游戏中读取该数值的函数名，便于核对",
     "“作用于”“计算”“条件”“单位”来自数值含义表（SDK 中每个技能的模块 sdk/skill_effect_exporter/skills/<技能ID>.py），是对照代码中数值的用途写出的；标注“游戏说明”的内容取自技能说明，标注“推测”“未核实”的内容尚无代码证据，空白表示该效果还没有整理",
-    "效果以“写入”开头的行，是技能发动等处理写入运行时字段的数值（如持续时间），名称保留代码中的字段名；同一字段按情形写入不同数据时，括号中注明数据字段",
+    "效果以“write:”开头的行，是技能发动等处理写入运行时字段的数值（如持续时间），名称保留代码中的字段名；同一字段按情形写入不同数据时，括号中注明数据字段",
     "技能自身的取值函数没有读到、只在命中处理等函数中读到的数据（如弹道强化 Lv3 的攻击力加算）也单独列出，按数据字段命名",
 ]
 
@@ -267,10 +267,49 @@ def effect_links(links: dict) -> dict[str, list[tuple[dict, str, str]]]:
     chosen: dict[str, list[dict]] = {}
     users: dict[str, set] = {}  # data item -> skills whose links use it
     declared: dict[str, set] = {}  # skill -> data items of its declared links
+    function_skills: dict[str, set[str]] = {}
+    level_returns = set()
     for link in links["links"]:
+        if link["uses"] and link["uses"][0]["kind"] not in ("accessor", "param"):
+            function_skills.setdefault(link["function"], set()).add(link["skill"])
         results = link.get("results")
-        if results and any(
-            own_values(group["paths"], link_skills(link)) for group in results["groups"]
+        if (
+            results
+            and links["skills"][link["skill"]].get("probedLevels")
+            and all(use["kind"] in ("level", "inline_level") for use in link["uses"])
+        ):
+            method = bare_method(function=functions[link["function"]])
+            # A native getter such as ExtraBatteryView.getChargeNum computes
+            # its count from the level alone. Exclude the level query itself
+            # and require distinct unconditional results with identical inputs.
+            if method.startswith("get") and not method.endswith(("Level", "Lv")):
+                returns = {
+                    group["paths"][0]["value"]
+                    for group in results["groups"]
+                    if len(group["paths"]) == 1
+                    and group["paths"][0]["status"] == "ok"
+                    and type(group["paths"][0].get("value")) in (int, float)
+                    and not any(
+                        group["paths"][0].get(k)
+                        for k in (
+                            "sources",
+                            "conditions",
+                            "opaque",
+                            "focused",
+                            "narrow",
+                        )
+                    )
+                    and all(not case["args"] for case in group["cases"])
+                }
+                if len(returns) > 1:
+                    level_returns.add(id(link))
+        if (
+            id(link) in level_returns
+            or results
+            and any(
+                own_values(group["paths"], link_skills(link))
+                for group in results["groups"]
+            )
         ):
             chosen.setdefault(link["skill"], []).append(link)
         module = bool(link["uses"]) and link["uses"][0]["kind"] == "module"
@@ -286,7 +325,15 @@ def effect_links(links: dict) -> dict[str, list[tuple[dict, str, str]]]:
         return sorted(
             k
             for k in keys - covered
-            if users[k] == {skill} or k in declared.get(skill, ())
+            if users[k] == {skill}
+            or k in declared.get(skill, ())
+            or (
+                links["skills"][skill]["inSkillCommonData"]
+                and all(
+                    s == skill or not links["skills"][s]["inSkillCommonData"]
+                    for s in users[k]
+                )
+            )
         )
 
     named: dict[str, list[tuple[dict, str, str]]] = {}
@@ -302,11 +349,36 @@ def effect_links(links: dict) -> dict[str, list[tuple[dict, str, str]]]:
             if method[id(l)].lower().startswith(("getskill", "isskill"))
         ]
         shown = direct or effects
+        if links["skills"][skill].get("probedLevels"):
+            # Some OBT getters omit "Skill" in their name. Distinct getters
+            # can read different entries of the same parameter pack.
+            shown = []
+            for link in effects:
+                address = link["function"]
+                if (
+                    (
+                        functions[address]["type"] != "app.cHunterSkill"
+                        and id(link) not in level_returns
+                    )
+                    or not method[id(link)].startswith(("get", "calcSkill"))
+                    or link["uses"][0]["kind"] in ("accessor", "param")
+                    or not (id(link) in level_returns or source_keys(link=link))
+                ):
+                    continue
+                if function_skills[address] != {skill} and not any(
+                    p["value"]
+                    for group in link["results"]["groups"]
+                    for p in own_values(
+                        paths=group["paths"], skills=link_skills(link=link)
+                    )
+                ):
+                    continue
+                shown.append(link)
         named[skill] = [
             (
                 l,
-                effect_name(functions[l["function"]]["method"]),
-                bare_method(functions[l["function"]]),
+                method[id(l)],
+                method[id(l)],
             )
             for l in shown
         ]
@@ -317,15 +389,21 @@ def effect_links(links: dict) -> dict[str, list[tuple[dict, str, str]]]:
             extra = own_extra(source_keys(link), skill, covered)
             if extra:
                 key = f"{bare_method(functions[link['function']])}：{'、'.join(extra)}"
-                named[skill].append((link, item_effect_name(extra), key))
+                named[skill].append((link, ", ".join(extra), key))
                 covered.update(extra)
         shown_items[skill] = covered
     # Values a handler writes into runtime state (a duration stored when the
     # skill activates), from data items nothing above shows.
     writes: dict[tuple[str, str], list[tuple[dict, list[str]]]] = {}
+    written_items: dict[tuple[str, str], set[str]] = {}
     for link in links["links"]:
         for written in written_links(link):
-            covered = shown_items.setdefault(link["skill"], set())
+            # The same parameter can independently set bow coatings and bowgun ammunition.
+            owner = written["written"].rsplit(".", 1)[0]
+            covered = written_items.setdefault(
+                (link["skill"], owner),
+                set(shown_items.get(link["skill"], ())),
+            )
             extra = own_extra(source_keys(written), link["skill"], covered)
             if extra:
                 # Named by the runtime field written, kept as in the code.
@@ -338,7 +416,9 @@ def effect_links(links: dict) -> dict[str, list[tuple[dict, str, str]]]:
             # parameters by situation): each row names its data.
             fields = "、".join(key.split(".", 1)[1] for key in extra)
             name = (
-                f"写入 {target}" if len(entries) == 1 else f"写入 {target}（{fields}）"
+                f"write: {target}"
+                if len(entries) == 1
+                else f"write: {target} ({', '.join(extra)})"
             )
             key = f"{bare_method(functions[written['function']])}→{target}：{fields}"
             named.setdefault(skill, []).append((written, name, key))
@@ -384,22 +464,8 @@ def written_links(link: dict) -> list[dict]:
     ]
 
 
-def item_effect_name(keys: list[str]) -> str:
-    """Effect name of data items: a parameter field is named like a getter of
-    the same words (per-weapon digits dropped), a SkillData slot by its index."""
-    names = []
-    for key in keys:
-        root, item = key.split(".", 1)
-        if root.startswith("SkillData"):
-            slot = re.search(r"\d+", item).group()
-            names.append(f"数值槽 {slot}")
-        else:
-            names.append(effect_name("getSkill" + re.sub(r"Wp\d\d", "", item)))
-    return "、".join(dict.fromkeys(names))
-
-
 def effect_points(
-    link: dict, situations: dict[str, str] | None = None
+    link: dict, situations: dict[str, str] | None = None, *, probed: bool = False
 ) -> tuple[list[str], dict, dict]:
     """(dimensions, domains, {(point, situation): {level: values}}) of one link.
 
@@ -434,16 +500,32 @@ def effect_points(
     skills = {link["skill"], link["via"]}
     for group in results["groups"]:
         paths = own_values(group["paths"], skills)
+        # A getter with a parameter-backed effect at another level can return
+        # a literal at this level (e.g. Skill309 returns 0 above Lv.3).
+        # Only carry a complete, unconditional native return into that cell.
+        if not paths and probed and len(group["paths"]) == 1:
+            result = group["paths"][0]
+            if (
+                result["status"] == "ok"
+                and type(result.get("value")) in (int, float)
+                and not any(
+                    result.get(key)
+                    for key in ("conditions", "sources", "opaque", "focused", "narrow")
+                )
+            ):
+                paths = [result]
         if not paths:
             continue
         weapons = {
             WEAPON_CODES[code]
             for p in paths
-            for source in p["sources"]
+            for source in p.get("sources", ())
             for code in re.findall(r"Wp\d\d", source)
             if code in WEAPON_CODES
         }
         for case in group["cases"]:
+            if probed and DIMENSION_EXCLUDED.intersection(case["args"].values()):
+                continue
             labels = dict.fromkeys(dims)
             for key, name in keys.items():
                 labels[name] = labels[name] or case["args"].get(key)
@@ -547,7 +629,7 @@ def source_fields(path: dict) -> list[str]:
     """Data fields of a path's sources without indices: "_ContinuousAttackWp00Data",
     "SkillData 槽0"."""
     fields = []
-    for source in path["sources"]:
+    for source in path.get("sources", ()):
         slot = re.match(r"SkillData\[[^\]]*\]\._value\[(\d+)\]", source)
         if slot:
             fields.append(f"SkillData 槽{slot.group(1)}")
@@ -615,6 +697,8 @@ def applies_texts(
 
 def description(text: str | None, dropped: tuple[str, ...] = ()) -> str:
     """In-game text without its hard line breaks and the given remarks."""
+    if text and text.startswith(REJECTED_LABEL):
+        return text
     text = re.sub(r"\r?\n", "", text or "")
     for note in dropped:
         text = text.replace(note, "")
@@ -663,24 +747,36 @@ def build_sheets(
     for row in repository.table(SKILL_DATA):
         if row["skillId"] != "NONE":
             levels_of.setdefault(row["skillId"], []).append(row)
+    has_over_limit = any(
+        row["isOverLimitLevel"] for rows in levels_of.values() for row in rows
+    )
     level_explain = {
         (skill_id, row["SkillLv"]): description(zh.get(row["skillExplain"]))
         for skill_id, rows in levels_of.items()
         for row in rows
     }
-    skills = links["skills"]
     functions = links["functions"]
     chosen = effect_links(links)
     effects = []
     order = [row["skillId"] for row in common_rows]
-    order += sorted(set(chosen) - set(order))
+    unlisted = sorted(
+        skill_id
+        for skill_id, info in links["skills"].items()
+        if not info["inSkillCommonData"]
+    )
+    order += unlisted
     for skill_id in order:
-        ja_name, zh_name, explain = names.get(skill_id, ("", "", ""))
+        ja_name, zh_name, explain = names.get(skill_id, (skill_id, skill_id, ""))
         rows = []
         for link, effect, key in chosen.get(skill_id, []):
             function = functions[link["function"]]
             meaning = meanings.get(skill_id, {}).get(key, {})
-            dims, domains, points = effect_points(link, meaning.get("情形"))
+            dims, domains, points = effect_points(
+                link=link,
+                situations=meaning.get("情形"),
+                probed=bool(links["skills"][skill_id].get("probedLevels"))
+                and "written" not in link,
+            )
             # Per level and situation, points with the same values share one row.
             by_level: dict[tuple, list[tuple]] = {}
             for (point, situation), levels in points.items():
@@ -701,6 +797,8 @@ def build_sheets(
                         rows.append(
                             {
                                 "技能ID": skill_id,
+                                "类别": links["skills"][skill_id]["category"]
+                                or "UNLISTED",
                                 "日文名称": ja_name,
                                 "简体中文名称": zh_name,
                                 "技能说明": explain,
@@ -723,6 +821,12 @@ def build_sheets(
                                             len(values) > 1,
                                         ),
                                         ("技能发动等处理写入的数值", "written" in link),
+                                        (
+                                            "探测等级",
+                                            links["skills"][skill_id].get(
+                                                "probedLevels"
+                                            ),
+                                        ),
                                     )
                                     if shown
                                 ),
@@ -740,7 +844,6 @@ def build_sheets(
     for row in common_rows:
         skill_id = row["skillId"]
         ja_name, zh_name, explain = names[skill_id]
-        info = skills.get(skill_id, {})
         for data in sorted(levels_of.get(skill_id, []), key=lambda r: r["SkillLv"]) or [
             None
         ]:
@@ -752,21 +855,76 @@ def build_sheets(
                     "简体中文名称": zh_name,
                     "技能说明": explain,
                     "技能等级": level_text(data["SkillLv"]) if data else "",
+                    "日文等级名称": ja.get(data["skillName"]) if data else "",
+                    "简体中文等级名称": zh.get(data["skillName"]) if data else "",
                     "等级说明": (
                         description(zh.get(data["skillExplain"])) if data else ""
                     ),
+                    **(
+                        {
+                            "超限等级": (
+                                "是" if data and data["isOverLimitLevel"] else ""
+                            ),
+                            "超限技能ID": (
+                                data["OverLimitSkillId"]
+                                if data and data["OverLimitSkillId"] != "NONE"
+                                else ""
+                            ),
+                        }
+                        if has_over_limit
+                        else {}
+                    ),
                     "打开技能": "、".join(
-                        names.get(s, ("", s, ""))[1] or s
-                        for s in info.get("openSkills", [])
+                        names.get(opened, ("", opened, ""))[1] or opened
+                        for opened in dict.fromkeys(data["openSkill"] if data else ())
+                        if opened not in ("NONE", skill_id)
                     ),
                     "效果数值": "见技能效果表" if skill_id in counted else "未提取到",
                     "说明": "\n".join(notes.get(skill_id, [])),
                 }
             )
 
+    referenced = {link["skill"] for link in links["links"]}
+    for skill_id in unlisted:
+        info = links["skills"][skill_id]
+        overview.append(
+            {
+                "技能ID": skill_id,
+                "类别": "UNLISTED",
+                "日文名称": skill_id,
+                "简体中文名称": skill_id,
+                "技能说明": "",
+                "技能等级": "",
+                "等级说明": "",
+                "打开技能": "",
+                "效果数值": (
+                    "见技能效果表"
+                    if skill_id in counted
+                    else (
+                        "仅检测到代码引用，未提取到数值"
+                        if skill_id in referenced
+                        else "未提取到"
+                    )
+                ),
+                "说明": "\n".join(notes.get(skill_id, [])),
+                "探测等级": (
+                    "、".join(level_text(level=lv) for lv in info["levels"])
+                    if info.get("probedLevels")
+                    else ""
+                ),
+            }
+        )
+
     remarks = [{"项目": "读法", "内容": text} for text in READING_NOTES]
+    remarks += [{"项目": "求值条件", "内容": text} for text in links["assumptions"]]
     remarks += [
         {"项目": "通用说明", "内容": text} for text in links["notes"]["general"]
+    ]
+    remarks += [
+        {"项目": skill_id, "内容": note}
+        for skill_id, entries in notes.items()
+        if skill_id not in names
+        for note in entries
     ]
     return {"技能效果": effects, "技能": overview, "说明": remarks}
 
@@ -812,7 +970,13 @@ def format_workbook(workbook) -> None:
             for cell in row:
                 title = titles[cell.column - 1]
                 value = title == VALUE_COLUMN
-                wrap = title in ("适用", "条件")
+                wrap = title in (
+                    "适用",
+                    "条件",
+                    "内容",
+                    "日文等级名称",
+                    "简体中文等级名称",
+                )
                 fill = (VALUE_FILLS if value else BAND_FILLS)[band]
                 cell.style = palette.get(
                     key=(fill, value, wrap),

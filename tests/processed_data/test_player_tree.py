@@ -399,7 +399,14 @@ assert.equal(step(view,initial(view,{id:'dynamic'},{})).title,'请求选定的�
         from sdk.enemy_logic_exporter.shared.logic.predicates import RuleRegistry
         from sdk.enemy_logic_exporter.shared.models.uncertainty import evaluate
 
-        rules = RuleRegistry.load().data
+        rules = {
+            "rules": [
+                {
+                    "commandType": "ace.btable.cCompareFloatValue",
+                    "equalityTolerance": 0.001,
+                }
+            ]
+        }
         compiler = PlayerCompiler(
             dict(
                 enemyId="EM0160_00_0",

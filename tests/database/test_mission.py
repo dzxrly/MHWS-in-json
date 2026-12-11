@@ -235,9 +235,9 @@ class MissionCorpusTests(unittest.TestCase):
             )
             for record in self.catalog.quests
         )
-        self.assertTrue(any(record.stream_text for record in self.catalog.quests))
-        self.assertGreater(expected_rows, len(self.catalog.quests))
-        self.assertIn("MISSION_400063", self.catalog.missions_without_quest_data)
+        self.assertFalse(any(record.stream_text for record in self.catalog.quests))
+        self.assertEqual(expected_rows, 3)
+        self.assertIn("MISSION_400002", self.catalog.missions_without_quest_data)
         self.assertNotIn("MISSION_001020", self.catalog.missions_without_quest_data)
         for language_id in languages:
             with self.subTest(language_id=language_id):
@@ -285,40 +285,31 @@ class MissionCorpusTests(unittest.TestCase):
                     )
                 )
 
-    def test_target_rates_resolve_selected_layouts_and_stream_quests(self):
+    def test_target_rates_resolve_obt_layouts_and_master_party_table(self):
         difficulty = self.catalog.difficulty
-        self.assertIsNotNone(difficulty)
-        self.assertEqual(len(difficulty.targets), 241)
+        self.assertEqual(len(difficulty.targets), 3)
         self.assertEqual(difficulty.schema.counts, (2, 3, 4, 5))
-        self.assertEqual(len(difficulty.schema.statuses), 9)
-
-        data = self.english
-        rows = {row["_MissionId"]: row for row in data.rows}
-        self.assertEqual(len(data.columns), 108)
-        self.assertEqual(rows["MISSION_001130"]["_Health"], 1.17)
-        self.assertEqual(rows["MISSION_001130"]["_Attack"], 1.0)
-        self.assertEqual(rows["MISSION_001130"]["_Count=2._Health"], 1.6)
+        self.assertEqual(len(difficulty.schema.statuses), 10)
+        rows = {row["_MissionId"]: row for row in self.english.rows}
+        for mission, health, duo in [
+            ("001030", 0.4, 1.6),
+            ("810000", 10.57, 1.86),
+            ("810001", 9.57, 1.86),
+        ]:
+            row = rows["MISSION_" + mission]
+            self.assertEqual((row["_Health"], row["_Count=2._Health"]), (health, duo))
         self.assertEqual(
-            rows["MISSION_004320"]["_MultiTableId"],
-            "15789b29-d7df-4354-8e1e-64999b31ab49",
+            rows["MISSION_810001"]["_MultiTableId"],
+            "6c7b11bc-39a6-491b-881a-355f64a0c527",
         )
-        self.assertEqual(
-            rows["MISSION_600000"]["_DifficultyRankId"],
-            rows["MISSION_001130"]["_DifficultyRankId"],
-        )
-        for mission_id in ("MISSION_101001", "MISSION_640001", "MISSION_400063"):
-            self.assertEqual(rows[mission_id]["SoloHealth"], "")
-            self.assertEqual(rows[mission_id]["_Health"], "")
-            self.assertEqual(rows[mission_id]["_Count=2._Health"], "")
+        self.assertEqual(rows["MISSION_400002"]["SoloHealth"], "")
 
     def test_solo_health_matches_observed_mission_values(self):
         rows = {row["_MissionId"]: row for row in self.english.rows}
         for mission_id, expected in (
-            ("MISSION_109011", 47840),
-            ("MISSION_661002", 28944),
-            ("MISSION_650006", 78566),
-            ("MISSION_204000", 6000),
-            ("MISSION_650000", "76726、78325、79923、81522、83120"),
+            ("MISSION_001030", 1600),
+            ("MISSION_810000", 44394),
+            ("MISSION_810001", 50721),
         ):
             with self.subTest(mission_id=mission_id):
                 self.assertEqual(rows[mission_id]["SoloHealth"], expected)
@@ -362,7 +353,7 @@ class MissionCorpusTests(unittest.TestCase):
                 self.assertEqual(sheet.cell(2, poison + 1).value, "_AddAndMaxLimit")
                 count = data.columns.index("_Count=2._Health") + 1
                 self.assertIn(
-                    f"{get_column_letter(count)}1:{get_column_letter(count + 12)}1",
+                    f"{get_column_letter(count)}1:{get_column_letter(count + sum(name.startswith("_Count=2.") for name in data.columns) - 1)}1",
                     merged,
                 )
                 self.assertEqual(sheet.cell(1, count).value, "_Count = 2")
@@ -375,28 +366,10 @@ class MissionCorpusTests(unittest.TestCase):
                     sheet.cell(3, 1).fill.fgColor.rgb,
                     sheet.cell(3, 9).fill.fgColor.rgb,
                 )
-                first, last = next(
-                    group for group in data.groups if group[1] > group[0]
+                self.assertTrue(all(first == last for first, last in data.groups))
+                self.assertTrue(
+                    all(region.max_row <= 2 for region in sheet.merged_cells.ranges)
                 )
-                for column in (
-                    "_MissionId",
-                    "_QuestLv",
-                    "_OrderHR",
-                    "_OrderMR",
-                    "_TitleMsg",
-                    "_DetailMsg",
-                    "_SubBossInfoArray",
-                ):
-                    letter = get_column_letter(data.columns.index(column) + 1)
-                    self.assertIn(f"{letter}{first}:{letter}{last}", merged)
-                for column in (
-                    "MonsterName",
-                    "_TargetType",
-                    "_Health",
-                    "_Count=2._Health",
-                ):
-                    letter = get_column_letter(data.columns.index(column) + 1)
-                    self.assertNotIn(f"{letter}{first}:{letter}{last}", merged)
                 for row in sheet.iter_rows(min_row=3):
                     for cell in row:
                         if isinstance(cell, MergedCell):

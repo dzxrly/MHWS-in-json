@@ -10,3 +10,7 @@ export function targetName(target: MissionListTarget, t: Translator<"missions">)
     : t(target.state === "NORMAL" ? "temperedTarget" : "archTemperedTarget", { name: target.name }));
   return name + (target.count > 1 ? ` ×${target.count}` : "");
 }
+
+export function starLabel(rank: string, level: number): string {
+  return rank === "master" ? `M★ ${level - 10}` : `★ ${level}`;
+}

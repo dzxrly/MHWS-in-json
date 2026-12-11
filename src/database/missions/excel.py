@@ -53,6 +53,8 @@ COLUMN_WIDTHS = {
     "_DetailMsg": 75,
     "_SubBossInfoArray": 28,
     "_DifficultyRankId": 37,
+    "_DifficultyRankId_MR": 37,
+    "StageName": 26,
     "_MultiTableId": 37,
     "_RewardRank": 20,
     "SoloHealth": 45,

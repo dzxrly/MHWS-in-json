@@ -10,6 +10,7 @@ from src.shared.action_values.catalog import (
     load_action_value_catalog,
     mapping_representatives,
 )
+from src.shared.action_values.boost_labels import boost_label, localized_boost_row
 from src.shared.source.user3 import normalize
 
 from .locales import SITE_LANGUAGES
@@ -111,11 +112,7 @@ class WeaponText:
                 return bow_name
             if binding.name_source.startswith("weapon_gun_static_item_table"):
                 return f"{self.label(key='bow_projectile')} · {binding.internal_name}"
-        official = (
-            ""
-            if self.text.is_rejected(guid=binding.name_guid)
-            else (self.text.get(guid=binding.name_guid) or "").strip()
-        )
+        official = (self.text.get(guid=binding.name_guid) or "").strip()
         if official:
             return official
         guide_fallback = _COPY["guide_fallbacks"].get(
@@ -316,6 +313,14 @@ def _action_sheets(*, repository):
                     (
                         {
                             "request": row["requestSetID"],
+                            **{
+                                field: row[field]
+                                for field in (
+                                    "_IsBoostAttack",
+                                    "_BoostAddDamageRate",
+                                    "_BoostGaugeAddRate",
+                                )
+                            },
                             "attack": row["_Attack"],
                             "fixed": row["_FixAttack"],
                             "stun": row.get("_StunDamage"),
@@ -332,10 +337,10 @@ def _action_sheets(*, repository):
             binding = None if group.unmapped else names[(scope, group.identity)]
             groups.append((binding, rows))
         sheets[scope] = groups
-    return sheets
+    return sheets, catalog.boost_modifiers
 
 
-def _localized_sheets(*, sheets, text):
+def _localized_sheets(*, sheets, modifiers, text):
     result = []
     for scope, groups in sheets.items():
         weapon_message = (
@@ -391,12 +396,44 @@ def _localized_sheets(*, sheets, text):
                 "id": scope,
                 "name": text.game_name(key=weapon_message),
                 "groups": localized_groups,
+                "boostLabels": {
+                    key: boost_label(
+                        key=key,
+                        locale=text.locale,
+                    )
+                    for key in (
+                        "title",
+                        "condition",
+                        "subject",
+                        "move",
+                        "level",
+                        "channel",
+                        "operation",
+                        "value",
+                        "ordinary",
+                        "duration",
+                        "note",
+                    )
+                },
+                "boostModifiers": [
+                    {
+                        **localized_boost_row(
+                            modifier=row,
+                            locale=text.locale,
+                            names=text.text.guid_text,
+                        ),
+                        "conditionKey": row.condition,
+                        "channelKey": row.channel,
+                    }
+                    for row in modifiers
+                    if row.scope == scope or (not row.scope and scope != "Ammo")
+                ],
             }
         )
     return result
 
 
-def _write_locale(*, path, locale, sheets, text_source):
+def _write_locale(*, path, locale, sheets, modifiers, text_source):
     text = WeaponText(
         locale=locale,
         text=text_source.build(lang_id=SITE_LANGUAGES[locale]),
@@ -409,6 +446,7 @@ def _write_locale(*, path, locale, sheets, text_source):
         data=json.dumps(
             obj=_localized_sheets(
                 sheets=sheets,
+                modifiers=modifiers,
                 text=text,
             ),
             ensure_ascii=False,
@@ -419,11 +457,12 @@ def _write_locale(*, path, locale, sheets, text_source):
 
 
 def export_weapon_locales(*, output_dir, repository, text_source):
-    sheets = _action_sheets(repository=repository)
+    sheets, modifiers = _action_sheets(repository=repository)
     for locale in SITE_LANGUAGES:
         _write_locale(
             path=output_dir / locale / OUTPUT_NAME,
             locale=locale,
             sheets=sheets,
+            modifiers=modifiers,
             text_source=text_source,
         )

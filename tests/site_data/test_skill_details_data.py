@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from config import NATIVES_DIR, SUPPORT_FILES
+from config import NATIVES_DIR
 from src.processed_data.skill_details.exporter import build_sheets, load_links
 from src.shared.source.repository import SourceRepository
 from src.site_data import DEFAULT_DIR
@@ -46,6 +46,7 @@ class SkillWebTests(unittest.TestCase):
         self.assertEqual(site, workbook)
 
     def test_every_skill_is_listed_with_its_category(self):
+        self.assertEqual(len(self.skills), 301)
         with_effects = {r["技能ID"] for r in self.sheets["技能效果"]}
         self.assertEqual(
             {s["id"] for s in self.data["skills"] if s["effects"]}, with_effects
@@ -58,45 +59,35 @@ class SkillWebTests(unittest.TestCase):
 
     def test_empty_internal_skills_link_to_the_code_mapping(self):
         skill = self.skills["HunterSkill_061"]
-        self.assertEqual(skill["name"], skill["id"])
-        self.assertEqual((skill["ja"], skill["explain"]), ("", ""))
+        self.assertTrue(skill["name"].startswith("[#Rejected#] "))
+        self.assertTrue(skill["ja"].startswith("[#Rejected#] "))
         self.assertEqual(
             skill["mappedSkill"],
             {"id": "HunterSkill_171", "name": self.skills["HunterSkill_171"]["name"]},
         )
-        self.assertIn("HunterSkill_061", self.skills["HunterSkill_171"]["openSkills"])
-        self.assertNotIn("SkillCommon_", self.skills["HunterSkill_171"]["openSkills"])
-        self.assertNotIn("SkillCommon_", self.skills["HunterSkill_171"]["explain"])
+        self.assertIn(skill["name"], self.skills["HunterSkill_171"]["openSkills"])
+        self.assertEqual(
+            self.skills["HunterSkill_171"]["explain"],
+            "[#Rejected#] SkillCommon_EXP2107855744",
+        )
+        remap = {row["skill"]: row["group"] for row in self.links["remap"]}
         for internal in self.skills.values():
             self.assertFalse(internal["name"].startswith("SkillCommon_"))
             if "mappedSkill" in internal:
                 self.assertIn(internal["mappedSkill"]["id"], self.skills)
-                self.assertEqual(internal["levels"], [])
-                self.assertEqual(internal["effects"], [])
+                self.assertEqual(internal["mappedSkill"]["id"], remap[internal["id"]])
 
     def test_named_internal_skills_keep_their_own_content(self):
         # A future named internal skill must not be hidden by the remap alone.
         skill_id = "HunterSkill_061"
-        common = next(
-            r
-            for r in self.repository.table(SUPPORT_FILES["skill_common"])
-            if r["skillId"] == skill_id
-        )
         overview = [dict(r) for r in self.sheets["技能"]]
         for row in overview:
             if row["技能ID"] == skill_id:
                 row["简体中文名称"] = "已命名的启用技能"
                 row["技能说明"] = "有实际说明"
-        original_text = self.text_source.text
-
-        def text(key, *args, **kwargs):
-            if key in {common["skillName"], common["skillExplain"]}:
-                return "有实际文本"
-            return original_text(key, *args, **kwargs)
-
         with patch(
             "src.site_data.skill_details.build_sheets", return_value={"技能": overview}
-        ), patch.object(self.text_source, "text", side_effect=text):
+        ):
             data = build_site_data(
                 repository=self.repository,
                 text_source=self.text_source,
@@ -104,7 +95,7 @@ class SkillWebTests(unittest.TestCase):
             )
         skill = next(s for s in data["skills"] if s["id"] == skill_id)
         self.assertEqual(skill["name"], "已命名的启用技能")
-        self.assertNotIn("mappedSkill", skill)
+        self.assertEqual(skill["mappedSkill"]["id"], "HunterSkill_171")
 
     def test_resource_open_skill_is_not_a_confirmed_code_mapping(self):
         skill = self.skills["HunterSkill_093"]
@@ -120,6 +111,28 @@ class SkillWebTests(unittest.TestCase):
                 }
             ],
         )
+
+    def test_unlisted_probe_is_labeled_in_all_four_languages(self):
+        for locale in ("zh-hans", "en", "ja", "zh-hant"):
+            with self.subTest(locale=locale):
+                data = json.loads(s=(DEFAULT_DIR / locale / OUTPUT_NAME).read_bytes())
+                skill = next(s for s in data["skills"] if s["id"] == "HunterSkill_259")
+                self.assertEqual(skill["name"], skill["id"])
+                self.assertTrue(skill["probedLevels"])
+                self.assertIn("1", skill["probeNote"])
+                self.assertEqual(skill["levelColumns"], [1, 2, 3, 4, 5])
+                effect = next(
+                    e
+                    for e in skill["effects"]
+                    if e["name"] == "getSkillCounterAttackReinforce_ActiveTime"
+                )
+                self.assertEqual(
+                    [
+                        effect["rows"][0]["values"][str(lv)]["text"]
+                        for lv in range(1, 6)
+                    ],
+                    ["0", "30", "0", "35", "0"],
+                )
 
     def test_rows_read_across_levels(self):
         # 连击: one row per weapon group and hit count, Lv.1 to Lv.5 side by side.

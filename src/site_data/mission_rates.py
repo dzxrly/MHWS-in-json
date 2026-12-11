@@ -1,4 +1,6 @@
-"""Combat action multipliers from the 1.42.0.3 executable and IL2CPP metadata.
+"""Combat action multipliers for the selected quest rank and target layout.
+
+The native addresses below document the original build 1.42.0.3 trace.
 
 The target layout selects a difficulty GUID, attack/HP rolls and party table.
 onSetupContext (0x1458f7c40) sets the Hard flag; getLegendaryID_LegendaryParam
@@ -18,7 +20,7 @@ Sequence (cMotSpeedScale.doRangeUpdate), a single motion layer, or BlendTree
 from pathlib import Path
 
 from config import MISSION_HEALTH_KING_WHEN_NONE_IDS, MISSION_HEALTH_NO_AUTO_HARD_IDS
-from src.database.missions.health import _record, legendary_form
+from src.database.missions.health import _record, legendary_form, reward_rank_id
 from src.site_data.mission_actions import action_modifiers, load_action_profiles
 from src.site_data.mission_damage import damage_conditions, incoming_conditions
 from src.site_data.mission_shells import load_shell_names, shell_modifiers
@@ -36,7 +38,10 @@ def load_speed_bounds(natives: Path) -> tuple[float, float]:
         path=natives / "STM/GameDesign/Enemy/CommonData/Data/EmCommonData.user.3.json",
         type_name="app.user_data.EmParamCommon",
     )
-    return common["TotalMotionSpeedMin"], common["TotalMotionSpeedMax"]
+    upper = common["TotalMotionSpeedMax"][
+        "app.user_data.EmParamCommon.cTotalMotionSpeedState"
+    ]["Combat"]
+    return common["TotalMotionSpeedMin"], upper
 
 
 def _referenced(stm: Path, field: dict, type_name: str) -> dict:
@@ -49,7 +54,7 @@ def _referenced(stm: Path, field: dict, type_name: str) -> dict:
     )
 
 
-def load_combat_profile(natives: Path, enemy: str, role: str) -> dict:
+def load_combat_profile(natives: Path, enemy: str, role: str, rank: int) -> dict:
     stm = natives / "STM"
     species, variant, _ = enemy.split("_")
     stem = f"{species.title()}_{variant}"
@@ -78,7 +83,9 @@ def load_combat_profile(natives: Path, enemy: str, role: str) -> dict:
         key = f"app.user_data.{type_name}"
         source = overrides.get(field + "Param", {})
         if key not in source:
-            source = pack[field]
+            source = pack[
+                "_LegendaryMr" if field == "_Legendary" and rank == 3 else field
+            ]
         profile[field] = _referenced(
             stm=stm,
             field=source,
@@ -114,7 +121,7 @@ def _state_rates(
     enemy: str,
     form: str,
     hard: bool,
-    upper: bool,
+    rank: int,
 ) -> tuple[dict, float]:
     legendary = profile["_Legendary"]
     suffix = ("_King" if form == "KING" else "") + ("_Hard" if hard else "")
@@ -133,14 +140,14 @@ def _state_rates(
     # QuestUtil.getQuestRank / EnvironmentManager.get_CurrentRank select
     # upper from quest level 4. onSetupContext (0x1458f8dc2–0x1458f8e02)
     # separately selects Hard from the target's reward rank and form.
-    rank = "_DataLvUpper" if upper else "_DataLvLower"
+    state_level = {1: "_DataLvLower", 2: "_DataLvUpper", 3: "_DataLvMaster"}[rank]
     # Angry/Tired.initialize (0x145feb910/0x1452e7af0): positive duration
     # enables the condition. When both flags are set, the angry branch wins.
     for state, param, record, duration in (
         ("angry", "_Angry", "app.user_data.EmParamAngry.cData", "_AngrySec"),
         ("tired", "_Stamina", "app.user_data.EmParamStamina.Data", "_TiredSec"),
     ):
-        settings = profile[param].get(rank, {}).get(record)
+        settings = profile[param].get(state_level, {}).get(record)
         if settings and settings[duration] > 0:
             state_params[state] = settings
     rates = {}
@@ -188,11 +195,11 @@ def target_combat(
     profile: dict,
     enemy: str,
     state: str,
-    upper: bool,
+    rank: int,
     max_players: int,
     speed_bounds: tuple[float, float],
 ) -> dict:
-    reward_rank = int(row["_RewardRank"].removeprefix("REWARD_RANK_"))
+    reward_rank = reward_rank_id(symbol=row["_RewardRank"])
     form, hard = legendary_form(
         enemy_id=enemy,
         legendary_id=state,
@@ -205,7 +212,7 @@ def target_combat(
         enemy=enemy,
         form=form,
         hard=hard,
-        upper=upper,
+        rank=rank,
     )
     selected_actions = action_modifiers(
         actions=profile["actions"],
@@ -309,7 +316,7 @@ def target_combat(
             "form": form,
             "hard": hard,
             "rewardRank": reward_rank,
-            "upper": upper,
+            "rankKey": {1: "low", 2: "high", 3: "master"}[rank],
             "formSpeed": rates["normal"]["speed"],
             "formParts": parts_rate,
             "questAttack": row["_Attack"],
@@ -331,7 +338,7 @@ def target_combat(
         "incomingConditions": incoming_conditions(
             enemy=enemy,
             unique=profile.get("unique", {}),
-            upper=upper,
+            upper=rank == 2,
         ),
         "shells": shell_modifiers(
             legendary=profile["_Legendary"],

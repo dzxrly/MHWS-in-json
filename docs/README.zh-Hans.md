@@ -1,6 +1,6 @@
 <div align="center">
 
-# MHWS-in-json
+# MHWA_OBT-in-json
 
 [日本語](README.ja.md) | [English](../README.md) | [繁體中文](README.zh-Hant.md) | 简体中文
 
@@ -21,12 +21,12 @@
 
 ## 网站
 
-[打开网站](https://mhws-info.eggtargaryen.com/)
+[打开网站](https://mhwa-obt.eggtargaryen.com/)
 
-- **任务信息**：按分类、星级与历战状态筛选或搜索，列表与各分类均按星级从高到低排列。每个任务有独立页面，可查看目标血量分布、不同状态与人数等条件下的战斗倍率与报酬。
-- **怪物行动逻辑**：共 34 只大型怪物，变种各有独立页面。提供可按距离、角度和状态筛选的出招决策树（支持搜索与导出 SVG），以及原始流程图与动作名称对照表。
-- **技能效果数值**：查看每个技能在各等级下的效果数值、计算方式与生效条件，支持按类别筛选和关键词搜索。每个技能有独立页面，附带适用情形与代码依据。
-- **武器动作值**：覆盖全部 14 种武器与弹药，可按武器切换并搜索动作名。列出各命中判定的动作值、固定属性及数值（“—”表示未指定固定属性）、固定伤害、眩晕值、属性／异常／部位破坏倍率与判定说明。
+- **任务信息**：按分类、星级与历战状态筛选或搜索，列表与各分类均按星级从高到低排列。每个任务有独立页面，可查看目标血量分布、不同状态与人数等条件下的战斗倍率与报酬。大师等级任务用 M★ 标示星级。
+- **怪物行动逻辑**：共 5 只大型怪物，变种各有独立页面。提供可按距离、角度和状态筛选的出招决策树（支持搜索与导出 SVG），以及原始流程图与动作名称对照表。
+- **技能效果数值**：查看每个技能在各等级下的效果数值、计算方式与生效条件，支持按类别筛选和关键词搜索。每个技能有独立页面，附带适用情形与代码依据。OBT 官方文本保留原有的拒用标记。
+- **武器动作值**：覆盖全部 14 种武器与弹药，可按武器切换并搜索动作名。列出各命中判定的动作值、固定属性及数值（“—”表示未指定固定属性）、固定伤害、眩晕值、属性／异常／部位破坏倍率与判定说明。每条判定列出增幅标记与充能，另按武器列出条件修正。
 
 ## 运行
 
@@ -41,7 +41,7 @@ python main.py
 
 ```text
 main.py, config.py           # 入口与设置
-MHWS-in-json/                # 源 JSON
+MHWA_OBT-in-json/                # 源 JSON
 src/
   database/                  # 数据库工作簿
   processed_data/            # 后处理工作簿与 JSON；怪物行动模型
@@ -96,20 +96,20 @@ skill_pool.json
 
 `enemy_battle_logic.json` 和 `skill_details.json` 分别包含怪物行动逻辑和技能效果的完整加工数据。多语言网站 JSON 由 `python -m src.site_data` 单独生成。
 
-`MHWS-in-json_<版本>.zip` 包含源 JSON，与工作簿分开打包。
+`MHWA_OBT-in-json_<版本>.zip` 包含源 JSON，与工作簿分开打包。
 
 ## 项目工具
 
 `sdk/` 下的离线工具读取游戏文件并输出静态 JSON。`python -m sdk` 打开提取菜单，也可以查看单独生成网站数据和技能工作簿的命令。它包含以下功能：
 
-- 怪物行动逻辑（`sdk.enemy_logic_exporter`）：从游戏文件中提取怪物行动逻辑，生成行动图网页使用的 JSON。`src/processed_data/enemy_battle_logic/models` 中的 34 份模型保留未知分支的标记。
+- 怪物行动逻辑（`sdk.enemy_logic_exporter`）：从游戏文件中提取怪物行动逻辑，生成行动图网页使用的 JSON。`src/processed_data/enemy_battle_logic/models` 中的 5 份模型保留未知分支的标记。
 - 技能效果（`sdk.skill_effect_exporter`）：找出原生代码中使用每个技能的函数并按等级求值，生成 `SkillDetails.xlsx` 使用的技能效果链路 JSON。
-- 武器动作映射（`sdk.action_map_exporter`）：用匹配的 dump 和转换后的 JSON 生成 `MHWS-in-json/ActionMap.json`，为 `WeaponActionValues.xlsx` 提供动作名称。
+- 武器动作映射（`sdk.action_map_exporter`）：用匹配的 dump 和转换后的 JSON 生成 `MHWA_OBT-in-json/ActionMap.json`，为 `WeaponActionValues.xlsx` 提供动作名称。
 
 SDK 需要使用者提供从内存 dump 出的游戏 EXE（如 `MonsterHunterWilds_dump.exe`）和 REFramework `il2cpp_dump.json`，不记录游戏版本。环境搭建（`sdk/setup_env.ps1`）与用法见 [SDK 使用说明](../sdk/docs/README.zh-Hans.md)。只重新生成网站或表格时不需要 SDK。
 
 ## 数据说明
 
-- `SkillDetails.xlsx`：每行是一个技能在某一等级的一个效果，列出数值、作用对象、计算方式、生效条件和单位。数值按“只装备该技能”求得；随情形变化的数值按情形分行列出。
+- `SkillDetails.xlsx`：每行是一个技能在某一等级的一个效果，列出数值、作用对象、计算方式、生效条件和单位。数值按“只装备该技能”求得；随情形变化的数值按情形分行列出。 “未列出”收录 OBT 原表缺失的技能编号。有原生链路的技能按探测等级 Lv.1–5 取值，正式等级上限未知。缺少已核实名称时，保留技能编号、原生方法名或字段名。
 - `MissionData.xlsx`：每个任务完成条件占一行。`SoloHealth` 列出可能的初始单人最大血量，计入任务难度、随机血量档位和 Legendary 倍率。
-- `WeaponActionValues.xlsx` 需要 `MHWS-in-json/ActionMap.json`，可使用同版本输入运行 `python -m sdk.action_map_exporter extract` 重新生成，或通过 `MHWS_ACTION_MAP_PATH` 指定其他文件。`MappingNameSource` 表示显示名称取自哪里，`MappingConfidence` 表示动作与命中判定之间的映射有何种程度的依据。未匹配到的动作 `MappingName` 留空。
+- `WeaponActionValues.xlsx` 需要 `MHWA_OBT-in-json/ActionMap.json`，可使用同版本输入运行 `python -m sdk.action_map_exporter extract` 重新生成，或通过 `MHWS_ACTION_MAP_PATH` 指定其他文件。`MappingNameSource` 表示显示名称取自哪里，`MappingConfidence` 表示动作与命中判定之间的映射有何种程度的依据。未匹配到的动作 `MappingName` 留空。

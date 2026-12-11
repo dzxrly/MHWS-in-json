@@ -6,8 +6,8 @@ The `sdk/` directory is an offline SDK that reads the game files. `python -m sdk
 
 | Feature | Purpose | External files |
 |---|---|---|
-| `sdk.enemy_logic_exporter` | Extracts monster battle logic from the dumped game EXE, IL2CPP metadata, and resource exports, and writes the graph JSON used by the web pages | Dumped EXE, IL2CPP metadata, `MHWS-in-json` resources; some commands also need Ghidra |
-| `sdk.skill_effect_exporter` | Finds the native functions that use each skill, evaluates them per skill level, and writes the skill effect link JSON behind `SkillDetails.xlsx` | Dumped EXE, IL2CPP metadata, `MHWS-in-json` resources |
+| `sdk.enemy_logic_exporter` | Extracts monster battle logic from the dumped game EXE, IL2CPP metadata, and resource exports, and writes the graph JSON used by the web pages | Dumped EXE, IL2CPP metadata, `MHWA_OBT-in-json` resources; some commands also need Ghidra |
+| `sdk.skill_effect_exporter` | Finds the native functions that use each skill, evaluates them per skill level, and writes the skill effect link JSON behind `SkillDetails.xlsx` | Dumped EXE, IL2CPP metadata, `MHWA_OBT-in-json` resources |
 | `sdk.action_map_exporter` | Builds exact weapon action-to-requestSet mappings for `WeaponActionValues.xlsx` | Dumped EXE, IL2CPP metadata, converted MOTBANK/MOTLIST/PFB/RCOL/USER JSON |
 
 All three features read the game EXE dumped from memory (for example `MonsterHunterWilds_dump.exe`), which you get anyway before REFramework writes `il2cpp_dump.json`; the shipped `MonsterHunterWilds.exe` is not used. You provide both files yourself; neither the repository nor a Release keeps a copy, and no path is guessed: pass `-e/--exe` and `-i/--il2cpp`, or set `MHWS_EXE` and `MHWS_IL2CPP`. The SDK checks the supplied files against the native rules. It does not require a stored build number or file digest to open them. After a game update the commands simply fail where the code or data no longer match (a symbol cannot be located, native bytes differ), and the steps in [After a game update](#after-a-game-update) apply.
@@ -20,7 +20,7 @@ The SDK is not needed to rebuild the pages or workbooks without changing the ext
 |---|---|
 | `-e`, `--exe` | Dumped game EXE; required unless `MHWS_EXE` is set |
 | `-i`, `--il2cpp` | REFramework `il2cpp_dump.json`; required unless `MHWS_IL2CPP` is set |
-| `-n`, `--natives` | The `natives` folder of the resource exports, default `MHWS-in-json/natives` |
+| `-n`, `--natives` | The `natives` folder of the resource exports, default `MHWA_OBT-in-json/natives` |
 | `-o`, `--output` | Output location |
 | `-m`, `--models` | Research model folder (`sdk.enemy_logic_exporter`) |
 | `-w`, `--work-dir` | Research cache folder, given before the command (`sdk.enemy_logic_exporter`) |
@@ -44,8 +44,8 @@ The SDK is not needed to rebuild the pages or workbooks without changing the ext
 |---|---|
 | Dumped EXE | The EXE dumped from the running game (e.g. `MonsterHunterWilds_dump.exe`); pass `-e` or set `MHWS_EXE` |
 | IL2CPP dump | `il2cpp_dump.json` written by REFramework from the same game; pass `-i` or set `MHWS_IL2CPP` |
-| Resource exports | `MHWS-in-json/natives` from the repository, or pass `-n` |
-| Resource line endings | Resource files must keep their exported LF bytes. If the check fails, delete the `MHWS-in-json` folder and run `git checkout -- MHWS-in-json` |
+| Resource exports | `MHWA_OBT-in-json/natives` from the repository, or pass `-n` |
+| Resource line endings | Resource files must keep their exported LF bytes. If the check fails, delete the `MHWA_OBT-in-json` folder and run `git checkout -- MHWA_OBT-in-json` |
 | Research caches `--index`, `--helpers`, `--inventory`, `--requests` | Copy the whole `.tmp/enemy-logic-exporter` from an existing machine, or regenerate them as in [After a game update](#after-a-game-update) (needs Ghidra) |
 | Work directory | `.tmp/enemy-logic-exporter` by default; change it with `-w` or `MHWS_SDK_WORK_DIR`, but it must stay inside the project's `.tmp`. To keep caches on another disk, make `.tmp` a directory junction |
 | `GHIDRA_INSTALL_DIR`, `JAVA_HOME` | Only for `decompile` and `analyze`: install Ghidra 12.0.4 and a JDK it supports, then set both variables |
@@ -64,10 +64,10 @@ In the examples below, `python` is the interpreter of that virtual environment, 
 
 ```powershell
 python -B -m sdk.action_map_exporter extract
-python -B -m sdk.action_map_exporter extract -e <dumped EXE> -i <il2cpp_dump.json> -n MHWS-in-json/natives -o .tmp/action-map/ActionMap.json
+python -B -m sdk.action_map_exporter extract -e <dumped EXE> -i <il2cpp_dump.json> -n MHWA_OBT-in-json/natives -o .tmp/action-map/ActionMap.json
 ```
 
-The default output is `MHWS-in-json/ActionMap.json`. First export the converted resource JSON, then run this command with matching dumps. The SDK reads the converted JSON directly; it needs no PAK, release list, raw PFB/MOTBANK, REE-Lib or .NET runtime. It checks its required resources and their reference closure, so an unrelated PFB conversion failure does not prevent generation. Missing required files (including referenced child PFBs), ambiguous identities within the required closure and changed native rules fail explicitly, leaving the previous output intact. Duplicate versions of unrelated PFBs outside that closure do not block generation.
+The default output is `MHWA_OBT-in-json/ActionMap.json`. First export the converted resource JSON, then run this command with matching dumps. The SDK reads the converted JSON directly; it needs no PAK, release list, raw PFB/MOTBANK, REE-Lib or .NET runtime. It checks its required resources and their reference closure, so an unrelated PFB conversion failure does not prevent generation. Missing required files (including referenced child PFBs), ambiguous identities within the required closure and changed native rules fail explicitly, leaving the previous output intact. Duplicate versions of unrelated PFBs outside that closure do not block generation.
 
 Native rule checks and action method selection share one streaming read of the IL2CPP JSON during each build; the build retains a method index and only the type records needed by the rules.
 
@@ -84,7 +84,7 @@ Function addresses come from `sdk/enemy_logic_exporter/data/profile.json`, which
 No SDK dependencies or game files are needed. The pages are part of the [website](../README.md#website):
 
 ```powershell
-python -m src.site_data                                         # release data, all 34 monsters
+python -m src.site_data                                         # release data, all 5 monsters
 python -m src.site_data --enemy-models <folder> --preview --output .tmp/site-preview   # some monsters, e.g. freshly extracted
 python -m src.site_data --enemy-template <model.json> --output .tmp/site-preview       # one monster
 $env:MHWS_SITE_DATA = (Resolve-Path .tmp/site-preview)        # show the preview instead of the committed data
@@ -99,8 +99,8 @@ Without `--output`, the website exporter rewrites the committed `src/site_data/d
 
 ```powershell
 $w = '.tmp/enemy-logic-exporter/fix'
-python -B -m sdk.enemy_logic_exporter extract --enemy EM0002_00_0 -o "$w/one"   # try one monster
-python -B -m sdk.enemy_logic_exporter extract-all -o "$w/s1"                     # all 34
+python -B -m sdk.enemy_logic_exporter extract --enemy EM0027_00_0 -o "$w/one"   # try one monster
+python -B -m sdk.enemy_logic_exporter extract-all -o "$w/s1"                     # all 5
 python -B -m sdk.enemy_logic_exporter player-view -m "$w/s1" -o "$w/s1p"         # player view
 python -B -m sdk.enemy_logic_exporter census -m "$w/s1p"                         # conditions with unknown parts, by command and reason
 python -B -m sdk.enemy_logic_exporter uncertainty -m "$w/s1p"                    # player-tree conditions still undecided with all inputs known
@@ -208,7 +208,7 @@ python -B -m sdk.skill_effect_exporter new-skill -s HunterSkill_250             
 python -m src.processed_data.skill_details                                         # rebuild SkillDetails.xlsx only
 ```
 
-- The 技能效果 (effects) sheet of `SkillDetails.xlsx` has one row per skill level (`Lv.X`) and effect, with the in-game skill and level descriptions and the weapons, ammo kinds or actions it applies to ("【weapon】ammo"). It keeps only numbers read from game parameters, prefers the skill's own `getSkill*` accessors over functions that combine several sources, and leaves out values that only appear without the skill or with a meal effect on top. Each skill has a module `sdk/skill_effect_exporter/skills/hunterskill_<n>.py` holding the reviewed meaning of each of its shown effects (`MEANINGS`: name, what it applies to, how, when, unit, the code it was read from, and names for the situations a value depends on) and verified notes (`NOTES`); `extract` copies them into `index.json`, and `annotate` does only that after editing a module. Effects without a meaning are named from the accessor name (`src/processed_data/skill_details/labels.py`); the accessor name itself is in the last column. A value that depends on the situation, such as the hit count for 连击 (Burst), gets one row per situation; "a / b" remains only where nothing in the code tells the values apart.
+- The 技能效果 (effects) sheet of `SkillDetails.xlsx` has one row per skill level (`Lv.X`) and effect, with the in-game skill and level descriptions and the weapons, ammo kinds or actions it applies to ("【weapon】ammo"). It shows parameter-backed values and native level-dependent returns, and prefers the skill's own `getSkill*` accessors over functions that combine several sources, and leaves out values that only appear without the skill or with a meal effect on top. Each skill has a module `sdk/skill_effect_exporter/skills/hunterskill_<n>.py` holding the reviewed meaning of each of its shown effects (`MEANINGS`: name, what it applies to, how, when, unit, the code it was read from, and names for the situations a value depends on) and verified notes (`NOTES`); `extract` copies them into `index.json`, and `annotate` does only that after editing a module. The last column retains the accessor name. A value that depends on the situation, such as the hit count for 连击 (Burst), gets one row per situation; "a / b" remains only where nothing in the code tells the values apart. The Unlisted category includes skills referenced by native code but absent from the OBT skill tables. Probe levels 1–5 show the extracted values. The final level cap is unknown. Skills and effects without a verified name keep their native identifiers.
 - The link JSON keeps what the workbook leaves out: function addresses, arguments, runtime conditions, data sources, EXE constants and functions not emulated.
 - It uses the same virtual environment (Capstone).
 - A function that reads the hunter's equipped weapon type (`HunterCharacter._HunterComp.Prepare.<WeaponBuilder>k__BackingField._EquippedWeaponType`) or a bowgun ammo kind (`app.WeaponGunDef.SHELL_TYPE` or `SHELL_PARAM_TYPE`, also when a call returns it or writes it to an `out` argument) is evaluated once per value. The link JSON records the value as the argument "武器", "弹种" or "弹药参数类型". The list is `DIMENSIONS` in `sdk/skill_effect_exporter/config.py`.

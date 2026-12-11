@@ -14,13 +14,21 @@ MEANINGS = {
         "单位": "%",
         "依据": "cHunterSkill.getCalcCriticalAdd",
     },
-    "startBttoWaza→_BattoWazaInfo._PreAttackTimer：_BattoWazaData": {
+    "getSkillBattoWazaPreAttackTime": {
         "效果": "拔刀判定时间",
         "作用于": "技能状态 _BattoWazaInfo._PreAttackTimer",
         "计算": "设为该值",
         "条件": "开始拔刀动作时写入；计时结束前的攻击视为拔刀攻击（推测，未核实）",
         "单位": "时间（游戏内部单位）",
-        "依据": "cHunterSkill.startBttoWaza",
+        "依据": "cHunterSkill.beginSkillBattoWazaPreAttackTime 将返回值写入 _BattoWazaInfo._PreAttackTimer。",
+    },
+    "getSkillBattoActiveTime": {
+        "效果": "拔刀术发动持续时间",
+        "作用于": "技能状态 _BattoWazaInfo._Timer 与 _MaxTimer",
+        "计算": "开始计时时将两个字段设为该值",
+        "条件": "beginSkillBattoWaza 发动时",
+        "单位": "时间（游戏内部单位）",
+        "依据": "cHunterSkill.beginSkillBattoWaza 调用 getSkillBattoActiveTime 后写入持续时间。",
     },
 }
 
@@ -34,7 +42,7 @@ SKIPPED_FUNCTIONS = [
     (
         "app.cHunterSkill",
         "update",
-        f"{GAME_VERSION} --all-links 复核 2 个常规链路范围，结果记录 42 种等级/参数情形（路径记录：完成 30）；已记录路径未取得本技能可显示数值，超限与截断等边界继续保留。常规提取只记录链路，--all-links 时照常求值。",
+        f"{GAME_VERSION} 的 --all-links 对照覆盖 2 条链路、84 个等级与参数组合。与常规提取逐行对照，这些链路没有增加本技能可展示的效果。",
     ),
 ]
 

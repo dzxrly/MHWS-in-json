@@ -123,34 +123,47 @@ class Resources:
             body = value
         return body, sources
 
-    def large_enemy_ids(self):
-        from ..config import TRAINING_ENEMY_ID
+    def enemy_records(self):
+        for suffix in ("", "_MR"):
+            source = f"STM/GameDesign/Common/Enemy/EnemyData{suffix}.user.3.json"
+            for wrapper in self.read(relative=source)["_Values"]:
+                yield source, typed(value=wrapper)[1]
 
-        source = "STM/GameDesign/Common/Enemy/EnemyData.user.3.json"
-        identities = []
-        for wrapper in self.read(source)["_Values"]:
-            enemy_id = typed(wrapper)[1]["_enemyId"].split()[-1]
-            match = re.fullmatch(r"EM(\d{4})_\d{2}_\d+", enemy_id)
-            if match and int(match[1]) < 1000 and enemy_id != TRAINING_ENEMY_ID:
-                identities.append(enemy_id)
-        if len(identities) != len(set(identities)):
-            raise ValueError("EnemyData 中的大型怪物身份重复")
-        return set(identities)
+    def large_enemy_ids(self):
+        from ..models.roster import build_roster
+
+        return {entry["enemyId"] for entry in build_roster(resources=self)["enemies"]}
 
     def enemy_name(self, enemy_id, *, language=13):
-        """Bind the name GUID to the game's Simplified Chinese message column."""
-        data_source = "STM/GameDesign/Common/Enemy/EnemyData.user.3.json"
-        entries = [typed(v)[1] for v in self.read(data_source)["_Values"]]
-        matches = [v for v in entries if v["_enemyId"].split()[-1] == enemy_id]
+        matches = [
+            (source, row["_EnemyName"])
+            for source, row in self.enemy_records()
+            if row["_enemyId"].split()[-1] == enemy_id
+        ]
         if len(matches) != 1:
             raise ValueError("EnemyData 无法唯一绑定怪物名称：" + enemy_id)
-        source = self.resolve("STM/GameDesign/Text/Excel_Data/EnemyText.msg.23.json")
-        text = self.message(source, guid=matches[0]["_EnemyName"], language=language)
-        if not text:
-            raise ValueError("游戏消息的怪物名称或语言列无法唯一绑定")
+        data_source, guid = matches[0]
+        sources = ["STM/GameDesign/Text/Excel_Data/EnemyText.msg.23.json"]
+        mr = "STM/GameDesign/Text/Excel_Data/EnemyText_MR.msg.23.json"
+        if mr.casefold() in self.paths:
+            sources.append(mr)
+        names = [
+            (source, text)
+            for source in sources
+            if (
+                text := self.message(
+                    source=source,
+                    guid=guid,
+                    language=language,
+                )
+            )
+        ]
+        if len(names) != 1:
+            raise ValueError("游戏消息的怪物名称或语言列无法唯一绑定：" + enemy_id)
+        source, text = names[0]
         return dict(
             displayName=text,
-            guid=matches[0]["_EnemyName"],
+            guid=guid,
             languageId=language,
             source=source,
             enemyDataSource=data_source,
@@ -176,16 +189,25 @@ class Resources:
         return rows[0]["content"][columns[0]] or None if len(rows) == 1 else None
 
     def part_name(self, parts_type, *, language=13):
-        """Official EnemyPartsTypeName text for "[value] NAME"; the enum name otherwise."""
-        value, _, name = str(parts_type).partition("] ")
-        value = value.lstrip("[")
-        key = "EnemyPartsTypeName_" + value.replace("-", "m", 1)
-        text = self.message(
-            "STM/GameDesign/Text/Excel_Data/EnemyPartsTypeName.msg.23.json",
-            name=key,
-            language=language,
-        )
-        return text or name or str(parts_type)
+        """Follow the part type's name GUID; INVALID belongs to the base table."""
+        name = str(parts_type).split("] ")[-1]
+        for suffix in ("", "_MR"):
+            source = (
+                f"STM/GameDesign/Common/Enemy/EnemyPartsTypeData{suffix}.user.3.json"
+            )
+            for wrapper in self.read(relative=source)["_Values"]:
+                row = typed(value=wrapper)[1]
+                if row["_EmPartsType"].split("] ")[-1] == name:
+                    text_source = f"STM/GameDesign/Text/Excel_Data/EnemyPartsTypeName{suffix}.msg.23.json"
+                    return (
+                        self.message(
+                            source=text_source,
+                            guid=row["_EmPartsName"],
+                            language=language,
+                        )
+                        or name
+                    )
+        return name
 
     def table_references(self, value, *, allow_missing=False):
         if isinstance(value, dict):

@@ -18,11 +18,9 @@ from config import (
     ZH_HANS_LANGUAGE_ID,
 )
 from src.shared.text.catalog import TextDB, TextSource
-from src.shared.source.user3 import load_user3_table
 from src.shared.source.repository import SourceRepository
 from src.shared.text.values import localize
 from src.shared.log import file_size, info
-
 
 ENEMY_ROOT_RELATIVE = Path("STM/GameDesign/Enemy")
 SHELL_CREATOR_GLOB = "Em????/??/Shell/*ShellCreatorInfo*.user.3.json"
@@ -61,10 +59,11 @@ class EnemyActionSheet:
 @dataclass(frozen=True, slots=True)
 class EnemyActionCatalog:
     sheets: tuple[EnemyActionSheet, ...]
+    unlisted_blank_rows: int = 0
 
     @property
     def raw_rows(self) -> int:
-        return sum(sheet.raw_rows for sheet in self.sheets)
+        return self.unlisted_blank_rows + sum(sheet.raw_rows for sheet in self.sheets)
 
     @property
     def displayed_rows(self) -> int:
@@ -76,7 +75,7 @@ class EnemyActionCatalog:
 
     @property
     def blank_rows(self) -> int:
-        return sum(sheet.blank_rows for sheet in self.sheets)
+        return self.unlisted_blank_rows + sum(sheet.blank_rows for sheet in self.sheets)
 
 
 def export_enemy_action_workbook(
@@ -113,14 +112,26 @@ def load_enemy_action_catalog(
     natives_dir = Path(natives_dir)
     enemy_root = natives_dir / ENEMY_ROOT_RELATIVE
     sources = list(enemy_root.glob(SHELL_CREATOR_GLOB))
-    if not sources:
-        raise FileNotFoundError(f"No enemy ShellCreatorInfo files found under: {enemy_root}")
 
     candidates_by_prefix = _enemy_candidates(natives_dir, text_db, repository)
     source_by_prefix: dict[str, Path] = {}
     sheets = []
+    unlisted_blank_rows = 0
+    sources_without_text_fields = 0
 
     for source in sorted(sources, key=lambda path: _source_key(path, enemy_root)):
+        records = _load_shell_creator_records(path=source)
+        if records and all(
+            "_Name" not in row and "_Comment" not in row for row in records
+        ):
+            sources_without_text_fields += 1
+        rows, duplicate_rows, blank_rows = _action_rows(
+            records=records,
+            source=source,
+        )
+        if not rows:
+            unlisted_blank_rows += blank_rows
+            continue
         prefix = _source_prefix(source, enemy_root)
         previous_source = source_by_prefix.get(prefix)
         if previous_source is not None:
@@ -141,8 +152,6 @@ def load_enemy_action_catalog(
         enemy_id, enemy_name = candidates[0]
         enemy_name = _required_text(enemy_name, "EnemyName", source)
         sheet_name = _enemy_sheet_name(enemy_name, enemy_id)
-        records = _load_shell_creator_records(source)
-        rows, duplicate_rows, blank_rows = _action_rows(records, source)
         sheets.append(
             EnemyActionSheet(
                 enemy_id=enemy_id,
@@ -156,11 +165,18 @@ def load_enemy_action_catalog(
             )
         )
 
+    if sources_without_text_fields:
+        info(
+            f"    Skipped {sources_without_text_fields} ShellCreatorInfo file(s) with no _Name or _Comment fields"
+        )
     sheets.sort(key=lambda sheet: _enemy_id_key(sheet.enemy_id))
     sheet_names = [INDEX_SHEET_NAME, *(sheet.sheet_name for sheet in sheets)]
     if len(sheet_names) != len(set(sheet_names)):
         raise ValueError("Enemy action workbook contains duplicate sheet names")
-    return EnemyActionCatalog(tuple(sheets))
+    return EnemyActionCatalog(
+        sheets=tuple(sheets),
+        unlisted_blank_rows=unlisted_blank_rows,
+    )
 
 
 def write_enemy_action_workbook(
@@ -205,9 +221,11 @@ def _enemy_candidates(
     text_db: TextDB,
     repository: SourceRepository | None = None,
 ) -> dict[str, list[tuple[str, str]]]:
-    enemy_path = Path(natives_dir) / SUPPORT_FILES["enemy"]
-    rows = (localize(repository.referenced_table(SUPPORT_FILES["enemy"]), text_db.get)
-            if repository else load_user3_table(enemy_path, text_db))
+    repository = repository or SourceRepository(natives_dir=natives_dir)
+    rows = localize(
+        value=repository.referenced_table(relative_path=SUPPORT_FILES["enemy"]),
+        resolve=text_db.get,
+    )
     candidates: dict[str, list[tuple[str, str]]] = defaultdict(list)
     for row in rows:
         enemy_id = row.get("enemyId")
@@ -244,8 +262,6 @@ def _load_shell_creator_records(path: Path) -> list[dict[str, Any]]:
             raise ValueError(
                 f"Missing {SHELL_CREATOR_ROW_TYPE} at row {index} in {path}"
             )
-        if "_Name" not in record or "_Comment" not in record:
-            raise ValueError(f"Missing _Name or _Comment at row {index} in {path}")
         result.append(record)
     return result
 
@@ -305,7 +321,9 @@ def _enemy_sheet_name(enemy_name: str, enemy_id: str) -> str:
     if len(name) > 31:
         raise ValueError(f"Enemy sheet name exceeds Excel's 31-character limit: {name}")
     if INVALID_SHEET_CHARS_RE.search(name):
-        raise ValueError(f"Enemy sheet name contains an invalid Excel character: {name}")
+        raise ValueError(
+            f"Enemy sheet name contains an invalid Excel character: {name}"
+        )
     return name
 
 
@@ -341,7 +359,9 @@ def _style_index_sheet(sheet) -> None:
     sheet.column_dimensions["A"].width = 18.0
     sheet.column_dimensions["B"].width = min(
         36.0,
-        max(14.0, max((_text_width(cell.value) for cell in sheet["B"]), default=0.0) + 2),
+        max(
+            14.0, max((_text_width(cell.value) for cell in sheet["B"]), default=0.0) + 2
+        ),
     )
 
 
@@ -351,7 +371,9 @@ def _style_action_sheet(sheet) -> None:
     sheet.column_dimensions["B"].width = _fitted_width(sheet, 2, 14.0, 72.0)
     for row in sheet.iter_rows(min_row=2, max_col=2):
         for cell in row:
-            cell.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
+            cell.alignment = Alignment(
+                horizontal="left", vertical="top", wrap_text=True
+            )
 
 
 def _style_sheet(sheet) -> None:
@@ -373,7 +395,10 @@ def _style_sheet(sheet) -> None:
 
 def _fitted_width(sheet, column: int, minimum: float, maximum: float) -> float:
     width = max(
-        (_text_width(sheet.cell(row, column).value) for row in range(1, sheet.max_row + 1)),
+        (
+            _text_width(sheet.cell(row, column).value)
+            for row in range(1, sheet.max_row + 1)
+        ),
         default=0.0,
     )
     return min(maximum, max(minimum, width + 2))

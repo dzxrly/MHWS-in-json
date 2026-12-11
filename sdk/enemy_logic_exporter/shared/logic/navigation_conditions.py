@@ -10,6 +10,7 @@ import struct
 from pathlib import Path
 from copy import deepcopy
 from functools import lru_cache
+from ..native.evidence import read_image_pointer
 from ..config import (
     EVIDENCE_DIR,
     COMMON_COMMAND_PREFIX,
@@ -97,7 +98,10 @@ def verify_navigation_conditions(pe, metadata):
             expected = int(
                 (metadata.get(check["classType"]) or {}).get("address", "0"), 16
             )
-            actual = int.from_bytes(pe.read(address, 8), "little")
+            actual = read_image_pointer(
+                pe=pe,
+                address=address,
+            )
         else:
             format_code, size = {
                 "Int32": ("<i", 4),

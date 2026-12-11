@@ -54,7 +54,12 @@ def extract(context):
     plus the functions declared above."""
     links = context.extract_skill(SKILL_ID)
     for type_name, method, reason in DECLARED_METHODS:
-        links += context.extract_method(SKILL_ID, type_name, method, reason)
+        links += context.extract_method(
+            skill_id="HunterSkill_140",
+            type_name=type_name,
+            method=method,
+            reason=reason,
+        )
     return links
 
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { starLabel } from "./format";
 import { computed, onMounted, onServerPrefetch, ref, shallowRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Icon from "../../components/Icon.vue";
@@ -79,17 +80,19 @@ const category = filterParam("category", legacyCategories);
 const query = filterParam("q");
 const difficulty = filterParam("stars", legacyRanks);
 const state = filterParam("state");
-const ranks = [
-  { key: "low", name: t("lowRank"), stars: [1, 2, 3] },
-  { key: "high", name: t("highRank"), stars: [4, 5, 6, 7, 8, 9, 10] },
-];
-const difficultyOptions = [
-  { value: "", label: t("allStars") },
-  ...ranks.flatMap(({ key, name: group, stars }) => [
-    { value: key, label: t("allRank", { rank: group }), group },
-    ...stars.map(n => ({ value: String(n), label: `★ ${n}`, group })),
-  ]),
-];
+const difficultyOptions = computed(() => {
+  const options: { value: string; label: string; group?: string }[] = [{ value: "", label: t("allStars") }];
+  for (const rank of ["low", "high", "master"] as const) {
+    const rows = catalog.value?.quests.filter(quest => quest.rankKey === rank) ?? [];
+    if (!rows.length) continue;
+    const group = rows[0].rank;
+    options.push({ value: rank, label: t("allRank", { rank: group }), group });
+    for (const stars of [...new Set(rows.map(quest => quest.stars))].sort((a, b) => b - a)) {
+      options.push({ value: String(stars), label: starLabel(rank, stars), group });
+    }
+  }
+  return options;
+});
 const stateOptions = [
   { value: "", label: t("allTargets") },
   { value: "NONE", label: t("normalForm") },
@@ -158,11 +161,11 @@ const filtered = computed(() => {
           <li v-for="quest in filtered" :key="quest.id">
             <SiteCard class="mission-card"
               :to="{ name: 'mission', params: { questId: quest.id }, query: route.query }"
-              :aria-label="t('cardLabel', { name: quest.name, stars: quest.stars, targets: targetList.format(quest.targets.map(displayTarget)) })">
+              :aria-label="t('cardLabel', { name: quest.name, stars: starLabel(quest.rankKey, quest.stars), targets: targetList.format(quest.targets.map(displayTarget)) })">
               <span class="card-icons" :class="{ multiple: quest.targets.length > 1 }">
                 <MonsterIcon v-for="(target, i) in quest.targets.filter((item) => item.id)" :key="i" :target="target" :title="displayTarget(target)" />
               </span>
-              <span class="mission-stars">★ {{ quest.stars }}</span>
+              <span class="mission-stars">{{ starLabel(quest.rankKey, quest.stars) }}</span>
               <strong class="card-title" :style="{ '--title-characters': Array.from(quest.name).length }">{{ quest.name }}</strong>
             </SiteCard>
           </li>

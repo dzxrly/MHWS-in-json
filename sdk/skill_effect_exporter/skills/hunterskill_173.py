@@ -1,7 +1,5 @@
 """HunterSkill_173 护龙之守护: extraction steps, meanings of its shown effect values, notes."""
 
-from ..config import GAME_VERSION
-
 SKILL_ID = "HunterSkill_173"
 
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
@@ -35,27 +33,11 @@ MEANINGS = {
 NOTES = []
 
 
-# Functions of this skill the scan cannot tie to it: (type, method, the
-# reviewed evidence), checked against the code of config.GAME_VERSION.
-DECLARED_METHODS = [
-    (
-        "app.cHunterSkill",
-        "beginSkillGuardianArea",
-        "beginSkillGuardianArea 操作状态对象 _HunterSkillParamInfo._GuardianAreaInfo（cHunterSkillParamInfo 构造时写入 _Skill = HunterSkill_173），"
-        f"把 PlayerSkillParam._GuardianAreaData 的数值写入它的 _Timer 与 _MaxTimer；技能来自该对象的 _Skill 而不是立即数，扫描无法对应（{GAME_VERSION}）",
-    ),
-]
-
-
 def extract(context):
-    """Links of the functions using this skill and of its accessors' callers,
-    plus the functions declared above."""
-    links = context.extract_skill(SKILL_ID)
-    for type_name, method, reason in DECLARED_METHODS:
-        links += context.extract_method(SKILL_ID, type_name, method, reason)
-    return links
+    """Links of the functions using this skill and of its accessors' callers."""
+    return context.extract_skill(skill_id=SKILL_ID)
 
 
 def extract_parameters(context):
     """Parameter fields no path valued, focused where they are read."""
-    return context.extract_parameters(SKILL_ID)
+    return context.extract_parameters(skill_id=SKILL_ID)

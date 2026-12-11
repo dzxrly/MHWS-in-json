@@ -6,8 +6,8 @@
 
 | 功能 | 用途 | 需要的外部文件 |
 |---|---|---|
-| `sdk.enemy_logic_exporter` | 从 dump 出的游戏 EXE、IL2CPP 元数据和资源导出中提取怪物行动逻辑，生成网页使用的行动图 JSON | dump 出的 EXE、IL2CPP 元数据、`MHWS-in-json` 资源；部分命令还需要 Ghidra |
-| `sdk.skill_effect_exporter` | 找出原生代码中使用每个技能的函数，按技能等级求值，生成技能效果链路 JSON（`SkillDetails.xlsx` 的数据来源） | dump 出的 EXE、IL2CPP 元数据、`MHWS-in-json` 资源 |
+| `sdk.enemy_logic_exporter` | 从 dump 出的游戏 EXE、IL2CPP 元数据和资源导出中提取怪物行动逻辑，生成网页使用的行动图 JSON | dump 出的 EXE、IL2CPP 元数据、`MHWA_OBT-in-json` 资源；部分命令还需要 Ghidra |
+| `sdk.skill_effect_exporter` | 找出原生代码中使用每个技能的函数，按技能等级求值，生成技能效果链路 JSON（`SkillDetails.xlsx` 的数据来源） | dump 出的 EXE、IL2CPP 元数据、`MHWA_OBT-in-json` 资源 |
 | `sdk.action_map_exporter` | 生成 `WeaponActionValues.xlsx` 使用的武器动作与精确碰撞 requestSet 映射 | dump 出的 EXE、IL2CPP 元数据、转换后的 MOTBANK/MOTLIST/PFB/RCOL/USER JSON |
 
 三项功能读取的都是从内存 dump 出的游戏 EXE（例如 `MonsterHunterWilds_dump.exe`），生成 REFramework 的 `il2cpp_dump.json` 之前本来就会得到它；不使用原版 `MonsterHunterWilds.exe`。这两个文件都由使用者提供，仓库和 Release 都不保存副本，SDK 也不猜测路径：用 `-e/--exe`、`-i/--il2cpp` 指定，或设环境变量 `MHWS_EXE`、`MHWS_IL2CPP`。SDK 按原生规则核对输入文件，读取时无需额外提供构建号或文件摘要。游戏更新后，代码或数据对不上的地方会直接报错（符号无法定位、原生字节不一致等），按“[游戏更新后](#游戏更新后)”处理。
@@ -20,7 +20,7 @@
 |---|---|
 | `-e`, `--exe` | dump 出的游戏 EXE；未设环境变量 `MHWS_EXE` 时必须指定 |
 | `-i`, `--il2cpp` | REFramework 导出的 `il2cpp_dump.json`；未设环境变量 `MHWS_IL2CPP` 时必须指定 |
-| `-n`, `--natives` | 解包 JSON 的 `natives` 目录，默认 `MHWS-in-json/natives` |
+| `-n`, `--natives` | 解包 JSON 的 `natives` 目录，默认 `MHWA_OBT-in-json/natives` |
 | `-o`, `--output` | 输出位置 |
 | `-m`, `--models` | 研究模型目录（`sdk.enemy_logic_exporter`） |
 | `-w`, `--work-dir` | 研究缓存目录，写在子命令前（`sdk.enemy_logic_exporter`） |
@@ -44,8 +44,8 @@
 |---|---|
 | dump 出的 EXE | 从运行中的游戏 dump 出的 EXE（如 `MonsterHunterWilds_dump.exe`）；用 `-e` 指定或设环境变量 `MHWS_EXE` |
 | IL2CPP dump | REFramework 对同一游戏导出的 `il2cpp_dump.json`；用 `-i` 指定或设环境变量 `MHWS_IL2CPP` |
-| 资源导出 | 随仓库检出的 `MHWS-in-json/natives`，或用 `-n` 指定 |
-| 资源换行 | 资源文件必须保持导出时的 LF 字节。报错时删除 `MHWS-in-json` 目录，再执行 `git checkout -- MHWS-in-json` |
+| 资源导出 | 随仓库检出的 `MHWA_OBT-in-json/natives`，或用 `-n` 指定 |
+| 资源换行 | 资源文件必须保持导出时的 LF 字节。报错时删除 `MHWA_OBT-in-json` 目录，再执行 `git checkout -- MHWA_OBT-in-json` |
 | 研究缓存 `--index`、`--helpers`、`--inventory`、`--requests` | 从已有机器复制整个 `.tmp/enemy-logic-exporter`，或按“[游戏更新后](#游戏更新后)”重新生成（需要 Ghidra） |
 | 工作目录 | 默认 `.tmp/enemy-logic-exporter`；可用 `-w` 或环境变量 `MHWS_SDK_WORK_DIR` 修改，但必须位于项目 `.tmp` 内。缓存放在其他磁盘时，用目录联接把 `.tmp` 指过去 |
 | `GHIDRA_INSTALL_DIR`、`JAVA_HOME` | 只有 `decompile`、`analyze` 需要：安装 Ghidra 12.0.4 及其支持的 JDK 后设置这两个环境变量 |
@@ -64,10 +64,10 @@
 
 ```powershell
 python -B -m sdk.action_map_exporter extract
-python -B -m sdk.action_map_exporter extract -e <dump 出的 EXE> -i <il2cpp_dump.json> -n MHWS-in-json/natives -o .tmp/action-map/ActionMap.json
+python -B -m sdk.action_map_exporter extract -e <dump 出的 EXE> -i <il2cpp_dump.json> -n MHWA_OBT-in-json/natives -o .tmp/action-map/ActionMap.json
 ```
 
-默认写入 `MHWS-in-json/ActionMap.json`。先准备转换后的资源 JSON，再用匹配的 dump 运行本命令。SDK 直接读取转换后的 JSON，不再需要 PAK、Release list、原始 PFB/MOTBANK、REE-Lib 或 .NET。它检查自身必需的资源及引用闭包，无关 PFB 转换失败不会阻断生成；必需文件（包括引用的子 PFB）缺失、闭包内身份有歧义或原生规则发生变化时明确失败，保留原输出。闭包之外的无关 PFB 存在重复版本时，不阻断生成。
+默认写入 `MHWA_OBT-in-json/ActionMap.json`。先准备转换后的资源 JSON，再用匹配的 dump 运行本命令。SDK 直接读取转换后的 JSON，不再需要 PAK、Release list、原始 PFB/MOTBANK、REE-Lib 或 .NET。它检查自身必需的资源及引用闭包，无关 PFB 转换失败不会阻断生成；必需文件（包括引用的子 PFB）缺失、闭包内身份有歧义或原生规则发生变化时明确失败，保留原输出。闭包之外的无关 PFB 存在重复版本时，不阻断生成。
 
 每次生成只流式读取一次 IL2CPP JSON，原生规则校验和动作方法选择共用这份索引；只保留方法索引和规则所需的类型记录。
 
@@ -84,7 +84,7 @@ SDK 只读取游戏文件，不运行游戏、不注入。它从 EXE 的 x64 指
 不需要 SDK 依赖和游戏文件：
 
 ```powershell
-python -m src.site_data                                         # 正式数据，全部 34 个怪物
+python -m src.site_data                                         # 正式数据，全部 5 个怪物
 python -m src.site_data --enemy-models <目录> --preview --output .tmp/site-preview   # 部分怪物，如刚提取的模型
 python -m src.site_data --enemy-template <模型.json> --output .tmp/site-preview      # 单个怪物
 $env:MHWS_SITE_DATA = (Resolve-Path .tmp/site-preview)        # 网站改为显示预览数据
@@ -99,8 +99,8 @@ npm --prefix web run dev                                       # 在 http://loca
 
 ```powershell
 $w = '.tmp/enemy-logic-exporter/fix'
-python -B -m sdk.enemy_logic_exporter extract --enemy EM0002_00_0 -o "$w/one"   # 试跑一只怪物
-python -B -m sdk.enemy_logic_exporter extract-all -o "$w/s1"                     # 全部 34 只
+python -B -m sdk.enemy_logic_exporter extract --enemy EM0027_00_0 -o "$w/one"   # 试跑一只怪物
+python -B -m sdk.enemy_logic_exporter extract-all -o "$w/s1"                     # 全部 5 只
 python -B -m sdk.enemy_logic_exporter player-view -m "$w/s1" -o "$w/s1p"         # 生成玩家视图
 python -B -m sdk.enemy_logic_exporter census -m "$w/s1p"                         # 含未知部分的条件，按命令与原因分组
 python -B -m sdk.enemy_logic_exporter uncertainty -m "$w/s1p"                    # 玩家战斗树中输入都已知后仍无法判定的条件
@@ -208,7 +208,7 @@ python -B -m sdk.skill_effect_exporter new-skill -s HunterSkill_250             
 python -m src.processed_data.skill_details                                         # 只重建 SkillDetails.xlsx
 ```
 
-- `SkillDetails.xlsx` 的“技能效果”表每行是一个技能等级（`Lv.X`）的一个效果，列出游戏内的技能说明与等级说明，以及适用的武器、弹种或动作（“【武器】弹种”）。表中只保留从游戏参数读取到的数值，优先采用技能自身的 `getSkill*` 取值函数，不采用组合多个来源的函数；只在未装备技能或叠加餐点效果时出现的数值不列出。每个技能在 `sdk/skill_effect_exporter/skills/hunterskill_<编号>.py` 有独立模块，写明它每个显示效果的数值含义（`MEANINGS`：名称、作用于、计算、条件、单位、依据，以及数值所随情形的名称）和已核实的说明（`NOTES`）；`extract` 把它们写进 `index.json`，修改模块后用 `annotate` 单独更新。没有写含义的效果按取值函数名翻译命名（`src/processed_data/skill_details/labels.py`），最后一列保留函数名。数值随情形（如连击的命中次数）变化时按情形分行；只有代码中找不到区分条件时才保留“a / b”。
+- `SkillDetails.xlsx` 的“技能效果”表每行是一个技能等级（`Lv.X`）的一个效果，列出游戏内的技能说明与等级说明，以及适用的武器、弹种或动作（“【武器】弹种”）。表中列出游戏参数值和原生等级分支直接返回的数值，优先采用技能自身的 `getSkill*` 取值函数，不采用组合多个来源的函数；只在未装备技能或叠加餐点效果时出现的数值不列出。每个技能在 `sdk/skill_effect_exporter/skills/hunterskill_<编号>.py` 有独立模块，写明它每个显示效果的数值含义（`MEANINGS`：名称、作用于、计算、条件、单位、依据，以及数值所随情形的名称）和已核实的说明（`NOTES`）；`extract` 把它们写进 `index.json`，修改模块后用 `annotate` 单独更新。最后一列保留函数名。数值随情形（如连击的命中次数）变化时按情形分行；只有代码中找不到区分条件时才保留“a / b”。 “未列出”收录 OBT 原表缺失的技能编号。有原生链路的技能按探测等级 Lv.1–5 取值，正式等级上限未知。缺少已核实名称时，保留技能编号、原生方法名或字段名。
 - 表格不列出的函数地址、参数、运行时条件、数据来源、EXE 常量和未模拟的调用保留在链路 JSON 中。
 
 - 依赖与上面的虚拟环境相同（Capstone）。

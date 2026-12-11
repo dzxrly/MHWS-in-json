@@ -158,70 +158,69 @@ def extract_cached(
         from ghidra.program.model.symbol import SourceType
         from ghidra.util.task import TaskMonitor
 
-        project_dir = Path(project_dir)
-        project_dir.mkdir(parents=True, exist_ok=True)
-        name = project_name or "MHWS_" + Path(exe).stem
-        program_path = "/" + Path(exe).name
-        with pyghidra.open_project(project_dir, name, create=False) as project:
-            with pyghidra.program_context(project, program_path) as program:
-                api = FlatProgramAPI(program, TaskMonitor.DUMMY)
-                decompiler = DecompInterface()
-                try:
-                    decompiler.openProgram(program)
-                    for number, (key, row) in enumerate(pending, 1):
-                        data = dict(
-                            **{k: row[k] for k in ("address", "end", "nativeSha256")},
-                            completed=False,
-                            error="",
-                            reviewStatus="unreviewed_native_control_flow"
+        from .decompile import open_program
+
+        with open_program(
+            exe=exe,
+            project_dir=project_dir,
+            project_name=project_name,
+        ) as program:
+            api = FlatProgramAPI(program, TaskMonitor.DUMMY)
+            decompiler = DecompInterface()
+            try:
+                decompiler.openProgram(program)
+                for number, (key, row) in enumerate(pending, 1):
+                    data = dict(
+                        **{k: row[k] for k in ("address", "end", "nativeSha256")},
+                        completed=False,
+                        error="",
+                        reviewStatus="unreviewed_native_control_flow"
+                    )
+                    try:
+                        start = api.toAddr(JLong(int(row["address"], 16)))
+                        end = api.toAddr(JLong(int(row["end"], 16) - 1))
+                        with pyghidra.transaction(
+                            program, "MHWS streamed bounded evidence"
+                        ):
+                            DisassembleCommand(
+                                start, AddressSet(start, end), True
+                            ).applyTo(program, TaskMonitor.DUMMY)
+                            function = api.getFunctionAt(start) or api.createFunction(
+                                start, row["label"]
+                            )
+                            if function is None:
+                                raise ValueError("function not recovered")
+                            function.setBody(AddressSet(start, end))
+                            function.setName(row["label"], SourceType.USER_DEFINED)
+                        result = decompiler.decompileFunction(
+                            function, timeout, TaskMonitor.DUMMY
                         )
-                        try:
-                            start = api.toAddr(JLong(int(row["address"], 16)))
-                            end = api.toAddr(JLong(int(row["end"], 16) - 1))
-                            with pyghidra.transaction(
-                                program, "MHWS streamed bounded evidence"
-                            ):
-                                DisassembleCommand(
-                                    start, AddressSet(start, end), True
-                                ).applyTo(program, TaskMonitor.DUMMY)
-                                function = api.getFunctionAt(
-                                    start
-                                ) or api.createFunction(start, row["label"])
-                                if function is None:
-                                    raise ValueError("function not recovered")
-                                function.setBody(AddressSet(start, end))
-                                function.setName(row["label"], SourceType.USER_DEFINED)
-                            result = decompiler.decompileFunction(
-                                function, timeout, TaskMonitor.DUMMY
+                        data.update(
+                            completed=bool(result.decompileCompleted()),
+                            error=str(result.getErrorMessage()),
+                        )
+                        if result.getDecompiledFunction() is not None:
+                            data["code"] = str(result.getDecompiledFunction().getC())
+                        if result.getHighFunction() is not None:
+                            data["controlFlow"] = high_function_evidence(
+                                result.getHighFunction()
                             )
-                            data.update(
-                                completed=bool(result.decompileCompleted()),
-                                error=str(result.getErrorMessage()),
-                            )
-                            if result.getDecompiledFunction() is not None:
-                                data["code"] = str(
-                                    result.getDecompiledFunction().getC()
-                                )
-                            if result.getHighFunction() is not None:
-                                data["controlFlow"] = high_function_evidence(
-                                    result.getHighFunction()
-                                )
-                            data["completed"] = bool(
-                                data["completed"]
-                                and data.get("code")
-                                and data.get("controlFlow")
-                            )
-                        except Exception as error:
-                            data["error"] = type(error).__name__ + ": " + str(error)
-                        _write_cache(bodies / (key + ".json.gz"), data)
-                        status[key] = data
-                        # Bodies are on disk; retain only completion state in memory.
-                        status[key] = {k: data[k] for k in ("completed", "error")}
-                        if number % 50 == 0:
-                            checkpoint()
-                    program.save("MHWS streamed evidence", TaskMonitor.DUMMY)
-                finally:
-                    decompiler.dispose()
+                        data["completed"] = bool(
+                            data["completed"]
+                            and data.get("code")
+                            and data.get("controlFlow")
+                        )
+                    except Exception as error:
+                        data["error"] = type(error).__name__ + ": " + str(error)
+                    _write_cache(bodies / (key + ".json.gz"), data)
+                    status[key] = data
+                    # Bodies are on disk; retain only completion state in memory.
+                    status[key] = {k: data[k] for k in ("completed", "error")}
+                    if number % 50 == 0:
+                        checkpoint()
+                program.save("MHWS streamed evidence", TaskMonitor.DUMMY)
+            finally:
+                decompiler.dispose()
     receipt = checkpoint()
     if receipt["failedBodies"]:
         raise RuntimeError("部分原生方法提取失败；索引保留失败记录，可重试续跑")

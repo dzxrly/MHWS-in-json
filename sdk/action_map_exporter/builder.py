@@ -53,10 +53,10 @@ class ActionMapOptions:
     executable_path: Path
     il2cpp_dump_path: Path
     natives_directory: Path = (
-        Path(__file__).resolve().parents[2] / "MHWS-in-json" / "natives"
+        Path(__file__).resolve().parents[2] / "MHWA_OBT-in-json" / "natives"
     )
     output_path: Path = (
-        Path(__file__).resolve().parents[2] / "MHWS-in-json" / "ActionMap.json"
+        Path(__file__).resolve().parents[2] / "MHWA_OBT-in-json" / "ActionMap.json"
     )
     max_function_bytes: int = 4096
 

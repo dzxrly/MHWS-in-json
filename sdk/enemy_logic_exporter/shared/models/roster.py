@@ -16,7 +16,6 @@ from ..config import (  # noqa: F401  (ROSTER_PATH is re-exported for the CLI)
 )
 
 COMBAT_RESOURCE = re.compile(r"(Em\d{4}_\d{2})_BTable_Combat\.user", re.I)
-ENEMY_DATA = "STM/GameDesign/Common/Enemy/EnemyData.user.3.json"
 
 
 def btable_list_path(enemy_id):
@@ -28,14 +27,17 @@ def build_roster(resources):
     from ..resources.reader import typed
 
     enemies = []
-    for wrapper in resources.read(ENEMY_DATA)["_Values"]:
-        enemy_id = typed(wrapper)[1]["_enemyId"].split()[-1]
+    for _, record in resources.enemy_records():
+        enemy_id = record["_enemyId"].split()[-1]
         match = re.fullmatch(r"EM(\d{4})_\d{2}_\d+", enemy_id)
         if not match or int(match[1]) >= LARGE_ENEMY_MAX_BASE:
             continue
         if enemy_id in EXCLUDED_ENEMY_IDS:
             continue
-        table = typed(resources.read(btable_list_path(enemy_id))["_Table_COMBAT"])[1]
+        path = btable_list_path(enemy_id=enemy_id)
+        if path.casefold() not in resources.paths:
+            continue
+        table = typed(value=resources.read(relative=path)["_Table_COMBAT"])[1]
         owner = COMBAT_RESOURCE.search(table.get("path", ""))
         if owner is None:
             raise ValueError("BTableList 没有可识别的 Combat 资源：" + enemy_id)
@@ -51,7 +53,7 @@ def build_roster(resources):
         raise ValueError("EnemyData 中的大型怪物身份重复")
     return dict(
         schemaVersion=1,
-        scope=f"EnemyData 中基础编号小于 {LARGE_ENEMY_MAX_BASE} 的完整 ID，排除 {', '.join(EXCLUDED_ENEMY_IDS)}",
+        scope=f"EnemyData 和 EnemyData_MR 中有 BTableList 且基础编号小于 {LARGE_ENEMY_MAX_BASE} 的完整 ID，排除 {', '.join(EXCLUDED_ENEMY_IDS)}",
         excludedEnemyIds=list(EXCLUDED_ENEMY_IDS),
         enemies=sorted(enemies, key=lambda e: e["enemyId"]),
     )
@@ -84,7 +86,10 @@ NATIVE_OWNER = "{owner}"
 
 def extract(context):
     """Select this monster's declared tables, imports and native method contexts."""
-    return context.extract_enemy(ENEMY_ID, NATIVE_OWNER)
+    return context.extract_enemy(
+        enemy_id=ENEMY_ID,
+        native_owner=NATIVE_OWNER,
+    )
 
 
 def build_model(
@@ -102,13 +107,13 @@ def build_model(
     from ..shared.models.native_recipe import build_monster
 
     return build_monster(
-        ENEMY_ID,
-        NATIVE_OWNER,
-        exe,
-        metadata,
-        natives,
-        native_index,
-        helper_index,
+        enemy_id=ENEMY_ID,
+        native_owner=NATIVE_OWNER,
+        exe=exe,
+        metadata=metadata,
+        natives=natives,
+        native_index=native_index,
+        helper_index=helper_index,
         requests_path=requests_path,
         inventory_path=inventory_path,
         context=context,

@@ -11,14 +11,6 @@ MEANINGS = {
         "条件": "调用处未追踪到",
         "单位": "时间（游戏内部单位）",
     },
-    "beginSkillPowerAwake→_PowerAwakeInfo._Timer：_PowerAwakeData": {
-        "效果": "力量解放持续时间",
-        "作用于": "技能状态 _PowerAwakeInfo._Timer",
-        "计算": "设为该值",
-        "条件": "“力量解放”发动时",
-        "单位": "时间（游戏内部单位）",
-        "依据": "cHunterSkill.beginSkillPowerAwake",
-    },
 }
 
 # Verified statements shown in the 技能 sheet; each names config.GAME_VERSION.

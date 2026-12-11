@@ -10,7 +10,7 @@ from .shards import INDEX_NAME
 
 def apply_annotations(document):
     """Set document["meanings"] and document["notes"] from the skill modules;
-    returns (catalog skills without a module, modules of skills the document
+    returns (table or native skills without a module, modules of skills the document
     does not know)."""
     skills = document["skills"]
     catalog = [s for s, info in skills.items() if info["inSkillCommonData"]]

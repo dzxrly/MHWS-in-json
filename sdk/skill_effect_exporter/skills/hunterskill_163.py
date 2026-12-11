@@ -4,13 +4,6 @@ SKILL_ID = "HunterSkill_163"
 
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
-    "getSkillHidingLostRate": {
-        "效果": "目标丢失倍率",
-        "作用于": "大型怪物丢失猎人的判定",
-        "计算": "乘算",
-        "条件": "蹲下移动时（游戏说明）；调用处未追踪到",
-        "单位": "倍",
-    },
     "getSkillHidingMaxCount": {
         "效果": "隐蔽最大次数",
         "作用于": "隐蔽效果的次数上限",

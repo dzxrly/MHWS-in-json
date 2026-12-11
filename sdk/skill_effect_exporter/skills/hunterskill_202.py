@@ -22,13 +22,13 @@ MEANINGS = {
         "单位": "%",
         "依据": "cHunterSkill.getCalcCriticalAdd",
     },
-    "updateAfter→_HunterSkillParamInfo._BubbleToishiContinueTime：_BubbleToishiMaxContinueTime": {
+    "beginSkillBubbleToishi_Water→_HunterSkillParamInfo._BubbleToishiContinueTime：_BubbleToishiMaxContinueTime": {
         "效果": "效果持续时间",
         "作用于": "技能状态 _BubbleToishiContinueTime",
         "计算": "设为该值",
-        "条件": "逐帧更新中写入",
+        "条件": "淋湿处理进入计时写入分支且布尔参数为假时",
         "单位": "时间（游戏内部单位）",
-        "依据": "cHunterSkill.updateAfter",
+        "依据": "cHunterSkill.beginSkillBubbleToishi_Water",
     },
 }
 
@@ -42,10 +42,9 @@ NOTES = []
 DECLARED_METHODS = [
     (
         "app.cHunterSkill",
-        "updateAfter",
-        "cHunterSkill.updateAfter 在 _BubbleToishiBit 置位时把 PlayerSkillParam._BubbleToishiMaxContinueTime 写入 "
-        "_HunterSkillParamInfo._BubbleToishiContinueTime；updateAfter 是许多技能共用的逐帧函数，"
-        f"共通的参数字段步骤同时追踪其他字段的读取点，窄聚焦只在少数路径上到达这次写入，因此只聚焦这个字段（{GAME_VERSION}）",
+        "beginSkillBubbleToishi_Water",
+        "淋湿处理的计时写入分支在布尔参数为假时，从 PlayerSkillParam._BubbleToishiMaxContinueTime "
+        f"读取持续时间并写入 _HunterSkillParamInfo._BubbleToishiContinueTime（{GAME_VERSION}）",
         ("_BubbleToishiMaxContinueTime",),
     ),
 ]

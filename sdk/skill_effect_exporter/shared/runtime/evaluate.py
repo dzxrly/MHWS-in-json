@@ -46,7 +46,10 @@ def argument_domains(layouts, params, argument_values=None):
     combos, product = [], 1
     enumerated = []
     for index, domain in enumerate(domains):
-        if domain is not None and product * len(domain) <= MAX_ARGUMENT_COMBINATIONS:
+        if domain is not None and (
+            index in argument_values
+            or product * len(domain) <= MAX_ARGUMENT_COMBINATIONS
+        ):
             product *= len(domain)
             enumerated.append(index)
     choices = [
@@ -64,6 +67,9 @@ class Evaluator:
         self.names = dict(index.names)
         self.negations = {}  # shared by every run: condition text -> its negation
         self.signatures = {}  # callee address -> il2cpp method record, on demand
+        self.focus_distances = (
+            {}
+        )  # static distances shared by levels and argument cases
         self.exits = {}  # function start -> distances to its exits, on demand
         self.skill_calls = frozenset()  # set by extract: skill-argument methods
         self.param_roots = frozenset()  # set by extract: skill parameter file names
@@ -127,11 +133,17 @@ class Evaluator:
         emulator.param_focus = function["type"] == HUNTER_SKILL
         if sites:
             start = int(function["address"], 16)
+            targets = frozenset(sites)
+            key = (start, targets)
+            if key not in self.focus_distances:
+                self.focus_distances[key] = self.world.index.reaching(
+                    start=start, sites=targets
+                )
             emulator.focus = (
                 start,
                 self.world.pe.end(start),
-                self.world.index.reaching(start, sites),
-                frozenset(sites),
+                self.focus_distances[key],
+                targets,
             )
             if narrow:
                 emulator.exit_distance = self.exit_distance

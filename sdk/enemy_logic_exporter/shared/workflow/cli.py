@@ -8,9 +8,10 @@ from ..native.evidence import method_rows
 from ..native.pe import verify_rows
 from ..config import ACTIVE_PROFILE_PATH, ROOT, in_tmp
 
-MODEL_DIR_WEB = ROOT / "src/processed_data/enemy_battle_logic/models"
-DEFAULT_NATIVES = ROOT / "MHWS-in-json/natives"
+from .environment import DEFAULT_NATIVES
 from ...monster import get_monster
+
+MODEL_DIR_WEB = ROOT / "src/processed_data/enemy_battle_logic/models"
 
 
 def read_rows(path):

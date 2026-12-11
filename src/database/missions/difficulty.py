@@ -6,7 +6,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
-from src.database.missions.health import SoloHealthCalculator, display_solo_health
+from src.database.missions.health import (
+    SoloHealthCalculator,
+    display_solo_health,
+    quest_rank,
+)
 
 RATE_FIELDS = (
     "_RewardRank",
@@ -36,6 +40,18 @@ TRAILING_RATE_FIELDS = (
     "_CaptureHpVitalRate",
 )
 SIZE_FIELDS = ("_IsUseRandomSize", "_FixedSize")
+STATE_FIELDS = {
+    "_Angry": ("_AngrySec", "_Limit", "_MotionRate", "_AttackRate", "_DamageRate"),
+    "_Stamina": (
+        "_TiredSec",
+        "_MotionRate",
+        "_DefaultStamina",
+        "_RecovPer",
+        "_RecovNormalPer",
+        "_RecovTiredPer",
+        "_RecovTrapMeatPer",
+    ),
+}
 ZERO_GUID = "00000000-0000-0000-0000-000000000000"
 ENUM_PREFIX = re.compile(r"^\[-?\d+\]\s*")
 RATE_TYPE = "app.user_data.EmParamDifficulty2.cDifficultyRate"
@@ -68,10 +84,23 @@ class MissionDifficultySchema:
                     MissionColumn("SoloHealth", "SoloHealth", section="difficulty")
                 )
             columns.append(MissionColumn(field, field, section="difficulty"))
-        columns.append(
+        columns.extend(
             MissionColumn(
-                "_DifficultyRankId", "_DifficultyRankId", section="difficulty"
+                key=field,
+                top=field,
+                section="difficulty",
             )
+            for field in ("_DifficultyRankId", "_DifficultyRankId_MR", "_FieldLevel")
+        )
+        columns.extend(
+            MissionColumn(
+                key=f"{state}.{field}",
+                top=state,
+                bottom=field,
+                section="status",
+            )
+            for state, fields in STATE_FIELDS.items()
+            for field in fields
         )
         columns.extend(
             MissionColumn(f"{status}.{field}", status, field, "status")
@@ -115,10 +144,16 @@ def load_mission_difficulty(
     )
     data = _typed(_read_json(source), "app.user_data.EmParamDifficulty2", source)
     rates = _guid_index(
-        _array(data, "_DifficultyRateArray", RATE_TYPE), RATE_TYPE, source
+        data=data,
+        field="_DifficultyRateArray",
+        item_type=RATE_TYPE,
+        source=source,
     )
     multi_tables = _guid_index(
-        _array(data, "_MultiRateTblArray", MULTI_TYPE), MULTI_TYPE, source
+        data=data,
+        field="_MultiRateTblArray",
+        item_type=MULTI_TYPE,
+        source=source,
     )
     solo_health = SoloHealthCalculator(natives_dir, data)
     # 1.42.0.3 draws HP and attack independently. Attack uses the second
@@ -171,6 +206,7 @@ def load_mission_difficulty(
     targets: dict[tuple[str, int, int], dict[str, Any]] = {}
     for quest_source, quest in quests:
         mission_id = _symbol(quest["_MissionId"])
+        rank = quest_rank(level=quest["_QuestLv"])
         max_players = _typed(
             data=quest["_OrderCondition"],
             item_type="app.user_data.QuestData.cOrderCondition",
@@ -216,11 +252,19 @@ def load_mission_difficulty(
                         f"Expected one layout main target for {mission_id} {key}; found {len(matches)}"
                     )
                 main = matches[0]
+                suffix = "_MR" if rank == 3 else ""
+                rate_field = "_DifficultyRankId" + suffix
                 rate_guid = _guid(
-                    main,
-                    "_DifficultyRankId",
-                    "app.cEmParamGuid_Difficulty2_DifficultyRate",
+                    data=main,
+                    field=rate_field,
+                    wrapper_type="app.cEmParamGuid_Difficulty2_DifficultyRate" + suffix,
                 )
+                if rate_guid == ZERO_GUID:
+                    targets[(mission_id, clear_index, target_index)] = {
+                        "_FieldLevel": main["_FieldLevel"],
+                        rate_field: rate_guid,
+                    }
+                    continue
                 rate = rates.get(rate_guid)
                 if rate is None:
                     raise ValueError(
@@ -238,6 +282,8 @@ def load_mission_difficulty(
                     schema=schema,
                     main=main,
                     rate_guid=rate_guid,
+                    rank=rank,
+                    rate_field=rate_field,
                     rate=rate,
                     multi_guid=multi_guid,
                     multi=multi,
@@ -253,6 +299,8 @@ def _flatten_target(
     schema: MissionDifficultySchema,
     main: dict,
     rate_guid: str,
+    rank: int,
+    rate_field: str,
     rate: dict,
     multi_guid: str,
     multi: dict | None,
@@ -264,10 +312,12 @@ def _flatten_target(
     solo = health_calculator.distribution(
         main_target=main,
         difficulty_rate=rate,
+        rank=rank,
     )
     health_by_players = {1: solo}
     values: dict[str, Any] = {
-        "_DifficultyRankId": rate_guid,
+        rate_field: rate_guid,
+        "_FieldLevel": main["_FieldLevel"],
         "_OptionTag": main["_OptionTag"]["app.EnemyDef.OptionTagHolder"]["Value"],
         "_MultiTableId": multi_guid,
         "SoloHealth": display_solo_health(distribution=solo),
@@ -283,6 +333,13 @@ def _flatten_target(
             else None
         ),
     }
+    params = health_calculator.parameters(
+        enemy_id=_symbol(main["_EmID"]),
+        rank=rank,
+    )
+    for state, settings in (("_Angry", params.angry), ("_Stamina", params.stamina)):
+        for field in STATE_FIELDS[state]:
+            values[f"{state}.{field}"] = settings[field]
     for field in (*RATE_FIELDS, *TRAILING_RATE_FIELDS):
         value = rate[field]
         values[field] = _symbol(value) if field == "_RewardRank" else value
@@ -306,6 +363,7 @@ def _flatten_target(
                     else health_calculator.distribution(
                         main_target=main,
                         difficulty_rate=rate,
+                        rank=rank,
                         multiplayer_rate=entry["_Health"],
                     )
                 )
@@ -377,19 +435,38 @@ def _array(data: dict, field: str, item_type: str) -> list[dict]:
     return wrapper[expected]["_DataArray"]
 
 
-def _guid_index(items: list[dict], item_type: str, source: Path) -> dict[str, dict]:
+def _guid_index(
+    data: dict, field: str, item_type: str, source: Path
+) -> dict[str, dict]:
     result = {}
-    for wrapped in items:
-        item = _typed(wrapped, item_type, source)
-        guid = item["_InstanceGuid"]
-        if guid in result:
-            raise ValueError(f"Duplicate {item_type} GUID {guid} in {source}")
-        result[guid] = item
+    for suffix in ("", "_MR"):
+        row_type = item_type + suffix
+        for wrapped in _array(
+            data=data,
+            field=field + suffix,
+            item_type=row_type,
+        ):
+            item = _typed(
+                data=wrapped,
+                item_type=row_type,
+                source=source,
+            )
+            guid = item["_InstanceGuid"]
+            if guid in result:
+                raise ValueError(f"Duplicate {item_type} GUID {guid} in {source}")
+            result[guid] = item
     return result
 
 
 def _multi_entries(table: dict, source: Path) -> list[dict]:
-    entries = [_typed(item, COUNT_TYPE, source) for item in table["_MultiRateTbl"]]
+    entries = [
+        _typed(
+            data=item,
+            item_type=COUNT_TYPE if COUNT_TYPE in item else COUNT_TYPE + "_MR",
+            source=source,
+        )
+        for item in table["_MultiRateTbl"]
+    ]
     counts = [entry["_Count"] for entry in entries]
     if len(counts) != len(set(counts)):
         raise ValueError(

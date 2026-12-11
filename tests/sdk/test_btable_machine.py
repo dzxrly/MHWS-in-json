@@ -213,6 +213,7 @@ class BTableMachineTests(unittest.TestCase):
 
     def test_dead_context_difference_reuses_the_proven_command_node(self):
         machine = self.machine("e8 00 00 00 00 84 c0 74 06 b8 01 00 00 00 c3 31 c0 c3")
+        self.set_command_return(machine, "fixture.cCheckOpaque", "System.Boolean")
         binding = dict(
             commandType="fixture.cCheckOpaque",
             commandIndex=0,
@@ -233,6 +234,7 @@ class BTableMachineTests(unittest.TestCase):
 
         # The saved position differs and the later child call consumes it.
         machine = self.machine("e8 00 00 00 00 48 89 da e8 f3 0f 00 00 c3")
+        self.set_command_return(machine, "fixture.cCheckOpaque", "System.Boolean")
         machine.targets[0x2000] = [dict(row=dict(type="fixture"), tableGuid="child")]
         binding = dict(
             commandType="fixture.cCheckOpaque",
@@ -258,6 +260,7 @@ class BTableMachineTests(unittest.TestCase):
 
     def test_shared_call_instruction_keeps_one_node_per_argument_slot(self):
         machine = self.machine("e8 00 00 00 00 84 c0 74 06 b8 01 00 00 00 c3 31 c0 c3")
+        self.set_command_return(machine, "fixture.cCheckOpaque", "System.Boolean")
         keys = []
         for index in (4, 9):
             binding = dict(
@@ -275,6 +278,7 @@ class BTableMachineTests(unittest.TestCase):
 
     def test_destination_result_retains_both_native_continuations(self):
         machine = self.machine("e8 00 00 00 00 84 c0 74 06 b8 01 00 00 00 c3 31 c0 c3")
+        machine.reviewed_effects = True
         binding = dict(
             commandType="fixture.cSetDest",
             commandIndex=0,
@@ -291,6 +295,7 @@ class BTableMachineTests(unittest.TestCase):
 
     def test_destination_result_is_collapsed_only_if_both_paths_are_equal(self):
         machine = self.machine("e8 00 00 00 00 31 c0 c3")
+        machine.reviewed_effects = True
         binding = dict(
             commandType="fixture.cSetDest",
             commandIndex=0,
@@ -323,8 +328,13 @@ class BTableMachineTests(unittest.TestCase):
                 self.assertEqual(nodes[mode["next"]]["value"], expected)
                 self.assertEqual(len(nodes), 2)
 
-    def test_unfair_result_writes_activation_only_on_true_continuation(self):
+    def test_unreviewed_unfair_result_branches_without_importing_activation_write(self):
         machine = self.machine("e8 00 00 00 00 84 c0 74 06 b8 01 00 00 00 c3 31 c0 c3")
+        self.set_command_return(
+            machine,
+            "app.btable.EmCommonCommand.cCheckUnfairRoutineActive",
+            "System.Boolean",
+        )
         machine.factories[0]["_ArgumentType"] = ""
         binding = dict(
             commandType="app.btable.EmCommonCommand.cCheckUnfairRoutineActive",
@@ -340,10 +350,8 @@ class BTableMachineTests(unittest.TestCase):
         from sdk.enemy_logic_exporter.shared.logic.expressions import expression_unknown
 
         self.assertTrue(expression_unknown(condition["expression"]))
-        effect = nodes[condition["true"]]
-        self.assertEqual(effect["nativeOffset"], "0x44")
-        self.assertIs(effect["nativeValue"], True)
-        self.assertTrue(nodes[effect["next"]]["value"])
+        self.assertTrue(nodes[condition["true"]]["value"])
+        self.assertNotIn("mutation", {n["kind"] for n in nodes.values()})
         self.assertFalse(nodes[condition["false"]]["value"])
 
     def set_command_return(self, machine, command, return_type):
@@ -405,6 +413,7 @@ class BTableMachineTests(unittest.TestCase):
 
     def test_unreviewed_no_argument_boolean_retains_unknown_and_both_successors(self):
         machine = self.machine("e8 00 00 00 00 84 c0 74 06 b8 01 00 00 00 c3 31 c0 c3")
+        self.set_command_return(machine, "fixture.cCheckOpaque", "System.Boolean")
         machine.factories[0]["_ArgumentType"] = ""
         binding = dict(
             commandType="fixture.cCheckOpaque",

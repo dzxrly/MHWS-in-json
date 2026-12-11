@@ -11,10 +11,11 @@ from src.database.missions.difficulty import (
     load_mission_difficulty,
 )
 from src.shared.text.catalog import TextSource
-from src.database.missions.text import MissionTextResolver, mission_content as _content_at
-from src.shared.source.user3 import load_user3_table
+from src.database.missions.text import (
+    MissionTextResolver,
+    mission_content as _content_at,
+)
 from src.shared.source.repository import SourceRepository
-
 
 MISSION_PREFIX_COLUMNS = (
     "_MissionId",
@@ -37,6 +38,7 @@ MISSION_TAIL_COLUMNS = (
     "_AddPoint",
     "_EnableGuestNpc",
     "_Stage",
+    "StageName",
     "_BattleBGM",
     "_ClearBGM",
     "_DetailMsg",
@@ -44,7 +46,9 @@ MISSION_TAIL_COLUMNS = (
 MISSION_COLUMNS = (*MISSION_PREFIX_COLUMNS, *MISSION_TAIL_COLUMNS, "_SubBossInfoArray")
 TARGET_COLUMNS = frozenset({"MonsterName", "_TargetType", "_LegendaryID"})
 BASE_HEADERS = tuple(
-    MissionColumn(column, column, section="target" if column in TARGET_COLUMNS else "mission")
+    MissionColumn(
+        column, column, section="target" if column in TARGET_COLUMNS else "mission"
+    )
     for column in MISSION_COLUMNS
 )
 
@@ -79,6 +83,11 @@ MISSION_TEXT_SUFFIXES = {
 }
 ENUM_PREFIX = re.compile(r"^\[-?\d+\]\s*")
 MISSION_NUMBER = re.compile(r"MISSION_(\d+)$")
+STAGE_TEXT_NAMES = {
+    "ST101": "RefEnvironment_0000_0000",
+    "ST103": "RefEnvironment_0000_0002",
+    "ST106": "RefEnvironment_MR_0000_0006",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,7 +117,9 @@ class MissionWorkbookData:
         return tuple(header.key for header in self.headers)
 
 
-def load_mission_catalog(natives_dir: Path, enums_path: Path, repository: SourceRepository | None = None) -> MissionCatalog:
+def load_mission_catalog(
+    natives_dir: Path, enums_path: Path, repository: SourceRepository | None = None
+) -> MissionCatalog:
     natives_dir = Path(natives_dir)
     mission_dir = natives_dir / "STM/GameDesign/Mission"
     if not mission_dir.is_dir():
@@ -127,7 +138,10 @@ def load_mission_catalog(natives_dir: Path, enums_path: Path, repository: Source
 
     enemy_path = natives_dir / "STM/GameDesign/Common/Enemy/EnemyData.user.3.json"
     enemy_name_guids: dict[str, str] = {}
-    enemies = repository.table(str(enemy_path.relative_to(natives_dir)).replace("\\", "/")) if repository else load_user3_table(enemy_path)
+    repository = repository or SourceRepository(natives_dir=natives_dir)
+    enemies = repository.table(
+        relative_path=enemy_path.relative_to(natives_dir).as_posix()
+    )
     for enemy in enemies:
         enemy_id = enemy.get("enemyId")
         name_guid = enemy.get("EnemyName")
@@ -146,21 +160,32 @@ def load_mission_catalog(natives_dir: Path, enums_path: Path, repository: Source
         if attribute not in quest_attributes:
             raise ValueError(f"Unknown quest attribute {attribute} in {source}")
         numeric_attribute = re.match(r"^\[(-?\d+)\]", quest["_QuestAttribute"])
-        if numeric_attribute and int(numeric_attribute.group(1)) & 0xFFFFFFFF != quest_attributes[attribute]:
-            raise ValueError(f"Quest attribute enum mismatch for {mission_id} in {source}")
+        if (
+            numeric_attribute
+            and int(numeric_attribute.group(1)) & 0xFFFFFFFF
+            != quest_attributes[attribute]
+        ):
+            raise ValueError(
+                f"Quest attribute enum mismatch for {mission_id} in {source}"
+            )
         if mission_id in seen_missions:
             raise ValueError(f"Duplicate mission ID: {mission_id}")
         seen_missions.add(mission_id)
         stream_source = source.with_name(
-            source.name.replace("_QuestData.user.3.json", "_StreamQuestTextData.user.3.json")
+            source.name.replace(
+                "_QuestData.user.3.json", "_StreamQuestTextData.user.3.json"
+            )
         )
         stream_text = (
-            _typed(_read_json(stream_source), "app.user_data.StreamQuestTextData", stream_source)
+            _typed(
+                _read_json(stream_source),
+                "app.user_data.StreamQuestTextData",
+                stream_source,
+            )
             if stream_source.exists()
             else None
         )
         quests.append(QuestRecord(source, quest, stream_text))
-    quests.sort(key=_quest_sort_key)
     if not quests:
         raise ValueError(f"No QuestData files found: {mission_dir}")
     mission_ids: set[str] = set()
@@ -170,14 +195,30 @@ def load_mission_catalog(natives_dir: Path, enums_path: Path, repository: Source
         if mission_id in mission_ids:
             raise ValueError(f"Duplicate MsData mission ID: {mission_id}")
         mission_ids.add(mission_id)
-    missions_without_quest_data = tuple(sorted(mission_ids - seen_missions, key=_mission_id_sort_key))
+    missions_without_quest_data = tuple(
+        sorted(mission_ids - seen_missions, key=_mission_id_sort_key)
+    )
     difficulty = load_mission_difficulty(
         natives_dir,
         ((record.source, record.data) for record in quests),
         fixed_enemy_ids,
     )
+    incomplete = {
+        mission_id
+        for (mission_id, _, _), target in difficulty.targets.items()
+        if "SoloHealth" not in target
+    }
+    quests.sort(
+        key=lambda record: (
+            _enum_symbol(record.data["_MissionId"]) in incomplete,
+            _quest_sort_key(record=record),
+        )
+    )
     return MissionCatalog(
-        tuple(quests), fixed_enemy_ids, enemy_name_guids, missions_without_quest_data,
+        tuple(quests),
+        fixed_enemy_ids,
+        enemy_name_guids,
+        missions_without_quest_data,
         difficulty,
     )
 
@@ -189,27 +230,48 @@ def build_mission_workbook_data(
     rows: list[dict] = []
     groups: list[tuple[int, int]] = []
     headers = (
-        BASE_HEADERS[:len(MISSION_PREFIX_COLUMNS)]
+        BASE_HEADERS[: len(MISSION_PREFIX_COLUMNS)]
         + catalog.difficulty.schema.columns()
-        + BASE_HEADERS[len(MISSION_PREFIX_COLUMNS):]
-        if catalog.difficulty else BASE_HEADERS
+        + BASE_HEADERS[len(MISSION_PREFIX_COLUMNS) :]
+        if catalog.difficulty
+        else BASE_HEADERS
     )
     columns = tuple(header.key for header in headers)
     for record in catalog.quests:
         quest = record.data
         mission_id = _enum_symbol(quest["_MissionId"])
         clears = _typed_conditions(quest["_ClearCondition"], record.source)
-        order = _typed(quest["_OrderCondition"], "app.user_data.QuestData.cOrderCondition", record.source)
-        messages = _typed(quest["_QuestMsg"], "app.user_data.QuestData.cQuestMsg", record.source)
-        title = _quest_text(record, text, messages["_TitleMsg"], "100", mission_id)
-        detail = _quest_text(record, text, messages["_DetailMsg"], "102", mission_id)
+        order = _typed(
+            quest["_OrderCondition"],
+            "app.user_data.QuestData.cOrderCondition",
+            record.source,
+        )
+        messages = _typed(
+            quest["_QuestMsg"], "app.user_data.QuestData.cQuestMsg", record.source
+        )
+        title = _quest_text(
+            record=record,
+            text=text,
+            guid=messages["_TitleMsg"],
+            suffix="100",
+            mission_id=mission_id,
+        )
+        detail = _quest_text(
+            record=record,
+            text=text,
+            guid=messages["_DetailMsg"],
+            suffix="102",
+            mission_id=mission_id,
+        )
         sub_bosses = list(
             dict.fromkeys(
                 _enemy_name(
                     catalog,
                     text,
                     _enum_symbol(
-                        _typed(item, "app.user_data.QuestData.cSubBossInfo", record.source)["_EmID"]
+                        _typed(
+                            item, "app.user_data.QuestData.cSubBossInfo", record.source
+                        )["_EmID"]
                     ),
                 )
                 for item in quest.get("_SubBossInfoArray", [])
@@ -231,6 +293,9 @@ def build_mission_workbook_data(
             "_AddPoint": quest["_AddPoint"],
             "_EnableGuestNpc": quest["_EnableGuestNpc"],
             "_Stage": _enum_symbol(quest["_Stage"]),
+            "StageName": text.get_name(
+                name=STAGE_TEXT_NAMES.get(_enum_symbol(quest["_Stage"]), "")
+            ),
             "_BattleBGM": _enum_symbol(quest["_BattleBGM"]),
             "_ClearBGM": _enum_symbol(quest["_ClearBGM"]),
             "_DetailMsg": detail,
@@ -240,21 +305,27 @@ def build_mission_workbook_data(
         for clear_index, clear in enumerate(clears):
             target_type = _enum_symbol(clear["_TargetType"])
             targets = (
-                [None] if target_type == "ITEM" else clear.get("_TargetInfoArray", []) or [None]
+                [None]
+                if target_type == "ITEM"
+                else clear.get("_TargetInfoArray", []) or [None]
             )
             for target_index, item in enumerate(targets):
                 legendary = ""
                 monster_name = ""
                 if item is not None:
                     target = _typed(
-                        item, "app.user_data.QuestData.cClearCondition.cTargetInfo", record.source
+                        item,
+                        "app.user_data.QuestData.cClearCondition.cTargetInfo",
+                        record.source,
                     )
                     legendary = _enum_symbol(target["_LegendaryID"])
                     if target_type.startswith("EM_"):
                         fixed_id = int(target["_TargetIDValue"]) & 0xFFFFFFFF
                         enemy_id = catalog.fixed_enemy_ids.get(fixed_id)
                         if not enemy_id:
-                            raise ValueError(f"Unknown fixed enemy ID {fixed_id} in {mission_id}")
+                            raise ValueError(
+                                f"Unknown fixed enemy ID {fixed_id} in {mission_id}"
+                            )
                         monster_name = _enemy_name(catalog, text, enemy_id)
                 values = {
                     **common,
@@ -263,11 +334,15 @@ def build_mission_workbook_data(
                     "MonsterName": monster_name,
                 }
                 if (
-                    catalog.difficulty and item is not None
-                    and target_type.startswith("EM_") and target_type != "EM_ZAKO_KILL"
+                    catalog.difficulty
+                    and item is not None
+                    and target_type.startswith("EM_")
+                    and target_type != "EM_ZAKO_KILL"
                 ):
                     values.update(
-                        catalog.difficulty.targets[(mission_id, clear_index, target_index)]
+                        catalog.difficulty.targets[
+                            (mission_id, clear_index, target_index)
+                        ]
                     )
                 rows.append({column: values.get(column, "") for column in columns})
         groups.append((first_row, len(rows) + 2))
@@ -291,7 +366,11 @@ def build_mission_workbook_data(
 
 
 def _quest_text(
-    record: QuestRecord, text: MissionTextResolver, guid: str, suffix: str, mission_id: str
+    record: QuestRecord,
+    text: MissionTextResolver,
+    guid: str,
+    suffix: str,
+    mission_id: str,
 ) -> str:
     if record.stream_text is None:
         value = text.get_guid(guid)
@@ -299,16 +378,22 @@ def _quest_text(
         ids = record.stream_text["_IDList"]
         matches = [index for index, key in enumerate(ids) if key.endswith(f"_{suffix}")]
         if len(matches) != 1:
-            raise ValueError(f"Expected one StreamQuest text ID ending _{suffix}: {record.source}")
+            raise ValueError(
+                f"Expected one StreamQuest text ID ending _{suffix} for {mission_id}: {record.source}"
+            )
         index = matches[0]
         local_field = STREAM_TEXT_FIELDS.get(text.language_id, "_EnglishList")
         local_values = record.stream_text.get(local_field, [])
         english_values = record.stream_text.get("_EnglishList", [])
         local = _content_at(local_values, index)
         english = _content_at(english_values, index)
-        value = text.resolve(local or english)
-    if not value:
-        raise ValueError(f"Missing quest text _{suffix} for {mission_id}: {record.source}")
+        japanese = _content_at(
+            contents=record.stream_text.get("_JapaneseList", []),
+            language_id=index,
+        )
+        value = text.resolve(value=local or english or japanese) or text.get_guid(
+            guid=guid
+        )
     return value
 
 
@@ -326,7 +411,9 @@ def _quest_attribute(text: MissionTextResolver, raw: str) -> str:
     return symbol
 
 
-def _enemy_name(catalog: MissionCatalog, text: MissionTextResolver, enemy_id: str) -> str:
+def _enemy_name(
+    catalog: MissionCatalog, text: MissionTextResolver, enemy_id: str
+) -> str:
     guid = catalog.enemy_name_guids.get(enemy_id)
     return text.enemy_name(guid, enemy_id)
 

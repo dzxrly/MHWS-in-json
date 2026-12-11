@@ -8,7 +8,7 @@ import vue from "@vitejs/plugin-vue";
 // folder, e.g. a preview, via MHWS_SITE_DATA); the build copies it into data/.
 // It never imports src or sdk and runs no Python.
 const DATA_DIR = resolve(process.env.MHWS_SITE_DATA || resolve(import.meta.dirname, "../src/site_data/data"));
-const siteOrigin = new URL(process.env.SITE_ORIGIN || "https://mhws-info.eggtargaryen.com");
+const siteOrigin = new URL(process.env.SITE_ORIGIN || "https://mhwa-obt.eggtargaryen.com");
 if (siteOrigin.protocol !== "https:" && siteOrigin.protocol !== "http:") {
   throw new Error("SITE_ORIGIN 必须使用 HTTP 或 HTTPS");
 }

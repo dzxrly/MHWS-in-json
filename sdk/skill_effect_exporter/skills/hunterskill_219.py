@@ -9,7 +9,7 @@ MEANINGS = {}
 
 # Verified statements shown in the 技能 sheet; each names config.GAME_VERSION.
 NOTES = [
-    f"{GAME_VERSION}：SkillData 中本技能 3 级打开 HunterSkill_093（剥取名人），但代码 HunterSkillDef.createSkillToGroupSkill 把 HunterSkill_220 映射到本技能，没有 HunterSkill_093 的映射。原生代码读取的是 HunterSkill_220 一侧。"
+    f"{GAME_VERSION}：SkillData 中本技能 3 级打开 HunterSkill_093，但代码 HunterSkillDef.createSkillToGroupSkill 把 HunterSkill_220 映射到本技能，没有 HunterSkill_093 的映射。原生代码读取的是 HunterSkill_220 一侧。"
 ]
 
 

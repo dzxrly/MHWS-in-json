@@ -10,6 +10,7 @@ import json
 import math
 import struct
 
+from ..native.evidence import read_image_pointer
 from ..config import (
     BOOLEAN_TYPE,
     EVIDENCE_DIR,
@@ -111,9 +112,10 @@ def verify_target_receipt(pe, metadata, name):
             ):
                 raise ValueError("目标更新命令的类型来源指令变化：" + row["type"])
             slot = hex(ins.address + ins.size + ins.operands[1].mem.disp)
-        if not address or int.from_bytes(pe.read(int(slot, 16), 8), "little") != int(
-            address, 16
-        ):
+        if not address or read_image_pointer(
+            pe=pe,
+            address=int(slot, 16),
+        ) != int(address, 16):
             raise ValueError("目标更新命令的原生类型检查变化：" + row["type"])
     return True
 

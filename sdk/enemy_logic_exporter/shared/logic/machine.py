@@ -92,6 +92,7 @@ class Machine:
         self.integer_inputs = {}
         self.table_history = None
         self.boolean_commands = {}
+        self.leaf_commands = set()
         self.history_gate_elisions = {}
 
     def event_key(self, event, state, bound=None):
@@ -191,7 +192,8 @@ class Machine:
                 return None
             # PE bytes are used only for switch offsets and compile-time data.
             try:
-                return int.from_bytes(self.pe.read(address, size), "little")
+                raw = self.pe.read(address, size)
+                return int.from_bytes(raw, "little") if len(raw) == size else None
             except (ValueError, KeyError, IndexError):
                 return None
         if not isinstance(address, tuple) or address[0] != "pointer":
@@ -433,7 +435,7 @@ class Machine:
                 detail=str(error),
             )
         target = event["target"]
-        if bound is None and self.reviewed_effects and isinstance(target, int):
+        if bound is None and self.command_evidence and isinstance(target, int):
             # The compiler may call the reviewed onExecute directly, with no
             # command-object argument. Require both function identity and the
             # table's exact factory/argument slot before reconstructing it.
@@ -557,7 +559,7 @@ class Machine:
         self.nodes[key] = node
         node["true"] = self.walk(after, self.complete_call(s, event, 1))
         node["false"] = self.walk(after, self.complete_call(s, event, 0))
-        if bound["commandType"] == UNFAIR_ROUTINE_COMMAND:
+        if self.reviewed_effects and bound["commandType"] == UNFAIR_ROUTINE_COMMAND:
             node["expression"] = dict(
                 kind="unknown",
                 reason="目标有效性及 checkTargetCharaUnfair 的完整资格条件尚未核实；不能把该命令当作读取已激活标志",
@@ -579,7 +581,7 @@ class Machine:
                 next=node["true"],
             )
             node["true"] = effect
-        if bound.get("argumentIndex") is None:
+        if self.reviewed_effects and bound.get("argumentIndex") is None:
             from .navigation_conditions import recover_navigation_condition
 
             recovered = recover_navigation_condition(node)
@@ -1651,12 +1653,12 @@ class Machine:
                         )
                         from .action_commands import request_details
 
-                        detail = request_details(
+                        detail = self.reviewed_effects and request_details(
                             bound["commandType"],
                             self.command_evidence.get(bound["commandType"]),
                             self.metadata,
                         )
-                        if detail is not None:
+                        if detail:
                             self.nodes[key].update(detail)
                             guard_key, suppressed = key + "-guard", key + "-suppressed"
                             self.nodes[guard_key] = dict(
@@ -1725,7 +1727,10 @@ class Machine:
                             self.action_entries[key] = guard_key
                             return guard_key
                         return key
-                    if command in {"cSetTimerValue", "cSetValueFloat"}:
+                    if self.reviewed_effects and command in {
+                        "cSetTimerValue",
+                        "cSetValueFloat",
+                    }:
                         self.nodes[key] = dict(
                             id=key,
                             kind="mutation",
@@ -1740,7 +1745,7 @@ class Machine:
                             address + ins.size, self.complete_call(s, e)
                         )
                         return key
-                    if command == "cSetDest":
+                    if self.reviewed_effects and command == "cSetDest":
                         self.nodes[key] = dict(
                             id=key,
                             kind="mutation",
@@ -1788,20 +1793,23 @@ class Machine:
                             ),
                         )
                         return key
-                    if (
-                        command.startswith("cCheck")
-                        or command.startswith("cCompare")
-                        or (
-                            command in {"cCommandAnd", "cCommandOr"}
-                            and self.command_return(bound) == BOOLEAN_TYPE
-                        )
-                        or (
-                            command.startswith("cIs")
-                            and self.command_return(bound) == BOOLEAN_TYPE
-                        )
-                    ):
-                        return self.branch_node(e, bound, s, address + ins.size)
-                    if self.command_return(bound) == VOID_TYPE:
+                    return_type = self.command_return(bound)
+                    if return_type == BOOLEAN_TYPE:
+                        after = address + ins.size
+                        consumer = self.ins.get(after)
+                        if (
+                            command.startswith(("cCheck", "cIs"))
+                            or command in ("cCommandAnd", "cCommandOr")
+                            or bound["commandType"] in self.leaf_commands
+                            or (
+                                consumer is not None
+                                and consumer.mnemonic == "test"
+                                and consumer.op_str
+                                in ("al, al", "eax, eax", "rax, rax")
+                            )
+                        ):
+                            return self.branch_node(e, bound, s, after)
+                    if return_type == VOID_TYPE:
                         evidence = copy.deepcopy(
                             self.command_evidence[bound["commandType"]]
                         )

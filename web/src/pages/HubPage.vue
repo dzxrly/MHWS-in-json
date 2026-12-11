@@ -9,7 +9,7 @@ import { LOCALES, localPath, messages, useLocale } from "../i18n";
 import { SITE_ORIGIN } from "../seo/config";
 import { sites } from "../sites";
 
-const RELEASES = "https://github.com/dzxrly/MHWS-in-json/releases/latest";
+const RELEASES = "https://github.com/dzxrly/MHWS-in-json/releases?q=mhwa-obt";
 const ssr = useSsrDataContext();
 const router = useRouter();
 const locale = useLocale();

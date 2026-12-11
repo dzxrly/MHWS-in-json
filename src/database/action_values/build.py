@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from config import WEAPON_TYPES
+from src.shared.action_values.boost import BoostModifier
 from src.shared.action_values.catalog import (
     ActionMapAudit,
     ActionValueCatalog,
@@ -77,6 +78,8 @@ class ActionValueWorkbookData:
     sources: dict[str, tuple[str, ...]]
     groups: dict[str, tuple[RowGroup, ...]]
     audits: dict[str, SheetAudit]
+    boost_modifiers: tuple[BoostModifier, ...] = ()
+    boost_names: dict[str, str] = field(default_factory=dict)
 
 
 def build_action_value_workbook(
@@ -224,6 +227,16 @@ def build_action_value_workbook(
         sources=sources_by_sheet,
         groups=groups_by_sheet,
         audits=audits,
+        boost_modifiers=catalog.boost_modifiers,
+        boost_names={
+            guid: resolve_text(guid)
+            for guid in {
+                guid
+                for row in catalog.boost_modifiers
+                for guid in (row.scope_guid, row.subject_guid, row.move_guid)
+                if guid
+            }
+        },
     )
 
 

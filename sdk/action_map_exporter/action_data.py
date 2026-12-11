@@ -34,19 +34,33 @@ class ActionDataCatalog:
 
         actions: list[ActionSeed] = []
         action_guides: list[ActionGuide] = []
+        text_data = natives / "STM/GameDesign/Text/Excel_Action"
+        common_guides, common_names = _guide_tables(
+            guide_data=guide_data,
+            text_data=text_data,
+            scope="Common",
+        )
+        # Common guides form a separate ID namespace. A shared name alone is
+        # insufficient evidence to assign a weapon collision.
+        action_guides.extend(
+            ActionGuide(
+                scope="Common",
+                guide_id=key,
+                guide_order=order,
+                internal_name=symbol,
+                name_guid=guid,
+                japanese_name=common_names.get(guid.casefold(), ""),
+            )
+            for key, (order, symbol, guid) in sorted(common_guides.items())
+        )
         for weapon_index in range(14):
             scope = f"Wp{weapon_index:02d}"
-            guides = _load_guides(
-                guide_data / f"ActionGuideData_{scope}Name.user.3.json"
+            guides, localized_names = _guide_tables(
+                guide_data=guide_data,
+                text_data=text_data,
+                scope=scope,
             )
-            localized_names = _load_japanese_names(
-                natives
-                / "STM"
-                / "GameDesign"
-                / "Text"
-                / "Excel_Action"
-                / f"ActionGuideDataNameText_{scope}.msg.23.json"
-            )
+            localized_names = common_names | localized_names
             action_guides.extend(
                 ActionGuide(
                     scope,
@@ -76,7 +90,7 @@ class ActionDataCatalog:
             for (class_name, guide_id), sources in sorted(
                 source_map.items(), key=lambda item: (item[0][0], item[0][1])
             ):
-                guide = guides.get(guide_id)
+                guide = guides.get(guide_id) or common_guides.get(guide_id)
                 name_guid = guide[2] if guide else ""
                 actions.append(
                     ActionSeed(
@@ -117,6 +131,34 @@ def resolve_natives_directory(root: Path) -> Path:
     raise FileNotFoundError(f"预期在 {absolute} 或 {nested} 下找到 STM 目录")
 
 
+def _guide_tables(guide_data: Path, text_data: Path, scope: str):
+    if scope == "Common":
+        rows, messages = "ActionGuideNameDataCommon", "ActionGuideDataNameTextCommon"
+    else:
+        rows, messages = (
+            f"ActionGuideData_{scope}Name",
+            f"ActionGuideDataNameText_{scope}",
+        )
+    guides, names = {}, {}
+    for suffix in ("", "_MR"):
+        path = guide_data / f"{rows}{suffix}.user.3.json"
+        extra = _load_guides(path=path)
+        overlap = guides.keys() & extra.keys()
+        if overlap:
+            raise ValueError(f"Duplicate guide IDs in {path}: {sorted(overlap)}")
+        first = max((row[0] for row in guides.values()), default=-1) + 1
+        guides.update(
+            {
+                key: (first + order, symbol, guid)
+                for key, (order, symbol, guid) in extra.items()
+            }
+        )
+        names.update(
+            load_japanese_names(path=text_data / f"{messages}{suffix}.msg.23.json")
+        )
+    return guides, names
+
+
 def _load_guides(path: Path) -> dict[int, tuple[int, str, str]]:
     if not path.is_file():
         return {}
@@ -125,7 +167,7 @@ def _load_guides(path: Path) -> dict[int, tuple[int, str, str]]:
     return output
 
 
-def _load_japanese_names(path: Path) -> dict[str, str]:
+def load_japanese_names(path: Path) -> dict[str, str]:
     if not path.is_file():
         return {}
     root = json.loads(path.read_text(encoding="utf-8"))
@@ -151,7 +193,11 @@ def _load_japanese_names(path: Path) -> dict[str, str]:
             and len(content) > japanese_index
             and isinstance(content[japanese_index], str)
         ):
-            names[guid.casefold()] = content[japanese_index]
+            value = content[japanese_index]
+            marker = "<COLOR FF0000>#Rejected#</COLOR>"
+            if value.startswith(marker):
+                value = ("[#Rejected#] " + value[len(marker) :].lstrip()).rstrip()
+            names[guid.casefold()] = value
     return names
 
 

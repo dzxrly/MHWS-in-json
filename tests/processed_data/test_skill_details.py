@@ -16,7 +16,6 @@ from src.processed_data.skill_details.exporter import (
     own_values,
     value_situations,
 )
-from src.processed_data.skill_details.labels import effect_name
 from src.shared.source.repository import SourceRepository
 from tests.game_data import game_text
 
@@ -94,7 +93,13 @@ class SkillDetailsTests(unittest.TestCase):
             [0.8, 0.65],
         )
         self.assertEqual(
-            self.value("HunterSkill_019", "最佳距离起点倍率", 1, "【重弩】散弹"), 0.6
+            self.value(
+                "HunterSkill_019",
+                "最佳距离起点倍率",
+                1,
+                "【重弩、轻弩】通常弹、散弹、火炎弹、水冷弹、电击弹、冰结弹、灭龙弹",
+            ),
+            0.5,
         )
         # A weapon's own action is listed under that weapon, never after a "；".
         self.assertEqual(
@@ -166,14 +171,54 @@ class SkillDetailsTests(unittest.TestCase):
         )
         self.assertIn("_AttrValue", row["作用于"])
 
-    def test_effect_names_read_the_accessor_name(self):
-        self.assertEqual(effect_name("getSkillFireAttackAdd493160"), "火属性值加算")
+    def test_unlisted_probe_keeps_native_return_values_and_method_name(self):
+        skill = "HunterSkill_309"
+        info = self.links["skills"][skill]
+        self.assertTrue(info["probedLevels"])
+        self.assertFalse(info["inSkillCommonData"])
+        self.assertEqual(info["maxLevel"], 0)
         self.assertEqual(
-            effect_name("getSkillFirstShotLightAttackAdd493431"), "攻击力加算（轻弩）"
+            [
+                self.value(skill=skill, effect="getSkill309CriticalAdd", level=level)
+                for level in info["levels"]
+            ],
+            [50, 70, 100, 0, 0],
         )
+        self.assertNotIn(skill, self.links["coverage"]["skillData"])
+        for level in (1, 2, 3):
+            source = self.links["coverage"]["params"]["PlayerSkillParam02"][
+                f"_Skill309CriticalAddLv{level}"
+            ]
+            self.assertIn(skill, source["value"])
+
+    def test_iced_weapon_uses_charge_state_within_each_probe_level(self):
+        rows = {
+            (row["技能等级"], row["适用"]): row["数值"]
+            for row in self.sheets["技能效果"]
+            if row["技能ID"] == "HunterSkill_340"
+            and row["效果"] == "getIcedWeaponAttackRate"
+        }
+        self.assertEqual(rows["Lv.2", "_IcedWeapon_Level=3"], 1.2)
+        self.assertEqual(rows["Lv.4", "_IcedWeapon_Level=4"], 1.3)
+        self.assertNotIn(("Lv.2", "_IcedWeapon_Level=4"), rows)
+
+    def test_native_level_branch_and_unit_input_are_visible(self):
         self.assertEqual(
-            effect_name("getSkillMoraleAttackAdd_ToNpc493404"), "攻击力加算（对NPC）"
+            [
+                self.value(skill="HunterSkill_253", effect="getChargeNum", level=lv)
+                for lv in range(1, 6)
+            ],
+            [0, 1, 1, 2, 2],
         )
+        rows = [
+            r
+            for r in self.sheets["技能效果"]
+            if r["技能ID"] == "HunterSkill_304"
+            and r["技能等级"] == "Lv.1"
+            and r["效果"] == "getSkillAttrConvertFire_AddElem"
+        ]
+        self.assertTrue(all("arg1=1" in r["适用"] for r in rows))
+        self.assertIn(0.4, {r["数值"] for r in rows})
 
     def test_points_are_split_into_cartesian_blocks(self):
         points = [("S", 1), ("L", 2), ("S", 3), ("M", 3), ("L", 3)]
@@ -185,9 +230,7 @@ class SkillDetailsTests(unittest.TestCase):
 
     def test_every_skill_level_row_is_listed(self):
         ids = {row["技能ID"] for row in self.sheets["技能"]}
-        self.assertEqual(
-            ids, {k for k, v in self.links["skills"].items() if v["inSkillCommonData"]}
-        )
+        self.assertEqual(ids, set(self.links["skills"]))
 
     def test_shards_cover_every_link_once(self):
         index = json.loads((LINKS_DIR / "index.json").read_text(encoding="utf-8"))

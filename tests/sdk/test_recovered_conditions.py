@@ -11,16 +11,6 @@ from sdk.enemy_logic_exporter.shared.logic.field_checks import (
 )
 
 
-class UniqueParameters:
-    def __init__(self, **values):
-        self.values = values
-        self.calls = []
-
-    def package_value(self, enemy_id, spec):
-        self.calls.append((enemy_id, spec))
-        return self.values, ["StageResident.user.3.json", "Param_Unique.user.3.json"]
-
-
 class RecoveredConditionTests(unittest.TestCase):
     def bind(self, command, argument=None, resources=None, enemy="EM0002_00_0"):
         return recover_condition(
@@ -63,248 +53,43 @@ class RecoveredConditionTests(unittest.TestCase):
             evaluate_expression(node["expression"], RuleRegistry.load(), state).truth
         )
 
-    def test_snow_squad_comparisons_include_equality_and_subtract_leader(self):
-        for mode, expected in [
-            (0, (False, True, True)),
-            (1, (True, True, False)),
-            (2, (False, True, False)),
+    def test_removed_monster_hooks_do_not_infer_retail_conditions(self):
+        for command in (
+            "app.btable.Em0022_00BTableCommand.cCheckEm1023Count",
+            "app.btable.Em0022_00BTableCommand.cCheckServantCount",
+            "app.btable.Em0162_00BTableCommand.cCheckDestWall",
+            "app.btable.Em0162_00BTableCommand.cCheckDestShutterGimmick",
+            "app.btable.Em0046_00BTableCommand.cCheckSwimHunterNum",
+            "app.btable.Em0046_00BTableCommand.cCheckHunterInWater",
+            "app.btable.Em0046_00BTableCommand.cIsStroyQuest",
+            "app.btable.Em0150_00BTableCommand.cCheckModeChange",
+            "app.Em0160_00BTableCommand.cCheckChangeMode",
+            "app.Em0156_00BTableCommand.cCheckTransRailgunChargeMax",
+            "app.btable.Em0159_00BTableCommand.cCheckEnterBlazingMode",
+            "app.btable.Em0071_00BTableCommand.cCheckStateChange",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.bind(command=command, enemy="EM0152_00_0"))
+
+    def test_obt_enchant_checks_bind_left_right_and_both(self):
+        keys = (
+            "extend:app.cEm0152_00Extend.<EnchantTypeArmLeft>k__BackingField",
+            "extend:app.cEm0152_00Extend.<EnchantTypeArmRight>k__BackingField",
+        )
+        for part, left, right, expected in [
+            ("ARM_LEFT", 2, 0, True),
+            ("ARM_RIGHT", 2, 0, False),
+            ("ARM_BOTH", 2, 0, False),
+            ("ARM_BOTH", 2, 2, True),
         ]:
             node = self.bind(
-                "app.btable.Em0022_00BTableCommand.cCheckEm1023Count",
-                {"_EditCheckType": mode, "_EditCheckCount": {"int": 2}},
+                command="app.btable.Em0152_00BTableCommand.cCheckEnchantType",
+                enemy="EM0152_00_0",
+                argument={"_EditEnchantPartType": part, "_EditEnchantType": "SOIL"},
             )
-            for index in (-1, 7):
-                for actual, truth in zip((1, 2, 3), expected):
-                    with self.subTest(mode=mode, leader=index, actual=actual):
-                        self.assertIs(
-                            self.truth(
-                                node,
-                                em0022_squad_extend_valid=True,
-                                em0022_squad_member_count=actual + (index != -1),
-                                em0022_squad_leader_system_index=index,
-                            ),
-                            truth,
-                        )
-        self.assertFalse(self.truth(node, em0022_squad_extend_valid=False))
-
-    def test_servant_count_is_owned_valid_members(self):
-        node = self.bind(
-            "app.btable.Em0022_00BTableCommand.cCheckServantCount",
-            {"_EditCheckType": 0, "_EditCheckCount": {"int": 1}},
-        )
-        self.assertFalse(self.truth(node, em0022_corps_found=False))
-        self.assertIsNone(self.truth(node, em0022_corps_found=True))
-        self.assertFalse(
-            self.truth(node, em0022_corps_found=True, em0022_owned_servant_count=0)
-        )
-        self.assertTrue(
-            self.truth(node, em0022_corps_found=True, em0022_owned_servant_count=1)
-        )
-
-    def test_frozen_wall_requires_successful_query_and_unmasked_wall(self):
-        node = self.bind(
-            "app.btable.Em0162_00BTableCommand.cCheckDestWall",
-            {"_CheckDest": {"float": 8.0}},
-        )
-        self.assertFalse(self.truth(node, em0162_active_wall_query_found=False))
-        self.assertFalse(
-            self.truth(
-                node, em0162_active_wall_query_found=True, em0162_eligible_wall_count=0
-            )
-        )
-        state = dict(em0162_active_wall_query_found=True, em0162_eligible_wall_count=1)
-        self.assertTrue(
-            self.truth(node, **state, em0162_nearest_eligible_wall_distance=8.0)
-        )
-        self.assertFalse(
-            self.truth(node, **state, em0162_nearest_eligible_wall_distance=8.01)
-        )
-
-    def test_frozen_gimmick_uses_self_horizontal_distance_inclusive(self):
-        node = self.bind(
-            "app.btable.Em0162_00BTableCommand.cCheckDestShutterGimmick",
-            {"_CheckDest": {"float": 10.0}},
-        )
-        self.assertFalse(self.truth(node, em0162_shutter_gimmick_count=0))
-        self.assertTrue(
-            self.truth(
-                node,
-                em0162_shutter_gimmick_count=1,
-                em0162_nearest_shutter_gimmick_xz=10.0,
-            )
-        )
-        self.assertFalse(
-            self.truth(
-                node,
-                em0162_shutter_gimmick_count=1,
-                em0162_nearest_shutter_gimmick_xz=10.01,
-            )
-        )
-        self.assertEqual(
-            node["gimmickTypes"], ["GM607_000_00", "GM607_001_00", "GM601_000_00"]
-        )
-
-    def test_sea_hunter_count_is_not_total_quest_members(self):
-        exact = self.bind(
-            "app.btable.Em0046_00BTableCommand.cCheckSwimHunterNum",
-            {"_CheckHunterNum": {"int": 1}},
-        )
-        any_hunter = self.bind("app.btable.Em0046_00BTableCommand.cCheckHunterInWater")
-        self.assertIsNone(self.truth(exact, quest_members=1))
-        self.assertTrue(self.truth(exact, em0046_hunters_in_water=1))
-        self.assertFalse(self.truth(exact, em0046_hunters_in_water=2))
-        self.assertTrue(self.truth(any_hunter, em0046_hunters_in_water=2))
-        self.assertFalse(self.truth(any_hunter, em0046_hunters_in_water=0))
-
-    def test_sea_story_is_one_specific_enabled_mission(self):
-        node = self.bind("app.btable.Em0046_00BTableCommand.cIsStroyQuest")
-        self.assertTrue(self.truth(node, enabled_main_mission_id=524))
-        self.assertFalse(self.truth(node, enabled_main_mission_id=523))
-
-    def test_doshaguma_health_threshold_is_strict_and_bound_to_stage_unique(self):
-        resources = UniqueParameters(
-            ModeChangeThreshold_Lower=45,
-            ModeChangeThreshold_Upper=45,
-            ModeChangeThreshold_Legendary=65,
-        )
-        node = self.bind(
-            "app.btable.Em0150_00BTableCommand.cCheckModeChange",
-            resources=resources,
-            enemy="EM0150_00_0",
-        )
-        mode = "extend:app.cEm0150_00Extend.Mode"
-        base = {mode: 0, "environment_current_rank": 1, "self_basic_legendary_id": 0}
-        self.assertFalse(self.truth(node, **base, health_percent=45))
-        self.assertTrue(self.truth(node, **base, health_percent=44.99))
-        base["self_basic_legendary_id"] = 1
-        self.assertTrue(self.truth(node, **base, health_percent=64.99))
-        self.assertFalse(self.truth(node, **base, health_percent=65))
-        base[mode] = 1
-        self.assertFalse(self.truth(node, **base, health_percent=1))
-        self.assertEqual(resources.calls[0][1]["fields"], ["_Unique", "_SpeciesInfo"])
-        self.assertEqual(
-            node["parameterSources"],
-            ["StageResident.user.3.json", "Param_Unique.user.3.json"],
-        )
-
-    def test_arkveld_king_guard_and_strict_health_threshold(self):
-        resources = UniqueParameters(UnleashModeChangeThreshold=75)
-        node = self.bind(
-            "app.Em0160_00BTableCommand.cCheckChangeMode",
-            resources=resources,
-            enemy="EM0160_50_0",
-        )
-        mode = "extend:app.cEm0160Extend._Mode"
-        self.assertFalse(
-            self.truth(
-                node, **{mode: 0, "self_basic_legendary_id": 0, "health_percent": 1}
-            )
-        )
-        self.assertFalse(
-            self.truth(
-                node, **{mode: 0, "self_basic_legendary_id": 2, "health_percent": 75}
-            )
-        )
-        self.assertTrue(
-            self.truth(
-                node, **{mode: 0, "self_basic_legendary_id": 2, "health_percent": 74.99}
-            )
-        )
-        self.assertFalse(
-            self.truth(
-                node, **{mode: 1, "self_basic_legendary_id": 2, "health_percent": 1}
-            )
-        )
-        self.assertEqual(resources.calls[0][1]["fields"], ["_Unique", "_GenusInfo"])
-
-    def test_mode_threshold_below_native_epsilon_disables_transition(self):
-        node = self.bind(
-            "app.Em0160_00BTableCommand.cCheckChangeMode",
-            resources=UniqueParameters(UnleashModeChangeThreshold=0.0005),
-            enemy="EM0160_00_0",
-        )
-        self.assertFalse(
-            self.truth(
-                node,
-                **{
-                    "extend:app.cEm0160Extend._Mode": 0,
-                    "self_basic_legendary_id": 2,
-                    "health_percent": 0,
-                },
-            )
-        )
-
-    def test_rey_dau_charge_requires_no_fatigue(self):
-        node = self.bind("app.Em0156_00BTableCommand.cCheckTransRailgunChargeMax")
-        key = "extend:app.cEm0156_00Extend._IsCanTransMaxRailgunCharge"
-        self.assertTrue(self.truth(node, **{key: True, "tired": False}))
-        self.assertFalse(self.truth(node, **{key: True, "tired": True}))
-        self.assertFalse(self.truth(node, **{key: False, "tired": False}))
-
-    def test_ajarakan_accumulation_threshold_is_inclusive(self):
-        node = self.bind(
-            "app.btable.Em0159_00BTableCommand.cCheckEnterBlazingMode",
-            resources=UniqueParameters(BlazingModeThreshold=200),
-            enemy="EM0159_00_0",
-        )
-        mode = "extend:app.cEm0159_00Extend._IsBlazingMode"
-        value = "extend:app.cEm0159_00Extend._BlazingModeAccumulatedValue"
-        self.assertTrue(self.truth(node, **{mode: False, value: 200, "tired": False}))
-        self.assertFalse(
-            self.truth(node, **{mode: False, value: 199.99, "tired": False})
-        )
-        self.assertFalse(self.truth(node, **{mode: True, value: 200, "tired": False}))
-        self.assertFalse(self.truth(node, **{mode: False, value: 200, "tired": True}))
-
-    def test_gore_first_health_branch_and_clamped_accumulation_levels(self):
-        resources = UniqueParameters(
-            SafeTransVital=45,
-            SafeTransVital_Fes=53,
-            TransformPointInfo=[
-                {"level": {"TransformValue": v}} for v in (220, 210, 200)
-            ],
-        )
-        node = self.bind(
-            "app.btable.Em0071_00BTableCommand.cCheckStateChange",
-            {"_EditArg": "[1] SUPER"},
-            resources,
-            "EM0071_00_0",
-        )
-        prefix = "extend:app.cEm0071_00Extend."
-        base = {
-            prefix + "_TransformedCount": 0,
-            prefix + "<VirusValue>k__BackingField": 0,
-            prefix + "<State>k__BackingField": 0,
-            "tired": False,
-            "em0071_basic_option_tag_low_bit": 0,
-        }
-        self.assertTrue(self.truth(node, **base, health_percent=44.99))
-        self.assertFalse(self.truth(node, **base, health_percent=45))
-        base["em0071_basic_option_tag_low_bit"] = 1
-        self.assertTrue(self.truth(node, **base, health_percent=52.99))
-        self.assertFalse(self.truth(node, **base, health_percent=53))
-        for count, threshold in ((0, 220), (1, 210), (2, 200), (10, 200)):
-            base[prefix + "_TransformedCount"] = count
-            base[prefix + "<VirusValue>k__BackingField"] = threshold
-            self.assertTrue(self.truth(node, **base, health_percent=100))
-            base[prefix + "<VirusValue>k__BackingField"] = threshold - 0.01
-            self.assertFalse(self.truth(node, **base, health_percent=100))
-        base[prefix + "<State>k__BackingField"] = 2
-        self.assertFalse(self.truth(node, **base, health_percent=1))
-
-    def test_missing_required_inputs_stay_unknown_and_wrong_work_stops(self):
-        node = self.bind(
-            "app.btable.Em0162_00BTableCommand.cCheckDestWall",
-            {"_CheckDest": {"float": 8.0}},
-        )
-        self.assertIsNone(self.truth(node))
-        self.assertFalse(
-            evaluate_expression(
-                node["expression"],
-                RuleRegistry.load(),
-                {"enemy_command_work_valid": False},
-            ).truth
-        )
+            self.assertEqual(set(node["inputEnums"]), set(keys))
+            self.assertIs(self.truth(node, **dict(zip(keys, (left, right)))), expected)
+            self.assertIsNone(self.truth(node))
 
     def test_native_verifier_rejects_method_relocation_changed_bytes_and_fields(self):
         document = dict(

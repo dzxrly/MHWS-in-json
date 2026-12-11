@@ -19,7 +19,7 @@ def evidence(name):
     return {key: row[key] for key in ("type", "method", "address", "end")}
 
 
-def side_walk(module=spider, angle=30.0):
+def side_walk(module=flower_spider, angle=30.0):
     bound = dict(
         commandType=module.SIDE_WALK_COMMAND,
         argumentType=module.SIDE_WALK_ARGUMENT,
@@ -205,18 +205,12 @@ class TargetCommandEffectsTests(unittest.TestCase):
             self.assertEqual(row["targetSubCategory"], 0)
             self.assertIsNone(row["nullableUInt32"])
 
-    def test_native_angle_operations_are_not_unified_between_monsters(self):
-        def angle(result):
-            return result["targetMutation"]["targetUpdates"][0]["position"]["angle"]
-
-        spider_angle = angle(side_walk(spider, 30))
-        flower_spider_angle = angle(side_walk(flower_spider, 0.8))
-        self.assertEqual(len(spider_angle["operations"]), 3)
-        self.assertEqual(len(flower_spider_angle["operations"]), 1)
-        self.assertAlmostEqual(spider_angle["radians"], 1.6449341773986816)
-        self.assertAlmostEqual(flower_spider_angle["radians"], 2.5132741928100586)
-        self.assertLess(angle(side_walk(spider, -30))["radians"], 0)
-        self.assertEqual(angle(side_walk(flower_spider, 0))["radians"], 0)
+    def test_angle_formula_stays_scoped_to_its_source(self):
+        result = side_walk(flower_spider, 0.8)
+        angle = result["targetMutation"]["targetUpdates"][0]["position"]["angle"]
+        self.assertEqual(len(angle["operations"]), 1)
+        self.assertAlmostEqual(angle["radians"], 2.5132741928100586)
+        self.assertFalse(hasattr(spider, "SIDE_WALK_ANGLE_MULTIPLIERS"))
 
     def test_side_walk_evidence_only_names_its_six_dependencies_and_own_methods(self):
         expected = {
@@ -227,7 +221,7 @@ class TargetCommandEffectsTests(unittest.TestCase):
             ("via.vec3", "op_Addition1752"),
             ("via.vec3", "op_Subtraction1754"),
         }
-        for module in (spider, flower_spider):
+        for module in (flower_spider,):
             rows = side_walk(module)["targetMutation"]["semanticEvidence"]
             own = {
                 (row["type"], row["method"])
@@ -265,36 +259,31 @@ class TargetCommandEffectsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "六项辅助方法证据不完整"):
                 side_walk()
 
-    def test_real_resources_bind_their_own_parameter_type_and_angle(self):
-        root = (
-            Path(__file__).resolve().parents[2]
-            / "MHWS-in-json/natives/STM/GameDesign/Enemy"
+    def test_spider_resource_angles_have_no_unverified_target_effect(self):
+        from config import NATIVES_DIR
+        from sdk.enemy_logic_exporter.shared.logic.monster_rules import (
+            target_command_effect,
         )
-        for module, enemy, index, expected in (
-            (spider, "Em0070", 191, -30),
-            (flower_spider, "Em0154", 134, -0.8),
-        ):
-            source = (
-                root
-                / enemy
-                / "00/BTable"
-                / f"{enemy}_00_BTable_CommonAttack.user.3.json"
+
+        path = (
+            NATIVES_DIR
+            / "STM/GameDesign/Enemy/Em0070/00/BTable/Em0070_00_BTable_CommonAttack.user.3.json"
+        )
+        table = next(iter(json.loads(path.read_bytes())[0].values()))
+        arguments = [
+            (kind, value)
+            for wrapper in table["_CommandArgArray"]
+            for kind, value in wrapper.items()
+            if kind.endswith("cSideWalkOffsetArg")
+        ]
+        self.assertTrue(arguments)
+        for kind, argument in arguments:
+            bound = dict(
+                commandType=kind.removesuffix("Arg"),
+                argumentType=kind,
+                argument=argument,
             )
-            body = next(iter(json.loads(source.read_text(encoding="utf8"))[0].values()))
-            argument_type, argument = next(
-                iter(body["_CommandArgArray"][index].items())
-            )
-            self.assertEqual(argument_type, module.SIDE_WALK_ARGUMENT)
-            result = module.recover_target_command_effect(
-                dict(
-                    commandType=module.SIDE_WALK_COMMAND,
-                    argumentType=argument_type,
-                    argument=argument,
-                ),
-                evidence(module.SIDE_WALK_RECEIPT),
-            )
-            actual = result["targetMutation"]["targetUpdates"][0]["position"]["angle"]
-            self.assertEqual(actual["resourceValue"], expected)
+            self.assertIsNone(target_command_effect(bound=bound, evidence={}))
 
     def test_obstacle_guard_only_uses_native_reference_checks_and_type(self):
         result = obstacle()
@@ -346,8 +335,8 @@ class TargetCommandEffectsTests(unittest.TestCase):
             targets.reviewed_target_command_effect(dict(commandType="other"), {})
         )
         self.assertIsNone(
-            spider.recover_target_command_effect(
-                dict(commandType=flower_spider.SIDE_WALK_COMMAND),
+            flower_spider.recover_target_command_effect(
+                dict(commandType="app.Em0070_00BTableCommand.cSideWalkOffset"),
                 evidence(flower_spider.SIDE_WALK_RECEIPT),
             )
         )
@@ -358,19 +347,18 @@ class TargetCommandEffectsTests(unittest.TestCase):
                 dict(commandType=targets.OBSTACLE_COMMAND), wrong
             )
         with self.assertRaises(ValueError):
-            spider.recover_target_command_effect(
+            flower_spider.recover_target_command_effect(
                 dict(
-                    commandType=spider.SIDE_WALK_COMMAND,
-                    argumentType=flower_spider.SIDE_WALK_ARGUMENT,
+                    commandType=flower_spider.SIDE_WALK_COMMAND,
+                    argumentType="wrong",
                     argument={},
                 ),
-                evidence(spider.SIDE_WALK_RECEIPT),
+                evidence(flower_spider.SIDE_WALK_RECEIPT),
             )
 
     def test_current_recipe_contract_rejects_changed_native_and_metadata(self):
         for name in (
             targets.OBSTACLE_RECEIPT,
-            spider.SIDE_WALK_RECEIPT,
             flower_spider.SIDE_WALK_RECEIPT,
         ):
             proof = deepcopy(targets.target_receipt(name))

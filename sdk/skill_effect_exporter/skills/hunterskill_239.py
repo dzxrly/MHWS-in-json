@@ -13,13 +13,13 @@ MEANINGS = {
         "条件": "战斗中的大型怪物发怒时（游戏说明）",
         "单位": "点",
     },
-    "calcChallengerAttrAttrRate：SkillData[HunterSkill_239]._value[0]": {
+    "calcElemFireRate：SkillData[HunterSkill_239]._value[0]": {
         "效果": "属性值倍率",
         "作用于": "属性值",
         "计算": "乘算",
         "条件": "战斗中的大型怪物发怒时（游戏说明）",
         "单位": "倍",
-        "依据": "cHunterSkill.calcChallengerAttrAttrRate",
+        "依据": "cHunterSkill.calcElemFireRate、calcElemWaterRate 与 calcElemDragonRate 的返回值均使用本技能的槽 0。",
     },
     "update→_HunterSkillParamInfo._ChallengerAttrLagTimer：_ChallengerAttr_MaxInTentLagTimer": {
         "效果": "发动延迟时间（InTent）",
@@ -41,7 +41,7 @@ SKIPPED_FUNCTIONS = [
     (
         "app.cHunterHealth",
         "requestDamage",
-        f"{GAME_VERSION} --all-links 复核 2 个常规链路范围，结果记录 128 种等级/参数情形（路径记录：完成 2176、截断 17）；已记录路径未取得本技能可显示数值，超限与截断等边界继续保留。常规提取只记录链路，--all-links 时照常求值。",
+        f"{GAME_VERSION} 的 --all-links 对照覆盖 2 条链路、256 个等级与参数组合。与常规提取逐行对照，这些链路没有增加本技能可展示的效果。",
     ),
 ]
 

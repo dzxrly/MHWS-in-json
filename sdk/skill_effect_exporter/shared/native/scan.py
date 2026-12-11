@@ -29,7 +29,6 @@ from ...config import (
     TYPE_RECORD,
     HUNTER_SKILL,
     MAX_HELPER_ALIASES,
-    PARAM_GETTER,
     REMAP_BUILDER,
     SKILL_DEF,
     SKILL_PARAM_TYPES,
@@ -103,7 +102,13 @@ class NativeIndex:
         found = [
             (name, info)
             for name, info in record.get("methods", {}).items()
-            if method_stem(name) == stem and info.get("function")
+            if info.get("function")
+            and (
+                name.removesuffix(str(info["id"]))
+                if "id" in info
+                else method_stem(name)
+            )
+            == stem
         ]
         if len(found) != 1:
             raise ValueError(
@@ -312,7 +317,9 @@ class NativeIndex:
                 )
                 if src.type == X.X86_OP_MEM and self.cs.reg_name(src.mem.base) == "rip":
                     target = insn.address + insn.size + src.mem.disp
-                    pointer = int.from_bytes(self.pe.read(target, 8), "little")
+                    pointer = self.pe.normalize(
+                        address=int.from_bytes(self.pe.read(target, 8), "little")
+                    )
                     if name == "rdx" and pointer in types:
                         typed = types[pointer]
                 if source in holders:
@@ -443,6 +450,86 @@ class NativeIndex:
                     imm.pop(GPR.get(insn.reg_name(reg)), None)
         return rows
 
+    def inline_levels(self, table_slot, skills):
+        """Match constant remap lookup, fallback skill ID and indexed skill-info load."""
+        refs = []
+        methods = self.metadata.get(HUNTER_SKILL)["methods"]
+        starts = {
+            int(info["function"], 16)
+            for name, info in methods.items()
+            if name.startswith(("get", "is", "calc")) and info.get("function")
+        }
+        for start in sorted(starts):
+            code = self.disasm(start=start)
+            for pos, slot in enumerate(code[:-6]):
+                ops = slot.operands
+                if (
+                    slot.mnemonic != "mov"
+                    or len(ops) != 2
+                    or ops[0].type != X.X86_OP_REG
+                    or ops[1].type != X.X86_OP_MEM
+                    or ops[1].mem.base != X.X86_REG_RIP
+                    or slot.address + slot.size + ops[1].mem.disp != table_slot
+                ):
+                    continue
+                load, test, default, choose, extend, lookup = code[pos + 1 : pos + 7]
+                if (
+                    load.mnemonic != "mov"
+                    or test.mnemonic != "test"
+                    or default.mnemonic != "mov"
+                    or choose.mnemonic != "cmovne"
+                ):
+                    continue
+                if extend.mnemonic == "mov" and pos + 7 < len(code):
+                    # Some getters load the skill-info array between cmov and sign extension.
+                    before = extend.operands
+                    if (
+                        len(before) != 2
+                        or before[0].type != X.X86_OP_REG
+                        or before[1].type != X.X86_OP_MEM
+                        or GPR.get(extend.reg_name(before[0].reg))
+                        == GPR.get(choose.reg_name(choose.operands[0].reg))
+                    ):
+                        continue
+                    extend, lookup = code[pos + 6 : pos + 8]
+                if extend.mnemonic != "movsxd" or lookup.mnemonic != "mov":
+                    continue
+                dst, source = load.operands
+                reg, immediate = default.operands
+                final = lookup.operands[1]
+                if (
+                    dst.type != X.X86_OP_REG
+                    or source.type != X.X86_OP_MEM
+                    or source.size != 4
+                    or source.mem.base != ops[0].reg
+                    or source.mem.index
+                    or reg.type != X.X86_OP_REG
+                    or immediate.type != X.X86_OP_IMM
+                    or immediate.imm not in skills
+                    or source.mem.disp != ARRAY_DATA_OFFSET + 4 * immediate.imm
+                    or any(
+                        op.type != X.X86_OP_REG or op.reg != dst.reg
+                        for op in test.operands
+                    )
+                    or [op.reg for op in choose.operands] != [reg.reg, dst.reg]
+                    or extend.operands[1].reg != reg.reg
+                    or final.type != X.X86_OP_MEM
+                    or final.size != 8
+                    or final.mem.index != extend.operands[0].reg
+                    or final.mem.scale != 8
+                    or final.mem.disp != ARRAY_DATA_OFFSET
+                ):
+                    continue
+                refs.append(
+                    dict(
+                        function=start,
+                        site=lookup.address,
+                        helper=None,
+                        skill=skills[immediate.imm],
+                    )
+                )
+        return refs
+
     # ------------------------------------------------------------ globals
     def remap_pairs(self):
         """(skill, group skill) runtime values set by HunterSkillDef.createSkillToGroupSkill."""
@@ -483,7 +570,7 @@ class NativeIndex:
             ):
                 following = meaningful[meaningful.index(insn) + 2]
                 if (
-                    following.mnemonic == "mov"
+                    following.mnemonic in ("mov", "movsxd")
                     and following.operands[1].type == X.X86_OP_MEM
                     and following.operands[1].mem.scale == 4
                     and following.operands[1].mem.disp == ARRAY_DATA_OFFSET
@@ -613,12 +700,24 @@ class NativeIndex:
                         break
         return {key: dict(value) for key, value in reads.items()}
 
-    def param_chain(self):
+    def param_chain(self, getter):
         """Global slot and the two offsets leading to PlayerGlobalParam (get__SkillParam)."""
-        _, start, _ = self.method(HUNTER_SKILL, PARAM_GETTER)
-        code = self.disasm(start)
-        if len(code) < 5 or code[4].mnemonic != "ret":
-            raise ValueError("get__SkillParam 的单例链模式已变化")
+        code = self.disasm(start=getter)
+        if (
+            len(code) < 5
+            or code[4].mnemonic != "ret"
+            or any(
+                insn.mnemonic != "mov"
+                or insn.operands[0].type != X.X86_OP_REG
+                or insn.operands[0].reg != X.X86_REG_RAX
+                or insn.operands[1].type != X.X86_OP_MEM
+                or insn.operands[1].mem.index
+                or insn.reg_name(insn.operands[1].mem.base)
+                != ("rip" if i == 0 else "rax")
+                for i, insn in enumerate(code[:4])
+            )
+        ):
+            raise ValueError(f"技能参数获取方法 {getter:#x} 的单例链模式已变化")
         root = code[0].address + code[0].size + code[0].operands[1].mem.disp
         offsets = [insn.operands[1].mem.disp for insn in code[1:4]]
         return root, offsets

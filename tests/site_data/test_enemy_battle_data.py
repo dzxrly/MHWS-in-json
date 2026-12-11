@@ -25,7 +25,7 @@ from src.site_data.enemy_battle_logic import (
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TEMPLATE = (
-    ROOT / "src/processed_data/enemy_battle_logic/models/em0001_00_0.v1.json"
+    ROOT / "src/processed_data/enemy_battle_logic/models/em0027_00_0.v1.json"
 )
 
 
@@ -36,7 +36,7 @@ def _is_research_input(path, root):
         path.suffix.lower() == ".exe"
         or path.name == "il2cpp_dump.json"
         or path.is_relative_to(root / "sdk")
-        or path.is_relative_to(root / "MHWS-in-json")
+        or path.is_relative_to(root / "MHWA_OBT-in-json")
     )
 
 
@@ -62,7 +62,7 @@ class BattleReleaseTests(unittest.TestCase):
                 cls.data,
                 template_path=DEFAULT_TEMPLATE,
             )
-        folder = cls.data / "enemy_battle_logic/EM0001_00_0"
+        folder = cls.data / "enemy_battle_logic/EM0027_00_0"
         cls.files = {
             name: (folder / name).read_text(encoding="utf-8") for name in PAGE_FILES
         }
@@ -70,19 +70,19 @@ class BattleReleaseTests(unittest.TestCase):
         cls.graph = load_model(DEFAULT_TEMPLATE)
 
     def test_research_guard_ignores_checkout_ancestor_names(self):
-        for checkout_name in ("MHWS-in-json", "sdk"):
+        for checkout_name in ("MHWA_OBT-in-json", "sdk"):
             root = self.stage / checkout_name / checkout_name
             for relative in (
-                "src/processed_data/enemy_battle_logic/models/em0001_00_0.v1.json",
+                "src/processed_data/enemy_battle_logic/models/em0027_00_0.v1.json",
                 "src/processed_data/enemy_battle_logic/models/em0001.v1.json",
                 "sdk-preview/graph.json",
-                "MHWS-in-json-preview/graph.json",
+                "MHWA_OBT-in-json-preview/graph.json",
             ):
                 with self.subTest(checkout=checkout_name, path=relative):
                     self.assertFalse(_is_research_input(root / relative, root))
             for relative in (
                 "sdk/data/models/em0001.v1.json",
-                "MHWS-in-json/em0001.user.3.json",
+                "MHWA_OBT-in-json/em0001.user.3.json",
                 "MonsterHunterWilds.exe",
                 "MonsterHunterWilds/il2cpp_dump.json",
             ):
@@ -108,14 +108,16 @@ class BattleReleaseTests(unittest.TestCase):
         changed = deepcopy(self.graph)
         # Only the graph's candidate slots are under test, not the player view.
         changed.pop("playerView", None)
-        node = next(
-            n
-            for t in changed["tables"]
-            for n in t["nodes"]
-            if n["kind"] == "weighted_random"
+        table = next(
+            t for t in changed["tables"] if any(n["kind"] == "call" for n in t["nodes"])
         )
-        original = deepcopy(node["candidates"][0])
-        target = original.get("nodeId", original["id"])
+        call = next(n for n in table["nodes"] if n["kind"] == "call")
+        target = call["id"]
+        original = dict(weight=1, targetTable=call["targetTable"])
+        node = dict(id="fixture-select", kind="weighted_random", fallback=target)
+        table["nodes"].append(node)
+        changed["coverage"]["nodes"] += 1
+        changed["coverage"]["weightedSelections"] += 1
         node["candidates"] = [
             dict(original, id=f"slot:{i}", nodeId=target, nativeCandidateIndex=i)
             for i in range(2)
@@ -172,7 +174,7 @@ class BattleReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "缺少已恢复"):
                 export_battle_data(target)
         self.assertFalse(target.exists())
-        self.assertEqual(len(EXPECTED_ENEMY_IDS), 34)
+        self.assertEqual(len(EXPECTED_ENEMY_IDS), 5)
         self.assertNotIn("EM0165_00_0", EXPECTED_ENEMY_IDS)
 
     def test_broken_continuation_and_coverage_cannot_be_released(self):
@@ -209,7 +211,7 @@ class BattleReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=self.stage) as directory:
             copy = Path(directory)
             export_battle_data(copy, template_path=DEFAULT_TEMPLATE)
-            (copy / "enemy_battle_logic/EM0001_00_0/flow.json").unlink()
+            (copy / "enemy_battle_logic/EM0027_00_0/flow.json").unlink()
             with self.assertRaisesRegex(ValueError, "三个 JSON"):
                 validate_bundle(copy, require_release=False)
 

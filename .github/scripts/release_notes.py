@@ -11,9 +11,11 @@ from urllib.parse import quote
 from zipfile import ZipFile
 
 # Project configuration: edit only this block when reusing the script.
-RELEASE_TAG_PATTERN = "database-*"
-RELEASE_TAG_TEMPLATE = "database-{version}"
-RELEASE_TITLE_TEMPLATE = "Database {version}"
+RELEASE_TAG_PATTERN = "mhwa-obt-*"
+RELEASE_TAG_TEMPLATE = "mhwa-{version}"
+RELEASE_TITLE_TEMPLATE = "MHWA OBT {version}"
+# First OBT release starts its changelog after the fork commit from main.
+RELEASE_BASE_COMMIT: str | None = "e4bf98d0"
 MAX_CHANGELOG_COMMITS = 20
 DEFAULT_OUTPUT_DIRECTORY = Path("output")
 # Use an empty tuple for a notes-only release with no uploaded assets.
@@ -33,7 +35,7 @@ WEBSITE_SECTION: dict[str, str] | None = {
         "Monster battle logic and skill effect values, browsable online. "
         "Its data is in PROCESSED_DATA as enemy_battle_logic.json and skill_details.json."
     ),
-    "url": "https://mhws-info.eggtargaryen.com/",
+    "url": "https://mhwa-obt.eggtargaryen.com/",
     "link_text": "Open the website",
 }
 
@@ -84,10 +86,10 @@ LANGUAGE_ASSET_SECTION: dict[str, object] | None = {
 # Use an empty tuple when no additional asset sections are needed.
 ASSET_SECTIONS: tuple[dict[str, object], ...] = (
     {
-        "heading": "MHWS-in-json",
+        "heading": "MHWA_OBT-in-json",
         "description": "Complete source JSON data.",
-        "filename_template": "MHWS-in-json_{version}.zip",
-        "link_text": "Download MHWS-in-json (ZIP)",
+        "filename_template": "MHWA_OBT-in-json_{version}.zip",
+        "link_text": "Download MHWA_OBT-in-json (ZIP)",
     },
     {
         "heading": "PROCESSED_DATA",
@@ -132,7 +134,23 @@ def collect_commit_changelog(
         f"{commit_sha}^{{commit}}",
     ).strip()
     previous_tag = _find_previous_release_tag(repository_dir, current_sha)
-    revision = f"{previous_tag}..{current_sha}" if previous_tag else current_sha
+    if previous_tag:
+        revision = f"{previous_tag}..{current_sha}"
+    elif (
+        RELEASE_BASE_COMMIT
+        and _run_git(
+            repository_dir,
+            "merge-base",
+            "--is-ancestor",
+            RELEASE_BASE_COMMIT,
+            current_sha,
+            check=False,
+        ).returncode
+        == 0
+    ):
+        revision = f"{RELEASE_BASE_COMMIT}..{current_sha}"
+    else:
+        revision = current_sha
     total_commits = int(_git(repository_dir, "rev-list", "--count", revision).strip())
     log_output = _git(
         repository_dir,
@@ -558,7 +576,11 @@ def main() -> None:
         parser.error("--repository or GITHUB_REPOSITORY is required")
     if not args.version:
         parser.error("--version or RELEASE_VERSION is required")
-    tag = args.tag or RELEASE_TAG_TEMPLATE.format(version=args.version)
+    tag = args.tag or (
+        RELEASE_TAG_TEMPLATE.format(version=args.version)
+        if args.version.startswith("obt-")
+        else f"mhwa-obt-{args.version}"
+    )
     title = RELEASE_TITLE_TEMPLATE.format(version=args.version)
     changelog = (
         collect_commit_changelog(args.commit, args.repository_dir)

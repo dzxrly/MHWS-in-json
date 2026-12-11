@@ -1,6 +1,6 @@
 # 武器动作映射提取与维护
 
-本目录是离线 Python SDK。输入为同一游戏导出的内存 dump EXE、IL2CPP JSON，以及 `MHWS-in-json/natives` 中转换后的 MOTBANK、MOTLIST、PFB、RCOL 和 USER JSON。入口为 `python -m sdk.action_map_exporter extract`，默认输出 `MHWS-in-json/ActionMap.json`。EXE 与 IL2CPP 用 `-e/-i` 或 `MHWS_EXE/MHWS_IL2CPP` 指定，不猜测安装路径。
+本目录是离线 Python SDK。输入为同一游戏导出的内存 dump EXE、IL2CPP JSON，以及 `MHWA_OBT-in-json/natives` 中转换后的 MOTBANK、MOTLIST、PFB、RCOL 和 USER JSON。入口为 `python -m sdk.action_map_exporter extract`，默认输出 `MHWA_OBT-in-json/ActionMap.json`。EXE 与 IL2CPP 用 `-e/-i` 或 `MHWS_EXE/MHWS_IL2CPP` 指定，不猜测安装路径。
 
 ## 维护边界
 

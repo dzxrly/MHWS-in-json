@@ -10,21 +10,14 @@ from src.shared.excel.cells import safe_cell, text_width
 from src.shared.excel.styles import StylePalette
 from src.shared.text.catalog import TextDB
 
-REJECTED_TEXT_PREFIX = "[#Rejected#]"
-
 
 def text_rows(text_db: TextDB) -> list[tuple[str, str]]:
     available, rejected, empty = [], [], []
     for guid, text in text_db.guid_text.items():
         if text_db.is_rejected(guid):
-            text = (
-                f"{REJECTED_TEXT_PREFIX} {text}"
-                if text.strip()
-                else REJECTED_TEXT_PREFIX
-            )
             rejected.append((guid, text))
-        elif not text.strip():
-            empty.append((guid, text))
+        elif guid in text_db.empty_guids or not text.strip():
+            empty.append((guid, text_db.empty_guids.get(guid, "")))
         else:
             available.append((guid, text))
     return available + rejected + empty

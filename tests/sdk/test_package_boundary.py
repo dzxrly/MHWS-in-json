@@ -25,8 +25,8 @@ class PackageBoundaryTests(unittest.TestCase):
         self.assertEqual(
             tuple(module.ENEMY_ID for module in modules), EXPECTED_ENEMY_IDS
         )
-        self.assertEqual(len({module.__file__ for module in modules}), 34)
-        self.assertIsNot(get_monster("EM0002_00_0"), get_monster("EM0002_50_0"))
+        self.assertEqual(len({module.__file__ for module in modules}), 5)
+        self.assertIsNot(get_monster("EM0027_00_0"), get_monster("EM0167_00_0"))
         with self.assertRaises(ValueError):
             get_monster("EM0165_00_0")
 
@@ -151,7 +151,7 @@ class PackageBoundaryTests(unittest.TestCase):
             cases = (
                 (
                     "src",
-                    "from sdk.enemy_logic_exporter.monster import iter_monsters; assert len(iter_monsters()) == 34; from sdk.enemy_logic_exporter.shared.workflow.cli import parser; parser()",
+                    "from sdk.enemy_logic_exporter.monster import iter_monsters; assert len(iter_monsters()) == 5; from sdk.enemy_logic_exporter.shared.workflow.cli import parser; parser()",
                 ),
                 (
                     "sdk",
@@ -178,11 +178,11 @@ sys.meta_path.insert(0, Blocker())
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_variant_scope_uses_its_declared_combat_and_keeps_method_aliases(self):
+    def test_resource_scope_uses_its_declared_combat_and_keeps_method_aliases(self):
         source = "variant-combat.json"
-        own_type = "app.Em0002_50_BTable_Combat_Export"
+        own_type = "app.Em0167_00_BTable_Combat_Export"
         monster = dict(
-            enemyId="EM0002_50_0", slots={"COMBAT": source}, tableImportClosure=[source]
+            enemyId="EM0167_00_0", slots={"COMBAT": source}, tableImportClosure=[source]
         )
         inventory = dict(
             profile={},
@@ -198,10 +198,10 @@ sys.meta_path.insert(0, Blocker())
                 address="0x1000",
             ),
         ]
-        result = get_monster("EM0002_50_0").extract(ExtractionContext(inventory, rows))
+        result = get_monster("EM0167_00_0").extract(ExtractionContext(inventory, rows))
         self.assertEqual(
             [row["method"] for row in result["nativeMethods"]], ["table_a", "table_b"]
         )
         inventory["resources"][0]["exportType"] = "app.Em0002_00_BTable_Combat_Export"
         with self.assertRaisesRegex(ValueError, "归属"):
-            get_monster("EM0002_50_0").extract(ExtractionContext(inventory, rows))
+            get_monster("EM0167_00_0").extract(ExtractionContext(inventory, rows))

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 from typing import Any
 
+from .action_data import load_japanese_names
 from .models import AmmoNameRecord, ShellCollisionReference, ShellEntryRecord
 from .collision_references import additional_collision_references
 from .utils import murmur3_utf16
@@ -153,6 +154,8 @@ class ShellCatalog:
 
 
 def _candidate_hashes(name: AmmoNameRecord, level: str | None) -> set[int]:
+    if name.japanese_name.startswith("[#Rejected#]"):
+        return set()
     candidates = {name.japanese_name}
     if level is not None:
         candidates.update(
@@ -232,31 +235,25 @@ def _load_ammo_names(
     natives_directory: Path,
     enum_maps: dict[str, dict[int, str]],
 ) -> AmmoNameCatalog:
-    messages = _load_japanese_message_names(
-        natives_directory
-        / "STM"
-        / "GameDesign"
-        / "Text"
-        / "Excel_Data"
-        / "Item.msg.23.json"
-    )
-    item_path = (
-        natives_directory
-        / "STM"
-        / "GameDesign"
-        / "Common"
-        / "Item"
-        / "itemData.user.3.json"
-    )
-    if not item_path.is_file():
-        return AmmoNameCatalog([])
+    design = natives_directory / "STM/GameDesign"
+    messages = {}
+    rows: list[dict[str, Any]] = []
+    for suffix in ("", "_MR"):
+        path = design / "Common/Item" / f"itemData{suffix}.user.3.json"
+        if path.is_file():
+            messages.update(
+                load_japanese_names(
+                    path=design / "Text/Excel_Data" / f"Item{suffix}.msg.23.json",
+                )
+            )
+            _find_objects_with_property(
+                element=json.loads(path.read_text(encoding="utf-8")),
+                property_name="_ItemId",
+                output=rows,
+            )
     item_values = {
         name: value for value, name in enum_maps.get("app.ItemDef.ID", {}).items()
     }
-    rows: list[dict[str, Any]] = []
-    _find_objects_with_property(
-        json.loads(item_path.read_text(encoding="utf-8")), "_ItemId", rows
-    )
     names: list[AmmoNameRecord] = []
     for row in rows:
         if _find_enum_name(row, "_Type") != "SHELL":
@@ -288,37 +285,6 @@ def _load_ammo_names(
     return AmmoNameCatalog(
         sorted(distinct.values(), key=lambda item: (item.order, item.item_id))
     )
-
-
-def _load_japanese_message_names(path: Path) -> dict[str, str]:
-    if not path.is_file():
-        return {}
-    root = json.loads(path.read_text(encoding="utf-8"))
-    entries = root.get("entries") if isinstance(root, dict) else None
-    if not isinstance(entries, list):
-        return {}
-    language_index = 0
-    languages = root.get("languages")
-    if isinstance(languages, list):
-        try:
-            language_index = languages.index(0)
-        except ValueError:
-            return {}
-    names: dict[str, str] = {}
-    for entry in entries:
-        if not isinstance(entry, dict):
-            continue
-        guid = entry.get("guid")
-        content = entry.get("content")
-        if (
-            isinstance(guid, str)
-            and guid.strip()
-            and isinstance(content, list)
-            and len(content) > language_index
-            and isinstance(content[language_index], str)
-        ):
-            names[guid.casefold()] = content[language_index]
-    return names
 
 
 def _find_shell_rows(element: Any, output: list[dict[str, Any]]) -> None:

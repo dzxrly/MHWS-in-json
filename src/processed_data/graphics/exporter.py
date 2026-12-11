@@ -22,15 +22,27 @@ PLATFORM = {
     15: "NSW2_HANDHELD",
 }
 USAGE = {
-    0: "Default",
-    99: "PC_Lowest",
-    100: "PC_Low",
-    101: "PC_Middle",
-    102: "PC_High",
-    103: "PC_Highest",
-    241: "FastLoadMode",
-    242: "DialoguePlaying",
-    243: "Title",
+    0: "默认",
+    1: "角色创建",
+    2: "过场动画",
+    3: "默认（光线追踪）",
+    4: "角色创建（光线追踪）",
+    5: "过场动画（光线追踪）",
+    6: "默认（性能优先）",
+    7: "角色创建（性能优先）",
+    8: "过场动画（性能优先）",
+    99: "PC 极低画质",
+    100: "PC 低画质",
+    101: "PC 中画质",
+    102: "PC 高画质",
+    103: "PC 极高画质",
+    104: "全局光照（光线追踪）",
+    105: "默认（平衡）",
+    106: "角色创建（平衡）",
+    107: "过场动画（平衡）",
+    241: "快速加载",
+    242: "对话播放",
+    243: "标题画面",
 }
 
 
@@ -40,8 +52,12 @@ def export_graphic_preset(output_dir: Path, natives_dir: Path) -> None:
     rows = load_user3_table(natives_dir / GRAPHICS_PATH)
     presets = [_flatten(_expand(row, root)) for row in rows]
     names = _names()
-    attrs = sorted({key for row in presets for key in row} - {"Platform", "Usage", "MaxFPS"})
-    info(f"    Graphic presets: {len(presets)} preset(s), {len(attrs)} setting column(s)")
+    attrs = sorted(
+        {key for row in presets for key in row} - {"Platform", "Usage", "MaxFPS"}
+    )
+    info(
+        f"    Graphic presets: {len(presets)} preset(s), {len(attrs)} setting column(s)"
+    )
 
     wb = Workbook()
     wb.remove(wb.active)
@@ -101,15 +117,23 @@ def _cn_name(attr: str, names: dict[str, str]) -> str:
     for key in variants:
         if key in names:
             return names[key]
-    return attr
+    raise KeyError(f"Missing Chinese graphics setting name: {attr}")
 
 
 def _expand(row: dict, root: dict) -> dict:
     out = dict(row)
     _expand_nested(out, "RayTracing", "RayTracing")
     _expand_nested(out, "ExperimentalRayTrace", "ExperimentalRayTrace")
-    _expand_match(out, "GIQuality", _wrapped(root.get("_GIQualitySettings")), "Type", "GIQuality")
-    _expand_match(out, "DynamicResolutionMode", _wrapped(root.get("_DynamicResolutionParamList")), "Mode", "DynamicResolution")
+    _expand_match(
+        out, "GIQuality", _wrapped(root.get("_GIQualitySettings")), "Type", "GIQuality"
+    )
+    _expand_match(
+        out,
+        "DynamicResolutionMode",
+        _wrapped(root.get("_DynamicResolutionParamList")),
+        "Mode",
+        "DynamicResolution",
+    )
     _expand_match(
         out,
         "ShadowCastDistanceType",
@@ -117,7 +141,13 @@ def _expand(row: dict, root: dict) -> dict:
         "Type",
         "ShadowDistance",
     )
-    _expand_match(out, "StreamingTextureQuality", _wrapped(root.get("_StreamingTextureSettingList")), "Quality", "StreamingTexture")
+    _expand_match(
+        out,
+        "StreamingTextureQuality",
+        _wrapped(root.get("_StreamingTextureSettingList")),
+        "Quality",
+        "StreamingTexture",
+    )
     _expand_match(
         out,
         "StreamingMeshMinimumLOD",
@@ -145,7 +175,9 @@ def _expand_nested(row: dict, key: str, prefix: str) -> None:
     value = row.pop(key, None)
     if not isinstance(value, dict):
         return
-    nested_values = value.values() if any(isinstance(v, dict) for v in value.values()) else [value]
+    nested_values = (
+        value.values() if any(isinstance(v, dict) for v in value.values()) else [value]
+    )
     for nested in nested_values:
         if not isinstance(nested, dict):
             continue
@@ -153,7 +185,9 @@ def _expand_nested(row: dict, key: str, prefix: str) -> None:
             row[f"{prefix}_{sub_key}"] = _cell_value(sub_value)
 
 
-def _expand_match(row: dict, source_key: str, rows: list[dict], match_key: str, prefix: str) -> None:
+def _expand_match(
+    row: dict, source_key: str, rows: list[dict], match_key: str, prefix: str
+) -> None:
     source_value = row.get(source_key)
     for settings in rows:
         if settings.get(match_key) != source_value:
@@ -167,7 +201,9 @@ def _expand_match(row: dict, source_key: str, rows: list[dict], match_key: str, 
 def _preset_columns(ws, presets: list[dict], filtered: bool) -> list[tuple[int, dict]]:
     columns = []
     col_idx = 3
-    for platform in sorted({row.get("Platform") for row in presets}, key=lambda v: (v is None, v)):
+    for platform in sorted(
+        {row.get("Platform") for row in presets}, key=lambda v: (v is None, v)
+    ):
         rows = [row for row in presets if row.get("Platform") == platform]
         rows = [row for row in rows if (not filtered or _include(row))]
         rows.sort(key=lambda row: (row.get("MaxFPS") or 0, row.get("Usage") or 0))
@@ -177,7 +213,11 @@ def _preset_columns(ws, presets: list[dict], filtered: bool) -> list[tuple[int, 
         fps_groups: dict[Any, list[int]] = {}
         for row in rows:
             ws.cell(2, col_idx, f"{row.get('MaxFPS')}FPS")
-            ws.cell(3, col_idx, USAGE.get(row.get("Usage"), f"Usage{row.get('Usage')}"))
+            ws.cell(
+                row=3,
+                column=col_idx,
+                value=USAGE[row["Usage"]],
+            )
             fps_groups.setdefault(row.get("MaxFPS"), []).append(col_idx)
             columns.append((col_idx, row))
             col_idx += 1
@@ -187,18 +227,20 @@ def _preset_columns(ws, presets: list[dict], filtered: bool) -> list[tuple[int, 
             ws.merge_cells(start_row=1, start_column=start, end_row=1, end_column=end)
         for cols in fps_groups.values():
             if len(cols) > 1:
-                ws.merge_cells(start_row=2, start_column=min(cols), end_row=2, end_column=max(cols))
+                ws.merge_cells(
+                    start_row=2, start_column=min(cols), end_row=2, end_column=max(cols)
+                )
     return columns
 
 
 def _include(row: dict) -> bool:
     platform = PLATFORM.get(row.get("Platform"), "")
-    usage = USAGE.get(row.get("Usage"), str(row.get("Usage")))
+    usage = row["Usage"]
     if platform in {"PC", "SteamDeck"}:
-        return "PC" in usage
+        return 99 <= usage <= 103
     if platform in {"NSW2", "NSW2_HANDHELD"}:
-        return usage in {"FastLoadMode", "DialoguePlaying"} or "Default" in usage
-    return "Default" in usage
+        return usage in {0, 3, 6, 105, 241, 242}
+    return usage in {0, 3, 6, 105}
 
 
 def _flatten(value: Any, prefix: str = "") -> dict:
@@ -244,7 +286,9 @@ def _style(ws) -> None:
     ws.column_dimensions["B"].width = 40
     for col in range(3, ws.max_column + 1):
         ws.column_dimensions[get_column_letter(col)].width = 20
-    header_fill = PatternFill(start_color="D9EAF7", end_color="D9EAF7", fill_type="solid")
+    header_fill = PatternFill(
+        start_color="D9EAF7", end_color="D9EAF7", fill_type="solid"
+    )
     border = Border(
         left=Side(style="thin", color="808080"),
         right=Side(style="thin", color="808080"),
@@ -254,10 +298,14 @@ def _style(ws) -> None:
     for row in ws.iter_rows():
         for cell in row:
             cell.border = border
-            cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            cell.alignment = Alignment(
+                horizontal="center", vertical="center", wrap_text=True
+            )
             if cell.row <= 3:
                 cell.font = Font(bold=True)
                 cell.fill = header_fill
     for row in ws.iter_rows(min_row=4, max_col=2):
         for cell in row:
-            cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+            cell.alignment = Alignment(
+                horizontal="left", vertical="center", wrap_text=True
+            )

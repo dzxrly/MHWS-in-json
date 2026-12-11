@@ -125,30 +125,19 @@ class GrapplingCheckTests(unittest.TestCase):
         )
         self.assertTrue(expression_unknown(recipe["condition"]["expression"]))
 
-    def test_spider_requires_a_ready_gypseros_then_own_role_or_target_part(self):
-        recipe = self.recipe(spider)
-        self.assertFalse(self.truth(recipe, **{checks.TARGET_READY: False}))
+    def test_spider_has_no_reviewed_gypseros_grapple_recipe(self):
+        from sdk.enemy_logic_exporter.shared.logic.monster_rules import hooks
+
         self.assertFalse(
-            self.truth(recipe, **{checks.TARGET_READY: True, checks.TARGET_ID: 9})
+            any(
+                hook.__module__ == spider.__name__
+                for hook in hooks("recover_boolean_command_effect")
+            )
         )
-        base = {
-            checks.TARGET_READY: True,
-            checks.TARGET_ID: 5,
-            checks.SELF_ROLE: 0,
-            checks.TARGET_PART_COUNT: 0,
-        }
-        self.assertIsNone(self.truth(recipe, **base))
-        self.assertTrue(self.truth(recipe, **dict(base, **{checks.SELF_ROLE: 5})))
-        self.assertTrue(
-            self.truth(recipe, **dict(base, **{checks.TARGET_PART_COUNT: 2}))
-        )
-        self.assertEqual(recipe["onTrue"], {})
-        self.assertEqual(recipe["onFalse"], {})
 
     def test_inputs_are_precise_array_cardinalities_and_not_helper_booleans(self):
         for monster, key, subject in [
             (gypseros, checks.SELF_PART_COUNT, "self"),
-            (spider, checks.TARGET_PART_COUNT, "selected_enemy"),
         ]:
             recipe = self.recipe(monster)
             query = recipe["condition"]["queryContracts"][0]
@@ -269,13 +258,16 @@ class GrapplingCheckTests(unittest.TestCase):
             self.assertEqual(mutation["stateUpdates"], {gypseros.CAPTURE_KEY: truth})
             self.assertEqual(nodes[mutation["next"]]["value"], truth)
 
-    def test_spider_keeps_native_boolean_paths_without_capture_mutation(self):
-        graph, nodes = self.machine(spider)
-        guard = nodes[graph["entry"]]
-        body = nodes[guard["true"]]
-        self.assertEqual(nodes[body["true"]]["value"], True)
-        self.assertEqual(nodes[body["false"]]["value"], False)
-        self.assertFalse(any(node["kind"] == "mutation" for node in nodes.values()))
+    def test_spider_graph_has_no_imported_capture_mutation(self):
+        from src.processed_data.enemy_battle_logic.definitions import MODEL_DIR
+        from src.processed_data.enemy_battle_logic.model_io import load_model
+
+        graph = load_model(path=MODEL_DIR / "em0070_00_0.v1.json")
+        nodes = [node for table in graph["tables"] for node in table["nodes"]]
+        self.assertTrue(any(node["kind"] == "condition" for node in nodes))
+        self.assertFalse(
+            any(gypseros.CAPTURE_KEY in node.get("stateUpdates", {}) for node in nodes)
+        )
 
     def test_player_compile_keeps_part_inputs_unknown_boundary_and_false_write(self):
         graph, nodes = self.machine(gypseros)

@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import re
 from typing import Any
 
@@ -6,19 +7,26 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-from config import ZH_HANS_LANGUAGE_ID
+from config import ENUMS_PATH, ZH_HANS_LANGUAGE_ID
 from src.shared.text.catalog import TextDB, TextSource
 from src.shared.source.repository import SourceRepository
 from src.shared.text.values import localize
 from src.shared.equipment import prepare_equipment
 from src.shared.log import file_size, info
-from src.shared.excel.cells import safe_cell as _cell, sheet_name as _sheet_name, text_width as _text_width
+from src.shared.excel.cells import (
+    safe_cell as _cell,
+    sheet_name as _sheet_name,
+    text_width as _text_width,
+)
 from src.shared.tables import as_list as _as_list
 
 Table = list[dict]
 
 CUSTOMIZE_DATA_PATH = "STM/GameDesign/Common/Equip/BowgunCustomizeData.user.3.json"
 CUSTOMIZE_ITEM_PATH = "STM/GameDesign/Common/Equip/BowgunCustomizeItemData.user.3.json"
+MASTER_PARTS_PATH = (
+    "STM/GameDesign/Common/Equip/BowgunCustomizeMasterPartsData.user.3.json"
+)
 HEAVY_BOWGUN_PATH = "STM/GameDesign/Common/Weapon/HeavyBowgun.user.3.json"
 LIGHT_BOWGUN_PATH = "STM/GameDesign/Common/Weapon/LightBowgun.user.3.json"
 
@@ -38,6 +46,11 @@ SHELL_NAMES = [
     "毒弹",
     "麻痹弹",
     "眠弹",
+    "鬼人弹",
+    "硬化弹",
+    "回复弹",
+    "减气弹",
+    "捕获用麻醉弹",
 ]
 
 SHELL_COLORS = {
@@ -81,6 +94,7 @@ AMMO_STRENGTH = {
 ENERGY_SHELL_NORMAL = {
     "ESN_000": "龙热机关龙弹",
     "ESN_001": "龙热穿甲弹",
+    "ESN_002": "龙热反磁炮",
 }
 
 ENERGY_SHELL_POWER = {
@@ -91,6 +105,7 @@ ENERGY_SHELL_POWER = {
 SPECIAL_AMMO = {
     "SET_BOMB": "起爆龙弹",
     "CHATCH": "附着龙弹",
+    "PARRY": "抵消龙弹",
 }
 
 CUSTOMIZE_HEADERS = [
@@ -101,6 +116,8 @@ CUSTOMIZE_HEADERS = [
     "IsFirstSetting",
     "Value_1",
     "Value_2",
+    "DuplicableNum",
+    "PairBonusValue",
     "Name",
     "Explain",
 ]
@@ -120,8 +137,7 @@ HEAVY_HEADERS = [
     "能量弹种类(Power)",
     "龙热槽回复效率",
     "弹药模式",
-    "客制零件槽1（多选一）",
-    "客制零件槽2（多选一）",
+    *[f"客制零件槽{i}（多选一）" for i in range(1, 5)],
     "技能1",
     "技能2",
     "技能3",
@@ -141,8 +157,7 @@ LIGHT_HEADERS = [
     "Main Shell",
     *SHELL_NAMES,
     "特殊弹药",
-    "客制零件槽1（多选一）",
-    "客制零件槽2（多选一）",
+    *[f"客制零件槽{i}（多选一）" for i in range(1, 5)],
     "技能1",
     "技能2",
     "技能3",
@@ -153,15 +168,50 @@ LIGHT_HEADERS = [
 RARE_RE = re.compile(r"^RARE(\d+)$")
 
 
-def export_bowgun_workbooks(output_dir: Path, natives_dir: Path, text_source: TextSource,
-                            repository: SourceRepository | None = None) -> None:
+def export_bowgun_workbooks(
+    output_dir: Path,
+    natives_dir: Path,
+    text_source: TextSource,
+    repository: SourceRepository | None = None,
+) -> None:
     repository = repository or SourceRepository(natives_dir)
     text_db = text_source.build(ZH_HANS_LANGUAGE_ID)
 
     info("    Loading bowgun customize tables")
-    customize_rows = _customize_rows(repository, text_db)
+    items = _load(
+        repository=repository,
+        relative_path=CUSTOMIZE_ITEM_PATH,
+        text_db=text_db,
+    )
+    customize_rows = _customize_rows(
+        repository=repository,
+        text_db=text_db,
+        items=items,
+    )
+    master_parts = _load(
+        repository=repository,
+        relative_path=MASTER_PARTS_PATH,
+        text_db=text_db,
+    )
+    with (natives_dir.parent / ENUMS_PATH.name).open(encoding="utf-8") as handle:
+        shell_types = json.load(handle)["app.WeaponGunDef.SHELL_TYPE"]
+    shell_enums = [
+        {"弹种编号": index, "弹种": symbol}
+        for symbol, index in sorted(shell_types.items(), key=lambda pair: pair[1])
+        if symbol != "MAX"
+    ]
     customize_path = output_dir / "Bowgun_Custom.xlsx"
-    _write_table(customize_path, "弩枪客制零件信息", CUSTOMIZE_HEADERS, customize_rows)
+    _write_table(
+        path=customize_path,
+        sheet_name="弩枪客制零件信息",
+        headers=CUSTOMIZE_HEADERS,
+        rows=customize_rows,
+        extra_sheets={
+            "零件": items,
+            "大师级零件": master_parts,
+            "弹种枚举": shell_enums,
+        },
+    )
     info(f"    Saved workbook: {customize_path} ({file_size(customize_path)})")
 
     custom_items = _custom_items_by_pattern(customize_rows)
@@ -176,27 +226,30 @@ def export_bowgun_workbooks(output_dir: Path, natives_dir: Path, text_source: Te
     )
     sheets = localize(sheets, text_db.get)
 
-    heavy_rows = [_heavy_bowgun_row(row, custom_items) for row in sheets.get("Wp_HeavyBowgun", [])]
+    heavy_rows = [
+        _heavy_bowgun_row(row, custom_items) for row in sheets.get("Wp_HeavyBowgun", [])
+    ]
     heavy_path = output_dir / "HeavyBowgun.xlsx"
     _write_table(heavy_path, "HeavyBowgun", HEAVY_HEADERS, heavy_rows, SHELL_NAMES)
     info(f"    Saved workbook: {heavy_path} ({file_size(heavy_path)})")
 
-    light_rows = [_light_bowgun_row(row, custom_items) for row in sheets.get("Wp_LightBowgun", [])]
+    light_rows = [
+        _light_bowgun_row(row, custom_items) for row in sheets.get("Wp_LightBowgun", [])
+    ]
     light_path = output_dir / "LightBowgun.xlsx"
     _write_table(light_path, "LightBowgun", LIGHT_HEADERS, light_rows, SHELL_NAMES)
     info(f"    Saved workbook: {light_path} ({file_size(light_path)})")
 
 
-def _customize_rows(repository: SourceRepository, text_db: TextDB) -> Table:
+def _customize_rows(
+    repository: SourceRepository, text_db: TextDB, items: Table
+) -> Table:
     patterns = _load(repository, CUSTOMIZE_DATA_PATH, text_db)
-    items = {
-        row.get("ItemID"): row
-        for row in _load(repository, CUSTOMIZE_ITEM_PATH, text_db)
-    }
+    by_id = {row["ItemID"]: row for row in items}
 
     rows = []
     for pattern in patterns:
-        item = items.get(pattern.get("ItemID"), {})
+        item = by_id[pattern["ItemID"]]
         values = _as_list(item.get("Value"))
         rows.append(
             {
@@ -207,21 +260,23 @@ def _customize_rows(repository: SourceRepository, text_db: TextDB) -> Table:
                 "IsFirstSetting": pattern.get("IsFirstSetting"),
                 "Value_1": _at(values, 0),
                 "Value_2": _at(values, 1),
+                "DuplicableNum": item["DuplicableNum"],
+                "PairBonusValue": item["PairBonusValue"],
                 "Name": item.get("Name", ""),
                 "Explain": item.get("Explain", ""),
             }
         )
-    return sorted(rows, key=lambda row: (_id_key(row.get("PatternID")), row.get("Index") or 0))
+    return sorted(rows, key=lambda row: _id_key(row["PatternID"]))
 
 
 def _heavy_bowgun_row(row: dict, custom_items: dict[str, list[str]]) -> dict:
-    patterns = _patterns(row.get("CustomizePattern"))
+    patterns = row["CustomizePattern"]
     skills = _skills(row.get("SkillAndLevel"))
     shell_values = _shell_values(row.get("ShellLv"), row.get("ShellNum"))
     return _ordered_row(
         HEAVY_HEADERS,
         [
-            row.get("Index"),
+            row["Id"],
             row.get("Name"),
             row.get("ModelId"),
             _rare(row.get("Rare")),
@@ -235,8 +290,10 @@ def _heavy_bowgun_row(row: dict, custom_items: dict[str, list[str]]) -> dict:
             _mapped(row.get("EnergyShellTypePower"), ENERGY_SHELL_POWER),
             _mapped(row.get("EnergyEfficiency"), ENERGY_EFFICIENCY),
             _mapped(row.get("AmmoStrength"), AMMO_STRENGTH),
-            _custom_items(custom_items, _at(patterns, 0)),
-            _custom_items(custom_items, _at(patterns, 1)),
+            *_custom_slots(
+                patterns=patterns,
+                custom_items=custom_items,
+            ),
             *skills,
             row.get("Explain"),
         ],
@@ -244,13 +301,15 @@ def _heavy_bowgun_row(row: dict, custom_items: dict[str, list[str]]) -> dict:
 
 
 def _light_bowgun_row(row: dict, custom_items: dict[str, list[str]]) -> dict:
-    patterns = _patterns(row.get("CustomizePattern"))
+    patterns = row["CustomizePattern"]
     skills = _skills(row.get("SkillAndLevel"))
-    shell_values = _shell_values(row.get("ShellLv"), row.get("ShellNum"), row.get("IsRappid"))
+    shell_values = _shell_values(
+        row.get("ShellLv"), row.get("ShellNum"), row.get("IsRappid")
+    )
     return _ordered_row(
         LIGHT_HEADERS,
         [
-            row.get("Index"),
+            row["Id"],
             row.get("Name"),
             row.get("ModelId"),
             _rare(row.get("Rare")),
@@ -261,8 +320,10 @@ def _light_bowgun_row(row: dict, custom_items: dict[str, list[str]]) -> dict:
             row.get("MainShell"),
             *shell_values,
             _mapped(row.get("Wp13SpecialAmmo"), SPECIAL_AMMO),
-            _custom_items(custom_items, _at(patterns, 0)),
-            _custom_items(custom_items, _at(patterns, 1)),
+            *_custom_slots(
+                patterns=patterns,
+                custom_items=custom_items,
+            ),
             *skills,
             row.get("Explain"),
         ],
@@ -285,9 +346,13 @@ def _custom_items_by_pattern(rows: Table) -> dict[str, list[str]]:
     return grouped
 
 
-def _custom_items(custom_items: dict[str, list[str]], pattern: Any) -> str:
-    names = custom_items.get(str(pattern), []) if pattern else []
-    return f"[{', '.join(names)}]"
+def _custom_slots(patterns: list[str], custom_items: dict[str, list[str]]) -> list[str]:
+    # Base weapons have two slots and MR weapons have four. Keep each position.
+    slots = [
+        f"[{', '.join(custom_items[pattern])}]" if pattern else ""
+        for pattern in patterns
+    ]
+    return slots + [""] * (4 - len(slots))
 
 
 def _shell_values(levels: Any, nums: Any, rapid_flags: Any = None) -> list[str]:
@@ -314,11 +379,6 @@ def _skills(value: Any) -> list[str]:
     return (values + ["", "", "", ""])[:4]
 
 
-def _patterns(value: Any) -> list[str]:
-    values = [str(item) for item in _as_list(value) if item]
-    return (values + ["", ""])[:2]
-
-
 def _slot(value: Any) -> str:
     return "-".join(str(item) for item in _as_list(value))
 
@@ -336,7 +396,7 @@ def _mapped(value: Any, mapping: dict[str, str]) -> Any:
 
 
 def _ordered_row(headers: list[str], values: list[Any]) -> dict:
-    return {header: value for header, value in zip(headers, values)}
+    return dict(zip(headers, values, strict=True))
 
 
 def _write_table(
@@ -345,6 +405,7 @@ def _write_table(
     headers: list[str],
     rows: Table,
     colored_columns: list[str] | None = None,
+    extra_sheets: dict[str, Table] | None = None,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     workbook = Workbook()
@@ -354,13 +415,26 @@ def _write_table(
     for row in rows:
         sheet.append([_cell(row.get(header)) for header in headers])
     _style_table(sheet, headers, colored_columns or [])
+    for title, records in (extra_sheets or {}).items():
+        extra = workbook.create_sheet(title=title)
+        fields = list(dict.fromkeys(field for row in records for field in row))
+        extra.append(fields)
+        for row in records:
+            extra.append([_cell(row.get(field)) for field in fields])
+        _style_table(
+            sheet=extra,
+            headers=fields,
+            colored_columns=[],
+        )
     workbook.save(path)
 
 
 def _style_table(sheet, headers: list[str], colored_columns: list[str]) -> None:
     sheet.freeze_panes = "A2"
     sheet.auto_filter.ref = sheet.dimensions
-    header_fill = PatternFill(start_color="D9EAF7", end_color="D9EAF7", fill_type="solid")
+    header_fill = PatternFill(
+        start_color="D9EAF7", end_color="D9EAF7", fill_type="solid"
+    )
     border = Border(
         left=Side(style="thin", color="D9D9D9"),
         right=Side(style="thin", color="D9D9D9"),
@@ -377,7 +451,9 @@ def _style_table(sheet, headers: list[str], colored_columns: list[str]) -> None:
         for cell in row:
             cell.border = border
             if cell.row == 1:
-                cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+                cell.alignment = Alignment(
+                    horizontal="center", vertical="center", wrap_text=True
+                )
                 cell.font = Font(bold=True)
                 cell.fill = header_fill
             else:
@@ -399,8 +475,12 @@ def _style_table(sheet, headers: list[str], colored_columns: list[str]) -> None:
         max_width = 80.0 if header in {"描述", "Explain"} else 50.0
         width = max(8.0, _text_width(header) + 2)
         for row_index in range(2, sheet.max_row + 1):
-            width = max(width, _text_width(sheet.cell(row_index, column_index).value) + 2)
-        sheet.column_dimensions[get_column_letter(column_index)].width = min(width, max_width)
+            width = max(
+                width, _text_width(sheet.cell(row_index, column_index).value) + 2
+            )
+        sheet.column_dimensions[get_column_letter(column_index)].width = min(
+            width, max_width
+        )
 
 
 def _at(values: list, index: int) -> Any:

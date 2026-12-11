@@ -41,7 +41,7 @@ const rewardGroups = computed(() => {
   <div class="mission-details">
     <dl class="quest-facts">
       <div><dt>{{ t("stage") }}</dt><dd>{{ quest.stage || "—" }}</dd></div>
-      <div><dt>{{ t("requirements") }}</dt><dd>{{ quest.hr == null ? "—" : t("rankRequired", { rank: quest.hr }) }}</dd></div>
+      <div><dt>{{ t("requirements") }}</dt><dd>{{ quest.hr == null ? "—" : t("rankRequired", { rank: quest.hr }) }}<template v-if="quest.mr > 0"> · MR {{ quest.mr }}</template></dd></div>
       <div><dt>{{ t("maxPlayers") }}</dt><dd>{{ quest.maxPlayers === 1 ? t("onePlayer") : t("players", { count: quest.maxPlayers }) }}</dd></div>
       <div><dt>{{ t("timeLimit") }}</dt><dd>{{ t("minutes", { count: number(quest.timeLimit) }) }}</dd></div>
       <div><dt>{{ t("faintLimit") }}</dt><dd>{{ t("faints", { count: quest.faints }) }}</dd></div>

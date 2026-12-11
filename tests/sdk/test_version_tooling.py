@@ -137,9 +137,20 @@ class RosterTests(unittest.TestCase):
             ),
         }
 
+        from sdk.enemy_logic_exporter.shared.resources.reader import (
+            Resources as GameResources,
+        )
+
         class Resources:
-            def read(self, path):
-                return files[path]
+            paths = {name.casefold() for name in files}
+            enemy_records = GameResources.enemy_records
+
+            def read(self, relative):
+                return files[relative]
+
+        files["STM/GameDesign/Common/Enemy/EnemyData_MR.user.3.json"] = {
+            "_Values": [enemy("EM0167_00_0")]
+        }
 
         roster = build_roster(Resources())
         self.assertEqual(

@@ -39,10 +39,13 @@ def parser() -> argparse.ArgumentParser:
         help="IL2CPP JSON 路径；也可设置 MHWS_IL2CPP",
     )
     extract.add_argument(
-        "-n", "--natives", type=Path, default=ROOT / "MHWS-in-json" / "natives"
+        "-n", "--natives", type=Path, default=ROOT / "MHWA_OBT-in-json" / "natives"
     )
     extract.add_argument(
-        "-o", "--output", type=Path, default=ROOT / "MHWS-in-json" / "ActionMap.json"
+        "-o",
+        "--output",
+        type=Path,
+        default=ROOT / "MHWA_OBT-in-json" / "ActionMap.json",
     )
     return result
 

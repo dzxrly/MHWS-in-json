@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .action_map import ActionMapRelation, ResourceMapRelation, load_action_map
+from .boost import BoostModifier, load_boost_modifiers
 from .rcol import RequestSetKey, RequestSetRecord, load_action_value_request_sets
 
 ACTION_DATA_RELATIVE = Path("STM/GameDesign/Player/ActionData")
@@ -61,6 +62,7 @@ class ActionValueCatalog:
     bindings: dict[RequestSetKey, tuple[MappingBinding, ...]]
     mapping_source_counts: dict[str, int]
     action_map_audit: ActionMapAudit | None = None
+    boost_modifiers: tuple[BoostModifier, ...] = ()
 
 
 def load_action_value_catalog(
@@ -125,6 +127,18 @@ def load_action_value_catalog(
         bindings=bindings,
         mapping_source_counts=dict(sorted(collector.source_counts.items())),
         action_map_audit=audit,
+        boost_modifiers=(
+            load_boost_modifiers(
+                natives_dir=natives_dir,
+                records=records,
+                resource_relations=document.resource_relations,
+            )
+            if any(
+                "_IsBoostAttack" in record.properties
+                for record in record_index.values()
+            )
+            else ()
+        ),
     )
 
 

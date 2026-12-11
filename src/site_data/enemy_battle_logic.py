@@ -262,5 +262,5 @@ def validate_bundle(output_dir, *, require_release=True):
     if actual != expected:
         raise ValueError("行动图数据目录只允许索引与各怪物的三个 JSON")
     if require_release and seen != set(EXPECTED_ENEMY_IDS):
-        raise ValueError("行动图发布必须包含全部 34 个怪物")
+        raise ValueError("行动图发布必须包含当前版本的全部怪物")
     return index

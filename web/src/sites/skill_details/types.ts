@@ -19,7 +19,9 @@ export interface Skill {
   explain: string;
   openSkills: string;
   notes: string[];
-  levels: { level: number; explain: string }[];
+  levels: { level: number; overLimit?: boolean; explain: string }[];
+  probedLevels?: boolean;
+  probeNote?: string;
   levelColumns: number[];
   effects: Effect[];
   mappedSkill?: { id: string; name: string };

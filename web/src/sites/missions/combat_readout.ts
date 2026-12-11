@@ -36,7 +36,7 @@ export function combatReadout(combat: TargetCombat, party: CombatParty, state: C
   const current = factors?.states[state] ?? factors?.states.normal;
   const baseForm = t(({ NONE: "standardForm", NORMAL: "tempered", KING: "archTempered" } as const)[factors?.form ?? "NONE"]);
   const form = factors?.hard ? t("hardForm", { form: baseForm }) : baseForm;
-  const condition = t("stateForRank", { rank: t(factors?.upper ? "highRank" : "lowRank"), state: t(stateText[state]) });
+  const condition = t("stateForRank", { rank: t(factors?.rankKey === "master" ? "masterRank" : factors?.rankKey === "high" ? "highRank" : "lowRank"), state: t(stateText[state]) });
   const count = t("partyScaling", { count: party.players });
   const phaseRate = combat.phases?.[phase] ?? 1;
   const motion = metric(t("baselineSpeed"), actions.map(action => {

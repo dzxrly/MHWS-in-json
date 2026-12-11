@@ -13,6 +13,7 @@ import struct
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_OP_IMM, CS_OP_MEM, CS_OP_REG
 
+from ..native.evidence import read_image_pointer
 from ..native.bindings import pointer, register
 from ..config import (
     BOOLEAN_TYPE,
@@ -940,7 +941,10 @@ def _param_setup_identity(machine, dictionary_offset, runtime_offset, lookup):
     ):
         return None
     slot = load.address + load.size + op[1].mem.disp
-    if int.from_bytes(pe.read(slot, 8), "little") != int(param["address"], 16):
+    if read_image_pointer(
+        pe=pe,
+        address=slot,
+    ) != int(param["address"], 16):
         return None
     proof = dict(
         _native_evidence(pe, owner, setup_name, start, body),

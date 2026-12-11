@@ -108,6 +108,7 @@ function highlight(level: number) {
   gap: 6px 10px;
 }
 .effect-head h3 {
+  overflow-wrap: anywhere;
   font-size: 18px;
   font-weight: 650;
   line-height: 1.5;

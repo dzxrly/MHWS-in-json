@@ -14,8 +14,9 @@ MEANINGS = {
         "单位": "",
     },
     "getSkillShieldOptionTime_ToPl": {
-        "效果": "合成盾持续时间（猎人）",
-        "作用于": "“合成盾”对猎人的持续时间",
+        "效果": "合成盾持续时间",
+        "作用于": "“合成盾”对猎人、随从与支援猎人的持续时间",
+        "依据": "cHunterSkill.getSkillShieldOptionTime_ToNpc 原样跳转到 getSkillShieldOptionTime_ToPl，两者使用同一取值函数。",
         "计算": "设为该值（推测）",
         "单位": "时间（游戏内部单位）",
     },
@@ -26,20 +27,9 @@ MEANINGS = {
         "单位": "",
     },
     "getSkillCooperationTime_ToPl": {
-        "效果": "协作程序持续时间（猎人）",
-        "作用于": "“协作程序”对猎人的持续时间",
-        "计算": "设为该值（推测）",
-        "单位": "时间（游戏内部单位）",
-    },
-    "getSkillShieldOptionTime_ToNpc": {
-        "效果": "合成盾持续时间（随从与支援猎人）",
-        "作用于": "“合成盾”对随从与支援猎人的持续时间",
-        "计算": "设为该值（推测）",
-        "单位": "时间（游戏内部单位）",
-    },
-    "getSkillCooperationTime_ToNpc": {
-        "效果": "协作程序持续时间（随从与支援猎人）",
-        "作用于": "“协作程序”对随从与支援猎人的持续时间",
+        "效果": "协作程序持续时间",
+        "作用于": "“协作程序”对猎人、随从与支援猎人的持续时间",
+        "依据": "cHunterSkill.getSkillCooperationTime_ToNpc 原样跳转到 getSkillCooperationTime_ToPl，两者使用同一取值函数。",
         "计算": "设为该值（推测）",
         "单位": "时间（游戏内部单位）",
     },
@@ -95,7 +85,7 @@ SKIPPED_FUNCTIONS = [
     (
         "app.cHunterSkill",
         "update",
-        f"{GAME_VERSION} --all-links 复核 2 个常规链路范围，结果记录 28 种等级/参数情形（路径记录：完成 32）；已记录路径未取得本技能可显示数值，超限与截断等边界继续保留。常规提取只记录链路，--all-links 时照常求值。",
+        f"{GAME_VERSION} 的 --all-links 对照覆盖 2 条链路、56 个等级与参数组合。与常规提取逐行对照，这些链路没有增加本技能可展示的效果。",
     ),
 ]
 
@@ -105,7 +95,12 @@ def extract(context):
     plus the functions declared above."""
     links = context.extract_skill(SKILL_ID, SKIPPED_FUNCTIONS)
     for type_name, method, reason in DECLARED_METHODS:
-        links += context.extract_method(SKILL_ID, type_name, method, reason)
+        links += context.extract_method(
+            skill_id="HunterSkill_241",
+            type_name=type_name,
+            method=method,
+            reason=reason,
+        )
     return links
 
 

@@ -4,12 +4,34 @@ import json
 import math
 import re
 import struct
+from dataclasses import dataclass
 from pathlib import Path
 
 from config import MISSION_HEALTH_KING_WHEN_NONE_IDS, MISSION_HEALTH_NO_AUTO_HARD_IDS
 
 ENEMY_ID = re.compile(r"EM(\d{4})_(\d{2})_\d+")
-REWARD_RANK = re.compile(r"REWARD_RANK_(\d+)$")
+REWARD_RANK = re.compile(r"REWARD_(MR_)?RANK_(\d+)$")
+
+
+def quest_rank(level: int) -> int:
+    if level < 4:
+        return 1
+    return 2 if level <= 10 else 3
+
+
+def reward_rank_id(symbol: str) -> int:
+    match = REWARD_RANK.fullmatch(symbol)
+    if match is None:
+        raise ValueError(f"Unknown reward rank {symbol}")
+    return int(match[2]) + (10 if match[1] else 0)
+
+
+@dataclass(frozen=True)
+class EnemyRankParameters:
+    base_health: int
+    legendary: dict
+    angry: dict
+    stamina: dict
 
 
 def _float32(value: float) -> float:
@@ -39,8 +61,8 @@ def legendary_form(
     hard = preset_hard or (
         enemy_id not in no_auto_hard_ids
         and (
-            (legendary_id == "NORMAL" and reward_rank >= 9)
-            or (legendary_id == "KING" and reward_rank >= 10)
+            (legendary_id == "NORMAL" and 9 <= reward_rank <= 10)
+            or (legendary_id == "KING" and reward_rank == 10)
         )
     )
     return legendary_id, hard
@@ -161,8 +183,8 @@ class SoloHealthCalculator:
     QuestData's clear target is matched to the selected MsData enemy set and
     BossZako layout main target in difficulty.py. That target's difficulty
     GUID selects a rate in EmCommonDifficulty2; its range selects the random
-    probability row. The target EmID selects Resident._Parts._BaseHealth and
-    ParamPack._Legendary's four HealthRate fields.
+    probability row. The quest rank selects the base health, legendary
+    parameter file, and angry/stamina level for that target's EmID.
     """
 
     def __init__(self, natives_dir: Path, difficulty_data: dict):
@@ -176,34 +198,41 @@ class SoloHealthCalculator:
             item["app.user_data.EmParamDifficulty2.cRandomProbabilityTable"]
             for item in difficulty_data["_RandomProbabilityTblArray"]
         ]
-        self.enemy_params: dict[str, tuple[int, dict]] = {}
+        self.enemy_params: dict[tuple[str, int], EnemyRankParameters] = {}
 
-    def calculate(self, main_target: dict, difficulty_rate: dict) -> int | str:
+    def calculate(
+        self, main_target: dict, difficulty_rate: dict, rank: int
+    ) -> int | str:
         return display_solo_health(
             distribution=self.distribution(
                 main_target=main_target,
                 difficulty_rate=difficulty_rate,
+                rank=rank,
             ),
         )
 
     def distribution(
-        self, main_target: dict, difficulty_rate: dict, multiplayer_rate: float = 1.0
+        self,
+        main_target: dict,
+        difficulty_rate: dict,
+        rank: int,
+        multiplayer_rate: float = 1.0,
     ) -> dict[int, int]:
         enemy_id = main_target["_EmID"].split()[-1]
         legendary_id = main_target["_LegendaryID"].split()[-1]
         rank_name = difficulty_rate["_RewardRank"].split()[-1]
-        rank_match = REWARD_RANK.fullmatch(rank_name)
-        if rank_match is None:
-            raise ValueError(f"Unknown reward rank {rank_name} for {enemy_id}")
-        base_health, legendary = self._params(enemy_id)
+        params = self.parameters(
+            enemy_id=enemy_id,
+            rank=rank,
+        )
         return calculate_solo_health_distribution(
             enemy_id=enemy_id,
-            base_health=base_health,
+            base_health=params.base_health,
             quest_health_rate=difficulty_rate["_Health"],
             multiplayer_rate=multiplayer_rate,
             legendary_id=legendary_id,
-            reward_rank=int(rank_match.group(1)),
-            legendary_rates=legendary,
+            reward_rank=reward_rank_id(symbol=rank_name),
+            legendary_rates=params.legendary,
             random_rate_table=self.health_random_table,
             random_probability_tables=self.random_probabilities,
             difficulty_adjust_range=int(main_target["_DifficultyAdjustRange"]),
@@ -212,8 +241,8 @@ class SoloHealthCalculator:
             preset_hard=False,  # MainTarget user3 does not carry this runtime flag.
         )
 
-    def _params(self, enemy_id: str) -> tuple[int, dict]:
-        cached = self.enemy_params.get(enemy_id)
+    def parameters(self, enemy_id: str, rank: int) -> EnemyRankParameters:
+        cached = self.enemy_params.get((enemy_id, rank))
         if cached is not None:
             return cached
         match = ENEMY_ID.fullmatch(enemy_id)
@@ -241,11 +270,43 @@ class SoloHealthCalculator:
             "app.user_data.EnemyParamPack",
         )
         legendary_path = _reference(
-            pack, "_Legendary", "app.user_data.EmParamLegendary"
+            data=pack,
+            field="_LegendaryMr" if rank == 3 else "_Legendary",
+            type_name="app.user_data.EmParamLegendary",
         )
         legendary = _record(
             self.stm_dir / f"{legendary_path}.3.json", "app.user_data.EmParamLegendary"
         )
-        result = int(parts["_BaseHealth"]), legendary
-        self.enemy_params[enemy_id] = result
+        base_health = parts["_BaseHealth"]
+        if rank == 3 and parts["_BaseHealth_MR"] >= 0:
+            base_health = parts["_BaseHealth_MR"]
+        level = {1: "_DataLvLower", 2: "_DataLvUpper", 3: "_DataLvMaster"}[rank]
+
+        def state_data(field: str, type_name: str, row_type: str) -> dict:
+            path = _reference(
+                data=pack,
+                field=field,
+                type_name=type_name,
+            )
+            state = _record(
+                path=self.stm_dir / f"{path}.3.json",
+                type_name=type_name,
+            )
+            return state[level][row_type]
+
+        result = EnemyRankParameters(
+            base_health=int(base_health),
+            legendary=legendary,
+            angry=state_data(
+                field="_Angry",
+                type_name="app.user_data.EmParamAngry",
+                row_type="app.user_data.EmParamAngry.cData",
+            ),
+            stamina=state_data(
+                field="_Stamina",
+                type_name="app.user_data.EmParamStamina",
+                row_type="app.user_data.EmParamStamina.Data",
+            ),
+        )
+        self.enemy_params[enemy_id, rank] = result
         return result

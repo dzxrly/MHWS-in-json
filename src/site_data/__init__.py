@@ -38,7 +38,7 @@ SITE_NAME = "site.json"
 
 
 def output_names(data_dir=DEFAULT_DIR):
-    """Release file set, for the full 34-monster data."""
+    """Release file set, for the published monster roster."""
     names = [
         SITE_NAME,
         enemy_battle_logic.INDEX_NAME,

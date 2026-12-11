@@ -157,7 +157,17 @@ def part_types(*, tree, tables, repository):
                         guid[:8],
                     ),
                 )
-    return result
+    names = {
+        row["EmPartsType"]: row["EmPartsName"]
+        for row in repository.table(
+            relative_path="STM/GameDesign/Common/Enemy/EnemyPartsTypeData.user.3.json"
+        )
+    }
+    parts = {}
+    for ref, (riding, value) in result.items():
+        name = value.split("] ", 1)[-1]
+        parts[ref] = riding, name, names.get(name)
+    return parts
 
 
 class BattleText:
@@ -207,22 +217,14 @@ class BattleText:
         return None
 
     def part_label(self, description):
-        riding, value = description
-        number, separator, internal = value.partition("] ")
-        name = value
-        if separator:
+        riding, name, guid = description
+        if guid:
             name = (
                 self.text_source.text(
-                    key="EnemyPartsTypeName_"
-                    + number.lstrip("[").replace(
-                        "-",
-                        "m",
-                        1,
-                    ),
+                    key=guid,
                     language_id=SITE_LANGUAGES[self.locale],
-                    named=True,
                 )
-                or internal
+                or name
             )
         if riding:
             templates = ("Rider mounted on {0}", "乗り手が{0}にいる", "騎乘者位於{0}")

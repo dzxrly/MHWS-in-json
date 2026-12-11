@@ -13,6 +13,7 @@ from src.database.missions.build import (
     MissionCatalog,
     load_mission_catalog,
 )
+from src.database.missions.health import quest_rank
 from src.database.missions.text import MissionTextResolver
 from src.shared.source.repository import SourceRepository
 from src.shared.text.catalog import TextSource
@@ -33,6 +34,7 @@ STAGE_TEXT = {
     "ST103": "RefEnvironment_0000_0002",
     "ST104": "RefEnvironment_0000_0003",
     "ST105": "RefEnvironment_0000_0004",
+    "ST106": "RefEnvironment_MR_0000_0006",
     "ST401": "RefEnvironment_0000_0005",
     "ST402": "RefEnvironment_0001_0004",
     "ST403": "RefEnvironment_0001_0003",
@@ -45,7 +47,11 @@ QUEST_TYPE_TEXT = {
     "TRANSPORT": "RefQuest_0001_003",
     "SPECIAL": "RefQuest_0001_005",
 }
-RANK_TEXT = {"low": "RefQuest_0018_002_000", "high": "RefQuest_0018_002_001"}
+RANK_TEXT = {
+    "low": "RefQuest_0018_002_000",
+    "high": "RefQuest_0018_002_001",
+    "master": "RefGeneral_MR_0019_001_m",
+}
 FORM_TEXT = {
     "NORMAL": "EnemyText_LEGENDARY_NAME",
     "KING": "EnemyText_LEGENDARY_KING_NAME",
@@ -62,7 +68,7 @@ JAPANESE_EPITHET = re.compile(pattern=r"<EMIDJP ([^>]+)>")
 LISTENER_VARIANT = re.compile(pattern=r'<LSNR "([^"]*)" "([^"]*)"(?: "([^"]*)")?>')
 
 
-def _reward_pools(repository: SourceRepository) -> dict:
+def _reward_pools(repository: SourceRepository, mission_ids: set[str]) -> dict:
     tables = {}
     for name in ("CommonRewardData", "AddRewardData"):
         groups = defaultdict(list)
@@ -81,6 +87,8 @@ def _reward_pools(repository: SourceRepository) -> dict:
     for row in repository.table(
         relative_path=f"{REWARDS_DIR}/QuestRewardSetting.user.3.json"
     ):
+        if row["missionID"] not in mission_ids:
+            continue
         rewards = []
         for field, table, group in (
             ("commonRewardTableId", "CommonRewardData", "commonReward"),
@@ -170,10 +178,13 @@ def _prepare_site_data(
             "app.ItemDef.ID_Fixed"
         ].items()
     }
-    reward_pools = _reward_pools(repository=repository)
+    reward_pools = _reward_pools(
+        repository=repository,
+        mission_ids={_enum_symbol(value=q.data["_MissionId"]) for q in catalog.quests},
+    )
     reward_slots = _common_reward_slots(repository=repository)
     story_rewards = _story_rewards(repository=repository)
-    icons = load_monster_icons(natives_dir=natives)
+    icons = load_monster_icons(repository=repository)
     speed_bounds = load_speed_bounds(natives=natives)
     size_tables = load_motion_sizes(natives=natives)
     profiles = {}
@@ -182,6 +193,7 @@ def _prepare_site_data(
     for record in catalog.quests:
         q = record.data
         mission_id = _enum_symbol(value=q["_MissionId"])
+        rank = quest_rank(level=q["_QuestLv"])
         order = q["_OrderCondition"]["app.user_data.QuestData.cOrderCondition"]
         targets = []
         for i, clear in enumerate(
@@ -217,29 +229,29 @@ def _prepare_site_data(
                 row = catalog.difficulty.targets.get((mission_id, i, j))
                 if row is not None:
                     role = _enum_symbol(value=target["_RoleID"])
-                    profile_key = (enemy, role)
+                    profile_key = (enemy, role, rank)
                     if profile_key not in profiles:
                         profiles[profile_key] = load_combat_profile(
                             natives=natives,
                             enemy=enemy,
                             role=role,
+                            rank=rank,
                         )
-                    upper = q["_QuestLv"] >= 4
                     combat = target_combat(
                         row=row,
                         profile=profiles[profile_key],
                         enemy=enemy,
                         state=state,
-                        upper=upper,
+                        rank=rank,
                         max_players=order["_MaxPlayerNum"],
                         speed_bounds=speed_bounds,
                     )
-                    phase_key = (enemy, upper)
+                    phase_key = (enemy, rank)
                     if phase_key not in phases:
                         phases[phase_key] = motion_phases(
                             natives=natives,
                             enemy=enemy,
-                            upper=upper,
+                            upper=rank == 2,
                         )
                     combat["phases"] = phases[phase_key]
                     combat["sizes"] = target_sizes(row=row, size_tables=size_tables)
@@ -257,9 +269,10 @@ def _prepare_site_data(
                 "record": record,
                 "categoryKey": quest_category(record=record),
                 "type": quest_type,
-                "rankKey": "high" if q["_QuestLv"] >= 4 else "low",
+                "rankKey": {1: "low", 2: "high", 3: "master"}[rank],
                 "stars": q["_QuestLv"],
                 "hr": order["_OrderHR"],
+                "mr": order["_OrderMR"],
                 "maxPlayers": order["_MaxPlayerNum"],
                 "timeLimit": q["_TimeLimit"],
                 "faints": q["_QuestLife"],
@@ -274,12 +287,14 @@ def _prepare_site_data(
                 "rankRewards": story_rewards.get(mission_id, []),
             }
         )
+    setting_path = natives / "STM/GameDesign/Mission/_UserData/QuestSetting.user.3.json"
+    settings = json.loads(s=setting_path.read_bytes())[0]["app.user_data.QuestSetting"]
     counter_order = {
         row["MissionId"]: row["Index"]
         for table in ("MainStorySortData", "FreeQuestSortData")
-        for row in repository.table(
-            relative_path=f"STM/GameDesign/Mission/_UserData/{table}.user.3.json"
-        )
+        for ref in settings["_" + table].values()
+        if ref
+        for row in repository.table(relative_path=f"STM/{ref['path']}.3.json")
     }
     # Categories without a counter sort table retain the catalog's mission ID order.
     category_order = {key: index for index, key in enumerate(iterable=QUEST_CATEGORIES)}
@@ -554,6 +569,7 @@ def build_mission_index(data: dict) -> dict:
                 "rankKey": quest["rankKey"],
                 "stars": quest["stars"],
                 "hr": quest["hr"],
+                "mr": quest["mr"],
                 "stage": quest["stage"],
                 "targets": [
                     {

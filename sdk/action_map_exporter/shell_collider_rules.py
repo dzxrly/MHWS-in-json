@@ -42,13 +42,14 @@ HOMING_ARROW_LEVEL = "HOMING"
 
 # setTsugiyaHoming: a non-penetrating Tsugiya homing arrow switches to the
 # single-hit collider selected by ArrowType.
+TWIN_SINGLE_HIT_OFFSET = 1
 TSUGIYA_HOMING_SINGLE_HIT = {
     "NORMAL": 201,
     "QUICK_SHOT": 213,
     "GOSHA": 203,
     "GOSHA_RAPID": 205,
     "JUMP": 214,
-    "TWIN": 207,
+    "GOSHA_RAPID_ADDITIONAL": 215,
     "DASH_CLIMB": 212,
 }
 
@@ -63,6 +64,7 @@ HOMING_BODY_HIT = {
     "DASH_CLIMB": 504,
     "QUICK_SHOT": 505,
     "JUMP": 506,
+    "GOSHA_RAPID_ADDITIONAL": 507,
 }
 
 # mcShellPlWp11NormalASkill005.getNormalASkill005HitColliderIndex: parent
@@ -104,6 +106,8 @@ def _bow_rules(entry: ShellEntryRecord) -> list[ShellColliderRule]:
         arrow_types.append("JUMP")
     for candidate_type in arrow_types:
         collision_id = TSUGIYA_HOMING_SINGLE_HIT.get(candidate_type)
+        if candidate_type == "TWIN" and len(primary) == 1:
+            collision_id = primary[0] + TWIN_SINGLE_HIT_OFFSET
         if collision_id is None:
             continue
         overridden = candidate_type != arrow_type

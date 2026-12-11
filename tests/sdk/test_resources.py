@@ -188,14 +188,17 @@ class ResourceActionTests(unittest.TestCase):
 class LargeEnemyIdentityTests(unittest.TestCase):
     def identities(self, values):
         resources = Resources.__new__(Resources)
-        resources.read = Mock(
-            return_value={
-                "_Values": [
-                    wrapped("app.EnemyData.cValue", {"_enemyId": "EnemyId " + value})
-                    for value in values
-                ]
-            }
+        from sdk.enemy_logic_exporter.shared.models.roster import btable_list_path
+
+        resources.paths = {
+            btable_list_path(enemy_id=v).casefold(): None for v in values
+        }
+        resources.enemy_records = lambda: (
+            ("fixture", {"_enemyId": "EnemyId " + v}) for v in values
         )
+        resources.read = lambda relative: {
+            "_Table_COMBAT": reference("GameDesign/Em0027_00_BTable_Combat.user")
+        }
         return resources.large_enemy_ids()
 
     def test_base_below_1000_preserves_complete_variant_identity(self):

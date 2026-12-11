@@ -8,6 +8,7 @@ from copy import deepcopy
 from functools import lru_cache
 import json
 
+from ..native.evidence import read_image_pointer
 from ..config import EVIDENCE_DIR
 from ..native.symbols import method_stem
 
@@ -88,7 +89,10 @@ def verify_receipt(pe, metadata, name):
             raise ValueError("抓取检查的类型检查来源变化")
         actual = (metadata.get(check["expectedType"]) or {}).get("address")
         slot = ins.address + ins.size + operand.mem.disp
-        if not actual or int.from_bytes(pe.read(slot, 8), "little") != int(actual, 16):
+        if not actual or read_image_pointer(
+            pe=pe,
+            address=slot,
+        ) != int(actual, 16):
             raise ValueError("抓取检查的类型检查身份变化")
     return True
 

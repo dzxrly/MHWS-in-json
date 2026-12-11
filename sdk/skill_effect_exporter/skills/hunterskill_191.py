@@ -19,13 +19,13 @@ MEANINGS = {
         "条件": "累积属性伤害后（游戏说明）；调用处未追踪到",
         "单位": "倍",
     },
-    "damageAttrApply→_RyukiInfo._Timer：_RyukilData": {
+    "beginRyuki→_RyukiInfo._Timer：_RyukilData": {
         "效果": "效果持续时间",
         "作用于": "技能状态 _RyukiInfo._Timer",
         "计算": "设为该值",
-        "条件": "受到属性伤害时写入",
+        "条件": "属性变换开始计时时",
         "单位": "时间（游戏内部单位）",
-        "依据": "cHunterSkill.damageAttrApply",
+        "依据": "cHunterSkill.beginRyuki 将 _RyukilData 的取值写入 _RyukiInfo._Timer。",
     },
 }
 

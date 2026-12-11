@@ -13,7 +13,7 @@ import struct
 from iced_x86 import Code, Decoder, OpKind
 
 from ..il2cpp_methods import Il2CppMethodCatalog
-from ..pe import PeImage
+from ..pe import METADATA_BASE, PeImage
 from .il2cpp import iter_il2cpp_types
 
 RULES_PATH = Path(__file__).resolve().parents[1] / "data" / "native_rules.v1.json"
@@ -65,7 +65,7 @@ def _function_ranges(image):
     if len(data) != size or size % 12:
         raise ValueError("ActionMap 原生规则的 PE 函数范围表不完整")
     return sorted(
-        (image.image_base + start, image.image_base + end)
+        (start, end)
         for start, end, _ in struct.iter_unpack("<III", data)
         if start and end > start
     )
@@ -73,16 +73,20 @@ def _function_ranges(image):
 
 def _body_end(image, address, proof, ranges, method_addresses):
     if proof.get("boundary") == "reviewed_leaf_control_flow":
-        # These four leaf routines have manually closed branches/lookup tables.
+        # These leaf routines have manually reviewed branches and lookup tables.
         # The proof includes every reachable return, without adjacent functions.
         return address + proof["length"]
     starts = [start for start, _ in ranges]
-    index = bisect_right(starts, address) - 1
-    if index >= 0 and ranges[index][0] <= address < ranges[index][1]:
-        end = ranges[index][1]
+    # Unwind bounds are RVAs. Keep decoder PCs and IL2CPP neighbours in the
+    # caller's original VA space for branch, RIP and lookup-table comparisons.
+    rva = image.rva(address=address) if address > 0xFFFFFFFF else address
+    base = address - rva
+    index = bisect_right(starts, rva) - 1
+    if index >= 0 and ranges[index][0] <= rva < ranges[index][1]:
+        end = base + ranges[index][1]
     elif proof.get("boundary") == "bounded_support_helper":
         end = min(
-            starts[index + 1] if index + 1 < len(starts) else address + 2048,
+            base + starts[index + 1] if index + 1 < len(starts) else address + 2048,
             address + 2048,
         )
     else:
@@ -128,6 +132,15 @@ def _shape(image, address, length):
     return masked.hex(), branches, rip
 
 
+def _pointer_matches(image, actual, expected):
+    if actual == expected:
+        return True
+    # Unlike a byte-read argument, a stored pointer cannot be a bare RVA.
+    if actual < METADATA_BASE or expected < METADATA_BASE:
+        return False
+    return image.rva(address=actual) == image.rva(address=expected)
+
+
 def _verify_body(image, address, proof, records, ranges, addresses):
     end = _body_end(image, address, proof, ranges, addresses)
     if end - address != proof["length"]:
@@ -158,12 +171,19 @@ def _verify_body(image, address, proof, records, ranges, addresses):
         if check["kind"] == "class":
             value = int.from_bytes(image.read_function_bytes(target, 8), "little")
             expected = records.get(check["type"], {}).get("address")
-            if not expected or value != int(expected, 16):
+            if not expected or not _pointer_matches(
+                image=image,
+                actual=value,
+                expected=int(expected, 16),
+            ):
                 raise ValueError("ActionMap 原生规则的类型守卫变化")
         elif check["kind"] == "method_pointer":
-            if int.from_bytes(
-                image.read_function_bytes(target, 8), "little"
-            ) != _method(records, check["method"]):
+            value = int.from_bytes(image.read_function_bytes(target, 8), "little")
+            if not _pointer_matches(
+                image=image,
+                actual=value,
+                expected=_method(records, check["method"]),
+            ):
                 raise ValueError("ActionMap 原生规则的函数指针身份变化")
         elif check["kind"] == "jump_table":
             data = image.read_function_bytes(target, len(check["targets"]) * 4)

@@ -6,9 +6,10 @@ import re
 
 from .model_io import load_model
 
-MODEL_DIR = Path(__file__).with_name("models")
-DEFAULT_TEMPLATE = MODEL_DIR / "em0001_00_0.v1.json"
 from .scope import EXPECTED_ENEMY_IDS, TRAINING_ENEMY_ID
+
+MODEL_DIR = Path(__file__).with_name("models")
+DEFAULT_TEMPLATE = MODEL_DIR / f"{EXPECTED_ENEMY_IDS[0].lower()}.v1.json"
 
 
 @dataclass(frozen=True)

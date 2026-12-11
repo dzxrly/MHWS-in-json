@@ -3,7 +3,7 @@
 ENEMY_ID = "EM0152_00_0"
 NATIVE_OWNER = "Em0152_00"
 
-# Enchant checks (game 1.42.0.2) over cEm0152_00Extend EnchantTypeArmLeft
+# Enchant checks over cEm0152_00Extend EnchantTypeArmLeft
 # (+0x15c) and EnchantTypeArmRight (+0x170), compared as int (NONE = -1).
 # cCheckEnchantAny: left != NONE, or right != NONE. cCheckEnchantType by
 # _EditEnchantPartType: ARM_LEFT left == type, ARM_RIGHT right == type,
@@ -18,26 +18,10 @@ ENCHANT_FIELDS["ARM_BOTH"] = ENCHANT_FIELDS["ARM_LEFT"] + ENCHANT_FIELDS["ARM_RI
 ENCHANT_ENUMS = {field: ENCHANT_TYPES for field in ENCHANT_FIELDS["ARM_BOTH"]}
 ENCHANT_TYPE_EVIDENCE = dict(
     type="app.btable.Em0152_00BTableCommand.cCheckEnchantType",
-    method="onExecute1234175",
-    address="0x144d38760",
-    end="0x144d387c0",
+    method="onExecute1457474",
+    address="0x145e07fc0",
+    end="0x145e08052",
 )
-
-
-FORMULA_HISTORY_TABLES = {
-    "app.Em0152_00_BTable_Life_Export": ("table_3483caa7_9f7d_4eb8_bf76_2e2e54495db8",)
-}
-
-
-def table_history_policy(row):
-    method = row["method"]
-    policy = {}
-    formula = FORMULA_HISTORY_TABLES.get(row["type"], ())
-    if any(
-        method.startswith(stem) and method[len(stem) :].isdigit() for stem in formula
-    ):
-        policy["formula"] = True
-    return policy or None
 
 
 def _enchant_type(argument):
@@ -70,9 +54,9 @@ FIELD_CHECKS = {
         evidence=[
             dict(
                 type="app.btable.Em0152_00BTableCommand.cCheckEnchantAny",
-                method="onExecute1234161",
-                address="0x144750970",
-                end="0x1447509d0",
+                method="onExecute1457460",
+                address="0x14a702670",
+                end="0x14a7026c8",
             )
         ],
         summary="EnchantTypeArmLeft 或 EnchantTypeArmRight 不为 NONE",
@@ -89,9 +73,78 @@ def recover_condition(node, enemy_id, resources):
     return declared_condition(FIELD_CHECKS, node)
 
 
+def verify_native_recipes(pe, metadata):
+    """Verify both OBT field comparisons, their cast targets and enum meanings."""
+    import hashlib
+
+    expected = (
+        (
+            ENCHANT_TYPE_EVIDENCE,
+            "746b3f59e25910f63d7da7c9ae7c278df69dc045ceba31207b5d8db51594d221",
+        ),
+        (
+            FIELD_CHECKS["app.btable.Em0152_00BTableCommand.cCheckEnchantAny"][
+                "evidence"
+            ][0],
+            "50bc3635a94f9d3706d2c59062bd8b0fb338887c93e5963286854dee3c0eb112",
+        ),
+    )
+    for row, digest in expected:
+        actual = metadata.get(name=row["type"])["methods"][row["method"]]
+        start, end = int(row["address"], 16), int(row["end"], 16)
+        if (
+            int(actual["function"], 16) != start
+            or hashlib.sha256(
+                pe.read(
+                    address=start,
+                    size=end - start,
+                )
+            ).hexdigest()
+            != digest
+        ):
+            raise ValueError("缠蛙附着状态比较指令变化：" + row["type"])
+    for slot, owner in (
+        (0x155DCB480, "app.cEnemyBTableCommandWork"),
+        (0x155DC3E18, EXTEND),
+    ):
+        pointer = int.from_bytes(
+            pe.read(
+                address=slot,
+                size=8,
+            ),
+            byteorder="little",
+        )
+        if pe.normalize(address=pointer) != int(
+            metadata.get(name=owner)["address"], 16
+        ):
+            raise ValueError("缠蛙附着状态的运行时类型槽变化：" + owner)
+    for key, offset in (
+        ("EnchantTypeArmLeft", "0x15c"),
+        ("EnchantTypeArmRight", "0x170"),
+    ):
+        field = metadata.fields(name=EXTEND)[f"<{key}>k__BackingField"]
+        if (field["offset_from_base"], field["type"]) != (
+            offset,
+            "app.Em0152Def.ENCHANT_TYPE",
+        ):
+            raise ValueError("缠蛙手臂状态字段变化：" + key)
+    for enum, values in (
+        ("ENCHANT_TYPE", ENCHANT_TYPES),
+        ("ENCHANT_PARTS", {"ARM_LEFT": 0, "ARM_RIGHT": 1, "ARM_BOTH": 2}),
+    ):
+        actual = metadata.enum(field_type="app.Em0152Def." + enum)[1]
+        if any(
+            actual.get(key) != (value & 0xFFFFFFFF) for key, value in values.items()
+        ):
+            raise ValueError("缠蛙附着状态枚举变化：" + enum)
+
+
 def extract(context):
     """Select this monster's declared tables, imports and native method contexts."""
-    return context.extract_enemy(ENEMY_ID, NATIVE_OWNER)
+    return context.extract_enemy(
+        enemy_id=ENEMY_ID,
+        native_owner=NATIVE_OWNER,
+    )
 
 
 def build_model(
@@ -109,13 +162,13 @@ def build_model(
     from ..shared.models.native_recipe import build_monster
 
     return build_monster(
-        ENEMY_ID,
-        NATIVE_OWNER,
-        exe,
-        metadata,
-        natives,
-        native_index,
-        helper_index,
+        enemy_id=ENEMY_ID,
+        native_owner=NATIVE_OWNER,
+        exe=exe,
+        metadata=metadata,
+        natives=natives,
+        native_index=native_index,
+        helper_index=helper_index,
         requests_path=requests_path,
         inventory_path=inventory_path,
         context=context,

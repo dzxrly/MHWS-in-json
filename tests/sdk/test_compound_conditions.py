@@ -87,9 +87,9 @@ class CompoundConditionsTests(TestCase):
             },
         )
         result = self.recover("cCommandAnd", [child], {42: factory})
-        predicate = result["expression"]["items"][0]["predicate"]
-        self.assertEqual(predicate["commandType"], factory["_OrderType"])
-        self.assertEqual(predicate["kind"], "self_status")
+        child = result["expression"]["items"][0]
+        self.assertEqual(child["kind"], "unknown")
+        self.assertIn(factory["_OrderType"], child["reason"])
 
     def test_unbound_child_keeps_unknown_without_discarding_nested_false(self):
         unknown = self.child(99, "fixture", {})

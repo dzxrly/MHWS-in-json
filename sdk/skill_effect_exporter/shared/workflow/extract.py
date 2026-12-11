@@ -25,8 +25,6 @@ from ...config import (
     MAX_RECORDED_PATHS,
     MAX_USAGE_COMBINATIONS,
     MAX_USAGE_PATHS,
-    PARAM_GETTER,
-    PLAYER_GLOBAL_TYPE,
     SCHEMA_VERSION,
     SKILL_PARAM_SUFFIX,
     SKILL_PARAM_TYPES,
@@ -36,7 +34,7 @@ from ...config import (
 USE_KINDS = ("value", "write", "compare")
 from ..native.emulator import PathEnd
 from ..runtime.evaluate import Evaluator
-from ..runtime.scenario import Scenario, SkillWorld
+from ..runtime.scenario import Scenario, SkillWorld, enum_name
 from ..native.values import Unk, V
 from ..native.scan import NativeIndex, method_stem
 from .annotate import apply_annotations
@@ -390,7 +388,8 @@ def skill_param_types(world):
     return sorted(
         {
             ftype
-            for _, ftype in world.layouts.fields(PLAYER_GLOBAL_TYPE).values()
+            for global_type in world.param_chains
+            for _, ftype in world.layouts.fields(global_type).values()
             if short_type(ftype).endswith(SKILL_PARAM_SUFFIX)
         }
     )
@@ -452,6 +451,7 @@ def evaluate_link(
     sites,
     combos,
     focus_first=False,
+    state_dimension=None,
 ):
     groups = {}
     domains = {}
@@ -470,6 +470,10 @@ def evaluate_link(
     }
     order = [dimension["name"] for dimension in DIMENSIONS]
     only = {dimension["name"]: dimension.get("only", {}) for dimension in DIMENSIONS}
+    if state_dimension:
+        state_name = state_dimension["name"]
+        order.append(state_name)
+        only[state_name] = {}
     settled = {}  # arguments with dimension values -> results reused at other levels
     limited = None  # first limit this function hit: later cases reuse it
     # The whole function exceeded a limit, or only the sites matter: run
@@ -558,7 +562,11 @@ def evaluate_link(
         if mode == "narrow":
             mode = "focused"
         name = unset[0]
-        domains[name] = [label for _, label in values[name]]
+        domains[name] = list(
+            dict.fromkeys(
+                [*domains.get(name, ()), *(label for _, label in values[name])]
+            )
+        )
         cases = []
         for value, label in values[name]:
             cases += expand(
@@ -570,6 +578,13 @@ def evaluate_link(
         scenario = scenarios.get((skill, level))
         if scenario is None:
             scenario = scenarios[(skill, level)] = Scenario(world, skill, level)
+        if state_dimension:
+            # Only this accessor interprets the state field as an array index.
+            scenario.heap.dimensions = (*DIMENSIONS, state_dimension)
+            values[state_name] = [
+                (i, f"{state_name}={i}")
+                for i in state_dimension["indices"](level=level)
+            ]
         for combo in combos:
             args = {
                 f"{i + 1}:{p.get('type', '').rsplit('.', 1)[-1]}": label
@@ -586,6 +601,8 @@ def evaluate_link(
                 signature = json.dumps(paths, ensure_ascii=False, sort_keys=True)
                 group = groups.setdefault(signature, dict(paths=paths, cases=[]))
                 group["cases"].append(dict(level=level, args=case_args))
+        if state_dimension:
+            scenario.heap.dimensions = DIMENSIONS
     return dict(argDomains=domains, groups=list(groups.values()))
 
 
@@ -622,23 +639,36 @@ def focused_run(evaluator, scenario, function, info, combo, sites, mode, stats):
     return results, end
 
 
-def skill_table(world, referenced):
+def skill_table(world, referenced, evaluated):
     table = {}
     names = (
         set(world.common)
         | set(world.levels)
         | set(world.remap)
         | set(world.remap.values())
+        | {
+            enum_name(item)
+            for rows in world.levels.values()
+            for row in rows
+            for item in row["_openSkill"]
+            if enum_name(item) != "NONE"
+        }
         | referenced
     )
     for name in sorted(names):
         row = world.common.get(name)
+        probed = row is None and name in evaluated and not world.levels.get(name)
         table[name] = dict(
             runtime=world.runtime.get(name),
             fixed=world.fixed.get(name),
             category=world.category(name),
             maxLevel=world.max_level(name),
-            levels=[r["_SkillLv"] for r in world.levels.get(name, ())],
+            levels=(
+                world.evaluation_levels(name=name)
+                if probed
+                else [r["_SkillLv"] for r in world.levels.get(name, ())]
+            ),
+            **({"probedLevels": True} if probed else {}),
             inSkillCommonData=row is not None,
             openSkills=sorted(
                 {

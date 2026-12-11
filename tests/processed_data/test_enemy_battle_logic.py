@@ -1,6 +1,5 @@
 """Regress native boundary semantics, resource binding and preserved continuations."""
 
-from pathlib import Path
 import unittest
 
 from sdk.enemy_logic_exporter.shared.logic.predicates import RuleRegistry
@@ -14,15 +13,40 @@ from sdk.enemy_logic_exporter.shared.logic.timers import (
     timer_operation,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
-NATIVES = ROOT / "MHWS-in-json/natives"
 TIMER = "f0788707-65eb-49af-a5b0-f3b8555053f9"
 
 
 class PredicateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.registry = RuleRegistry.load()
+        definitions = {
+            "distance": ["threshold", "compare", "height", "axis", "base"],
+            "angle": ["width", "base", "option", "option2"],
+            "timer": ["variable"],
+            "self_status": ["category", "stand", "health", "ai"],
+        }
+        rules = [
+            dict(
+                commandType=kind,
+                argumentType=kind + "Arg",
+                kind=kind,
+                scope="fixture",
+                summary=kind,
+                evidence=[],
+                contextBinding={},
+                bindings={v: v for v in fields},
+            )
+            for kind, fields in definitions.items()
+        ]
+        rules[0]["distanceModifiers"] = dict(
+            triggerAIState=3,
+            moduleType="app.cEmModuleCombatEm",
+            scaleField="<CombatRangeScale>k__BackingField",
+            offsetField="<CombatRangeOffset>k__BackingField",
+            defaultScale=1,
+            defaultOffset=0,
+        )
+        cls.registry = RuleRegistry({"schemaVersion": 1, "rules": rules})
 
     def bound(self, kind, values):
         rule = next(r for r in self.registry.data["rules"] if r["kind"] == kind)
@@ -152,44 +176,18 @@ class PredicateTests(unittest.TestCase):
                 expected,
             )
 
-    def test_mushroom_special_match_does_not_match_none(self):
-        for expected, actual, truth in (
-            (2, 5, True),
-            (0, 5, False),
-            (2, 3, False),
-            (0, 0, True),
+    def test_inactive_monster_comparisons_remain_unknown(self):
+        registry = RuleRegistry.load()
+        for command in (
+            "app.btable.Em0021_00BTableCommand.cCheckMushroomType",
+            "app.btable.Em0046_00BTableCommand.cCheckElectricLevel",
+            "app.btable.Em0022_00BTableCommand.cCheckBreakFangCount",
         ):
-            bound = self.bound("mushroom", {"value": expected})
-            binding = bound["contextBinding"]
-            context = {"objects": {binding["type"]: {binding["field"]: actual}}}
-            self.assertIs(self.registry.evaluate(bound, context).truth, truth)
-
-    def test_electric_two_also_accepts_three_but_three_does_not_accept_two(self):
-        for expected, actual, truth in (
-            (2, 2, True),
-            (2, 3, True),
-            (2, 4, False),
-            (3, 2, False),
-        ):
-            bound = self.bound("electric", {"value": expected})
-            binding = bound["contextBinding"]
-            self.assertIs(
-                self.registry.evaluate(
-                    bound, {"objects": {binding["type"]: {binding["field"]: actual}}}
-                ).truth,
-                truth,
+            result = registry.bind(
+                command_type=command, argument_type=None, argument={}
             )
-
-    def test_fang_quantity_comparisons_include_equality(self):
-        for compare in (0, 1, 2):
-            bound = self.bound("fang_count", {"compare": compare, "value": 2})
-            binding = bound["contextBinding"]
-            self.assertIs(
-                self.registry.evaluate(
-                    bound, {"objects": {binding["type"]: {binding["field"]: 2}}}
-                ).truth,
-                True,
-            )
+            self.assertEqual(result["status"], "unknown")
+            self.assertIsNone(registry.evaluate(bound=result, context={}).truth)
 
     def test_common_flight_state_is_blocked_by_extra_or_fixed_state(self):
         bound = self.bound(
@@ -233,9 +231,7 @@ class PredicateTests(unittest.TestCase):
         unknown = self.registry.bind("unverified.Command", None, {})
         self.assertIsNone(self.registry.evaluate(unknown, {}).truth)
         with self.assertRaises(ValueError):
-            self.registry.bind(
-                "app.btable.EmCommonCommand.cCheckAngle", "wrong.Argument", {}
-            )
+            self.registry.bind("angle", "wrong.Argument", {})
 
 
 class RandomTests(unittest.TestCase):
@@ -285,8 +281,6 @@ class TimerTests(unittest.TestCase):
             advance_timer(state, -1)
         with self.assertRaises(ValueError):
             timer_operation(state, 15, 3)
-
-
 
 
 if __name__ == "__main__":

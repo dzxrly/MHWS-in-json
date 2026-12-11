@@ -17,7 +17,7 @@ CONSTANT_DATA_DIRECTORIES = (9, 10, 13)  # TLS, load config, delay imports
 
 
 class PE:
-    def __init__(self, path):
+    def __init__(self, path, *, canonical_base: int | None = None):
         self.path = Path(path)
         self.file = self.path.open("rb")
         self.data = mmap.mmap(self.file.fileno(), 0, access=mmap.ACCESS_READ)
@@ -30,11 +30,27 @@ class PE:
             opt = pe + 24
             if struct.unpack_from("<H", self.data, opt)[0] != 0x20B:
                 raise ValueError("Only PE64 is supported")
-            self.base = struct.unpack_from("<Q", self.data, opt + 24)[0]
+            self.runtime_base = struct.unpack_from("<Q", self.data, opt + 24)[0]
+            # Windows memory dumps can record an ASLR base while IL2CPP uses
+            # the preferred base for method and type addresses.
+            if canonical_base is None:
+                canonical_base = (
+                    0x140000000
+                    if self.runtime_base >= 0x700000000000
+                    else self.runtime_base
+                )
+            self.base = canonical_base
             self.sections = [
                 struct.unpack_from("<IIII", self.data, opt + optsize + i * 40 + 8)
                 for i in range(count)
             ]
+            self.image_size = max(
+                (
+                    start + max(virtual_size, raw_size)
+                    for virtual_size, start, raw_size, _ in self.sections
+                ),
+                default=0,
+            )
             # Section characteristics, for telling constants from writable data.
             self.section_flags = [
                 struct.unpack_from("<I", self.data, opt + optsize + i * 40 + 36)[0]
@@ -86,8 +102,30 @@ class PE:
             self.close()
             raise
 
+    def to_rva(self, address: int) -> int | None:
+        """Resolve a canonical or runtime address to an image-relative offset."""
+        if self.base <= address < self.base + self.image_size:
+            return address - self.base
+        if (
+            self.runtime_base != self.base
+            and self.runtime_base <= address < self.runtime_base + self.image_size
+        ):
+            return address - self.runtime_base
+        return None
+
+    def normalize(self, address: int) -> int:
+        """Convert a runtime pointer into the address space used by IL2CPP."""
+        if (
+            self.runtime_base != self.base
+            and self.runtime_base <= address < self.runtime_base + self.image_size
+        ):
+            return self.base + (address - self.runtime_base)
+        return address
+
     def read(self, address, size):
-        rva = address - self.base
+        rva = self.to_rva(address=address)
+        if rva is None:
+            return b""
         for virtual_size, virtual_address, raw_size, raw in self.sections:
             if virtual_address <= rva < virtual_address + max(virtual_size, raw_size):
                 offset = rva - virtual_address
@@ -104,7 +142,9 @@ class PE:
         Includes the zero-filled tail past a section's raw data, where read()
         returns no bytes.
         """
-        rva = address - self.base
+        rva = self.to_rva(address=address)
+        if rva is None:
+            return False
         return any(
             virtual_address <= rva < virtual_address + max(virtual_size, raw_size)
             for virtual_size, virtual_address, raw_size, _ in self.sections
@@ -112,7 +152,9 @@ class PE:
 
     def read_only(self, address, size):
         """True when [address, address+size) lies in one constant section."""
-        rva = address - self.base
+        rva = self.to_rva(address=address)
+        if rva is None:
+            return False
         for index, ((virtual_size, virtual_address, _, _), flags) in enumerate(
             zip(self.sections, self.section_flags)
         ):
@@ -121,6 +163,7 @@ class PE:
         return False
 
     def end(self, address):
+        address = self.normalize(address=address)
         index = bisect.bisect_right(self.starts, address) - 1
         has_unwind = (
             index >= 0

@@ -10,13 +10,16 @@ import { useSeoMeta } from "../../composables/seo";
 import { LOCALES, dataPath, documentTitle, interpolate, messages, useLocale } from "../../i18n";
 
 const columns = [
-  "attack", "fixedElement", "fixed", "stun", "breakRate", "elementRate", "statusRate",
+  "attack", "fixedElement", "fixed", "stun", "breakRate", "elementRate", "statusRate", "_IsBoostAttack", "_BoostAddDamageRate", "_BoostGaugeAddRate",
 ] as const;
 
 interface Hit {
   request: number;
   condition: string | null;
   attack: number;
+  _IsBoostAttack: boolean;
+  _BoostAddDamageRate: number;
+  _BoostGaugeAddRate: number;
   fixedElement: { name: string; value: number } | null;
   fixed: number;
   stun: number | null;
@@ -24,7 +27,11 @@ interface Hit {
   elementRate: number | null;
   statusRate: number | null;
 }
+const boostColumns = ["condition", "subject", "move", "level", "channel", "operation", "value", "ordinary", "duration", "note"] as const;
+type BoostColumn = (typeof boostColumns)[number];
 interface WeaponSheet {
+  boostLabels: Record<BoostColumn | "title", string>;
+  boostModifiers: Record<BoostColumn, string | number | null>[];
   id: string;
   name: string;
   groups: { name: string; internal: string | null; rows: Hit[] }[];
@@ -145,6 +152,7 @@ function closeWeaponPicker(event: MouseEvent) {
 }
 
 function format(column: (typeof columns)[number], row: Hit) {
+  if (column === "_IsBoostAttack") return row._IsBoostAttack ? "✓" : "—";
   if (column === "fixedElement") {
     const element = row.fixedElement;
     return element ? `${element.name} ${formatNumber(element.value)}` : "—";
@@ -194,6 +202,17 @@ function format(column: (typeof columns)[number], row: Hit) {
           </RouterLink>
         </nav>
       </component>
+      <details v-if="sheet.boostModifiers.length" class="boost-section">
+        <summary>{{ sheet.boostLabels.title }}</summary>
+        <div class="table-scroll" tabindex="0" role="region" :aria-label="sheet.boostLabels.title">
+          <table class="data-table">
+            <thead><tr><th v-for="key in boostColumns" :key="key" scope="col">{{ sheet.boostLabels[key] }}</th></tr></thead>
+            <tbody><tr v-for="(modifier, index) in sheet.boostModifiers" :key="index">
+              <td v-for="key in boostColumns" :key="key" :class="{ condition: key === 'note' }">{{ typeof modifier[key] === 'number' ? formatNumber(Number(modifier[key])) : modifier[key] || '—' }}</td>
+            </tr></tbody>
+          </table>
+        </div>
+      </details>
       <header class="table-bar">
         <div class="table-title"><h2>{{ sheet.name }}</h2><output class="count-label">{{ interpolate(count === 1 ? copy.singleHit : copy.count, { hits: formatCount.format(count) }) }}</output></div>
         <label class="search-field small">
@@ -231,6 +250,7 @@ function format(column: (typeof columns)[number], row: Hit) {
 </template>
 
 <style scoped>
+.boost-section summary { cursor: pointer; padding: 16px 24px; color: var(--primary); font-weight: 650; }
 .weapon-sheet { overflow: hidden; }
 .no-weapon { padding: 32px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .weapons { display: flex; flex-wrap: wrap; gap: 8px; padding: 20px 24px; border-bottom: 1px solid var(--divider); }

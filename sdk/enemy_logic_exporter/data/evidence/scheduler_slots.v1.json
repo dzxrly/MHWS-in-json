@@ -1,997 +1,893 @@
 {
  "schemaVersion": 1,
  "requestMethods": {
-  "0x1490d3f70": {
+  "0x140a75ed0": {
    "owner": "app.cEmAIUpdateBTable",
-   "method": "requestChangeBTable578130",
+   "method": "requestChangeBTable714117",
    "mode": "change"
   },
-  "0x1490d3fe0": {
+  "0x140ba3ec0": {
    "owner": "app.cEmAIUpdateBTable",
-   "method": "requestJumpBTable578131",
+   "method": "requestJumpBTable714118",
    "mode": "jump"
   },
-  "0x1499fe3c0": {
+  "0x140991a10": {
    "owner": "app.cMasterEnemyControllerEntity",
-   "method": "requestChangeBTableVerify592391",
+   "method": "requestChangeBTableVerify843616",
    "mode": "change_verify"
   }
  },
  "scope": "扫描所有者类型族的全部方法中对槽请求方法的直接调用；槽参数只接受同方法内、请求前且未跨调用的立即数。",
- "scannedMethods": 514,
+ "scannedMethods": 522,
  "requests": [
   {
-   "owner": "app.cEmAIInterruptDamage",
-   "method": "onEnter577638",
-   "aliases": [],
-   "site": "0x143ac7812",
-   "mode": "change",
-   "slot": "DAMAGE"
-  },
-  {
    "owner": "app.cEmAIStateAreaMove",
-   "method": "onUpdate577570",
+   "method": "onUpdate713534",
    "aliases": [],
-   "site": "0x143ac894c",
+   "site": "0x14069fabd",
    "mode": "change",
    "slot": "AREA_MOVE"
   },
   {
    "owner": "app.cEmAIStateAreaMove",
-   "method": "onUpdate577570",
+   "method": "onUpdate713534",
    "aliases": [],
-   "site": "0x143ac89aa",
+   "site": "0x14069fb98",
    "mode": "change",
    "slot": "AREA_MOVE"
   },
   {
-   "owner": "app.cEmAIStateAreaMove",
-   "method": "changeState577579",
+   "owner": "app.cEmAIInterruptEntry",
+   "method": "onUpdate713778",
    "aliases": [],
-   "site": "0x143ac8fd6",
+   "site": "0x140832526",
+   "mode": "change",
+   "slot": "ENTRY_EXIT"
+  },
+  {
+   "owner": "app.cEmAIInterruptEntry",
+   "method": "onUpdate713778",
+   "aliases": [],
+   "site": "0x1408325cc",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIInterruptFlash",
+   "method": "onUpdate713695",
+   "aliases": [],
+   "site": "0x1409919ec",
+   "mode": "change_verify",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIStateCaution",
+   "method": "onEnter713110",
+   "aliases": [],
+   "site": "0x140a3de06",
+   "mode": "change",
+   "slot": "CAUTION"
+  },
+  {
+   "owner": "app.cEmAIStateLife",
+   "method": "onEnter713042",
+   "aliases": [],
+   "site": "0x140a75e23",
    "mode": "change",
    "slot": "LIFE"
   },
   {
-   "owner": "app.cEmAIInterruptDepletionRetryCharge",
-   "method": "onRestart577897",
-   "aliases": [],
-   "site": "0x1440c9c4d",
-   "mode": "change",
-   "slot": "DEPLETION_RETRY_CHARGE"
-  },
-  {
-   "owner": "app.cEmAIInterruptDepletionRetryCharge",
-   "method": "onReturnInterrupt577896",
-   "aliases": [],
-   "site": "0x1440c9cc8",
-   "mode": "change",
-   "slot": "DEPLETION_RETRY_CHARGE"
-  },
-  {
-   "owner": "app.cEmAIInterruptDepletionRetryCharge",
-   "method": "onEnter577895",
-   "aliases": [],
-   "site": "0x1440c9d86",
-   "mode": "change",
-   "slot": "DEPLETION_RETRY_CHARGE"
-  },
-  {
-   "owner": "app.cEmAIInterruptDetour",
-   "method": "onRestart577759",
-   "aliases": [
-    [
-     "app.cEmAIInterruptDetour",
-     "onReturnInterrupt577758"
-    ]
-   ],
-   "site": "0x1443a127e",
-   "mode": "change",
-   "slot": "DETOUR"
-  },
-  {
-   "owner": "app.cEmAIInterruptDetour",
-   "method": "onEnter577754",
-   "aliases": [],
-   "site": "0x1443a1334",
-   "mode": "change",
-   "slot": "DETOUR"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "onRestart577808",
-   "aliases": [],
-   "site": "0x1446702bd",
-   "mode": "change",
-   "slot": "ENTRY_EXIT"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "onRestart577808",
-   "aliases": [],
-   "site": "0x144670328",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "onBTableEnd577807",
-   "aliases": [],
-   "site": "0x1446704b2",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "onReturnInterrupt577809",
-   "aliases": [],
-   "site": "0x1446705d4",
-   "mode": "change",
-   "slot": "ENTRY_EXIT"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "onReturnInterrupt577809",
-   "aliases": [],
-   "site": "0x14467063f",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "onUpdate577814",
-   "aliases": [],
-   "site": "0x144670c4a",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "onUpdate577814",
-   "aliases": [],
-   "site": "0x144670c94",
-   "mode": "change",
-   "slot": "ENTRY_EXIT"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "startEntry577812",
-   "aliases": [],
-   "site": "0x144670df7",
-   "mode": "change",
-   "slot": "ENTRY_EXIT"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "changeState577816",
-   "aliases": [],
-   "site": "0x144670f88",
-   "mode": "change",
-   "slot": "NONE"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "changeState577816",
-   "aliases": [],
-   "site": "0x14467103c",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptEntry",
-   "method": "changeState577816",
-   "aliases": [],
-   "site": "0x14467108e",
-   "mode": "change",
-   "slot": "ENTRY_EXIT"
-  },
-  {
-   "owner": "app.cEmAIStateAreaMoveCombat",
-   "method": "updateChangeState577590",
-   "aliases": [],
-   "site": "0x14467169a",
-   "mode": "change",
-   "slot": "AREA_MOVE"
-  },
-  {
-   "owner": "app.cEmAIStateAreaMoveCombat",
-   "method": "changeState577603",
-   "aliases": [],
-   "site": "0x14467247d",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIStateAreaMoveCombat",
-   "method": "changeState577603",
-   "aliases": [],
-   "site": "0x144672543",
-   "mode": "change",
-   "slot": "AREA_MOVE"
-  },
-  {
-   "owner": "app.cEmAIInterruptEventPlaying",
-   "method": "onRestart577655",
-   "aliases": [
-    [
-     "app.cEmAIInterruptEventPlaying",
-     "onReturnInterrupt577654"
-    ]
-   ],
-   "site": "0x144c59638",
-   "mode": "change",
-   "slot": "EVENT"
-  },
-  {
-   "owner": "app.cEmAIInterruptEventPlaying",
-   "method": "onEnter577653",
-   "aliases": [],
-   "site": "0x144c596d6",
-   "mode": "change",
-   "slot": "EVENT"
-  },
-  {
-   "owner": "app.cEmAIInterruptExit",
-   "method": "startExit577826",
-   "aliases": [],
-   "site": "0x144ffe13c",
-   "mode": "change",
-   "slot": "ENTRY_EXIT"
-  },
-  {
-   "owner": "app.cEmAIInterruptExit",
-   "method": "changeState577832",
-   "aliases": [],
-   "site": "0x144ffe343",
-   "mode": "change",
-   "slot": "ENTRY_EXIT"
-  },
-  {
-   "owner": "app.cEmAIInterruptExit",
-   "method": "changeState577832",
-   "aliases": [],
-   "site": "0x144ffe3ad",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptExit",
-   "method": "changeState577832",
-   "aliases": [],
-   "site": "0x144ffe483",
-   "mode": "change",
-   "slot": "ENTRY_EXIT"
-  },
-  {
-   "owner": "app.cEmAIStateCapture",
-   "method": "onBTableEnd577607",
-   "aliases": [],
-   "site": "0x1452eeb52",
-   "mode": "change",
-   "slot": "ENTRY_EXIT"
-  },
-  {
-   "owner": "app.cEmAIStateCapture",
-   "method": "onEnter577608",
-   "aliases": [],
-   "site": "0x1452ef02f",
-   "mode": "change",
-   "slot": "DAMAGE"
-  },
-  {
-   "owner": "app.cEmAIInterruptFlash",
-   "method": "onEnter577726",
-   "aliases": [
-    [
-     "app.cEmAIInterruptFlash",
-     "onRestart577729"
-    ],
-    [
-     "app.cEmAIInterruptFlash",
-     "onReturnInterrupt577728"
-    ]
-   ],
-   "site": "0x1455be678",
-   "mode": "change",
-   "slot": "FLASH"
-  },
-  {
-   "owner": "app.cEmAIInterruptFlash",
-   "method": "onUpdate577731",
-   "aliases": [],
-   "site": "0x1455be78c",
-   "mode": "change_verify",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIStateCaution",
-   "method": "onEnter577162",
-   "aliases": [],
-   "site": "0x1455bea5a",
-   "mode": "change",
-   "slot": "FIND"
-  },
-  {
-   "owner": "app.cEmAIStateCaution",
-   "method": "onEnter577162",
-   "aliases": [],
-   "site": "0x1455beac7",
-   "mode": "change",
-   "slot": "CAUTION"
-  },
-  {
-   "owner": "app.cEmAIStateCaution",
-   "method": "changeState577166",
-   "aliases": [],
-   "site": "0x1455beeb7",
-   "mode": "change",
-   "slot": "CAUTION"
-  },
-  {
-   "owner": "app.cEmAIInterruptGatherLeader",
-   "method": "onRestart577877",
-   "aliases": [],
-   "site": "0x145905458",
-   "mode": "change",
-   "slot": "GATHER_LEADER"
-  },
-  {
-   "owner": "app.cEmAIInterruptGatherLeader",
-   "method": "onReturnInterrupt577876",
-   "aliases": [],
-   "site": "0x14590551e",
-   "mode": "change",
-   "slot": "GATHER_LEADER"
-  },
-  {
-   "owner": "app.cEmAIInterruptGatherLeader",
-   "method": "onEnter577880",
-   "aliases": [],
-   "site": "0x1459055c6",
-   "mode": "change",
-   "slot": "GATHER_LEADER"
-  },
-  {
-   "owner": "app.cEmAIInterruptGrapple",
-   "method": "onEnter577862",
-   "aliases": [],
-   "site": "0x145cc72b4",
-   "mode": "change",
-   "slot": "GRAPPLE"
-  },
-  {
-   "owner": "app.cEmAIStateCombat",
-   "method": "onRestart577106",
-   "aliases": [],
-   "site": "0x145cc776c",
-   "mode": "change",
-   "slot": "COMBAT"
-  },
-  {
-   "owner": "app.cEmAIStateCombat",
-   "method": "onBTableEnd577108",
-   "aliases": [],
-   "site": "0x145cc785f",
-   "mode": "change_verify",
-   "slot": "COMBAT"
-  },
-  {
-   "owner": "app.cEmAIStateCombat",
-   "method": "changeState577113",
-   "aliases": [],
-   "site": "0x145cc89d5",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIStateCombat",
-   "method": "changeState577113",
-   "aliases": [],
-   "site": "0x145cc8a6e",
-   "mode": "change",
-   "slot": "COMBAT"
-  },
-  {
-   "owner": "app.cEmAIStateCombat",
-   "method": "changeState577113",
-   "aliases": [],
-   "site": "0x145cc8a8f",
-   "mode": "change_verify",
-   "slot": "COMBAT"
-  },
-  {
-   "owner": "app.cEmAIInterruptAttackStay",
-   "method": "onEnter577764",
-   "aliases": [
-    [
-     "app.cEmAIInterruptAttackStay",
-     "onRestart577766"
-    ],
-    [
-     "app.cEmAIInterruptAttackStay",
-     "onReturnInterrupt577765"
-    ],
-    [
-     "app.cEmAIInterruptHagitoriStay",
-     "onEnter577771"
-    ],
-    [
-     "app.cEmAIInterruptHagitoriStay",
-     "onRestart577773"
-    ],
-    [
-     "app.cEmAIInterruptHagitoriStay",
-     "onReturnInterrupt577772"
-    ],
-    [
-     "app.cEmAIInterruptQuestClearStay",
-     "onEnter577778"
-    ],
-    [
-     "app.cEmAIInterruptQuestClearStay",
-     "onRestart577780"
-    ],
-    [
-     "app.cEmAIInterruptQuestClearStay",
-     "onReturnInterrupt577779"
-    ]
-   ],
-   "site": "0x145fedff8",
-   "mode": "change",
-   "slot": "ATTACK_STAY"
-  },
-  {
-   "owner": "app.cEmAIInterruptLead",
-   "method": "onRestart577675",
-   "aliases": [],
-   "site": "0x14632c8d7",
-   "mode": "change_verify",
-   "slot": "COMBAT"
-  },
-  {
-   "owner": "app.cEmAIInterruptLead",
-   "method": "onRestart577675",
-   "aliases": [],
-   "site": "0x14632c91e",
-   "mode": "change_verify",
-   "slot": "COMBAT"
-  },
-  {
-   "owner": "app.cEmAIInterruptLead",
-   "method": "onBTableEnd577677",
-   "aliases": [],
-   "site": "0x14632c9fc",
-   "mode": "change_verify",
-   "slot": "COMBAT"
-  },
-  {
-   "owner": "app.cEmAIInterruptLead",
-   "method": "onReturnInterrupt577674",
-   "aliases": [],
-   "site": "0x14632cbff",
-   "mode": "change_verify",
-   "slot": "COMBAT"
-  },
-  {
-   "owner": "app.cEmAIInterruptLead",
-   "method": "changeState577683",
-   "aliases": [],
-   "site": "0x14632d067",
-   "mode": "change_verify",
-   "slot": "COMBAT"
-  },
-  {
-   "owner": "app.cEmAIInterruptLead",
-   "method": "changeState577683",
-   "aliases": [],
-   "site": "0x14632d0c3",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIStateCombatEm",
-   "method": "callChangeAIState577127",
-   "aliases": [],
-   "site": "0x146683194",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIStateCombatEm",
-   "method": "callChangeAIState577127",
-   "aliases": [],
-   "site": "0x146683202",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIStateCombatEm",
-   "method": "changeState577130",
-   "aliases": [],
-   "site": "0x1466834c5",
-   "mode": "change",
-   "slot": "ATTACK_STAY"
-  },
-  {
-   "owner": "app.cEmAIStateCombatEm",
-   "method": "changeState577130",
-   "aliases": [],
-   "site": "0x146683600",
-   "mode": "change",
-   "slot": "ATTACK_STAY"
-  },
-  {
-   "owner": "app.cEmAIStateCombatEm",
-   "method": "changeState577130",
-   "aliases": [],
-   "site": "0x146683644",
-   "mode": "change_verify",
-   "slot": "COMBAT"
-  },
-  {
-   "owner": "app.cEmAIStateCombatEm",
-   "method": "changeState577130",
-   "aliases": [],
-   "site": "0x14668371c",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIStateCombatEm",
-   "method": "changeState577130",
-   "aliases": [],
-   "site": "0x146683843",
-   "mode": "change",
-   "slot": "ATTACK_STAY"
-  },
-  {
-   "owner": "app.cEmAIStateCombatEm",
-   "method": "changeState577130",
-   "aliases": [],
-   "site": "0x1466838fe",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptLeadChase",
-   "method": "onEnter577685",
-   "aliases": [
-    [
-     "app.cEmAIInterruptLeadChase",
-     "onRestart577687"
-    ],
-    [
-     "app.cEmAIInterruptLeadChase",
-     "onReturnInterrupt577686"
-    ]
-   ],
-   "site": "0x1469cfc5c",
-   "mode": "change",
-   "slot": "LEAD_CHASE"
-  },
-  {
-   "owner": "app.cEmAIInterruptLoopInsurance",
-   "method": "onEnter577888",
-   "aliases": [],
-   "site": "0x146d642b8",
-   "mode": "change",
-   "slot": "LOOP_INSURANCE"
-  },
-  {
-   "owner": "app.cEmAIStateDie",
-   "method": "onRestart577173",
-   "aliases": [],
-   "site": "0x146d6443f",
-   "mode": "change",
-   "slot": "DAMAGE"
-  },
-  {
-   "owner": "app.cEmAIStateDie",
-   "method": "onEnter577172",
-   "aliases": [],
-   "site": "0x146d64eb8",
-   "mode": "change",
-   "slot": "DAMAGE"
-  },
-  {
-   "owner": "app.cEmAIInterruptNpcJack",
-   "method": "onBTableEnd577744",
-   "aliases": [],
-   "site": "0x1472872cf",
-   "mode": "change",
-   "slot": "NPC_JACK"
-  },
-  {
-   "owner": "app.cEmAIInterruptNpcJack",
-   "method": "changeBTable577753",
-   "aliases": [],
-   "site": "0x14728757e",
-   "mode": "jump",
-   "slot": "NPC_JACK"
-  },
-  {
-   "owner": "app.cEmAIInterruptNpcJack",
-   "method": "changeBTable577753",
-   "aliases": [],
-   "site": "0x1472875fc",
-   "mode": "change",
-   "slot": "NPC_JACK"
-  },
-  {
    "owner": "app.cEmAIStateEscape",
-   "method": "changeState577156",
+   "method": "changeState713104",
    "aliases": [],
-   "site": "0x1472885b3",
-   "mode": "change",
-   "slot": "ESCAPE_PANIC"
-  },
-  {
-   "owner": "app.cEmAIStateEscape",
-   "method": "changeState577156",
-   "aliases": [],
-   "site": "0x1472886e7",
+   "site": "0x140acf210",
    "mode": "change",
    "slot": "ESCAPE"
   },
   {
    "owner": "app.cEmAIStateEscape",
-   "method": "changeState577156",
+   "method": "changeState713104",
    "aliases": [],
-   "site": "0x147288a7c",
+   "site": "0x140acf4f8",
    "mode": "change",
    "slot": "ESCAPE_SAFETY"
   },
   {
-   "owner": "app.cEmAIInterruptObstacle",
-   "method": "onEnter577665",
+   "owner": "app.cEmAIStateEscape",
+   "method": "changeState713104",
    "aliases": [],
-   "site": "0x147589ab8",
+   "site": "0x140acf629",
+   "mode": "change",
+   "slot": "ESCAPE_PANIC"
+  },
+  {
+   "owner": "app.cEmAIStateAreaMoveCombat",
+   "method": "updateChangeState713554",
+   "aliases": [],
+   "site": "0x140af9c41",
+   "mode": "change",
+   "slot": "AREA_MOVE"
+  },
+  {
+   "owner": "app.cEmAIInterruptObstacle",
+   "method": "onEnter713629",
+   "aliases": [],
+   "site": "0x140ba3e98",
    "mode": "jump",
    "slot": "OBSTACLE"
   },
   {
-   "owner": "app.cEmAIInterruptPanicFall",
-   "method": "onEnter577852",
+   "owner": "app.cEmAIStateCombat",
+   "method": "onBTableEnd713056",
    "aliases": [],
-   "site": "0x14786cf38",
-   "mode": "change",
-   "slot": "OBSTACLE"
+   "site": "0x140c0c360",
+   "mode": "change_verify",
+   "slot": "COMBAT"
   },
   {
-   "owner": "app.cEmAIStateLife",
-   "method": "onRestart577091",
+   "owner": "app.cEmAIStateCombat",
+   "method": "changeState713061",
    "aliases": [],
-   "site": "0x14786d172",
-   "mode": "change",
-   "slot": "LIFE"
+   "site": "0x140d495e1",
+   "mode": "change_verify",
+   "slot": "COMBAT"
   },
   {
-   "owner": "app.cEmAIStateLife",
-   "method": "onReturnInterrupt577090",
+   "owner": "app.cEmAIStateCombat",
+   "method": "changeState713061",
    "aliases": [],
-   "site": "0x14786d4b8",
-   "mode": "change",
-   "slot": "LIFE"
-  },
-  {
-   "owner": "app.cEmAIStateLife",
-   "method": "onEnter577095",
-   "aliases": [],
-   "site": "0x14786d6cb",
-   "mode": "change",
-   "slot": "LIFE"
-  },
-  {
-   "owner": "app.cEmAIStateLife",
-   "method": "execStrollDetector577100",
-   "aliases": [],
-   "site": "0x14786de4e",
-   "mode": "change",
-   "slot": "LIFE"
-  },
-  {
-   "owner": "app.cEmAIInterruptPetitCaution",
-   "method": "onRestart577802",
-   "aliases": [
-    [
-     "app.cEmAIInterruptPetitCaution",
-     "onReturnInterrupt577801"
-    ]
-   ],
-   "site": "0x147bfd758",
-   "mode": "change",
-   "slot": "PETIT_CAUTION"
-  },
-  {
-   "owner": "app.cEmAIInterruptPetitCaution",
-   "method": "onEnter577800",
-   "aliases": [],
-   "site": "0x147bfd7f6",
-   "mode": "change",
-   "slot": "PETIT_CAUTION"
-  },
-  {
-   "owner": "app.cEmAIInterruptPopInteract",
-   "method": "onEnter577738",
-   "aliases": [],
-   "site": "0x147ef859e",
-   "mode": "change",
-   "slot": "POP_INTERACT"
-  },
-  {
-   "owner": "app.cEmAIStatePredator",
-   "method": "changeState577556",
-   "aliases": [],
-   "site": "0x147ef9543",
+   "site": "0x140d49663",
    "mode": "change",
    "slot": "STATE_SIGN"
   },
   {
-   "owner": "app.cEmAIStatePredator",
-   "method": "changeState577556",
+   "owner": "app.cEmAIStateCombat",
+   "method": "changeState713061",
    "aliases": [],
-   "site": "0x147ef9595",
+   "site": "0x140d496f9",
+   "mode": "change",
+   "slot": "COMBAT"
+  },
+  {
+   "owner": "app.cEmAIStateAreaMoveCombat",
+   "method": "changeState713567",
+   "aliases": [],
+   "site": "0x140d63cb1",
+   "mode": "change",
+   "slot": "AREA_MOVE"
+  },
+  {
+   "owner": "app.cEmAIStateAreaMoveCombat",
+   "method": "changeState713567",
+   "aliases": [],
+   "site": "0x140d63da4",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIStateCaution",
+   "method": "changeState713114",
+   "aliases": [],
+   "site": "0x140d85f14",
+   "mode": "change",
+   "slot": "CAUTION"
+  },
+  {
+   "owner": "app.cEmAIStateAreaMove",
+   "method": "changeState713543",
+   "aliases": [],
+   "site": "0x140d8c11e",
+   "mode": "change",
+   "slot": "AREA_MOVE"
+  },
+  {
+   "owner": "app.cEmAIStatePredator",
+   "method": "changeState713520",
+   "aliases": [],
+   "site": "0x140d945d2",
    "mode": "change",
    "slot": "HUNT"
   },
   {
    "owner": "app.cEmAIStatePredator",
-   "method": "changeState577556",
+   "method": "changeState713520",
    "aliases": [],
-   "site": "0x147ef96d5",
-   "mode": "change",
-   "slot": "TAKE_OUT_APPROACH"
-  },
-  {
-   "owner": "app.cEmAIStatePredator",
-   "method": "changeState577556",
-   "aliases": [],
-   "site": "0x147ef979f",
+   "site": "0x140d946a0",
    "mode": "change",
    "slot": "PREDATOR"
   },
   {
-   "owner": "app.cEmAIInterruptPreyReady",
-   "method": "onEnter577707",
+   "owner": "app.cEmAIStatePredator",
+   "method": "changeState713520",
    "aliases": [],
-   "site": "0x14815c178",
+   "site": "0x140d9477a",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIStatePredator",
+   "method": "changeState713520",
+   "aliases": [],
+   "site": "0x140d94881",
+   "mode": "change",
+   "slot": "TAKE_OUT_APPROACH"
+  },
+  {
+   "owner": "app.cEmAIInterruptEntry",
+   "method": "changeState713780",
+   "aliases": [],
+   "site": "0x140e824f4",
+   "mode": "change",
+   "slot": "NONE"
+  },
+  {
+   "owner": "app.cEmAIInterruptEntry",
+   "method": "changeState713780",
+   "aliases": [],
+   "site": "0x140e825cf",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIInterruptEntry",
+   "method": "changeState713780",
+   "aliases": [],
+   "site": "0x140e82627",
+   "mode": "change",
+   "slot": "ENTRY_EXIT"
+  },
+  {
+   "owner": "app.cEmAIStateCombatEm",
+   "method": "changeState713078",
+   "aliases": [],
+   "site": "0x140e9eb50",
+   "mode": "change_verify",
+   "slot": "COMBAT_EM"
+  },
+  {
+   "owner": "app.cEmAIStateCombatEm",
+   "method": "changeState713078",
+   "aliases": [],
+   "site": "0x140e9ec92",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIStateCombatEm",
+   "method": "changeState713078",
+   "aliases": [],
+   "site": "0x140e9ed40",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIStateCombatEm",
+   "method": "changeState713078",
+   "aliases": [],
+   "site": "0x140e9ee87",
+   "mode": "change",
+   "slot": "ATTACK_STAY"
+  },
+  {
+   "owner": "app.cEmAIStateCombatEm",
+   "method": "changeState713078",
+   "aliases": [],
+   "site": "0x140e9ef61",
+   "mode": "change",
+   "slot": "ATTACK_STAY"
+  },
+  {
+   "owner": "app.cEmAIStateCombatEm",
+   "method": "changeState713078",
+   "aliases": [],
+   "site": "0x140e9f031",
+   "mode": "change",
+   "slot": "ATTACK_STAY"
+  },
+  {
+   "owner": "app.cEmAIInterruptGatherLeader",
+   "method": "onEnter713844",
+   "aliases": [],
+   "site": "0x140f7fe68",
+   "mode": "change",
+   "slot": "GATHER_LEADER"
+  },
+  {
+   "owner": "app.cEmAIStateLife",
+   "method": "onRestart713038",
+   "aliases": [],
+   "site": "0x140fdaf62",
+   "mode": "change",
+   "slot": "LIFE"
+  },
+  {
+   "owner": "app.cEmAIStateLife",
+   "method": "onReturnInterrupt713037",
+   "aliases": [],
+   "site": "0x140fdb24e",
+   "mode": "change",
+   "slot": "LIFE"
+  },
+  {
+   "owner": "app.cEmAIInterruptStateSign",
+   "method": "onEnter713874",
+   "aliases": [],
+   "site": "0x1410409fe",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIInterruptDamage",
+   "method": "onEnter713602",
+   "aliases": [],
+   "site": "0x1410729d7",
+   "mode": "change",
+   "slot": "DAMAGE"
+  },
+  {
+   "owner": "app.cEmAIInterruptRide",
+   "method": "onBTableEnd713680",
+   "aliases": [],
+   "site": "0x145d089b7",
+   "mode": "change_verify",
+   "slot": "RIDE"
+  },
+  {
+   "owner": "app.cEmAIInterruptRide",
+   "method": "changeState713686",
+   "aliases": [],
+   "site": "0x145d08c49",
+   "mode": "change",
+   "slot": "RIDE_OTHER"
+  },
+  {
+   "owner": "app.cEmAIInterruptRide",
+   "method": "changeState713686",
+   "aliases": [],
+   "site": "0x145d08cb3",
+   "mode": "change_verify",
+   "slot": "RIDE"
+  },
+  {
+   "owner": "app.cEmAIStateCombatEm",
+   "method": "callChangeAIState713075",
+   "aliases": [],
+   "site": "0x145d1084a",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIStateCombatEm",
+   "method": "callChangeAIState713075",
+   "aliases": [],
+   "site": "0x145d108af",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIStateDie",
+   "method": "onEnter713120",
+   "aliases": [],
+   "site": "0x145da12b5",
+   "mode": "change",
+   "slot": "DAMAGE"
+  },
+  {
+   "owner": "app.cEmAIInterruptExit",
+   "method": "changeState713796",
+   "aliases": [],
+   "site": "0x145dd41b6",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIInterruptExit",
+   "method": "startExit713790",
+   "aliases": [],
+   "site": "0x145dd425c",
+   "mode": "change",
+   "slot": "ENTRY_EXIT"
+  },
+  {
+   "owner": "app.cEmAIInterruptDetour",
+   "method": "onEnter713718",
+   "aliases": [],
+   "site": "0x145e37114",
+   "mode": "change",
+   "slot": "DETOUR"
+  },
+  {
+   "owner": "app.cEmAIInterruptRide",
+   "method": "onEnter713681",
+   "aliases": [],
+   "site": "0x145e6c1fb",
+   "mode": "change_verify",
+   "slot": "RIDE"
+  },
+  {
+   "owner": "app.cEmAIInterruptDetour",
+   "method": "onRestart713723",
+   "aliases": [
+    [
+     "app.cEmAIInterruptDetour",
+     "onReturnInterrupt713722"
+    ]
+   ],
+   "site": "0x145ed499e",
+   "mode": "change",
+   "slot": "DETOUR"
+  },
+  {
+   "owner": "app.cEmAIInterruptEntry",
+   "method": "startEntry713776",
+   "aliases": [],
+   "site": "0x145f3f337",
+   "mode": "change",
+   "slot": "ENTRY_EXIT"
+  },
+  {
+   "owner": "app.cEmAIInterruptFlash",
+   "method": "onEnter713690",
+   "aliases": [
+    [
+     "app.cEmAIInterruptFlash",
+     "onRestart713693"
+    ],
+    [
+     "app.cEmAIInterruptFlash",
+     "onReturnInterrupt713692"
+    ]
+   ],
+   "site": "0x146011348",
+   "mode": "change",
+   "slot": "FLASH"
+  },
+  {
+   "owner": "app.cEmAIInterruptGatherLeader",
+   "method": "onRestart713841",
+   "aliases": [],
+   "site": "0x14601ad38",
+   "mode": "change",
+   "slot": "GATHER_LEADER"
+  },
+  {
+   "owner": "app.cEmAIInterruptGatherLeader",
+   "method": "onReturnInterrupt713840",
+   "aliases": [],
+   "site": "0x14601adcc",
+   "mode": "change",
+   "slot": "GATHER_LEADER"
+  },
+  {
+   "owner": "app.cEmAIInterruptAttackStay",
+   "method": "onEnter713728",
+   "aliases": [
+    [
+     "app.cEmAIInterruptAttackStay",
+     "onRestart713730"
+    ],
+    [
+     "app.cEmAIInterruptAttackStay",
+     "onReturnInterrupt713729"
+    ],
+    [
+     "app.cEmAIInterruptHagitoriStay",
+     "onEnter713735"
+    ],
+    [
+     "app.cEmAIInterruptHagitoriStay",
+     "onRestart713737"
+    ],
+    [
+     "app.cEmAIInterruptHagitoriStay",
+     "onReturnInterrupt713736"
+    ],
+    [
+     "app.cEmAIInterruptQuestClearStay",
+     "onEnter713742"
+    ],
+    [
+     "app.cEmAIInterruptQuestClearStay",
+     "onRestart713744"
+    ],
+    [
+     "app.cEmAIInterruptQuestClearStay",
+     "onReturnInterrupt713743"
+    ]
+   ],
+   "site": "0x14602dde8",
+   "mode": "change",
+   "slot": "ATTACK_STAY"
+  },
+  {
+   "owner": "app.cEmAIInterruptLoopInsurance",
+   "method": "onEnter713852",
+   "aliases": [],
+   "site": "0x146058203",
+   "mode": "change",
+   "slot": "LOOP_INSURANCE"
+  },
+  {
+   "owner": "app.cEmAIStateDie",
+   "method": "onRestart713121",
+   "aliases": [],
+   "site": "0x1460583fa",
+   "mode": "change",
+   "slot": "DAMAGE"
+  },
+  {
+   "owner": "app.cEmAIInterruptPopInteract",
+   "method": "onEnter713702",
+   "aliases": [],
+   "site": "0x14608d67e",
+   "mode": "change",
+   "slot": "POP_INTERACT"
+  },
+  {
+   "owner": "app.cEmAIInterruptPreyReady",
+   "method": "onEnter713671",
+   "aliases": [],
+   "site": "0x1460954cd",
    "mode": "change",
    "slot": "PREY_READY"
   },
   {
-   "owner": "app.cEmAIInterruptReactionGm",
-   "method": "onRestart577791",
-   "aliases": [],
-   "site": "0x1486fdfc3",
-   "mode": "change",
-   "slot": "REACTION_GM"
-  },
-  {
-   "owner": "app.cEmAIInterruptReactionGm",
-   "method": "onBTableEnd577787",
-   "aliases": [],
-   "site": "0x1486fe10f",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptReactionGm",
-   "method": "onBTableEnd577787",
-   "aliases": [],
-   "site": "0x1486fe17a",
-   "mode": "change",
-   "slot": "REACTION_GM"
-  },
-  {
-   "owner": "app.cEmAIInterruptReactionGm",
-   "method": "onReturnInterrupt577788",
-   "aliases": [],
-   "site": "0x1486fe2b8",
-   "mode": "change",
-   "slot": "REACTION_GM"
-  },
-  {
-   "owner": "app.cEmAIInterruptReactionGm",
-   "method": "onEnter577786",
-   "aliases": [],
-   "site": "0x1486fe42b",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptReactionGm",
-   "method": "onEnter577786",
-   "aliases": [],
-   "site": "0x1486fe4b9",
-   "mode": "change",
-   "slot": "REACTION_GM"
-  },
-  {
-   "owner": "app.cEmAIInterruptReactionGm",
-   "method": "changeState577796",
-   "aliases": [],
-   "site": "0x1486fe7ed",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptReactionGm",
-   "method": "changeState577796",
-   "aliases": [],
-   "site": "0x1486fe84c",
-   "mode": "change",
-   "slot": "REACTION_GM"
-  },
-  {
-   "owner": "app.cEmAIStateRepel",
-   "method": "onEnter577613",
-   "aliases": [],
-   "site": "0x1486feb0c",
-   "mode": "change",
-   "slot": "REPEL"
-  },
-  {
    "owner": "app.cEmAIInterruptReturnCenter",
-   "method": "onEnter577869",
+   "method": "onEnter713833",
    "aliases": [
     [
      "app.cEmAIInterruptReturnCenter",
-     "onRestart577871"
+     "onRestart713835"
     ],
     [
      "app.cEmAIInterruptReturnCenter",
-     "onReturnInterrupt577870"
+     "onReturnInterrupt713834"
     ]
    ],
-   "site": "0x148d36218",
+   "site": "0x1460bff28",
    "mode": "change",
    "slot": "RETURN_AREA_CENTER"
   },
   {
    "owner": "app.cEmAIInterruptRide",
-   "method": "onRestart577715",
+   "method": "onReturnInterrupt713678",
    "aliases": [],
-   "site": "0x1490d3763",
+   "site": "0x1460cab41",
+   "mode": "change_verify",
+   "slot": "RIDE"
+  },
+  {
+   "owner": "app.cEmAIInterruptStory",
+   "method": "onEnter713806",
+   "aliases": [],
+   "site": "0x1460e701a",
+   "mode": "change",
+   "slot": "STORY"
+  },
+  {
+   "owner": "app.cEmAIInterruptEventPlaying",
+   "method": "onRestart713619",
+   "aliases": [
+    [
+     "app.cEmAIInterruptEventPlaying",
+     "onReturnInterrupt713618"
+    ]
+   ],
+   "site": "0x1463285b8",
+   "mode": "change",
+   "slot": "EVENT"
+  },
+  {
+   "owner": "app.cEmAIInterruptEventPlaying",
+   "method": "onEnter713617",
+   "aliases": [],
+   "site": "0x146328676",
+   "mode": "change",
+   "slot": "EVENT"
+  },
+  {
+   "owner": "app.cEmAIStateCapture",
+   "method": "onBTableEnd713571",
+   "aliases": [],
+   "site": "0x146a39032",
+   "mode": "change",
+   "slot": "ENTRY_EXIT"
+  },
+  {
+   "owner": "app.cEmAIStateCapture",
+   "method": "onEnter713572",
+   "aliases": [],
+   "site": "0x146a394f4",
+   "mode": "change",
+   "slot": "DAMAGE"
+  },
+  {
+   "owner": "app.cEmAIInterruptGrapple",
+   "method": "onEnter713826",
+   "aliases": [],
+   "site": "0x1475f5ed8",
+   "mode": "change",
+   "slot": "GRAPPLE"
+  },
+  {
+   "owner": "app.cEmAIStateCombat",
+   "method": "onRestart713054",
+   "aliases": [],
+   "site": "0x1475f651c",
+   "mode": "change",
+   "slot": "COMBAT"
+  },
+  {
+   "owner": "app.cEmAIInterruptLead",
+   "method": "onRestart713639",
+   "aliases": [],
+   "site": "0x147d45197",
+   "mode": "change_verify",
+   "slot": "COMBAT"
+  },
+  {
+   "owner": "app.cEmAIInterruptLead",
+   "method": "onRestart713639",
+   "aliases": [],
+   "site": "0x147d451de",
+   "mode": "change_verify",
+   "slot": "COMBAT"
+  },
+  {
+   "owner": "app.cEmAIInterruptLead",
+   "method": "onBTableEnd713641",
+   "aliases": [],
+   "site": "0x147d452d0",
+   "mode": "change_verify",
+   "slot": "COMBAT"
+  },
+  {
+   "owner": "app.cEmAIInterruptLead",
+   "method": "onReturnInterrupt713638",
+   "aliases": [],
+   "site": "0x147d454bf",
+   "mode": "change_verify",
+   "slot": "COMBAT"
+  },
+  {
+   "owner": "app.cEmAIInterruptLead",
+   "method": "changeState713647",
+   "aliases": [],
+   "site": "0x147d459c7",
+   "mode": "change_verify",
+   "slot": "COMBAT"
+  },
+  {
+   "owner": "app.cEmAIInterruptLead",
+   "method": "changeState713647",
+   "aliases": [],
+   "site": "0x147d45a23",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIInterruptLeadChase",
+   "method": "onEnter713649",
+   "aliases": [
+    [
+     "app.cEmAIInterruptLeadChase",
+     "onRestart713651"
+    ],
+    [
+     "app.cEmAIInterruptLeadChase",
+     "onReturnInterrupt713650"
+    ]
+   ],
+   "site": "0x14841f3fc",
+   "mode": "change",
+   "slot": "LEAD_CHASE"
+  },
+  {
+   "owner": "app.cEmAIInterruptNpcJack",
+   "method": "onBTableEnd713708",
+   "aliases": [],
+   "site": "0x148ab75b9",
+   "mode": "change",
+   "slot": "NPC_JACK"
+  },
+  {
+   "owner": "app.cEmAIInterruptNpcJack",
+   "method": "changeBTable713717",
+   "aliases": [],
+   "site": "0x148ab78f2",
+   "mode": "jump",
+   "slot": "NPC_JACK"
+  },
+  {
+   "owner": "app.cEmAIInterruptNpcJack",
+   "method": "changeBTable713717",
+   "aliases": [],
+   "site": "0x148ab7937",
+   "mode": "change",
+   "slot": "NPC_JACK"
+  },
+  {
+   "owner": "app.cEmAIInterruptPanicFall",
+   "method": "onEnter713816",
+   "aliases": [],
+   "site": "0x149113158",
+   "mode": "change",
+   "slot": "OBSTACLE"
+  },
+  {
+   "owner": "app.cEmAIStateLife",
+   "method": "execStrollDetector713047",
+   "aliases": [],
+   "site": "0x1491137ee",
+   "mode": "change",
+   "slot": "LIFE"
+  },
+  {
+   "owner": "app.cEmAIInterruptPetitCaution",
+   "method": "onRestart713766",
+   "aliases": [
+    [
+     "app.cEmAIInterruptPetitCaution",
+     "onReturnInterrupt713765"
+    ]
+   ],
+   "site": "0x1495147e8",
+   "mode": "change",
+   "slot": "PETIT_CAUTION"
+  },
+  {
+   "owner": "app.cEmAIInterruptPetitCaution",
+   "method": "onEnter713764",
+   "aliases": [],
+   "site": "0x149514886",
+   "mode": "change",
+   "slot": "PETIT_CAUTION"
+  },
+  {
+   "owner": "app.cEmAIInterruptReactionGm",
+   "method": "changeState713760",
+   "aliases": [],
+   "site": "0x14a61fc1d",
+   "mode": "change",
+   "slot": "STATE_SIGN"
+  },
+  {
+   "owner": "app.cEmAIInterruptReactionGm",
+   "method": "changeState713760",
+   "aliases": [],
+   "site": "0x14a61fc7c",
+   "mode": "change",
+   "slot": "REACTION_GM"
+  },
+  {
+   "owner": "app.cEmAIStateRepel",
+   "method": "onEnter713577",
+   "aliases": [],
+   "site": "0x14a61ff3f",
+   "mode": "change",
+   "slot": "REPEL"
+  },
+  {
+   "owner": "app.cEmAIInterruptRide",
+   "method": "onRestart713679",
+   "aliases": [],
+   "site": "0x14b3a5010",
    "mode": "change_verify",
    "slot": "RIDE"
   },
   {
    "owner": "app.cEmAIInterruptRide",
-   "method": "onBTableEnd577716",
+   "method": "initState713685",
    "aliases": [],
-   "site": "0x1490d3877",
-   "mode": "change_verify",
-   "slot": "RIDE"
-  },
-  {
-   "owner": "app.cEmAIInterruptRide",
-   "method": "onReturnInterrupt577714",
-   "aliases": [],
-   "site": "0x1490d3949",
-   "mode": "change_verify",
-   "slot": "RIDE"
-  },
-  {
-   "owner": "app.cEmAIInterruptRide",
-   "method": "onEnter577717",
-   "aliases": [],
-   "site": "0x1490d3a33",
-   "mode": "change_verify",
-   "slot": "RIDE"
-  },
-  {
-   "owner": "app.cEmAIInterruptRide",
-   "method": "initState577721",
-   "aliases": [],
-   "site": "0x1490d3b2a",
-   "mode": "change_verify",
-   "slot": "RIDE"
-  },
-  {
-   "owner": "app.cEmAIInterruptRide",
-   "method": "changeState577722",
-   "aliases": [],
-   "site": "0x1490d3bc6",
+   "site": "0x14b3a5146",
    "mode": "change_verify",
    "slot": "RIDE"
   },
   {
    "owner": "app.cEmAIInterruptStateSign",
-   "method": "onReturnInterrupt577911",
+   "method": "onReturnInterrupt713875",
    "aliases": [],
-   "site": "0x1496d9a58",
-   "mode": "change",
-   "slot": "STATE_SIGN"
-  },
-  {
-   "owner": "app.cEmAIInterruptStateSign",
-   "method": "onEnter577910",
-   "aliases": [],
-   "site": "0x1496d9b30",
+   "site": "0x14bbda118",
    "mode": "change",
    "slot": "STATE_SIGN"
   },
   {
    "owner": "app.cEmAIInterruptStory",
-   "method": "onRestart577845",
+   "method": "onRestart713809",
    "aliases": [],
-   "site": "0x1499be60c",
+   "site": "0x14bf3b64c",
    "mode": "change",
    "slot": "STORY"
   },
   {
    "owner": "app.cEmAIInterruptStory",
-   "method": "onReturnInterrupt577843",
+   "method": "onReturnInterrupt713807",
    "aliases": [],
-   "site": "0x1499be717",
-   "mode": "change",
-   "slot": "STORY"
-  },
-  {
-   "owner": "app.cEmAIInterruptStory",
-   "method": "onEnter577842",
-   "aliases": [],
-   "site": "0x1499be7d3",
+   "site": "0x14bf3b73a",
    "mode": "change",
    "slot": "STORY"
   },
   {
    "owner": "app.cEmAIInterruptAttackHit",
-   "method": "onEnter577645",
+   "method": "onEnter713609",
    "aliases": [],
-   "site": "0x149fe728e",
+   "site": "0x14c6eed2e",
    "mode": "change",
    "slot": "ATTACK_HIT"
   },
   {
    "owner": "app.cEmAIStateAnimalPreview",
-   "method": "onEnter577623",
+   "method": "onEnter713587",
    "aliases": [],
-   "site": "0x14a2d5c78",
+   "site": "0x14ca75bd8",
    "mode": "change",
    "slot": "ANIMAL_PREVIEW"
+  },
+  {
+   "owner": "app.cEmAIInterruptDepletionRetryCharge",
+   "method": "onRestart713861",
+   "aliases": [],
+   "site": "0x14d46c29d",
+   "mode": "change",
+   "slot": "DEPLETION_RETRY_CHARGE"
+  },
+  {
+   "owner": "app.cEmAIInterruptDepletionRetryCharge",
+   "method": "onReturnInterrupt713860",
+   "aliases": [],
+   "site": "0x14d46c318",
+   "mode": "change",
+   "slot": "DEPLETION_RETRY_CHARGE"
+  },
+  {
+   "owner": "app.cEmAIInterruptDepletionRetryCharge",
+   "method": "onEnter713859",
+   "aliases": [],
+   "site": "0x14d46c3d9",
+   "mode": "change",
+   "slot": "DEPLETION_RETRY_CHARGE"
   }
  ],
  "boundaries": [
   {
-   "owner": "app.cMasterEnemyControllerEntity",
-   "method": "requestChangeBTable592390",
+   "owner": "app.cEmAIInterruptUnique",
+   "method": "requestUniqueBTable713657",
    "aliases": [],
-   "site": "0x1499beb23",
+   "site": "0x140dc7a10",
+   "mode": "change",
+   "reason": "dynamic:mov r8d, ebx"
+  },
+  {
+   "owner": "app.cEmAIInterruptUnique",
+   "method": "requestUniqueBTable713657",
+   "aliases": [],
+   "site": "0x140dc7a8b",
+   "mode": "jump",
+   "reason": "dynamic:mov r8d, ebx"
+  },
+  {
+   "owner": "app.cMasterEnemyControllerEntity",
+   "method": "requestChangeBTable843615",
+   "aliases": [],
+   "site": "0x1487612c3",
    "mode": "change",
    "reason": "dynamic:mov r8d, esi"
   },
   {
    "owner": "app.cMasterEnemyControllerEntity",
-   "method": "requestJumpBTable592392",
+   "method": "requestJumpBTable843617",
    "aliases": [],
-   "site": "0x1499fe4ad",
+   "site": "0x148780f9d",
    "mode": "jump",
    "reason": "dynamic:mov r8d, esi"
-  },
-  {
-   "owner": "app.cEmAIInterruptUnique",
-   "method": "requestUniqueBTable577693",
-   "aliases": [],
-   "site": "0x149cd8380",
-   "mode": "jump",
-   "reason": "dynamic:mov r8d, ebx"
-  },
-  {
-   "owner": "app.cEmAIInterruptUnique",
-   "method": "requestUniqueBTable577693",
-   "aliases": [],
-   "site": "0x149cd83b0",
-   "mode": "change",
-   "reason": "dynamic:mov r8d, ebx"
   }
  ],
  "uniqueSlots": {
-  "requester": "app.cEmAIInterruptUnique.requestUniqueBTable577693",
-  "contextField": "cEnemyContext+0x35c",
-  "staticArray": "0x1548ff7e0",
-  "initializer": "app.EnemyDef..cctor758122",
-  "initializerSite": "0x14a2c1482",
+  "requester": "app.cEmAIInterruptUnique.requestUniqueBTable713657",
+  "contextField": "cEnemyContext+0x418",
+  "staticArray": "0x155e62858",
+  "initializer": "app.EnemyDef..cctor876705",
+  "initializerSite": "0x141149da9",
   "byIndex": [
    "NONE",
    "UNIQUE_00",

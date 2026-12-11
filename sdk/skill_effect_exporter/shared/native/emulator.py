@@ -487,8 +487,12 @@ class Emulator:
         value = st.regs.get(base, unk(f"寄存器 {base}"))
         if size == 8:
             return value
-        if isinstance(value.val, Partial) and size <= value.val.size and not shift:
-            return V(value.val.low & MASK[size], value.prov)
+        if isinstance(value.val, Partial):
+            if size + shift // 8 <= value.val.size:
+                return V((value.val.low >> shift) & MASK[size], value.prov)
+            if not shift:
+                # A wider register copy still carries its known low bytes.
+                return value
         if isinstance(value.val, int):
             return V((value.val >> shift) & MASK[size], value.prov)
         if isinstance(value.val, Ptr) and size == 4:
@@ -514,7 +518,7 @@ class Emulator:
             else:
                 st.regs[base] = (
                     value
-                    if isinstance(value.val, Unk)
+                    if isinstance(value.val, (Unk, Partial))
                     else unk(name_of(value), value.prov)
                 )
             return
@@ -611,23 +615,21 @@ class Emulator:
     def global_value(self, target, size):
         if target in self.globals:
             return self.globals[target]
-        if self.pe.read_only(target, size):
-            raw = self.pe.read(target, size)
-            return V(
-                int.from_bytes(raw, "little"),
-                frozenset({f"EXE 常量 {target:#x}:{raw.hex()}"}),
-            )
+        raw = self.pe.read(target, size)
+        number = int.from_bytes(raw, "little")
         if size == 8:
+            if self.pe.contains(number):
+                number = self.pe.normalize(address=number)
             # A writable global the dump holds a type descriptor in: named by
             # the type, so exact-type checks read as such (still not a constant).
-            name = self.type_names.get(
-                int.from_bytes(self.pe.read(target, 8), "little")
-            )
+            name = self.type_names.get(number)
             if name is not None and name.endswith("Exception"):
                 # Loaded to construct the exception the path is about to throw.
                 raise PathEnd("throws", f"构造异常 {name}")
             if name is not None:
                 return unk(f"类型 {name}")
+        if self.pe.read_only(target, size):
+            return V(number, frozenset({f"EXE 常量 {target:#x}:{raw.hex()}"}))
         return unk(f"全局量 {target:#x}")
 
     def store(self, st, insn, mem, size, value):
@@ -1344,6 +1346,8 @@ class Emulator:
                 "System.Int64": 8,
                 "System.UInt64": 8,
             }.get(return_type, 4)
+            if isinstance(raw.val, Partial) and size <= raw.val.size:
+                raw = V(raw.val.low & MASK[size], raw.prov)
             if isinstance(raw.val, int):
                 value = (
                     signed(raw.val, size)

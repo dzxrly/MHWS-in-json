@@ -20,6 +20,22 @@ MEANINGS = {
         "条件": "调用处未追踪到",
         "单位": "倍",
     },
+    "beginSkill217or→cHunterWp11Handling.<Skill218BottleNum>k__BackingField：_Skill218or217AddDataPack": {
+        "效果": "弓瓶追加数量",
+        "作用于": "弓的 Skill218BottleNum",
+        "计算": "从 _Skill218or217AddDataPack 读取数量并写入当前弓的状态字段",
+        "条件": "cHunterWp11Handling.beginSkill217or218 发动时",
+        "单位": "瓶",
+        "依据": "cHunterWp11Handling.beginSkill217or218 写入 <Skill218BottleNum>k__BackingField。",
+    },
+    "beginSkill217or→cHunterWp11Handling._Skill218or217Timer：_Skill217or218_MaxTime": {
+        "效果": "刃鳞增装持续时间（弓）",
+        "作用于": "弓的 _Skill218or217Timer",
+        "计算": "将计时器设为 _Skill217or218_MaxTime",
+        "条件": "cHunterWp11Handling.beginSkill217or218 发动时",
+        "单位": "时间（游戏内部单位）",
+        "依据": "cHunterWp11Handling.beginSkill217or218 写入 _Skill218or217Timer。",
+    },
     "beginSkill217or→cHunterWpGunHandling.<Skill218AdditionalShellMaxNum>k__BackingField：_Skill218or217AddDataPack": {
         "效果": "追加弹数上限",
         "作用于": "弩炮状态 Skill218AdditionalShellMaxNum",
@@ -48,7 +64,7 @@ SKIPPED_FUNCTIONS = [
     (
         "app.cHunterWpGunHandling",
         "doOnHit_AttackPre",
-        f"{GAME_VERSION} --all-links 复核 2 个常规链路范围，结果记录 104 种等级/参数情形（路径记录：完成 59、空引用 1、截断 1）；已记录路径未取得本技能可显示数值，超限与截断等边界继续保留。常规提取只记录链路，--all-links 时照常求值。",
+        f"{GAME_VERSION} 的 --all-links 对照覆盖 2 条链路、516 个等级与参数组合。与常规提取逐行对照，这些链路没有增加本技能可展示的效果。",
     ),
 ]
 

@@ -11,7 +11,7 @@ class Language:
 
 BASE_DIR = Path(__file__).resolve().parent
 
-JSON_ROOT = BASE_DIR / "MHWS-in-json"
+JSON_ROOT = BASE_DIR / "MHWA_OBT-in-json"
 NATIVES_DIR = JSON_ROOT / "natives"
 ENUMS_PATH = JSON_ROOT / "Enums_Internal.json"
 ACTION_MAP_ENV_VAR = "MHWS_ACTION_MAP_PATH"
@@ -23,7 +23,7 @@ OUTPUT_DIR = BASE_DIR / "output"
 LANGUAGE_IDS = None
 ZH_HANS_LANGUAGE_ID = 13
 # Game build used for reviewed skill notes. Update after checking the new dump.
-GAME_VERSION = "1.43.0.0"
+GAME_VERSION = "1.110.2.0"
 # Optional release archive version, independent of the game build.
 VERSION = None
 VERSION_ENV_VAR = "RELEASE_VERSION"
@@ -34,12 +34,10 @@ PROCESSED_DIR_NAME = "processed_data"
 FULL_TEXT_WORKBOOK = "FullText.xlsx"
 MISSION_WORKBOOK = "MissionData.xlsx"
 
-# Compiled exceptions checked in the local MonsterHunterWilds.exe:
-# EnemyUtil.getLegendaryID_LegendaryParam compares EnemyDef.ID 0x0C/0x20;
-# cContextInstanceController_Enemy.onSetupContext compares 0x22 when deciding
-# whether to derive Hard from reward rank. The corresponding enum names come
-# from Enums_Internal.json. Recheck the native branches after a game update;
-# these comparisons are not encoded in the user3 mission/monster records.
+# In the OBT dump, getLegendaryID_LegendaryParam (RVA 0x54FF9C0) compares
+# EnemyDef.ID 0x1C and 0x3B before checking reward rank 10. onSetupContext
+# (RVA 0xB48D40) excludes ID 0x3D before the automatic Hard branch.
+# These are runtime enum ordinals, not the ID_Fixed values in quest assets.
 MISSION_HEALTH_KING_WHEN_NONE_IDS = frozenset({"EM0078_00_0", "EM0164_50_0"})
 MISSION_HEALTH_NO_AUTO_HARD_IDS = frozenset({"EM0166_00_0"})
 

@@ -13,7 +13,7 @@ import sys
 from ..config import TMP_DIR, ROOT, in_tmp
 
 DEFAULT_WORK_DIR = TMP_DIR / "enemy-logic-exporter"
-DEFAULT_NATIVES = ROOT / "MHWS-in-json/natives"
+DEFAULT_NATIVES = ROOT / "MHWA_OBT-in-json/natives"
 # Research caches built by analyze / recover, relative to the work directory.
 STANDARD_INPUTS = dict(
     index="full-run/native/index.json",
@@ -107,8 +107,8 @@ def check_environment(exe=None, il2cpp=None, natives=None, work=None):
             (
                 "保持导出时的 LF 字节"
                 if original
-                else "被改成了 CRLF，摘要会与研究缓存不符；删除 MHWS-in-json 后执行"
-                " git checkout -- MHWS-in-json 重新取出（.gitattributes 已设 -text）"
+                else "被改成了 CRLF，摘要会与研究缓存不符；"
+                "请从原始导出还原 MHWA_OBT-in-json 中受影响的文件（.gitattributes 已设 -text）"
             ),
         )
     work = Path(work or default_work_dir())

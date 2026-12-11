@@ -10,5 +10,5 @@ from .config import GAME_VERSION
 # the largest SkillLv not above it. This applies to every GROUP/SERIES skill.
 GENERAL = [
     f"组合技能与系列技能的等级是装备件数；读取数值时取 SkillLv 不超过件数的最大一行（getSkillValue / getSkillLevelCore，{GAME_VERSION}）。",
-    f"打开技能（_openSkill）在代码中通过 HunterSkillDef.SkillToGroupSkill 换回组合/系列技能后再读取等级与数值（createSkillToGroupSkill，{GAME_VERSION}）。",
+    f"等级表的 _openSkill 列出该等级打开的技能。原生代码按 createSkillToGroupSkill 建立的映射读取组合或系列技能的等级与数值；与等级表的差异见链路索引 remapDifferences（{GAME_VERSION}）。",
 ]

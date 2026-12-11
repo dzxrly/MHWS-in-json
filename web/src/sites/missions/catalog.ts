@@ -40,7 +40,7 @@ export interface TargetCombat {
   factors?: {
     form: "NONE" | "NORMAL" | "KING";
     hard: boolean;
-    upper: boolean;
+    rankKey: "low" | "high" | "master";
     rewardRank: number;
     formSpeed: number;
     formParts: number;
@@ -97,9 +97,10 @@ export interface Mission {
   categoryKey: string;
   type: string;
   rank: string;
-  rankKey: "low" | "high";
+  rankKey: "low" | "high" | "master";
   stars: number;
   hr: number;
+  mr: number;
   maxPlayers: number;
   timeLimit: number;
   faints: number;
@@ -130,9 +131,10 @@ export interface MissionListItem {
   categoryKey: string;
   type: string;
   rank: string;
-  rankKey: "low" | "high";
+  rankKey: "low" | "high" | "master";
   stars: number;
   hr: number;
+  mr: number;
   stage: string;
   targets: MissionListTarget[];
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { starLabel } from "./format";
 import { computed, onMounted, onServerPrefetch, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { UseLinkReturn } from "vue-router";
@@ -113,7 +114,7 @@ useSeoMeta(() => {
     hasRewards ? t("seoRewards") : "",
   ].filter(Boolean);
   const contentText = contents.length ? t("seoIncludes", { contents: list.format(contents) }) : "";
-  const info = { name: q.name, stars: q.stars, rank: q.rank, type: q.type };
+  const info = { name: q.name, stars: starLabel(q.rankKey, q.stars), rank: q.rank, type: q.type };
   const summary = [
     t("questSeoLead", info),
     targetNames ? t("seoTargets", { names: targetNames }) : "",
@@ -156,7 +157,7 @@ function returnToList(event: MouseEvent, navigate: UseLinkReturn["navigate"]) {
       <p v-if="quest" class="mission-kind">{{ quest.category }} · {{ quest.rank }} · {{ quest.type }}</p>
       <div class="mission-title-row">
         <h1>{{ title }}</h1>
-        <span v-if="quest" class="mission-stars">★ {{ quest.stars }}</span>
+        <span v-if="quest" class="mission-stars">{{ starLabel(quest.rankKey, quest.stars) }}</span>
       </div>
     </header>
     <LoadState v-if="!ready" :error="catalogError" :label="t('loading')" />

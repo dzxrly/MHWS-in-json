@@ -54,7 +54,7 @@ function toFullState(loaded: { categories: string[]; skills: Skill[] }): SkillsS
       skill.id,
       skill.explain,
       skill.category,
-      ...skill.levels.map((l) => l.explain),
+      ...skill.levels.map((l) => l.explain || l.overLimit),
       ...skill.effects.flatMap((e) => [
         e.name,
         e.code,
@@ -188,10 +188,10 @@ useSeoMeta(() => {
   const titleName = skill.ja && skill.ja !== skill.name ? interpolate(copy.nameWithJa, { name: skill.name, ja: skill.ja }) : skill.name;
   return {
     title: documentTitle(locale, titleName, pageTitle),
-    description: interpolate(hasEffects ? copy.skillSeo : copy.skillSeoWithoutEffects, {
+    description: interpolate(skill.probedLevels ? copy.probedSkillSeo : hasEffects ? copy.skillSeo : copy.skillSeoWithoutEffects, {
       name: skill.name,
       category: skill.category,
-      explanation: skill.explain || (hasEffects ? "" : copy.noEffectsSeo),
+      explanation: skill.probeNote || skill.explain || (hasEffects ? "" : copy.noEffectsSeo),
       level: maxLevel,
       effects: effectNames.join(copy.effectSeparator),
     }),
@@ -292,6 +292,7 @@ watch(
           <p class="kicker mono">{{ current.category }} · {{ current.id }}</p>
           <h1>{{ current.name }}<span v-if="current.ja && current.ja !== current.name" class="ja" lang="ja">{{ current.ja }}</span></h1>
           <p v-if="current.explain" class="explain">{{ formatDecimalText(current.explain) }}</p>
+          <p v-if="current.probedLevels" class="aside-note">{{ current.probeNote }}</p>
           <p v-if="current.mappedSkill" class="aside-note">
             {{ copy.mapped }}<RouterLink class="mapped-skill" :to="{ name: 'skill_details', params: { skillId: current.mappedSkill.id } }">{{ interpolate(copy.nameWithJa, { name: current.mappedSkill.name, ja: current.mappedSkill.id }) }}</RouterLink>{{ copy.mappedNote }}
           </p>
@@ -300,9 +301,9 @@ watch(
           </p>
           <p v-if="current.openSkills" class="aside-note">{{ copy.openSkills }}{{ current.openSkills }}</p>
           <p v-for="note in current.notes" :key="note" class="aside-note">{{ note }}</p>
-          <ul v-if="current.levels.some((l) => l.explain)" class="levels">
+          <ul v-if="current.levels.some((l) => l.explain || l.overLimit)" class="levels">
             <li v-for="level in current.levels" :key="level.level">
-              <b>{{ interpolate(copy.levelLabel, { level: level.level }) }}</b><span>{{ formatDecimalText(level.explain) }}</span>
+              <b>{{ interpolate(copy.levelLabel, { level: level.level }) }}<template v-if="level.overLimit"> · {{ copy.overLimit }}</template></b><span>{{ formatDecimalText(level.explain) }}</span>
             </li>
           </ul>
         </header>

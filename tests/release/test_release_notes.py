@@ -40,7 +40,7 @@ class ReleaseNotesTests(unittest.TestCase):
         self._git("config", "user.name", "Release Notes Test")
         self._git("config", "user.email", "release-notes@example.com")
         self._commit("Base commit")
-        self._git("tag", "database-base")
+        self._git("tag", "mhwa-obt-base")
 
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
@@ -49,12 +49,14 @@ class ReleaseNotesTests(unittest.TestCase):
         for index in range(1, 22):
             subject = "🗃️ 同步游戏数据" if index == 21 else f"Change {index:02d}"
             self._commit(subject)
+            if index == 20:
+                self._git("tag", "database-retail")
 
         current_sha = self._git("rev-parse", "HEAD").strip()
         changelog = collect_commit_changelog(current_sha, self.repository_dir)
         notes = self._build_notes(changelog)
 
-        self.assertEqual(changelog.previous_tag, "database-base")
+        self.assertEqual(changelog.previous_tag, "mhwa-obt-base")
         self.assertEqual(changelog.total_commits, 21)
         self.assertEqual(len(changelog.commits), 20)
         self.assertEqual(changelog.commits[0].subject, "🗃️ 同步游戏数据")
@@ -64,7 +66,7 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertNotIn("- Change 01", notes)
         self.assertIn("Showing the latest 20 of 21 commits", notes)
         self.assertIn(
-            f"/compare/database-base...{current_sha}",
+            f"/compare/mhwa-obt-base...{current_sha}",
             notes,
         )
 
@@ -73,7 +75,7 @@ class ReleaseNotesTests(unittest.TestCase):
         changelog = collect_commit_changelog(current_sha, self.repository_dir)
         notes = self._build_notes(changelog)
 
-        self.assertEqual(changelog.previous_tag, "database-base")
+        self.assertEqual(changelog.previous_tag, "mhwa-obt-base")
         self.assertEqual(changelog.total_commits, 0)
         self.assertEqual(changelog.commits, ())
         self.assertIn("No commits since the previous release.", notes)
@@ -109,7 +111,7 @@ class ReleaseNotesTests(unittest.TestCase):
 
         self.assertIn("## What's Changed", result.stdout)
         self.assertIn("## DATABASE", result.stdout)
-        self.assertIn("## MHWS-in-json", result.stdout)
+        self.assertIn("## MHWA_OBT-in-json", result.stdout)
         self.assertIn("## PROCESSED_DATA", result.stdout)
         self.assertIn(
             "<summary>Files in each ZIP (2 files)</summary>\n\n- `FullText.xlsx`",
@@ -125,7 +127,7 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertFalse((output_dir / "release-notes.md").exists())
 
     def test_json_payload_centralizes_workflow_release_configuration(self) -> None:
-        version = "json-version"
+        version = "obt-json-version"
         output_dir = self._create_assets(version)
         current_sha = self._git("rev-parse", "HEAD").strip()
 
@@ -156,8 +158,8 @@ class ReleaseNotesTests(unittest.TestCase):
         payload = json.loads(result.stdout)
 
         self.assertTrue(result.stdout.isascii())
-        self.assertEqual(payload["tag"], f"database-{version}")
-        self.assertEqual(payload["title"], f"Database {version}")
+        self.assertEqual(payload["tag"], f"mhwa-{version}")
+        self.assertEqual(payload["title"], f"MHWA OBT {version}")
         self.assertIn("## What's Changed", payload["notes"])
         self.assertIn("日本語", payload["notes"])
         self.assertEqual(len(payload["assets"]), 3)
@@ -166,7 +168,7 @@ class ReleaseNotesTests(unittest.TestCase):
         version = "layout-version"
         output_dir = self._create_assets(version)
         notes = build_release_notes(
-            output_dir, "owner/repository", f"database-{version}", version
+            output_dir, "owner/repository", f"mhwa-{version}", version
         )
         processed = notes[notes.index("## PROCESSED_DATA") :]
 
@@ -187,7 +189,7 @@ class ReleaseNotesTests(unittest.TestCase):
         version = "website-version"
         output_dir = self._create_assets(version)
         notes = build_release_notes(
-            output_dir, "owner/repository", f"database-{version}", version
+            output_dir, "owner/repository", f"mhwa-{version}", version
         )
         website = release_notes.WEBSITE_SECTION
         if website is None:
@@ -216,7 +218,7 @@ class ReleaseNotesTests(unittest.TestCase):
             ValueError, "language archives contain different files"
         ):
             build_release_notes(
-                output_dir, "owner/repository", f"database-{version}", version
+                output_dir, "owner/repository", f"mhwa-{version}", version
             )
 
     def test_script_configuration_matches_project_exporter(self) -> None:
@@ -251,7 +253,7 @@ class ReleaseNotesTests(unittest.TestCase):
         return build_release_notes(
             output_dir,
             "owner/repository",
-            f"database-{version}",
+            f"mhwa-{version}",
             version,
             changelog.current_sha,
             changelog=changelog,
@@ -284,7 +286,7 @@ class ReleaseNotesTests(unittest.TestCase):
                     "skill_pool.json",
                 )
             else:
-                files = ("MHWS-in-json/Enums_Internal.json",)
+                files = ("MHWA_OBT-in-json/Enums_Internal.json",)
             with ZipFile(output_dir / asset, "w") as archive:
                 for filename in files:
                     archive.writestr(filename, "")

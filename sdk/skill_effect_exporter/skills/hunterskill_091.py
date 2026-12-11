@@ -34,12 +34,12 @@ SKIPPED_FUNCTIONS = [
     (
         "app.cHunterWpGunHandling",
         "onCreateShotGunShell",
-        f"{GAME_VERSION} --all-links 复核 1 个常规链路范围，结果记录 60 种等级/参数情形（路径记录：完成 380）；已记录路径未取得本技能可显示数值，超限与截断等边界继续保留。常规提取只记录链路，--all-links 时照常求值。",
+        f"{GAME_VERSION} 的 --all-links 对照覆盖 1 条链路、120 个等级与参数组合。与常规提取逐行对照，这些链路没有增加本技能可展示的效果。",
     ),
     (
         "app.cHunterWpGunHandling",
         "shootShell",
-        f"{GAME_VERSION} --all-links 复核 1 个常规链路范围，结果记录 74 种等级/参数情形（路径记录：完成 5）；已记录路径未取得本技能可显示数值，超限与截断等边界继续保留。常规提取只记录链路，--all-links 时照常求值。",
+        f"{GAME_VERSION} 的 --all-links 对照覆盖 2 条链路、1429 个等级与参数组合。与常规提取逐行对照，这些链路没有增加本技能可展示的效果。",
     ),
 ]
 

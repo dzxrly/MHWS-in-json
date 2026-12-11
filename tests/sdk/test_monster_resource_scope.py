@@ -1,7 +1,7 @@
 """Declared variant resources can intentionally use a base-form Combat owner."""
 
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from sdk.enemy_logic_exporter.monster import em0160_50_0
 from sdk.enemy_logic_exporter.shared.workflow.extraction import ExtractionContext
@@ -98,7 +98,12 @@ class VariantResourceScopeTests(unittest.TestCase):
 
     def test_variant_identity_keeps_declared_base_combat_and_variant_repel(self):
         context, resources, combat, common, repel, unrelated = self.context()
-        result = em0160_50_0.extract(context)
+        # The synthetic variant is outside the OBT roster. Supply its module explicitly.
+        with patch(
+            "sdk.enemy_logic_exporter.shared.workflow.extraction.get_monster",
+            return_value=em0160_50_0,
+        ):
+            result = em0160_50_0.extract(context)
         self.assertEqual(result["enemyId"], "EM0160_50_0")
         self.assertEqual(result["nativeOwner"], "Em0160_00")
         self.assertEqual(result["combatResource"], combat)

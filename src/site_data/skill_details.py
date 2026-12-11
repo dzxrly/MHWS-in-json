@@ -16,6 +16,7 @@ from src.shared.text.catalog import TextSource, resolve_refs
 
 from src.processed_data.skill_details.exporter import (
     MEANING_COLUMNS,
+    PROBE_NOTE,
     SKILL_DATA,
     applies_texts,
     bare_method,
@@ -36,8 +37,8 @@ CATEGORY_NAMES = {
     "EQUIP": "防具技能",
     "SERIES": "系列技能",
     "GROUP": "组合技能",
+    "UNLISTED": "未列出",
 }
-UNLISTED = "未列出"
 READING_NOTES = [
     "每个效果一张小表：列是技能等级，行是适用的武器、弹种、动作或情形；与上一等级相比变化的数值加粗显示",
     "“倍率”是乘算系数（1.05 即提高 5%），“加算”是直接加上的数值，“概率”是百分比；时间、距离等数值保留游戏内部单位，未换算",
@@ -45,7 +46,7 @@ READING_NOTES = [
     "只在其他效果（饭技、狩猎笛旋律、武器自身状态）生效时才出现的数值不列出；随机判定的效果写作发动概率（如 80%）",
     "仍写作“a / b”的数值，是代码中找不到区分条件的几种取值",
     "“作用于”“计算”“条件”“单位”是对照代码中数值的用途整理的；标注“游戏说明”的内容取自技能说明，标注“推测”“未核实”的内容尚无代码证据",
-    "效果名称以“写入”开头的，是技能发动等处理写入运行时字段的数值（如持续时间），名称保留代码中的字段名",
+    "效果名称以“write:”开头的，是技能发动等处理写入运行时字段的数值（如持续时间），名称保留代码中的字段名",
     "按“只装备该技能”的情境求值；本页没有效果数值时标为“未提取到数值”，发动条件请查看技能说明与已核实备注",
 ]
 
@@ -64,7 +65,12 @@ def effect_tables(links: dict) -> dict[str, list[dict]]:
         effects = []
         for link, effect, key in entries:
             meaning = meanings.get(skill_id, {}).get(key, {})
-            dims, domains, points = effect_points(link, meaning.get("情形"))
+            dims, domains, points = effect_points(
+                link=link,
+                situations=meaning.get("情形"),
+                probed=bool(links["skills"][skill_id].get("probedLevels"))
+                and "written" not in link,
+            )
             # Points with the same values at every level share one row, so a
             # row reads across levels (the workbook groups each level alone).
             by_series: dict[tuple, list[tuple]] = {}
@@ -148,22 +154,16 @@ def build_site_data(
             skill["levels"].append(
                 {
                     "level": int(row["技能等级"].removeprefix("Lv.")),
+                    "overLimit": bool(row.get("超限等级")),
                     "explain": row["等级说明"],
                 }
             )
-    for skill_id in sorted(set(tables) - set(skills)):
-        info = links["skills"].get(skill_id, {})
-        skills[skill_id] = {
-            "id": skill_id,
-            "category": CATEGORY_NAMES.get(info.get("category"), UNLISTED),
-            "name": skill_id,
-            "ja": "",
-            "explain": "",
-            "openSkills": "",
-            "notes": links["notes"]["skills"].get(skill_id, []),
-            "levels": [{"level": lv, "explain": ""} for lv in info.get("levels", [])],
-        }
     for skill_id, skill in skills.items():
+        info = links["skills"][skill_id]
+        if info.get("probedLevels"):
+            skill["probedLevels"] = True
+            skill["probeNote"] = PROBE_NOTE
+            skill["levels"] = [{"level": lv, "explain": ""} for lv in info["levels"]]
         skill["effects"] = tables.get(skill_id, [])
         levels = {lv["level"] for lv in skill["levels"]}
         levels |= {
@@ -173,34 +173,9 @@ def build_site_data(
             for level in row["values"]
         }
         skill["levelColumns"] = sorted(levels)
-    # Rejected message placeholders are not names or explanations. Keep the
-    # game numbering for empty records, without changing named internal skills.
-    common_rows = repository.table(SUPPORT_FILES["skill_common"])
-    for row in common_rows:
-        if row["skillId"] in skills and not text_source.text(
-            row["skillExplain"], ZH_HANS_LANGUAGE_ID
-        ):
-            skills[row["skillId"]]["explain"] = ""
-    empty_records = {
-        row["skillId"]
-        for row in common_rows
-        if not text_source.text(row["skillName"], None)
-        and not text_source.text(row["skillExplain"], None)
-    }
-    empty_records = {
-        skill_id
-        for skill_id in empty_records
-        if skill_id in skills
-        and not skills[skill_id]["levels"]
-        and not skills[skill_id]["effects"]
-    }
     remap = {row["skill"]: row["group"] for row in links["remap"]}
-    for skill_id in empty_records:
-        skill = skills[skill_id]
-        skill.update(name=skill_id, ja="", explain="")
-        target = remap.get(skill_id)
-        if target in skills:
-            skill["mappedSkill"] = {"id": target, "name": skills[target]["name"]}
+    for skill_id, target in remap.items():
+        skills[skill_id]["mappedSkill"] = {"id": target, "name": skills[target]["name"]}
     for skill_id, skill in skills.items():
         skill["openSkills"] = "、".join(
             skills.get(target, {}).get("name") or target
@@ -210,7 +185,7 @@ def build_site_data(
     # Preserve disagreements (currently including 093) without inventing remaps.
     for row in repository.table(SKILL_DATA):
         for target in row["openSkill"]:
-            if target in empty_records and target not in remap:
+            if target in skills and target not in remap:
                 owner = skills[row["skillId"]]
                 reference = {
                     "id": owner["id"],
@@ -361,6 +336,8 @@ def localized_skill_data(
             "notes": [labels.context(text=note) for note in skill["notes"]],
             "effects": [labels.effect(effect=effect) for effect in skill["effects"]],
         }
+        if skill.get("probedLevels"):
+            localized["probeNote"] = labels.context(text=skill["probeNote"])
         if mapped := skill.get("mappedSkill"):
             localized["mappedSkill"] = {**mapped, "name": names[mapped["id"]]}
         if references := skill.get("resourceOpenSkills"):

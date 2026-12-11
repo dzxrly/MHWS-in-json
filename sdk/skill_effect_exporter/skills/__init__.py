@@ -75,7 +75,7 @@ def annotations(catalog, known):
     """(meanings, notes, missing, extra): per skill with a module the
     non-empty MEANINGS and NOTES of the skills in known (the link document's
     skill table, which also lists skills used in code but not in
-    SkillCommonData), the catalog skills (SkillCommonData) without a module,
+    SkillCommonData), the catalog or code-referenced skills without a module,
     and the modules of skills known does not list (removed by a game update)."""
     meanings, notes = {}, {}
     present = set(skill_ids())
@@ -85,7 +85,12 @@ def annotations(catalog, known):
             meanings[skill_id] = module.MEANINGS
         if module.NOTES:
             notes[skill_id] = list(module.NOTES)
-    return meanings, notes, sorted(set(catalog) - present), sorted(present - set(known))
+    return (
+        meanings,
+        notes,
+        sorted((set(catalog) | set(known)) - present),
+        sorted(present - set(known)),
+    )
 
 
 def new_skill(skill_id, name=""):
@@ -117,10 +122,10 @@ def module_text(skill_id, name, meanings, notes):
         "\n"
         "def extract(context):\n"
         '    """Links of the functions using this skill and of its accessors\' callers."""\n'
-        "    return context.extract_skill(SKILL_ID)\n"
+        "    return context.extract_skill(skill_id=SKILL_ID)\n"
         "\n"
         "\n"
         "def extract_parameters(context):\n"
         '    """Parameter fields no path valued, focused where they are read."""\n'
-        "    return context.extract_parameters(SKILL_ID)\n"
+        "    return context.extract_parameters(skill_id=SKILL_ID)\n"
     )

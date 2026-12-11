@@ -1,5 +1,12 @@
 # 怪物行动逻辑提取与维护
 
+## OBT 分支使用的证据
+
+当前名单取基础和 MR 的 EnemyData 与实际 BTableList 的交集，排除训练靶。正式模型限于炎王龙、影蜘蛛、沙海龙、缠蛙和喷冲鸟。部位名称按两份部位表中的 GUID 读取，重复的 INVALID 使用基础表。Shell 名称或注释为空时保留 UID。
+
+OBT 的局部入口由本构建的原生调度器确定。全局 Combat 进入、中断与恢复条件保留待核查。此分支的手工条件列在 `data/rules.v1.json` 的 `manualConditions`，缠蛙模块在提取前核对方法、类型槽和左右臂字段。其余条件按实际命令体自动恢复。`data/profile.json` 的 `evidenceFiles` 列出参与当前版本证据摘要的文件。旧版手工条件、命令副作用和 Combat 事件的历史证据不可直接用作 OBT 证明。
+
+
 本目录是离线研究 SDK，代码统一使用 Python。它读取从内存 dump 出的游戏 EXE（如 `MonsterHunterWilds_dump.exe`，不使用原版 EXE）和 REFramework 的 IL2CPP JSON，提取原生方法证据，再用人工核实过的配方固化语义与控制流。公共分析代码位于 `shared/`，按原生证据、游戏资源、语义恢复、模型构建和离线流程分组；JSON 文件统一放在 `data/`。每个大型怪物（含独立变种，排除训练靶）在 `monster/<完整ID小写>.py` 有独立入口。与单只怪物强相关的常量和处理代码只放在它自己的模块里，例如专用命令的字段、偏移、枚举含义、阶段与状态规则和原生配方；`shared/` 只放共通逻辑，以及向怪物模块分派的接口（`shared/logic/monster_rules.py`），不写任何怪物编号或专用常量；名单本身是数据（`data/roster.v1.json`），由 `roster` 从 EnemyData 与 BTableList 生成。大多数怪物的判断都能由共通规则和自动恢复的 `leafRules` 覆盖，它们的模块只是调用共通配方的薄入口，这是正常的；只有出现必须人工核实的专用命令、阶段或状态时，才在该怪物模块中加入常量和处理函数，并通过 `monster_rules.py` 的钩子接入。SDK 与 `src`、`web` 之间只通过 JSON 文件交接，双方禁止导入或调用对方的代码。模型与校验位于 `src/processed_data/enemy_battle_logic`。网站 JSON 由 `src/site_data/enemy_battle_logic.py` 使用发布模型、游戏消息和部位表生成。网站位于 `web/src/sites/enemy_battle_logic`，只读取生成的网站 JSON。IL2CPP 和 EXE 由 SDK 离线读取。
 
 ## 维护边界
@@ -113,7 +120,7 @@
 | `shared/native/pe.py` | 只读 PE64，依据异常目录及方法地址确定函数边界，保留同地址的方法别名并校验原生字节 |
 | `shared/native/manifest.py` | 按怪物与方法类别从当前元数据重新生成提取清单 |
 | `shared/native/evidence.py` | 去重原生字节身份、地址别名和类型字段，保留每个类型的方法及参数上下文 |
-| `shared/workflow/batch.py` | 将 34 个怪物及共同调度器的方法定位保存为 `.tmp` 研究索引 |
+| `shared/workflow/batch.py` | 将名单内怪物及共同调度器的方法定位保存为 `.tmp` 研究索引 |
 | `shared/native/decompile.py`、`shared/native/control_flow.py` | 通过官方 PyGhidra 接口提取伪 C、基本块、P-code、调用点和失败状态 |
 | `shared/workflow/freeze.py` | `extract` 使用的单怪物提取：调用怪物模块的 `build_model`，核对模型中全部原生证据行的字节 |
 | `shared/native/streaming.py` | 每份唯一原生代码保存一个压缩证据体；保留全部方法上下文，校验来源后支持续跑 |
@@ -147,7 +154,7 @@
 | `shared/logic/scheduler_slots.py` | 扫描 `cEmAIState*`/`cEmAIInterrupt*`/控制器方法中对 `requestChangeBTable`、`requestJumpBTable`、`requestChangeBTableVerify` 的直接调用，只接受请求前、同方法内未跨调用的立即数槽参数；专用中断按 `EnemyDef..cctor` 的初始化字节映射 `UNIQUE_00/01`。结果写入 `data/evidence/scheduler_slots.v1.json`，模型以 `schedulerSlots` 记录每个槽由哪些状态请求 |
 | `__main__.py`、`shared/workflow/cli.py` | 离线 CLI 入口 |
 
-`manifest`、`decompile`、`verify` 可用于新构建研究。34 个独立模块均可通过 `build_model` 提取自身实际 BTableList、导入闭包和原生方法，公共机器追踪器不提供预先编造的怪物行为。当前输出的覆盖数量、未知流程与条件、选择器边界以完整模型的 `coverage`、`selectionBoundaries` 和 `extract-all` 回执为准；复用资源按其所在模型分别计数。玩家战斗树中在全部玩家输入已知时仍无法判定的条件及随机分支由 `uncertainty` 命令统计，不在维护说明中保存易过期的汇总数字。同一调用位置的不同机器状态只有在隔离重放得到相同语义子图时才复用节点，否则保留边界。动作说明名绑定到资源、请求 GUID 与参数变体；实例 GUID 和基础 GUID 分别保留。Shell 原名及注释按资源与 UID 保存，未核实触发关系时不绑定到具体动作。全局 Combat 事件保持 partial，不能把导出成功描述为完整战斗 AI 已恢复。
+`manifest`、`decompile`、`verify` 可用于新构建研究。名单中的独立模块均可通过 `build_model` 提取自身实际 BTableList、导入闭包和原生方法，公共机器追踪器不提供预先编造的怪物行为。当前输出的覆盖数量、未知流程与条件、选择器边界以完整模型的 `coverage`、`selectionBoundaries` 和 `extract-all` 回执为准；复用资源按其所在模型分别计数。玩家战斗树中在全部玩家输入已知时仍无法判定的条件及随机分支由 `uncertainty` 命令统计，不在维护说明中保存易过期的汇总数字。同一调用位置的不同机器状态只有在隔离重放得到相同语义子图时才复用节点，否则保留边界。动作说明名绑定到资源、请求 GUID 与参数变体；实例 GUID 和基础 GUID 分别保留。Shell 原名及注释按资源与 UID 保存，未核实触发关系时不绑定到具体动作。全局 Combat 事件保持 partial，不能把导出成功描述为完整战斗 AI 已恢复。
 
 ## table UUID 人工策略、运行日志与更新反查
 
@@ -214,7 +221,7 @@
 2. 按 `check-env` 列出的 `missing` 逐项补齐，再运行一次 `check-env`：
    - **游戏 EXE**：从运行中的游戏 dump 出的 EXE（如 `MonsterHunterWilds_dump.exe`；生成 il2cpp dump 前本来就会得到），不使用原版 EXE。用 `-e/--exe` 指定或设环境变量 `MHWS_EXE`，SDK 不猜测路径。
    - **IL2CPP dump**：REFramework 对同一游戏导出的 `il2cpp_dump.json`，由使用者提供，仓库不保存副本。用 `-i/--il2cpp` 指定或设环境变量 `MHWS_IL2CPP`。
-   - **资源导出**：`MHWS-in-json/natives`，随仓库检出。`.gitattributes` 对它设了 `-text`，Git 不再改换行；若检出早于这条规则（`check-env` 报“资源换行”），删除 `MHWS-in-json` 目录后执行 `git checkout -- MHWS-in-json` 重新取出。
+   - **资源导出**：`MHWA_OBT-in-json/natives`，随仓库检出。`.gitattributes` 对它设了 `-text`，Git 不再改换行；若检出早于这条规则（`check-env` 报“资源换行”），删除 `MHWA_OBT-in-json` 目录后执行 `git checkout -- MHWA_OBT-in-json` 重新取出。
    - **研究缓存**（`--index`、`--helpers`、`--inventory`、`--requests`）：位于工作目录的标准位置（见 `environment.STANDARD_INPUTS`），`extract`/`extract-all` 省略这些参数时自动使用。新机器可以从旧机器复制整个 `.tmp/enemy-logic-exporter`，或按“导出流程”用 `analyze`、`requests`、`recover` 重新生成（需要 Ghidra）。
    - **工作目录**：默认 `.tmp/enemy-logic-exporter`，可用 `MHWS_SDK_WORK_DIR` 或 `--work-dir` 改变，但必须位于项目 `.tmp` 之内。缓存放在其他磁盘时，将 `$cacheRoot` 设置为本机缓存目录，再用目录联接接入 `.tmp`：`New-Item -ItemType Junction -Path .tmp -Target $cacheRoot`（路径检查按解析后的真实路径比较，`config.in_tmp`）。
    - **Ghidra**（只有 `decompile`、`analyze` 需要）：设 `GHIDRA_INSTALL_DIR` 与 `JAVA_HOME`。
@@ -224,9 +231,9 @@
 
 - Windows PowerShell 5.1 把无 BOM 的 UTF-8 脚本当成系统代码页读取；仓库中的 `.ps1` 保存为带 BOM 的 UTF-8。Python 读写 JSON 一律显式 `encoding="utf-8"`（Windows 默认是 GBK）。
 - 用 Git Bash 的 heredoc 写 Python 时，非原始字符串里的 `\b`、`\0` 会变成控制字符；含反斜杠的内容用编辑工具写，批量修改后用 `grep -rlP "[\x00-\x08\x0b\x0c\x0e-\x1f]" --include=*.py --include=*.md sdk` 检查。
-- 多个会话可能共用同一检出并切换分支：提交前确认 `git branch --show-current`。`git worktree` 可以使用，但新工作树里没有被忽略的大文件：用硬链接接入 dump（`New-Item -ItemType HardLink`），用目录联接接入 `.tmp`，并确认 `MHWS-in-json` 的换行与缓存一致（或用 `--natives` 指向原检出）。
+- 多个会话可能共用同一检出并切换分支：提交前确认 `git branch --show-current`。`git worktree` 可以使用，但新工作树里没有被忽略的大文件：用硬链接接入 dump（`New-Item -ItemType HardLink`），用目录联接接入 `.tmp`，并确认 `MHWA_OBT-in-json` 的换行与缓存一致（或用 `--natives` 指向原检出）。
 
-输入包括与 EXE 来自同一游戏的 il2cpp dump 和 `MHWS-in-json/natives` 下导出的资源 JSON。PFB 用于资源和组件引用；BTable 参数与工厂决定参数绑定；行动与 AI 状态资源提供外围约束；motlist 主要描述动作与运动资源。不要仅凭某类文件存在就推断它决定选招。
+输入包括与 EXE 来自同一游戏的 il2cpp dump 和 `MHWA_OBT-in-json/natives` 下导出的资源 JSON。PFB 用于资源和组件引用；BTable 参数与工厂决定参数绑定；行动与 AI 状态资源提供外围约束；motlist 主要描述动作与运动资源。不要仅凭某类文件存在就推断它决定选招。
 
 ## 导出流程
 
@@ -255,7 +262,7 @@ python -m sdk.enemy_logic_exporter verify --exe $exe --evidence "$work/continued
 
 `.tmp` 中的反编译证据保存类型、完整方法名、VA 起止、原生字节摘要、参数与字段、地址别名、反编译状态和伪 C。schemaVersion=2 的研究索引将共同字节身份、地址别名和字段各保存一次，通过引用复用，但不能合并不同类型、参数布局或调用上下文。兼容旧行数组。基本块与 P-code 的状态为 `unreviewed_native_control_flow`，不能直接等同于动作图；固化前仍须逐个核实语义与原生字节。
 
-完整批次使用 `analyze`，扫描全部 34 个大型怪物（排除训练靶），按实际 BTableList 和导入关系确定资源范围。它提取各行为表的全部 `table_` 和 `updateTableInpl` 方法，以原生字节身份去重、压缩并保存到 `.tmp`，不会向 Git 写入大型原生 JSON。缓存续跑仍会核对方法范围、原生字节与压缩体摘要。
+完整批次使用 `analyze`，扫描名单中的大型怪物（排除训练靶），按实际 BTableList 和导入关系确定资源范围。它提取各行为表的全部 `table_` 和 `updateTableInpl` 方法，以原生字节身份去重、压缩并保存到 `.tmp`，不会向 Git 写入大型原生 JSON。缓存续跑仍会核对方法范围、原生字节与压缩体摘要。
 
 ```powershell
 python -m sdk.enemy_logic_exporter --work-dir $work analyze --exe $exe --ghidra $env:GHIDRA_INSTALL_DIR --output "$work/full-run/result" --cache-dir "$work/full-run/native"
@@ -265,7 +272,7 @@ python -m sdk.enemy_logic_exporter --work-dir $work analyze --exe $exe --ghidra 
 
 3. **人工核实条件与状态机。** 阅读方法分支、状态编号和调用点，必要时对照反汇编。追踪 `_CommandArgArray` 字段偏移到资源参数索引、命令工厂类型、子表 GUID、动作 ID、参数变体、变量与计时器 GUID。参数数组顺序不能当作执行顺序。`table_<GUID>` 的编译状态与保存位置决定分支和继续执行的位置；动作请求与子表调用必须保存恢复位置。
 
-可在已有全量原生索引、命令实现缓存、资源清单和动作请求证据上运行 `recover`，逐个生成 34 个怪物的条件参数、动作名称、跨表调用、位置记录、状态写入和实现详情。命令工厂按实际类型查询，既覆盖 `app.btable.Em…BTableCommand`，也覆盖 `app.Em…BTableCommand`。导入字段必须是实际导出表类型，不能用偏移相同的静态随机字段覆盖。调用参数的索引及资源类型匹配与命令语义核查分别记录；空工厂、参数未唯一恢复及字段类型冲突保留边界。
+可在已有全量原生索引、命令实现缓存、资源清单和动作请求证据上运行 `recover`，逐个生成名单内怪物的条件参数、动作名称、跨表调用、位置记录、状态写入和实现详情。命令工厂按实际类型查询，既覆盖 `app.btable.Em…BTableCommand`，也覆盖 `app.Em…BTableCommand`。导入字段必须是实际导出表类型，不能用偏移相同的静态随机字段覆盖。调用参数的索引及资源类型匹配与命令语义核查分别记录；空工厂、参数未唯一恢复及字段类型冲突保留边界。
 
 ```powershell
 python -m sdk.enemy_logic_exporter requests --exe $exe --index "$work/full-run/native/index.json" --inventory "$work/full-run/result/inventory.json" --output "$work/full-run/result/action-requests.json"
@@ -278,7 +285,7 @@ python -m sdk.enemy_logic_exporter recover --exe $exe --index "$work/full-run/na
 
 5. **离线解析并核对玩家图。** SDK 的规则位于 `data/rules.v1.json`。`extract --enemy <ID>` 通过该怪物模块读取解包 JSON、IL2CPP 与 EXE，核对来源和最小原生证据，输出含条件、动作身份、名称、续招及恢复位置的已解析图 JSON。怪物模块没有 `build_model` 时明确拒绝，不能生成占位图。
 
-34 个怪物均可通过 `extract --index --helpers --inventory` 直接提取，无需在网页端绑定资源。索引、辅助实现和资源发现必须来自同一构建的分析；`--requests` 用独立动作请求清单检查覆盖。该方式仍保留未核实条件和 `semanticReviewComplete=false`，不能当作整场恢复完成。EM0160_50 的 BTableList 实际复用 Em0160_00 Combat，独立模块保留变种完整身份及其 Repel 资源；不能按编号前缀强求所有变种资源的主人。
+名单中的怪物均可通过 `extract --index --helpers --inventory` 直接提取，无需在网页端绑定资源。索引、辅助实现和资源发现必须来自同一构建的分析；`--requests` 用独立动作请求清单检查覆盖。该方式仍保留未核实条件和 `semanticReviewComplete=false`，不能当作整场恢复完成。EM0160_50 的 BTableList 实际复用 Em0160_00 Combat，独立模块保留变种完整身份及其 Repel 资源；不能按编号前缀强求所有变种资源的主人。
 
 ```powershell
 python -m sdk.enemy_logic_exporter extract --enemy EM0002_00_0 --exe $exe --index "$work/full-run/native/index.json" --helpers "$work/per-monster/helpers/index.json" --inventory "$work/full-run/result/inventory.json" --requests "$work/full-run/result/action-requests.json" --output "$work/extracted"
@@ -303,9 +310,9 @@ python -m src.site_data   # 重新生成已提交的网站 JSON，与模型一�
 
 网站发布共用的 `data/enemy_battle_logic/index.json` 和每只怪物的 `tree.json`、`tables.json`、`flow.json`。每种语言在 `data/<locale>/enemy_battle_logic/` 发布索引和各怪物的 `<enemyId>/text.json`，怪物页面用它们显示官方名称与本地化的行动说明。发布压缩包不含网页，也不另外发布研究索引、伪 C 或重复 JSON。同一怪物只能有一个正式模型；重复版本、来源冲突、断开的连接或图数据不一致会阻止发布。CI 构建网站时读取已生成的网站 JSON，无需读取游戏资源、IL2CPP、EXE 或运行 SDK。SDK 依赖只为回归测试安装。网页显示离线提取时记录的来源核对状态；CI 的 JSON 校验不能证明之后的游戏原生代码没有变化。
 
-正式范围是 EnemyData 中基础编号小于 1000 的完整 ID，排除训练靶 `EM0165_00_0`，当前为 34 个。全部怪物统一使用语义行动图；不得用资源清单或原生方法索引替代。默认构建校验 34 个模型、实际连接、方法/动作请求覆盖和网页数据一致性；按用户已确认的发布范围保留 partial 图，不再以全部语义审核完成或完整 Combat 总入口作为网页发布前提。发现记录与摘要必须一致。这些静态验收不代替人工语义审核或游戏内验证。
+正式范围以 `roster --write` 从本构建生成的名单为准。全量构建检查实际连接、方法身份、动作请求覆盖与网页数据一致性。已证实的局部图可按 partial 发布，未恢复的条件与入口在模型中保留。
 
-当前网页模型目录已有 34 份实际提取的 partial 图 JSON，均为 `publish` 生成的精简格式，未知分支和接入关系继续保留。显式 `--template` 或 `--preview-all` 可在 `.tmp` 生成单个或部分怪物预览；默认全量构建仍要求全部 34 个身份及结构检查通过。图保留 Combat 进入、更新、BTable 切换、中断和恢复的实际已核实部分，异步请求只连接到等待调度的目标，不当作同步调用。未知命令的真实 void 调用方连续流可保留，但其副作用仍标未知；未恢复的 Boolean 不能伪造为 0 或整个命令的 opaque 运行时布尔输入。
+本体曾发布 34 份实际提取的 partial 图 JSON，均为 `publish` 生成的精简格式，未知分支和接入关系继续保留。显式 `--template` 或 `--preview-all` 可在 `.tmp` 生成单个或部分怪物预览；本分支默认全量构建要求 OBT 名单全部身份及结构检查通过。图保留 Combat 进入、更新、BTable 切换、中断和恢复的实际已核实部分，异步请求只连接到等待调度的目标，不当作同步调用。未知命令的真实 void 调用方连续流可保留，但其副作用仍标未知；未恢复的 Boolean 不能伪造为 0 或整个命令的 opaque 运行时布尔输入。
 
 方法覆盖、原生字节位置覆盖和资源/类型/方法/命令/参数上下文覆盖分别记录。同址方法别名不能只靠地址 set 视为恢复完成；相同子表 GUID 出现在不同资源时保留独立图身份和 nativeTableGuid。非 Combat 的空声明资源不编造入口。当前元数据确认返回 Void、当前原生入口第一条指令为 ret 的空调度函数存入 resourceNonDispatchEntries，不为它补造子表入口；其他未恢复入口继续保留边界。逐候选跳过列表按各自参数槽绑定；新候选的 id 为实际池槽 `slot:<nativeCandidateIndex>`，nodeId 指向已核实的调用节点。多个槽可以汇入相同上下文的调用节点，各自保留 key、权重和筛选参数，不编造 PC 或合并权重。相同原生调用地址若参数、调用目标或实际保存位置不同，须保留独立语义节点（节点名为 `<地址>-variant-N`），完整研究模型中的 nativeSite 仍指向原指令；不能以同址为由覆盖恢复 PC 或复用其他路径的条件。旧 JSON 没有 nodeId 时，其 id 仍表示调用节点。真实动作 ID 与参数类名不同不代表绑定无效：核对唯一 GUID、所属参数槽及当前原生选择代码，保留两种类型及应用边界。缺少 ActionInfo 的已确认请求保留请求位置、原始身份和保存的恢复位置，不借用近似 GUID。
 

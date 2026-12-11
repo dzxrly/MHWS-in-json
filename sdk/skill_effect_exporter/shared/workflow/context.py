@@ -20,11 +20,10 @@ from ...config import (
     EVALUATE_SKIP_PREFIXES,
     HUNTER_SKILL,
     MAX_ACCESSOR_SKILLS,
-    PARAM_GETTER,
-    PLAYER_GLOBAL_TYPE,
     SCHEMA_VERSION,
     SKILL_PARAM_TYPES,
 )
+from ...skills import get_skill, skill_ids
 from ..native.scan import NativeIndex, method_stem
 from ..runtime.evaluate import Evaluator, argument_domains
 from ..runtime.scenario import Scenario, SkillWorld
@@ -43,7 +42,8 @@ from .extract import (
 )
 
 ASSUMPTIONS = [
-    "每次只装备一个技能；组合/系列技能的等级是装备件数",
+    "OBT 原表未收录且有原生链路的技能按探测等级 Lv.1–5 装配，只对原生代码和参数表求值；正式等级上限未知。无类别时使用枚举末项 MAX，技能等级表保留为空。",
+    "每次只装备一个技能，超限追加等级为 0；组合/系列技能的等级是装备件数",
     "未导出的运行时状态保持未知，并在条件或表达式中按字段路径列出",
     "运行时对象引用均视为存在（不展开空引用分支）",
     "读取装备武器类型或弹种的函数按每种取值分别求值，参数中的“武器”“弹种”“弹药参数类型”即情境中的装备武器与所用弹药",
@@ -62,6 +62,9 @@ class SkillContext:
         world = self.world = SkillWorld(natives, metadata, pe, index)
         helpers = index.skill_helpers()
         references = index.references(helpers, world.runtime_names, world.fixed_names)
+        references.extend(
+            index.inline_levels(table_slot=world.table_slot, skills=world.runtime_names)
+        )
         log(
             f"技能参数方法 {len(helpers)} 个，调用点 {len(references)} 个，用时 {time.time() - started:.0f}s"
         )
@@ -69,14 +72,18 @@ class SkillContext:
         for row in references:
             self.by_function[row["function"]].append(row)
         self.functions, self.links = {}, []
-        _, getter, _ = index.method(HUNTER_SKILL, PARAM_GETTER)
-        self.reads = index.param_reads(
-            world.chain_root,
-            world.chain_offsets,
-            getter,
-            world.layouts,
-            PLAYER_GLOBAL_TYPE,
-        )
+        self.reads = defaultdict(lambda: defaultdict(list))
+        for global_type, (root, offsets, getter, _) in world.param_chains.items():
+            reads = index.param_reads(
+                root=root,
+                offsets=offsets,
+                getter=getter,
+                layouts=world.layouts,
+                global_type=global_type,
+            )
+            for field, owners in reads.items():
+                for owner, sites in owners.items():
+                    self.reads[field][owner].extend(sites)
         self.param_types = set(skill_param_types(world))
         skilled = {
             address
@@ -92,10 +99,12 @@ class SkillContext:
         self.scenarios = {}
         self.stats = defaultdict(int)
         self.plan = defaultdict(list)  # skill -> [(layer, function, via, uses, sites)]
-        self.vias = defaultdict(set)  # function -> skills it is evaluated for
+        # Parameter focus for catalogued skills must be independent of probes.
+        self.vias = {False: defaultdict(set), True: defaultdict(set)}
         self.plan_functions(helpers)
-        self.plan_accessor_callers()
-        self.targets = None  # parameter read sites, once every skill's links exist
+        for probed in self.vias:
+            self.plan_accessor_callers(probed=probed)
+        self.targets = {}
         self.unused_skips = {}  # skill -> skipped functions no link matched yet
 
     # ------------------------------------------------------------ planning
@@ -107,9 +116,7 @@ class SkillContext:
         return not self.only or skill in self.only
 
     def levels(self, skill):
-        return [
-            r["_SkillLv"] for r in self.world.levels.get(skill, ()) if r["_SkillLv"] > 0
-        ]
+        return self.world.evaluation_levels(name=skill)
 
     def plan_functions(self, helpers):
         """First layer: every function calling a skill method with a skill ID."""
@@ -118,6 +125,16 @@ class SkillContext:
             referenced = defaultdict(list)
             for row in rows:
                 if row["skill"] in (None, "NONE"):
+                    continue
+                if row["helper"] is None:
+                    referenced[row["skill"]].append(
+                        dict(
+                            helper="app.HunterSkillDef.SkillToGroupSkill",
+                            kind="inline_level",
+                            site=f"{row['site']:#x}",
+                            intArgs=[],
+                        )
+                    )
                     continue
                 helper = helpers[row["helper"]]
                 referenced[row["skill"]].append(
@@ -139,7 +156,8 @@ class SkillContext:
                 or function["returns"] == "System.Void"
             )
             if referenced:  # rows with an unresolved skill only: not evaluated
-                self.vias[address].update(referenced)
+                for vias in self.vias.values():
+                    vias[address].update(referenced)
             for via, uses in sorted(referenced.items()):
                 sites = {int(use["site"], 16) for use in uses} if focusable else None
                 self.plan[self.equipped(via)].append(
@@ -147,7 +165,7 @@ class SkillContext:
                 )
             self.stats["functions"] += 1
 
-    def plan_accessor_callers(self):
+    def plan_accessor_callers(self, probed):
         """Second layer: a cHunterSkill accessor that takes no skill argument
         (getSkillDodgeNoHitLv, getSkillGunnerAmmo_Normal_Rate) returns a level
         or rate that its callers turn into the effect (invulnerable frames per
@@ -155,7 +173,7 @@ class SkillContext:
         evaluated in the same scenario, with the accessor run inline."""
         accessors, linked = defaultdict(set), set()
         for skill, items in self.plan.items():
-            if not self.selected(skill):
+            if not self.selected(skill) or (skill not in self.world.common) != probed:
                 continue
             for _, address, via, _, _ in items:
                 linked.add((address, via))
@@ -193,11 +211,21 @@ class SkillContext:
         for (owner, via), uses in sorted(second.items()):
             sites = {int(u["site"], 16) for u in uses}
             self.plan[self.equipped(via)].append(("accessor", owner, via, uses, sites))
-            self.vias[owner].add(via)
+            self.vias[probed][owner].add(via)
 
     def skills(self):
-        """Skills with planned links, in ID order (the selected ones only)."""
-        return [s for s in sorted(self.plan) if self.selected(s)]
+        """Skills with scanned or module-declared links, in ID order."""
+        declared = {
+            skill
+            for skill in skill_ids()
+            if self.selected(skill)
+            and getattr(get_skill(skill_id=skill), "DECLARED_METHODS", ())
+        }
+        return [
+            skill
+            for skill in sorted(self.plan.keys() | declared)
+            if self.selected(skill)
+        ]
 
     def preflight_entries(self, modules):
         """Reject selected entry jumps whose target the supplied dump omits.
@@ -326,13 +354,18 @@ class SkillContext:
                 sites=sites,
                 combos=combos,
                 focus_first=focus_first,
+                state_dimension=getattr(
+                    get_skill(skill_id=equipped), "STATE_DIMENSIONS", {}
+                ).get((function["type"], method_stem(name=function["method"]))),
             )
             # Usage tracing replaces the skill reads at the uses' call sites;
             # param and module links name read sites, not skill calls.
-            if traced(function) and uses[0]["kind"] not in (
-                "param",
-                "module",
-            ):
+            call_uses = [
+                use
+                for use in uses
+                if use["kind"] not in ("param", "module", "inline_level")
+            ]
+            if traced(function) and call_uses:
                 scenario = self.scenarios.get((equipped, levels[-1]))
                 if scenario is None:
                     scenario = self.scenarios[(equipped, levels[-1])] = Scenario(
@@ -344,7 +377,7 @@ class SkillContext:
                     function=function,
                     info=info,
                     via=via,
-                    uses=uses,
+                    uses=call_uses,
                     combos=combos,
                 )
                 self.stats["usage_runs"] += 1
@@ -408,14 +441,21 @@ class SkillContext:
         self.stats["module_links"] += 1
         return [link]
 
-    def parameter_targets(self):
+    def parameter_targets(self, probed):
         """function -> [(field label, site)]: parameter fields that no evaluated
         path valued, read there or in a reader it calls. Static read sites
         become focus targets in the functions that use the skill (a level-3
         bonus inside a large hit handler, a threshold next to a skill check)."""
-        if self.targets is None:
-            valued = valued_fields(self.links)
-            self.targets = defaultdict(list)
+        if probed not in self.targets:
+            valued = valued_fields(
+                links=(
+                    link
+                    for link in self.links
+                    if (link["skill"] not in self.world.common) == probed
+                )
+            )
+            targets = self.targets[probed] = defaultdict(list)
+            vias = self.vias[probed]
             for (type_name, field), owners in self.reads.items():
                 label = f"{short_type(type_name)}.{field}"
                 if (
@@ -425,16 +465,16 @@ class SkillContext:
                 ):
                     continue
                 for owner, sites in owners.items():
-                    if owner in self.vias:
-                        self.targets[owner] += [(label, site) for site in sites]
+                    if owner in vias:
+                        targets[owner] += [(label, site) for site in sites]
                         continue
                     # Read where no skill is used: focus on the calls to the
                     # reader in the functions that use skills.
                     for caller, calls in self.reader_callers.get(owner, {}).items():
-                        if caller in self.vias:
-                            self.targets[caller] += [(label, site) for site in calls]
-            self.log(f"未求得数值的参数字段读取点分布在 {len(self.targets)} 个函数中")
-        return self.targets
+                        if caller in vias:
+                            targets[caller] += [(label, site) for site in calls]
+            self.log(f"未求得数值的参数字段读取点分布在 {len(targets)} 个函数中")
+        return self.targets[probed]
 
     def extract_parameters(self, skill_id, skipped=None):
         """Links focused on the read sites of unvalued parameter fields in the
@@ -443,8 +483,9 @@ class SkillContext:
         skipped = {(t, m): reason for t, m, reason in skipped or ()}
         unused = self.unused_skips.get(skill_id, set(skipped))
         links = []
-        for owner, items in sorted(self.parameter_targets().items()):
-            for via in sorted(self.vias[owner]):
+        probed = skill_id not in self.world.common
+        for owner, items in sorted(self.parameter_targets(probed=probed).items()):
+            for via in sorted(self.vias[probed][owner]):
                 if self.equipped(via) != skill_id:
                     continue
                 uses = [
@@ -475,7 +516,9 @@ class SkillContext:
             schemaVersion=SCHEMA_VERSION,
             assumptions=ASSUMPTIONS,
             skills=skill_table(
-                self.world, {l["skill"] for l in links} | {l["via"] for l in links}
+                world=self.world,
+                referenced={l["skill"] for l in links} | {l["via"] for l in links},
+                evaluated={l["skill"] for l in links if l.get("results")},
             ),
             remap=[dict(skill=s, group=g) for s, g in sorted(self.world.remap.items())],
             remapDifferences=remap_differences(self.world),

@@ -9,6 +9,7 @@ from functools import lru_cache
 import json
 import uuid
 
+from ..native.evidence import read_image_pointer
 from ..config import (
     CONDITION_FIELDS as FIELDS,
     DESIRE_RECOVER_ARGUMENT as ARGUMENT,
@@ -109,9 +110,10 @@ def verify_desire_recover(pe, metadata):
             raise ValueError("部分恢复请求的工作类型检查来源变化")
         slot = instruction.address + instruction.size + operand.mem.disp
         expected_type = (metadata.get(check["expectedType"]) or {}).get("address")
-        if not expected_type or int.from_bytes(pe.read(slot, 8), "little") != int(
-            expected_type, 16
-        ):
+        if not expected_type or read_image_pointer(
+            pe=pe,
+            address=slot,
+        ) != int(expected_type, 16):
             raise ValueError("部分恢复请求的工作类型检查身份变化")
     return True
 

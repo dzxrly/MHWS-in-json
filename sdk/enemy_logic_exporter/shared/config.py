@@ -96,7 +96,9 @@ INLINE_PUSH_CALLS = frozenset(
 )
 
 # Static field read on table entry; the reviewed table path treats it as 0.
-GLOBAL_TABLE_ENTRY_ZERO = int(symbol_value("global_table_entry_zero"), 16)
+GLOBAL_TABLE_ENTRY_ZERO = symbol_value("global_table_entry_zero")
+if GLOBAL_TABLE_ENTRY_ZERO is not None:
+    GLOBAL_TABLE_ENTRY_ZERO = int(GLOBAL_TABLE_ENTRY_ZERO, 16)
 # Runtime-initialized data starts here; the PE image holds no value for it.
 RUNTIME_DATA_START = int(symbol_value("runtime_data_start"), 16)
 
@@ -351,7 +353,6 @@ COMBAT_NATIVE_TARGETS = dict(
             "resume_jump_btable",
             "manager_clear",
             "target_resume",
-            "restore_helper",
         )
     ),
 )
@@ -753,7 +754,7 @@ UNIQUE_SLOT_TABLE = dict(
     bytes=_UNIQUE_TABLE["bytes"],
     global_address=_UNIQUE_TABLE["globalAddress"],
     values=tuple(_UNIQUE_TABLE["values"]),
-    contextField="cEnemyContext+0x35c",
+    contextField="cEnemyContext+0x418",
 )
 
 # Player-facing slot names and grouping of the scheduler layer.
@@ -1015,7 +1016,6 @@ SYMBOL_SPECS = {
     "static_ref_release": Helper(),
     "area_schedule_helper": Helper(anchors=("combat_on_enter",)),
     "class_hierarchy_check": Helper(anchors=("check_angle_execute",)),
-    "restore_helper": Helper(),
     "global_table_entry_zero": Reviewed("表入口读取的静态字段；已核实路径中视为 0"),
     "runtime_data_start": Reviewed("运行时初始化数据起点；PE 映像中没有其值"),
     "pool_array_type_slot": Reviewed("ValueTuple<UInt32, Int32>[] 静态池数组的类型槽"),

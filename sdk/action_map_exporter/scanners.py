@@ -357,13 +357,23 @@ def scan_ammo_item_map(
     code = image.read_function_bytes(initializer.function_address, max_function_bytes)
     decoder = Decoder(64, code, ip=initializer.function_address)
     item_by_value = {name.item_value: name for name in shells.ammo_names.names}
-    candidates_by_target: dict[int, list[_InitializerPair]] = defaultdict(list)
+    # The initializer uses the same Add implementation for seven dictionaries.
+    # R8D is the item key and R9D the shell value in the item-to-shell table.
+    candidates_by_table: dict[tuple[int, int], list[_InitializerPair]] = defaultdict(
+        list
+    )
+    table = 0
     assignments: dict[int, int] = {}
 
     while decoder.can_decode:
         instruction = decoder.decode()
         if instruction.code == Code.INVALID or instruction.mnemonic == Mnemonic.RET:
             break
+        if (
+            instruction.mnemonic == Mnemonic.CMPXCHG
+            and instruction.is_ip_rel_memory_operand
+        ):
+            table = instruction.ip_rel_memory_address
         if (
             instruction.op_count >= 2
             and instruction.op_kind(0) == OpKind.REGISTER
@@ -387,14 +397,13 @@ def scan_ammo_item_map(
             or instruction.op_kind(0) != OpKind.NEAR_BRANCH64
         ):
             continue
-        values = set(assignments.values())
-        shell_types = [value for value in values if value in shells.core_ammo_types]
-        items = [value for value in values if value in item_by_value]
-        if len(shell_types) == 1 and len(items) == 1:
-            candidates_by_target[instruction.near_branch_target].append(
+        shell_type = assignments.get(Register.R9D)
+        item_id = assignments.get(Register.R8D)
+        if shell_type in shells.core_ammo_types and item_id in item_by_value:
+            candidates_by_table[(table, instruction.near_branch_target)].append(
                 _InitializerPair(
-                    shell_type_value=shell_types[0],
-                    item_value=items[0],
+                    shell_type_value=shell_type,
+                    item_value=item_id,
                     call_address=instruction.ip,
                     call_target=instruction.near_branch_target,
                 )
@@ -403,7 +412,7 @@ def scan_ammo_item_map(
 
     expected_types = set(shells.core_ammo_types)
     selections: list[list[_InitializerPair]] = []
-    for pairs in candidates_by_target.values():
+    for pairs in candidates_by_table.values():
         by_shell: dict[int, list[_InitializerPair]] = defaultdict(list)
         for pair in pairs:
             by_shell[pair.shell_type_value].append(pair)
@@ -414,12 +423,15 @@ def scan_ammo_item_map(
         ]
         if {pair.shell_type_value for pair in selected} == expected_types:
             selections.append(selected)
-    selected = max(selections, key=len, default=None)
-    if selected is None:
+    if len(selections) > 1:
+        raise ValueError(
+            "WeaponGunDef contains multiple complete item-to-shell dictionaries"
+        )
+    if not selections:
         best_coverage = max(
             (
                 len({pair.shell_type_value for pair in pairs})
-                for pairs in candidates_by_target.values()
+                for pairs in candidates_by_table.values()
             ),
             default=0,
         )
@@ -428,6 +440,7 @@ def scan_ammo_item_map(
             f"({best_coverage}/{len(expected_types)} types found)"
         )
 
+    (selected,) = selections
     mapping = {
         shells.core_ammo_types[pair.shell_type_value]: item_by_value[pair.item_value]
         for pair in selected

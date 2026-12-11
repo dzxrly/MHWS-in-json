@@ -4,8 +4,8 @@
 
 ## 三个目录如何交接
 
-- `sdk/` 从游戏文件还原资源表中缺少的关系，输出静态 JSON。武器动作提取器写入 `MHWS-in-json/ActionMap.json`，技能效果和怪物行动提取器分别发布各自的静态数据。更改具体提取器时，先阅读该提取器目录内的 `AGENTS.md`。[SDK 操作说明](sdk/docs/README.zh-Hans.md)
-- `src/` 读取 `MHWS-in-json/natives/` 中的原始资源表、`MHWS-in-json/Enums_Internal.json` 和已发布的静态数据。`src/database/` 生成分语言数据库工作簿，`src/processed_data/` 生成加工后的数据，`src/site_data/` 生成简体中文、英文、日语和繁体中文的网站 JSON。多个 `src` 导出器需要同一关系时，复用已有的资源读取或数据库逻辑。
+- `sdk/` 从游戏文件还原资源表中缺少的关系，输出静态 JSON。武器动作提取器写入 `MHWA_OBT-in-json/ActionMap.json`，技能效果和怪物行动提取器分别发布各自的静态数据。更改具体提取器时，先阅读该提取器目录内的 `AGENTS.md`。[SDK 操作说明](sdk/docs/README.zh-Hans.md)
+- `src/` 读取 `MHWA_OBT-in-json/natives/` 中的原始资源表、`MHWA_OBT-in-json/Enums_Internal.json` 和已发布的静态数据。`src/database/` 生成分语言数据库工作簿，`src/processed_data/` 生成加工后的数据，`src/site_data/` 生成简体中文、英文、日语和繁体中文的网站 JSON。多个 `src` 导出器需要同一关系时，复用已有的资源读取或数据库逻辑。
 - `web/` 是独立的 Vue 和 TypeScript 应用。前端从 `/data/<语言前缀>/` 读取当前语言的 JSON，共用数据也从 `/data/` 读取。Vite 开发时提供 `src/site_data/data/` 文件，构建时将数据复制到站点输出。预览其他静态数据目录可设置 `MHWS_SITE_DATA`。[Vite 配置](web/vite.config.ts)
 - `sdk/`、`src/` 和 `web/` 之间只通过静态数据文件交互。各自的入口独立运行，不跨目录导入模块、执行另一目录的命令或在构建时隐式重新提取数据。变更交接格式时，同步更新负责写出与读取这些字段的实现和校验。
 
@@ -15,8 +15,8 @@
 
 | 需要增加或修改的内容 | 位置和组织方式 |
 | --- | --- |
-| 游戏资源和枚举 | 转换好的游戏资源放在 `MHWS-in-json/natives/`，保留游戏路径、文件名大小写和资源后缀，例如 `STM/GameDesign/Common/Item/itemData.user.3.json`。枚举表放在 `MHWS-in-json/Enums_Internal.json`。整个 `MHWS-in-json/` 会随源数据压缩包发布。 |
-| 武器动作与命中判定的关系 | 在 `sdk/action_map_exporter/` 修改提取逻辑。映射的格式和原生规则在该目录的 `data/`，正式产物是 `MHWS-in-json/ActionMap.json`。源数据读取、精确匹配和消费端校验在 `src/shared/action_values/`。[武器映射维护说明](sdk/action_map_exporter/AGENTS.md) |
+| 游戏资源和枚举 | 转换好的游戏资源放在 `MHWA_OBT-in-json/natives/`，保留游戏路径、文件名大小写和资源后缀，例如 `STM/GameDesign/Common/Item/itemData.user.3.json`。枚举表放在 `MHWA_OBT-in-json/Enums_Internal.json`。整个 `MHWA_OBT-in-json/` 会随源数据压缩包发布。 |
+| 武器动作与命中判定的关系 | 在 `sdk/action_map_exporter/` 修改提取逻辑。映射的格式和原生规则在该目录的 `data/`，正式产物是 `MHWA_OBT-in-json/ActionMap.json`。源数据读取、精确匹配和消费端校验在 `src/shared/action_values/`。[武器映射维护说明](sdk/action_map_exporter/AGENTS.md) |
 | 怪物行动逻辑 | 每只大型怪物及每个独立变种各用一个 `sdk/enemy_logic_exporter/monster/<完整EM编号小写>.py`，训练靶排除。该怪物的阶段、条件、字段和例外写在本模块。共用原生布局归 `shared/config.py`，共用解析和模型构建归 `shared/`，规则与证据 JSON 归 `data/`。正式模型按怪物交付给 `src/processed_data/enemy_battle_logic/models/`。[怪物提取器维护说明](sdk/enemy_logic_exporter/AGENTS.md) |
 | 技能效果及来源 | 每个技能一个 `sdk/skill_effect_exporter/skills/hunterskill_<编号>.py`，包含该技能专用的调用链追踪、难以自动定位的字段、常量、条件和效果说明。共用求值、追踪和命令流程在 `shared/`，所有技能通用的说明在 `notes.py`。结果按类别写入 `src/processed_data/skill_details/data/skill_links/`，与 `index.json` 一起交付。[技能提取器维护说明](sdk/skill_effect_exporter/AGENTS.md) |
 | 分语言数据库工作簿 | `src/database/` 按物品、装备、技能、任务、动作值等主题分包。普通表在所属主题的 `specs.py` 声明工作表与源文件，`build.py` 准备行数据。有专用版式的工作簿在该主题的 `excel.py` 处理样式。新增工作簿时在 `src/database/exporter.py` 接入导出并更新 `WORKBOOK_NAMES`。[数据库入口](src/database/exporter.py) |
@@ -126,7 +126,7 @@
 
 ## 用户文档与 Git 协作
 
-- 数据库 Release 和网站共用 `Publish database and website` 工作流。仅在默认分支手动运行 `workflow_dispatch`。同一次运行完成回归测试、数据库导出和前端构建，上传 `web/dist/` 到现有 Cloudflare Pages 项目 `mhws-in-json` 后，再发布同一提交的数据库压缩包。推送、标签和 PR 不触发构建。
+- 数据库 Release 和网站共用 `Publish database and website` 工作流。本分支（`MHWAOBT`）独立维护，仅在 `MHWAOBT` 分支手动运行 `workflow_dispatch`。同一次运行完成回归测试、数据库导出和前端构建（`SITE_ORIGIN=https://mhwa-obt.eggtargaryen.com`），上传 `web/dist/` 到独立的 Cloudflare Pages 项目 `mhwa-obt` 后，再以独立标签 `mhwa-obt-*` 与 `--prerelease` 发布同一提交的数据库压缩包，不影响 `main` 分支与仓库的 `Latest` 正式版。推送、标签和 PR 不触发构建。
 - 切换到手动发布时，在仓库 Actions 配置中添加 `CLOUDFLARE_API_TOKEN`（Secret，所属账户的 Cloudflare Pages 编辑权限）和 `CLOUDFLARE_ACCOUNT_ID`（Variable）。同时在 Pages 项目的 **Build → Branch control** 关闭生产分支自动部署，并把预览分支设为 **None**。GitHub 工作流和 Pages 的 Git 集成各自控制触发方式。[Cloudflare 分支控制说明](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
 - 根 `README.md` 和 `sdk/README.md` 默认英文。各自的日语、繁体中文和简体中文版本分别放在对应 `docs/` 目录下的 `README.ja.md`、`README.zh-Hant.md` 和 `README.zh-Hans.md`。每组四语互链，顶部导航按游戏语言顺序排列为日本語、English、繁體中文、简体中文，当前语种使用纯文本。改动影响用户的功能、配置、命令或产物时，同批更新对应文档的各语言版本。
 - 根 README 面向下载数据或运行导出的用户，目录树与当前代码对应，简洁说明网站、数据用途和运行方式，保留既有 PyREUser3 品牌区块。工作簿文档应解释 `MappingNameSource` 表示名称从哪里获得，`MappingConfidence` 表示映射依据的确定程度。Cloudflare 部署教程不放进根 README。公开文档和 PR 说明避免披露私有上游项目的名称和地址。

@@ -27,7 +27,7 @@ from ...config import (
     EQUIP_SKILL_DATA,
     EQUIP_SKILL_INFO,
     HUNTER_SKILL,
-    PLAYER_GLOBAL_PARAM,
+    PARAM_TABLES,
     SKILL_COMMON,
     SKILL_COMMON_ROW,
     SKILL_DATA,
@@ -125,7 +125,16 @@ class SkillWorld:
         self.remap = {self.runtime_names[s]: self.runtime_names[g] for s, g in pairs}
         self.remap_setter = setter
         self.table_slot, self.cookie = index.value_helper_globals()
-        self.chain_root, self.chain_offsets = index.param_chain()
+        self.param_chains = {}
+        for method, global_type, resource in PARAM_TABLES:
+            _, getter, info = index.method(type_name=HUNTER_SKILL, stem=method)
+            root, offsets = index.param_chain(getter=getter)
+            if (
+                self.layouts.fields(global_type)[offsets[-1]][1]
+                != info["returns"]["type"]
+            ):
+                raise ValueError(f"{method} 的返回类型与 {global_type} 的字段不一致")
+            self.param_chains[global_type] = (root, offsets, getter, resource)
         # Per-skill state objects: their runtime type and skill-enum fields as
         # the owner's constructor sets them; other initial values are runtime
         # state and stay unknown.
@@ -181,6 +190,11 @@ class SkillWorld:
             )
         return data
 
+    def evaluation_levels(self, name):
+        if name not in self.common and not self.levels.get(name):
+            return [1, 2, 3, 4, 5]
+        return [r["_SkillLv"] for r in self.levels.get(name, ()) if r["_SkillLv"] > 0]
+
     def max_level(self, name):
         return max((r["_SkillLv"] for r in self.levels.get(name, ())), default=0)
 
@@ -231,6 +245,10 @@ class Scenario:
             level, frozenset({f"装备技能等级 {skill} Lv{level}"})
         )
         info_values[lv + mandrake["m"]] = V(1)
+        # This scenario equips one skill and grants no bonus to its level cap.
+        info_values[
+            self.offset(type_name=EQUIP_SKILL_INFO, field="_OverLimitAddLv")
+        ] = V(0)
         info_values[self.offset(EQUIP_SKILL_INFO, "_Skill")] = V(target)
         infos[target] = V(
             Ptr(SynthObj(EQUIP_SKILL_INFO, f"EquipSkillInfo[{skill}]", info_values))
@@ -256,24 +274,34 @@ class Scenario:
             remap[world.runtime[source]] = V(
                 world.runtime[group], frozenset({"HunterSkillDef.SkillToGroupSkill"})
             )
-        chain_target = self.heap.user_file(
-            PLAYER_GLOBAL_PARAM.removeprefix("STM/").removesuffix(".3.json")
-        )
-        node = V(Ptr(chain_target))
-        for depth, off in reversed(list(enumerate(world.chain_offsets[:2]))):
-            node = V(
-                Ptr(
-                    SynthObj(
-                        "singleton", f"PlayerGlobalParam 单例链 {depth}", {off: node}
-                    )
-                )
-            )
         self.globals = {
             world.table_slot: V(
                 Ptr(ArrayObj(SKILL_ENUM, [], "SkillToGroupSkill", values=remap))
-            ),
-            world.chain_root: node,
+            )
         }
+        for global_type, (root, offsets, _, resource) in world.param_chains.items():
+            # Both getters can share the root and initial object loads.
+            if root not in self.globals:
+                self.globals[root] = V(
+                    Ptr(SynthObj(type_name="singleton", path="PlayerGlobalParam 单例"))
+                )
+            node = self.globals[root].val.obj
+            for off in offsets[:-2]:
+                if off not in node.values:
+                    node.values[off] = V(
+                        Ptr(
+                            SynthObj(
+                                type_name="singleton", path=f"{node.path}+{off:#x}"
+                            )
+                        )
+                    )
+                node = node.values[off].val.obj
+            obj = self.heap.user_file(
+                relative=resource.removeprefix("STM/").removesuffix(".3.json")
+            )
+            if obj.type_name != global_type or offsets[-2] in node.values:
+                raise ValueError(f"{global_type} 单例路径与资源不匹配：{resource}")
+            node.values[offsets[-2]] = V(Ptr(obj))
 
     def offset(self, type_name, field):
         for off, (name, _) in self.world.layouts.fields(type_name).items():
@@ -300,7 +328,13 @@ class Scenario:
                 world.categories[category],
                 frozenset({f"SkillCommonData[{name}]._skillCategory"}),
             )
-        if rows:
+        probe = name == self.skill and common is None and not rows
+        if probe:
+            # Zero is EQUIP. Its getSkillValue branch indexes the level list,
+            # which does not exist in the OBT tables. Use the enum's end marker
+            # for an uncategorized probe: native code takes the no-value branch.
+            values[layout["_SkillCategory"]] = V(world.categories["MAX"])
+        if rows or probe:
             items = [
                 V(
                     Ptr(

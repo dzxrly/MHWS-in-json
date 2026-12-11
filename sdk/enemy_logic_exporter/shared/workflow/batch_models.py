@@ -67,7 +67,7 @@ def extract_all_models(
                 resources=context.resources,
             )
             for row in native_evidence(graph):
-                context.native(row)
+                context.verify_model_evidence(row=row)
             graph["nativeVerification"] = "matched"
             validate_graph(graph)
             from .runtime_log import record_graph

@@ -1,6 +1,6 @@
 <div align="center">
 
-# MHWS-in-json
+# MHWA_OBT-in-json
 
 [日本語](docs/README.ja.md) | English | [繁體中文](docs/README.zh-Hant.md) | [简体中文](docs/README.zh-Hans.md)
 
@@ -21,12 +21,12 @@ Converts the bundled MHWS JSON data into Excel workbooks and release archives. T
 
 ## Website
 
-[Open the website](https://mhws-info.eggtargaryen.com/)
+[Open the website](https://mhwa-obt.eggtargaryen.com/)
 
-- **Quest Information**: Filter or search quests by category, star level, and tempered form, sorted from highest to lowest star level in every list. Each quest page shows target HP rolls, combat multipliers by state and party size, and rewards.
-- **Monster Battle Logic**: Covers 34 large monsters, each variant with its own page. Features a decision tree filtered by distance, angle, and state (with search and SVG export), plus a raw flowchart and action name reference.
-- **Skill Effects**: Inspect each skill's effect values, calculations, and activation conditions by level, with category filters and keyword search. Each skill page includes applicable situations and code evidence.
-- **Weapon Motion Values**: Covers all 14 weapon types and ammo, with weapon switching and move search. Lists each hit's motion value, fixed element and value (“—” means no fixed element), fixed damage, stun, element, status, and part break multipliers, and hit conditions.
+- **Quest Information**: Filter or search quests by category, star level, and tempered form, sorted from highest to lowest star level in every list. Each quest page shows target HP rolls, combat multipliers by state and party size, and rewards. Master Rank quests display M★ levels.
+- **Monster Battle Logic**: Covers 5 large monsters, each variant with its own page. Features a decision tree filtered by distance, angle, and state (with search and SVG export), plus a raw flowchart and action name reference.
+- **Skill Effects**: Inspect each skill's effect values, calculations, and activation conditions by level, with category filters and keyword search. Each skill page includes applicable situations and code evidence. Official OBT text retains its rejection marker.
+- **Weapon Motion Values**: Covers all 14 weapon types and ammo, with weapon switching and move search. Lists each hit's motion value, fixed element and value (“—” means no fixed element), fixed damage, stun, element, status, and part break multipliers, and hit conditions. Boost flags and gauge gain are shown for each hit, with a separate table of conditional modifiers for the weapon.
 
 ## Run
 
@@ -41,7 +41,7 @@ Set paths and languages in the root [config.py](config.py). `GAME_VERSION` ident
 
 ```text
 main.py, config.py           # Entry point and settings
-MHWS-in-json/                # Source JSON
+MHWA_OBT-in-json/                # Source JSON
 src/
   database/                  # Database workbooks
   processed_data/            # Processed workbooks and JSON; monster battle models
@@ -96,20 +96,20 @@ skill_pool.json
 
 `enemy_battle_logic.json` and `skill_details.json` contain the full processed monster battle logic and skill-effect data, respectively. The multilingual website JSON is generated separately with `python -m src.site_data`.
 
-`MHWS-in-json_<version>.zip` contains the source JSON, packaged separately from the workbooks.
+`MHWA_OBT-in-json_<version>.zip` contains the source JSON, packaged separately from the workbooks.
 
 ## Project tools
 
 The offline `sdk/` tools read the game files and publish static JSON. `python -m sdk` opens the extraction menu and shows the separate commands for building the website data and skill workbook. Its features:
 
-- Monster battle logic (`sdk.enemy_logic_exporter`) extracts monster battle logic into the graph JSON behind the battle pages. The 34 models in `src/processed_data/enemy_battle_logic/models` keep unresolved branches marked.
+- Monster battle logic (`sdk.enemy_logic_exporter`) extracts monster battle logic into the graph JSON behind the battle pages. The 5 models in `src/processed_data/enemy_battle_logic/models` keep unresolved branches marked.
 - Skill effects (`sdk.skill_effect_exporter`) finds the native functions that use each skill, evaluates them per level, and writes the skill effect link JSON behind `SkillDetails.xlsx`.
-- Weapon action mapping (`sdk.action_map_exporter`) builds `MHWS-in-json/ActionMap.json` from matching dumps and converted JSON, for the action names in `WeaponActionValues.xlsx`.
+- Weapon action mapping (`sdk.action_map_exporter`) builds `MHWA_OBT-in-json/ActionMap.json` from matching dumps and converted JSON, for the action names in `WeaponActionValues.xlsx`.
 
 The SDK needs the game EXE dumped from memory (e.g. `MonsterHunterWilds_dump.exe`) and the REFramework `il2cpp_dump.json`, which you provide; it records no game version. Setup (`sdk/setup_env.ps1`) and usage: [SDK guide](sdk/README.md). Rebuilding the website or the workbooks does not need the SDK.
 
 ## Data notes
 
-- `SkillDetails.xlsx`: each row is one effect of a skill at one level, with its value, what it applies to, how it is calculated, when it applies, and its unit. Values assume only that skill is equipped; a value that depends on the situation gets one row per situation.
+- `SkillDetails.xlsx`: each row is one effect of a skill at one level, with its value, what it applies to, how it is calculated, when it applies, and its unit. Values assume only that skill is equipped; a value that depends on the situation gets one row per situation. The Unlisted category includes skills referenced by native code but absent from the OBT skill tables. Probe levels 1–5 show the extracted values. The final level cap is unknown. Skills and effects without a verified name keep their native identifiers.
 - `MissionData.xlsx`: one row per quest clear condition. `SoloHealth` lists the possible initial solo maximum HP values, counting quest difficulty, random health grades, and Legendary modifiers.
-- `WeaponActionValues.xlsx` needs `MHWS-in-json/ActionMap.json`; rebuild it with `python -m sdk.action_map_exporter extract` from the same game version, or point `MHWS_ACTION_MAP_PATH` at another file. `MappingNameSource` identifies the source of the displayed name. `MappingConfidence` describes the evidence linking the action to its hit record. Actions without a match keep a blank `MappingName`.
+- `WeaponActionValues.xlsx` needs `MHWA_OBT-in-json/ActionMap.json`; rebuild it with `python -m sdk.action_map_exporter extract` from the same game version, or point `MHWS_ACTION_MAP_PATH` at another file. `MappingNameSource` identifies the source of the displayed name. `MappingConfidence` describes the evidence linking the action to its hit record. Actions without a match keep a blank `MappingName`.

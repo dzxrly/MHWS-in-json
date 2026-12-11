@@ -11,7 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
-from ..native.evidence import evidence, method_rows
+from ..native.evidence import evidence, evidence_key, method_rows
 from ..native.metadata import Il2cppMetadata
 from ..native.pe import PE
 from ..config import (
@@ -150,24 +150,6 @@ class NativeRecipeContext:
                     self.metadata, self.rows, self.monsters, self.resource_records
                 )
                 diagnostics.set_stage("native_recipe_validation")
-            from ..logic.compound_conditions import verify_compound_conditions
-
-            verify_compound_conditions(self.pe, self.metadata)
-            from ..logic.command_effects import verify_command_effects
-
-            verify_command_effects(self.pe, self.metadata)
-            from ..logic.target_command_effects import verify_target_command_effects
-
-            verify_target_command_effects(self.pe, self.metadata)
-            from ..logic.navigation_conditions import verify_navigation_conditions
-
-            verify_navigation_conditions(self.pe, self.metadata)
-            from ..logic.desire_recover import verify_desire_recover
-
-            verify_desire_recover(self.pe, self.metadata)
-            from ..logic.field_checks import verify_recovered_conditions
-
-            verify_recovered_conditions(self.pe, self.metadata)
             from ..logic.monster_rules import hooks
 
             for verify in hooks("verify_native_recipes"):
@@ -204,6 +186,20 @@ class NativeRecipeContext:
                 raise ValueError("原生字节不匹配：" + row["type"] + ":" + row["method"])
             self.native_cache[key] = data
         return self.native_cache[key]
+
+    def verify_model_evidence(self, row):
+        """A readable range alone cannot identify a method after a build change."""
+        self.native(row=row)
+        address = int(row["address"], 16)
+        if row["type"] == "<native>" and row["method"] == f"sub_{address:x}":
+            return
+        methods = (self.metadata.get(name=row["type"]) or {}).get("methods", {})
+        if not any(
+            (name == row["method"] or name.rstrip("0123456789") == row["method"])
+            and int(record.get("function", "0"), 16) == address
+            for name, record in methods.items()
+        ):
+            raise ValueError("模型证据的方法与当前 IL2CPP 地址不一致：" + str(row))
 
     def record(self, row, source):
         from ..native.bindings import bind_native
@@ -261,8 +257,6 @@ class NativeRecipeContext:
             for row in initializers:
                 if not row["method"].startswith(".cctor"):
                     continue
-                if row.get("source") != "matched_metadata_and_current_PE":
-                    _artifact(self.helper_path, self.helpers, row)
                 for pool in native_initializer_pools(
                     self.native(row),
                     int(row["address"], 16),
@@ -377,9 +371,15 @@ class NativeRecipeContext:
                 ]
                 if rows:
                     if len(rows) == 1:
-                        code = _artifact(self.helper_path, self.helpers, rows[0])[
-                            "code"
-                        ]
+                        row = rows[0]
+                        self.native(row)
+                        artifacts = self.helpers.get("nativeBodyArtifacts", {})
+                        cached = artifacts.get(evidence_key(row))
+                        code = (
+                            _artifact(self.helper_path, self.helpers, row)["code"]
+                            if cached and cached["completed"]
+                            else ""
+                        )
                         # The formulas keep every path condition; the x64 one
                         # also expands called helpers. The single-read context
                         # recognizer is only a fallback.
@@ -585,7 +585,6 @@ class NativeRecipeContext:
                 imports[row["type"]],
             )
             machine.metadata = self.metadata
-            machine.reviewed_effects = True
             from ..resources.variables import variable_index
 
             machine.variable_catalog = variable_index(self.resources)
@@ -594,35 +593,14 @@ class NativeRecipeContext:
                 for factory in self.resources.factories(body)
                 if (proof := self.command_evidence(factory["_OrderType"])) is not None
             }
+            machine.leaf_commands = {
+                name
+                for name in machine.command_evidence
+                if not name.rsplit(".", 1)[-1].startswith(("cCheck", "cIs"))
+                and self.command_leaf(command_type=name) is not None
+            }
             machine.command_writes = self.command_write_cache
             machine.boolean_commands = self.boolean_command_cache
-            from ..logic.table_state import recover_table_history
-            from ..logic.monster_rules import hooks
-
-            policies = [
-                policy
-                for recover in hooks("table_history_policy")
-                if (policy := recover(row)) is not None
-            ]
-            if len(policies) > 1:
-                raise ValueError("私有随机历史有多个专用恢复策略")
-            if diagnostics is not None:
-                diagnostics.history_requested(
-                    row, policies[0] if policies else None, **log_context
-                )
-            machine.table_history = recover_table_history(
-                machine, local=bool(policies and policies[0].get("local"))
-            )
-            from ..logic.table_history_formula import prepare_history_formula
-
-            prepare_history_formula(machine, machine.table_history)
-            if diagnostics is not None:
-                diagnostics.history_enabled(
-                    row,
-                    policies[0] if policies else None,
-                    machine.table_history,
-                    **log_context,
-                )
             moduli = {
                 int(v, 0) for v in re.findall(r"% (0x[0-9a-f]+|\d+)", record["code"])
             }
@@ -722,9 +700,27 @@ class NativeRecipeContext:
             methods=[r["row"]["type"] + ":" + r["row"]["method"] for r in records],
         )
         document["bindEnemyNameFromResources"] = True
-        from ..logic.combat_entry import attach_combat_entries
-
-        attach_combat_entries(document, monster, self.metadata, self.pe)
+        # Bind independently proved resource dispatchers. The OBT global
+        # combat enter/update/restart transitions have no reviewed recipe.
+        document["combatScheduler"] = dict(
+            status="partial",
+            slotBindings={
+                slot: dict(
+                    resource=source,
+                    **(
+                        dict(
+                            dispatchTarget=root["tableGuid"],
+                            dispatcherEvidence=root["evidence"],
+                        )
+                        if (root := roots.get(source))
+                        else {}
+                    ),
+                )
+                for slot, source in monster["slots"].items()
+            },
+            limits=["全局战斗进入、中断与恢复条件待核实。"],
+            semanticReviewComplete=False,
+        )
         from ..logic.scheduler_slots import scheduler_slots
 
         document["schedulerSlots"] = scheduler_slots(document)

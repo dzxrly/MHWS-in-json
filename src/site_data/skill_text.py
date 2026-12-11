@@ -179,6 +179,18 @@ class SkillText:
         return f"【{group}】{labels}"
 
     def situation(self, *, text: str) -> str:
+        if "；" in text:
+            return self.list_separator.join(
+                self.situation(text=part) for part in text.split("；")
+            )
+        if match := re.fullmatch(pattern=r"参数(\d+) 为 (true|false)", string=text):
+            return self.context(
+                text="参数{index} 为 {value}", index=match[1], value=match[2]
+            )
+        if text.startswith("使用数据 "):
+            return self.context(
+                text="使用数据 {field}", field=text.removeprefix("使用数据 ")
+            )
         for pattern, template in (
             (HIT_COUNT, "计数 _HitCount 为 {count}"),
             (WOUND_COUNT, "本次破坏 {count} 处伤口"),
@@ -188,10 +200,6 @@ class SkillText:
                     text=template,
                     count=match.group(1),
                 )
-        if "；" in text:
-            return self.list_separator.join(
-                self.context(text=part) for part in text.split("；")
-            )
         return self.context(text=text)
 
     def evidence(self, *, text: str) -> str:

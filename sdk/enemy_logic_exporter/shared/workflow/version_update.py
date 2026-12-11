@@ -79,10 +79,12 @@ def _merge_digest(result, key, entry):
         result[key]["rowVariants"] = variants
 
 
-def evidence_digests(pe, metadata, names):
+def evidence_digests(pe, metadata, names, *, active_files=None):
     """Whole-function digests of every evidence row at its current address."""
     result = {}
     for path in evidence_documents():
+        if active_files is not None and path.name not in active_files:
+            continue
         for row in evidence_rows(_read(path)):
             start = int(row["address"], 16)
             row_length = int(row["end"], 16) - start
@@ -118,7 +120,16 @@ def resolve_profile(exe, metadata_path, previous_path, output=None):
             and not report["changed"]
         )
         # On a new build the rows still point at the old one until they migrate.
-        digests = evidence_digests(pe, metadata, names) if same_build else {}
+        digests = (
+            evidence_digests(
+                pe=pe,
+                metadata=metadata,
+                names=names,
+                active_files=previous.get("evidenceFiles"),
+            )
+            if same_build
+            else {}
+        )
     report["review"] = [] if same_build else report["reviewed"]
     document = dict(
         schemaVersion=1,
@@ -126,6 +137,8 @@ def resolve_profile(exe, metadata_path, previous_path, output=None):
         symbols=symbols,
         evidenceDigests=digests,
     )
+    if "evidenceFiles" in previous:
+        document["evidenceFiles"] = previous["evidenceFiles"]
     _write(output, document, indent=1)
     return dict(output=str(output), sameBuild=same_build, **report)
 
@@ -307,6 +320,11 @@ def migrate_evidence(exe, metadata_path, previous_path, profile_path, *, apply=F
     with PE(exe) as pe, Il2cppMetadata(metadata_path) as metadata:
         names = CallNames(pe, metadata, address_catalog(metadata))
         for path in evidence_documents():
+            if (
+                "evidenceFiles" in previous
+                and path.name not in previous["evidenceFiles"]
+            ):
+                continue
             document = _read(path)
             report["unsupportedDependencies"].extend(
                 _uncovered_json_dependencies(document, path)

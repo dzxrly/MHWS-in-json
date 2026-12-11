@@ -369,7 +369,11 @@ def action_identity(action: ActionSeed | ActionGuide) -> str:
 
 
 def get_action_name_hash(action: ActionSeed | ActionGuide) -> int | None:
-    return murmur3_utf16(action.japanese_name) if action.japanese_name.strip() else None
+    if not action.japanese_name.strip() or action.japanese_name.startswith(
+        "[#Rejected#]"
+    ):
+        return None
+    return murmur3_utf16(action.japanese_name)
 
 
 def _get_relation_builder(

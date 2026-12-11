@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 
 from src.database.missions.build import QuestRecord
-from src.shared.source.user3 import load_user3_table
+from PIL import Image
+from config import BASE_DIR, SUPPORT_FILES
+from src.shared.source.repository import SourceRepository
 
 # Quest counter labels, in the order used by the site.
 QUEST_CATEGORIES = {
@@ -33,10 +35,10 @@ def quest_category(record: QuestRecord) -> str:
     return data["_MissionTypeSerial"].split()[-1]
 
 
-def load_monster_icons(natives_dir: Path) -> dict[str, int]:
-    rows = load_user3_table(
-        path=natives_dir / "STM/GameDesign/Common/Enemy/EnemyData.user.3.json"
-    )
+def load_monster_icons(repository: SourceRepository) -> dict[str, int]:
+    rows = repository.table(relative_path=SUPPORT_FILES["enemy"])
+    with Image.open(fp=BASE_DIR / "web/public/quest-icons.webp") as atlas:
+        alpha = atlas.convert(mode="RGBA").getchannel(channel="A")
     icons = {}
     for row in rows:
         boss = row["BossIconType"]
@@ -44,7 +46,12 @@ def load_monster_icons(natives_dir: Path) -> dict[str, int]:
         # E0000 (unknown large monster) starts row 8; S0000 starts row 13.
         # The 2048 px atlas packs twenty 100 px cells per row.
         if boss:
-            icons[row["enemyId"]] = 160 + int(boss[1:])
+            cell = 160 + int(boss[1:])
         elif small:
-            icons[row["enemyId"]] = 260 + int(small[1:])
+            cell = 260 + int(small[1:])
+        else:
+            continue
+        x, y = cell % 20 * 100, cell // 20 * 100
+        if alpha.crop(box=(x, y, x + 100, y + 100)).getbbox():
+            icons[row["enemyId"]] = cell
     return icons

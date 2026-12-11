@@ -4,6 +4,16 @@ import hashlib
 import json
 
 
+def read_image_pointer(pe, address):
+    """Read an image pointer in the metadata address space, including from canonical byte readers."""
+    data = pe.read(address, 8)
+    if len(data) != 8:
+        return None
+    pointer = int.from_bytes(data, "little")
+    normalize = getattr(pe, "normalize", None)
+    return normalize(address=pointer) if normalize is not None else pointer
+
+
 def evidence_key(row):
     identity = [row["address"], row["end"], row["nativeSha256"]]
     return hashlib.sha256(

@@ -11,14 +11,25 @@ from config import GAME_VERSION as GAME_VERSION
 ROOT = Path(__file__).resolve().parents[2]
 # Layout version of the link directory (index.json + shards).
 SCHEMA_VERSION = 1
-DEFAULT_NATIVES = ROOT / "MHWS-in-json/natives"
+DEFAULT_NATIVES = ROOT / "MHWA_OBT-in-json/natives"
 DEFAULT_OUTPUT = ROOT / "src/processed_data/skill_details/data/skill_links"
 TMP_DIR = ROOT / ".tmp"
 
 SKILL_COMMON = "STM/GameDesign/Common/Equip/SkillCommonData.user.3.json"
 SKILL_DATA = "STM/GameDesign/Common/Equip/SkillData.user.3.json"
-PLAYER_GLOBAL_PARAM = (
-    "STM/GameDesign/Player/ActionData/Common/GlobalParam/PlayerGlobalParam.user.3.json"
+# Getter, resource type and exported input for each parameter table.
+GLOBAL_PARAM_DIR = "STM/GameDesign/Player/ActionData/Common/GlobalParam"
+PARAM_TABLES = (
+    (
+        "get__SkillParam",
+        "app.user_data.PlayerGlobalParam",
+        f"{GLOBAL_PARAM_DIR}/PlayerGlobalParam.user.3.json",
+    ),
+    (
+        "get__SkillParam02",
+        "app.user_data.PlayerGlobalParam02",
+        f"{GLOBAL_PARAM_DIR}/PlayerGlobalParam02.user.3.json",
+    ),
 )
 
 SKILL_ENUM = "app.HunterDef.Skill"
@@ -31,7 +42,6 @@ EQUIP_SKILL_DATA = "app.EquipDef.EquipSkillData"
 EQUIP_DATA_HOLDER = "app.EquipDataHolder"
 SKILL_COMMON_ROW = "app.user_data.SkillCommonData.cData"
 SKILL_DATA_ROW = "app.user_data.SkillData.cData"
-PLAYER_GLOBAL_TYPE = "app.user_data.PlayerGlobalParam"
 # Fields of a reviewed effect meaning in a skill module (skills/<id>.py
 # MEANINGS): the effect name, what the value applies to, how, when, its unit,
 # the code it was read from, and "情形": code text -> name of the situation a
@@ -39,7 +49,7 @@ PLAYER_GLOBAL_TYPE = "app.user_data.PlayerGlobalParam"
 MEANING_FIELDS = ("效果", "作用于", "计算", "条件", "单位", "依据", "情形")
 # PlayerGlobalParam fields whose type name ends so hold skill parameters
 # (PlayerSkillParam, PlayerMealSkillParam, ...): scanned for coverage.
-SKILL_PARAM_SUFFIX = "SkillParam"
+SKILL_PARAM_SUFFIX = ("SkillParam", "SkillParam02")
 # Skill parameter fields that only configure visual effects (read by
 # HunterSkillDef.getSkillCommonEffectColor, an opaque call): never a skill
 # value, so their read sites are no focus targets for unvalued fields.
@@ -47,7 +57,6 @@ DISPLAY_PARAM_FIELDS = ("_CommonEffectSetting",)
 
 # cHunterSkill methods whose bodies identify shared runtime structures.
 VALUE_HELPER = "getSkillValue"  # loads HunterSkillDef.SkillToGroupSkill first
-PARAM_GETTER = "get__SkillParam"  # [rip+G] -> +a -> +b -> PlayerSkillParam
 REMAP_BUILDER = "createSkillToGroupSkill"  # (skill, group) pairs as immediates
 
 # Methods taking a skill identity; their call sites name the skills a caller uses.

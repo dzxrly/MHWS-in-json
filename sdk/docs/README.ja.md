@@ -6,8 +6,8 @@
 
 | 機能 | 用途 | 外部入力 |
 |---|---|---|
-| `sdk.enemy_logic_exporter` | ダンプ EXE、IL2CPP メタデータ、エクスポート済みリソースからモンスターの行動ロジックを抽出し、ウェブページ用のグラフ JSON を生成 | ダンプ EXE、IL2CPP メタデータ、`MHWS-in-json` のリソース。一部のコマンドでは Ghidra も必要 |
-| `sdk.skill_effect_exporter` | 各スキルを使うネイティブ関数を特定してレベルごとに評価し、`SkillDetails.xlsx` の元になるスキル効果の対応関係を JSON に出力 | ダンプ EXE、IL2CPP メタデータ、`MHWS-in-json` のリソース |
+| `sdk.enemy_logic_exporter` | ダンプ EXE、IL2CPP メタデータ、エクスポート済みリソースからモンスターの行動ロジックを抽出し、ウェブページ用のグラフ JSON を生成 | ダンプ EXE、IL2CPP メタデータ、`MHWA_OBT-in-json` のリソース。一部のコマンドでは Ghidra も必要 |
+| `sdk.skill_effect_exporter` | 各スキルを使うネイティブ関数を特定してレベルごとに評価し、`SkillDetails.xlsx` の元になるスキル効果の対応関係を JSON に出力 | ダンプ EXE、IL2CPP メタデータ、`MHWA_OBT-in-json` のリソース |
 | `sdk.action_map_exporter` | 武器のアクションを衝突判定の正確な `requestSet` に対応付け、`WeaponActionValues.xlsx` の生成に使うマッピングを作成 | ダンプ EXE、IL2CPP メタデータ、変換済みの MOTBANK、MOTLIST、PFB、RCOL、USER の各 JSON |
 
 3 つの機能はすべて、REFramework が `il2cpp_dump.json` を出力する前に取得するダンプ EXE（例 `MonsterHunterWilds_dump.exe`）を読み取ります。ゲームに同梱されている `MonsterHunterWilds.exe` は対象外です。ダンプ EXE と `il2cpp_dump.json` は利用者が用意します。リポジトリと Release に両ファイルのコピーは含まれません。パスは `-e/--exe` と `-i/--il2cpp` で渡すか、環境変数 `MHWS_EXE` と `MHWS_IL2CPP` に設定してください。SDK は入力をネイティブコードの検証ルールと照合します。保存済みのビルド番号やファイルのダイジェストの指定は不要です。ゲーム更新でコードやデータの対応が変わると、シンボルを特定できない、ネイティブコードのバイト列が一致しないなどの箇所でコマンドが失敗します。その場合は[ゲーム更新後](#ゲーム更新後)の手順に従ってください。
@@ -20,7 +20,7 @@
 |---|---|
 | `-e`, `--exe` | ダンプ EXE。`MHWS_EXE` を設定していない場合は必須 |
 | `-i`, `--il2cpp` | REFramework の `il2cpp_dump.json`。`MHWS_IL2CPP` を設定していない場合は必須 |
-| `-n`, `--natives` | エクスポート済みリソースの `natives` ディレクトリ。既定値は `MHWS-in-json/natives` |
+| `-n`, `--natives` | エクスポート済みリソースの `natives` ディレクトリ。既定値は `MHWA_OBT-in-json/natives` |
 | `-o`, `--output` | 出力先 |
 | `-m`, `--models` | 調査用モデルのディレクトリ（`sdk.enemy_logic_exporter`） |
 | `-w`, `--work-dir` | 調査キャッシュのディレクトリ。サブコマンドの前に指定（`sdk.enemy_logic_exporter`） |
@@ -44,8 +44,8 @@
 |---|---|
 | ダンプ EXE | 実行中のゲームからダンプした EXE（例 `MonsterHunterWilds_dump.exe`）。`-e` または `MHWS_EXE` で指定 |
 | IL2CPP ダンプ | 同じゲームビルドから REFramework で出力した `il2cpp_dump.json`。`-i` または `MHWS_IL2CPP` で指定 |
-| エクスポート済みリソース | リポジトリの `MHWS-in-json/natives` を使うか、`-n` で指定 |
-| リソースの改行コード | エクスポート時の LF のバイト列を保つ必要があります。改行コードが原因でチェックに失敗した場合は `MHWS-in-json` ディレクトリを削除し、`git checkout -- MHWS-in-json` を実行 |
+| エクスポート済みリソース | リポジトリの `MHWA_OBT-in-json/natives` を使うか、`-n` で指定 |
+| リソースの改行コード | エクスポート時の LF のバイト列を保つ必要があります。改行コードが原因でチェックに失敗した場合は `MHWA_OBT-in-json` ディレクトリを削除し、`git checkout -- MHWA_OBT-in-json` を実行 |
 | 調査キャッシュ `--index`、`--helpers`、`--inventory`、`--requests` | 既存環境の `.tmp/enemy-logic-exporter` をディレクトリごとコピーするか、[ゲーム更新後](#ゲーム更新後)の手順で再生成（Ghidra が必要） |
 | 作業ディレクトリ | 既定値は `.tmp/enemy-logic-exporter`。`-w` または `MHWS_SDK_WORK_DIR` で変更できますが、プロジェクトの `.tmp` 配下に置いてください。キャッシュを別ドライブに置く場合は `.tmp` をディレクトリジャンクションにします |
 | `GHIDRA_INSTALL_DIR`、`JAVA_HOME` | `decompile` と `analyze` でのみ使用。Ghidra 12.0.4 と対応する JDK をインストールし、両方の環境変数を設定 |
@@ -64,10 +64,10 @@
 
 ```powershell
 python -B -m sdk.action_map_exporter extract
-python -B -m sdk.action_map_exporter extract -e <dumped EXE> -i <il2cpp_dump.json> -n MHWS-in-json/natives -o .tmp/action-map/ActionMap.json
+python -B -m sdk.action_map_exporter extract -e <dumped EXE> -i <il2cpp_dump.json> -n MHWA_OBT-in-json/natives -o .tmp/action-map/ActionMap.json
 ```
 
-既定の出力先は `MHWS-in-json/ActionMap.json` です。変換済みリソースを JSON にエクスポートしてから、それと同じビルドのダンプでコマンドを実行します。SDK は変換済み JSON を直接読み取り、PAK、リリース一覧、変換前の PFB や MOTBANK、REE-Lib、.NET ランタイムは不要です。検証対象は、必須のリソースと、それらの参照をたどって到達する範囲です。その範囲では、参照先の子 PFB を含む必須ファイルの不足、対応する判定を一意に特定できない場合、ネイティブコードのルール変更をエラーとして報告し、前回の出力を保持します。検証範囲外の PFB は、変換に失敗していても、複数のバージョンがあっても、生成を続行できます。
+既定の出力先は `MHWA_OBT-in-json/ActionMap.json` です。変換済みリソースを JSON にエクスポートしてから、それと同じビルドのダンプでコマンドを実行します。SDK は変換済み JSON を直接読み取り、PAK、リリース一覧、変換前の PFB や MOTBANK、REE-Lib、.NET ランタイムは不要です。検証対象は、必須のリソースと、それらの参照をたどって到達する範囲です。その範囲では、参照先の子 PFB を含む必須ファイルの不足、対応する判定を一意に特定できない場合、ネイティブコードのルール変更をエラーとして報告し、前回の出力を保持します。検証範囲外の PFB は、変換に失敗していても、複数のバージョンがあっても、生成を続行できます。
 
 1 回の生成につき、IL2CPP の JSON をストリーミングで 1 度読み取り、ネイティブコードのルール検証とアクションメソッドの選出に共用します。保持するのはメソッドのインデックスと、ルールに必要な型のレコードです。
 
@@ -84,7 +84,7 @@ SDK はゲームファイルを読み取るだけで、ゲームの起動やプ�
 SDK の依存パッケージとゲームファイルは不要です。ページはプロジェクトの[ウェブサイト](../../docs/README.ja.md#ウェブサイト)の一部です。
 
 ```powershell
-python -m src.site_data                                         # 公開用データ。34 体すべて
+python -m src.site_data                                         # 公開用データ。5 体すべて
 python -m src.site_data --enemy-models <folder> --preview --output .tmp/site-preview   # 抽出直後など、一部のモンスター
 python -m src.site_data --enemy-template <model.json> --output .tmp/site-preview       # モンスター 1 体
 $env:MHWS_SITE_DATA = (Resolve-Path .tmp/site-preview)        # 収録済みデータの代わりにプレビューを表示
@@ -99,8 +99,8 @@ npm --prefix web run dev                                       # http://localhos
 
 ```powershell
 $w = '.tmp/enemy-logic-exporter/fix'
-python -B -m sdk.enemy_logic_exporter extract --enemy EM0002_00_0 -o "$w/one"   # モンスター 1 体で確認
-python -B -m sdk.enemy_logic_exporter extract-all -o "$w/s1"                     # 34 体すべて
+python -B -m sdk.enemy_logic_exporter extract --enemy EM0027_00_0 -o "$w/one"   # モンスター 1 体で確認
+python -B -m sdk.enemy_logic_exporter extract-all -o "$w/s1"                     # 5 体すべて
 python -B -m sdk.enemy_logic_exporter player-view -m "$w/s1" -o "$w/s1p"         # プレイヤー向け表示を生成
 python -B -m sdk.enemy_logic_exporter census -m "$w/s1p"                         # 一部が未解明の条件をコマンド別・理由別に集計
 python -B -m sdk.enemy_logic_exporter uncertainty -m "$w/s1p"                    # 入力がすべて既知でも確定しない条件を集計
@@ -208,7 +208,7 @@ python -B -m sdk.skill_effect_exporter new-skill -s HunterSkill_250             
 python -m src.processed_data.skill_details                                         # SkillDetails.xlsx のみを再生成
 ```
 
-- `SkillDetails.xlsx` の「技能效果」シートは、スキルレベル（`Lv.X`）と効果の組み合わせごとに 1 行を設けます。ゲーム内のスキル説明、レベルごとの説明、適用対象の武器、弾種、アクション（「【武器】弾種」の形式）を載せます。ゲームのパラメーターから読み取った数値に限り、複数の出典を合算する関数よりも、そのスキル自身の `getSkill*` アクセサーを優先します。スキルがない場合にだけ現れる値や、食事効果を重ねた場合にだけ現れる値は除外します。スキルごとのモジュール `sdk/skill_effect_exporter/skills/hunterskill_<n>.py` には、表示対象の効果ごとに確認済みの意味（`MEANINGS`。名前、適用対象、計算方法、発動条件、単位、値を読み取ったコード、効果量を左右する状況の名前）と、検証済みの注記（`NOTES`）を保持します。それらは `extract` が `index.json` に転記します。モジュールの編集後に転記だけを行う場合は `annotate` を使います。効果の意味が未登録の場合は、アクセサー名に基づいて効果名を付けます（`src/processed_data/skill_details/labels.py`）。アクセサー名そのものは最終列に載せます。連撃のヒット数のように状況によって変わる値は、状況ごとに行を分けます。コード上で値の違いを区別する根拠がない場合に限り、「a / b」形式が残ります。
+- `SkillDetails.xlsx` の「技能效果」シートは、スキルレベル（`Lv.X`）と効果の組み合わせごとに 1 行を設けます。ゲーム内のスキル説明、レベルごとの説明、適用対象の武器、弾種、アクション（「【武器】弾種」の形式）を載せます。ゲームのパラメーター値と検証用のレベルに応じてコードが直接返す値を掲載し、複数の出典を合算する関数よりも、そのスキル自身の `getSkill*` アクセサーを優先します。スキルがない場合にだけ現れる値や、食事効果を重ねた場合にだけ現れる値は除外します。スキルごとのモジュール `sdk/skill_effect_exporter/skills/hunterskill_<n>.py` には、表示対象の効果ごとに確認済みの意味（`MEANINGS`。名前、適用対象、計算方法、発動条件、単位、値を読み取ったコード、効果量を左右する状況の名前）と、検証済みの注記（`NOTES`）を保持します。それらは `extract` が `index.json` に転記します。モジュールの編集後に転記だけを行う場合は `annotate` を使います。アクセサー名そのものは最終列に載せます。連撃のヒット数のように状況によって変わる値は、状況ごとに行を分けます。コード上で値の違いを区別する根拠がない場合に限り、「a / b」形式が残ります。 「未掲載」にはOBTのスキル表にないスキルIDも含まれます。コード上で参照されるスキルは検証用のLv.1～5で評価しており、正式なレベル上限は不明です。名称が確認できない場合はスキルIDや元のメソッド名、フィールド名を表示します。
 - 対応関係の JSON には、Excel ブックで省略する関数アドレス、引数、実行時条件、データの出典、EXE の定数、エミュレーション対象外の関数も保持します。
 - セットアップで作った共通の仮想環境で、Capstone を使います。
 - 装備中の武器種（`HunterCharacter._HunterComp.Prepare.<WeaponBuilder>k__BackingField._EquippedWeaponType`）やボウガンの弾種（`app.WeaponGunDef.SHELL_TYPE` または `SHELL_PARAM_TYPE`）を読む関数は、取りうる値ごとに評価します。呼び出し先が戻り値や `out` 引数で値を返す場合も対象です。対応関係の JSON には引数名「武器」「弹种」「弹药参数类型」として記録します。対象の一覧は `sdk/skill_effect_exporter/config.py` の `DIMENSIONS` にあります。

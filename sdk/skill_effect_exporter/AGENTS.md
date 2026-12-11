@@ -1,6 +1,6 @@
 # 技能效果链路提取与维护
 
-本目录是离线研究 SDK，代码统一使用 Python。它读取从内存 dump 出的游戏 EXE（如 `MonsterHunterWilds_dump.exe`，不使用原版 EXE）、REFramework 的 `il2cpp_dump.json` 和 `MHWS-in-json/natives` 中的解包 JSON，找出原生代码中使用每个技能的函数，并按技能等级把这些函数实际执行一遍，得到“技能 → 函数 → 数值与来源”的链路。结果写入 `src/processed_data/skill_details/data/skill_links/`（`index.json` 加按技能类别拆分的分片），由 `src/processed_data/skill_details` 在构建 PROCESSED_DATA 时生成 `SkillDetails.xlsx`（每个技能等级的每个效果一行，适用范围写作“【武器】弹种”，只列游戏参数中的数值；函数、条件与来源只保留在链路 JSON 中）。表格的取舍规则与效果名称翻译在 `src/processed_data/skill_details/exporter.py`（`effect_links`、`own_values`、`written_links`）和 `labels.py`；取值函数之外的调用方和写入运行时字段的数值，只有当其数据项没有被技能自身取值函数读到、且只被这一个技能的链路用到时才单独列出（写入的值只来自技能等级时，如发动标志，不列出；同一字段由不同数据写入时按数据分行）；`labels.effect_name` 按方法名逐词翻译得到的名称只是还没有含义时的占位，效果名称写在技能模块 `MEANINGS` 的 `效果` 中，`labels.py` 不再按方法名单独补写。每个技能在 `skills/hunterskill_<编号>.py` 有独立模块（与敌人逻辑的 `monster/<ID>.py` 相同的组织方式；`skills/__init__.py` 按编号加载并核对 `SKILL_ID` 与字段名），`MEANINGS` 按 `effect_links` 给出的效果键写明每个显示效果的效果名称、作用于、计算、条件、单位和依据，`NOTES` 写只属于这个技能的已核实说明；`extract` 把它们写进 `index.json` 的 `meanings` 和 `notes.skills`，只改模块时运行 `annotate` 更新，不必重新求值（`tests/sdk/test_skill_modules.py` 检查二者一致）。技能表新增技能时 `extract` 会列出缺少模块的技能，用 `new-skill -s <ID>` 生成空模块；同一等级取多个数值时，`exporter.value_situations` 按布尔参数、各值独有的数据字段或条件分行，`情形` 字段把这些代码文本对应成可读的情形名（对应为空串的条件不列出）。`own_values` 只保留技能自身的数值：饭技、狩猎笛旋律、武器状态标志位生效（`OTHER_ACTIVE`）或读取其他技能 SkillData 的路径不算，随机判定（`RANDOM_CHECK`）写作概率。只写用途追踪或游戏说明能支持的内容；`python -m src.processed_data.skill_details --meanings-report <文件.md>` 列出每个效果的含义、数值与用途证据，以及已不再显示的条目，重跑提取后用它核对。
+本目录是离线研究 SDK，代码统一使用 Python。它读取从内存 dump 出的游戏 EXE（如 `MonsterHunterWilds_dump.exe`，不使用原版 EXE）、REFramework 的 `il2cpp_dump.json` 和 `MHWA_OBT-in-json/natives` 中的解包 JSON，找出原生代码中使用每个技能的函数，并按技能等级把这些函数实际执行一遍，得到“技能 → 函数 → 数值与来源”的链路。结果写入 `src/processed_data/skill_details/data/skill_links/`（`index.json` 加按技能类别拆分的分片），由 `src/processed_data/skill_details` 在构建 PROCESSED_DATA 时生成 `SkillDetails.xlsx`（每个技能等级的每个效果一行，适用范围写作“【武器】弹种”，只列游戏参数中的数值；函数、条件与来源只保留在链路 JSON 中）。表格的取舍规则与效果名称翻译在 `src/processed_data/skill_details/exporter.py`（`effect_links`、`own_values`、`written_links`）和 `labels.py`；取值函数之外的调用方和写入运行时字段的数值，只有当其数据项没有被技能自身取值函数读到、且只被这一个技能的链路用到时才单独列出（写入的值只来自技能等级时，如发动标志，不列出；同一字段由不同数据写入时按数据分行）；未核实的效果保留原生方法或参数字段名，效果名称写在技能模块 `MEANINGS` 的 `效果` 中，`labels.py` 不再按方法名单独补写。每个技能在 `skills/hunterskill_<编号>.py` 有独立模块（与敌人逻辑的 `monster/<ID>.py` 相同的组织方式；`skills/__init__.py` 按编号加载并核对 `SKILL_ID` 与字段名），`MEANINGS` 按 `effect_links` 给出的效果键写明每个显示效果的效果名称、作用于、计算、条件、单位和依据，`NOTES` 写只属于这个技能的已核实说明；`extract` 把它们写进 `index.json` 的 `meanings` 和 `notes.skills`，只改模块时运行 `annotate` 更新，不必重新求值（`tests/sdk/test_skill_modules.py` 检查二者一致）。技能表新增技能时 `extract` 会列出缺少模块的技能，用 `new-skill -s <ID>` 生成空模块；同一等级取多个数值时，`exporter.value_situations` 按布尔参数、各值独有的数据字段或条件分行，`情形` 字段把这些代码文本对应成可读的情形名（对应为空串的条件不列出）。`own_values` 只保留技能自身的数值：饭技、狩猎笛旋律、武器状态标志位生效（`OTHER_ACTIVE`）或读取其他技能 SkillData 的路径不算，随机判定（`RANDOM_CHECK`）写作概率。只写用途追踪或游戏说明能支持的内容；`python -m src.processed_data.skill_details --meanings-report <文件.md>` 列出每个效果的含义、数值与用途证据，以及已不再显示的条目，重跑提取后用它核对。
 
 SDK 与 `src` 之间只通过这份 JSON 交接：`src` 不导入本目录的代码，也不读取 EXE 或 il2cpp；本目录不导入 `src`。EXE 和 il2cpp 由使用者提供，仓库不保存副本。
 
@@ -22,8 +22,8 @@ SDK 与 `src` 之间只通过这份 JSON 交接：`src` 不导入本目录的代
 `SkillCommonData` 给出技能身份与名称，`SkillData` 给出每级四个没有名字的整数槽位 `_value[0..3]`。`PlayerSkillParam` 等参数文件里的字段名带有技能含义，但字段里没有技能 ID。原生代码把三者连接起来：
 
 - 技能身份以运行时枚举 `app.HunterDef.Skill` 的立即数传给带 `Skill` 参数的方法（`cHunterSkill.getSkillValue*(skill=r8d, slot=r9d)`、`getSkillLevelCore(skill=r9d)`、`getSkillLevel` / `checkSkillActive(skill=r8d)` 等）。
-- 许多调用先装入默认 ID，再用 `HunterSkillDef.SkillToGroupSkill[ID]` 经 `cmov` 替换：打开技能换回它所属的组合/系列技能。这张表由 `HunterSkillDef.createSkillToGroupSkill` 用成对立即数写入，**不是**从 SkillData 读出的；两者不一致时以代码为准并列入 `remapDifferences`（`config.GAME_VERSION` 中：代码把 HunterSkill_220 映射到 HunterSkill_219，SkillData 中 219 打开的是 HunterSkill_093）。
-- 参数文件经内联的单例链 `[rip+G] → +a → +b` 得到 `PlayerGlobalParam`（`cHunterSkill.get__SkillParam` 是它的非内联形式），再按字段偏移读到 `_SkillParam`、`_MealSkillParam`、`_MusicSkillParam` 等；字段偏移只能从 il2cpp 字段记录对应到名字。
+- 许多调用先装入默认 ID，再用 `HunterSkillDef.SkillToGroupSkill[ID]` 经 `cmov` 替换：打开技能换回它所属的组合/系列技能。这张表由 `HunterSkillDef.createSkillToGroupSkill` 用成对立即数写入，**不是**从 SkillData 读出的；两者不一致时以代码为准并列入 `remapDifferences`。例如代码把 HunterSkill_220 映射到 HunterSkill_219，等级表中 219 打开的是 HunterSkill_093；只有原生映射的新增技能也记录在索引中。
+- 参数文件经内联的单例链 `[rip+G] → +a → +b` 得到 `PlayerGlobalParam`。另一条链通往 `PlayerGlobalParam02`。两条链的起点相同，分别按 `cHunterSkill.get__SkillParam`、`get__SkillParam02` 的指令和返回类型核对；按各自的字段偏移读到 `_SkillParam`、`_MealSkillParam`、`_MusicSkillParam` 等；字段偏移只能从 il2cpp 字段记录对应到名字。
 
 所以链路分两步取得：先静态扫描“谁用了哪个技能”，再动态执行“用这个技能得到什么数值”。
 
@@ -32,11 +32,13 @@ SDK 与 `src` 之间只通过这份 JSON 交接：`src` 不导入本目录的代
 - 从 il2cpp dump 找出全部参数类型为 `app.HunterDef.Skill` / `Skill_Fixed` 的方法（技能参数方法）。函数体被超过 `MAX_HELPER_ALIASES` 个方法共用的地址是通用空函数，不算技能参数方法，否则会产生上千个假调用点。
 - 在 EXE 可执行节中查找对这些方法的直接 `call` / `jmp`，按异常目录得到调用方函数。
 - 对调用方做线性立即数跟踪：寄存器、栈参数（`[rsp+0x20+]`）、`cmov` 前的默认 ID 都记录下来，得到“函数 → 技能 → 用法（读数值槽/读等级/检查发动）→ 整数参数（如槽位）”。
-- 同时定位三个共享结构：`SkillToGroupSkill` 的静态槽与栈保护检查函数（来自 `getSkillValue` 的固定开头和结尾）、`PlayerGlobalParam` 单例链（来自 `get__SkillParam`）、技能到组合技能的成对表（来自 `createSkillToGroupSkill`）。任一模式变化都会直接报错，不会沿用旧值。
+- 部分取值函数内联了等级查询。提取器核对同一重映射表的字段偏移与默认技能编号，跟随条件选择、索引扩展和技能数组读取。弹道强化按实际弹种枚举展开，保留位于 MAX 之后的特殊弹种。
+- 同时定位三个共享结构：`SkillToGroupSkill` 的静态槽与栈保护检查函数（来自 `getSkillValue` 的固定开头和结尾）、两个参数表的单例链（来自 `get__SkillParam` 与 `get__SkillParam02`）、技能到组合技能的成对表（来自 `createSkillToGroupSkill`）。任一模式变化都会直接报错，不会沿用旧值。
 
 ### 3. 动态求值（`runtime/scenario.py`、`runtime/evaluate.py`、`native/emulator.py`、`runtime/heap.py`）
 
 - **情境**：一次只装备一个技能、取它的一个等级（组合/系列技能的等级是装备件数）。`Scenario` 按游戏的存储方式拼出 `cHunterSkill`：`_EquipDataHolderRef._EquipSkillDataArray` 为每个技能放一个 `EquipSkillData`（SkillCommonData 行、按等级排序的 SkillData 行列表、类别、最大等级），`_CurrentSkillInfoDic[技能]` 放一个 `EquipSkillInfo`（等级按 `via.rds.Mandrake` 的 `v / m` 存放）。因此 `getSkillValue`、`getSkillLevelCore` 等辅助函数按真实指令执行，不另写模型。
+- **OBT 未收录技能**：对原表缺失、原生代码引用的技能，在 `EquipSkillInfo._SkillLv` 中装配探测等级 1–5。缺失类别使用枚举末项 `MAX`，使原生 `getSkillValue` 返回未取得数值；用默认整数 0 会进入 EQUIP 分支并索引空表。等级表保持为空，索引中 `probedLevels` 标明探测等级，`maxLevel` 仍取自原表。两类技能分别规划取值函数的调用方和未覆盖参数，加入探测结果不会改变原表技能的聚焦链路。
 - **对象模型**：解包 JSON 中的类实例按 il2cpp 字段偏移读取（`JsonObj`、`ValueView`、`ArrayObj`、`ListObj`）；`user` 文件之间的引用按 `path` 打开对应 JSON；单字段类（如 `cSkillBasicData`）在 JSON 中直接是标量。`<x>k__BackingField` 运行时枚举按名字从 `_x` 的序列化值换算。导出没有描述的运行时对象是 `UnkObj`：读它的字段得到以字段路径命名的未知值。任何声明为 `app.cHunterSkill` 的未知引用都解析为情境中的同一个技能对象（只有一个猎人）。
 - **执行**：`Emulator` 从函数入口按 Windows x64 调用约定装入参数（`rcx` 线程上下文、`this`、`rdx/r8/r9` 或 `xmm1-3`、栈），逐条执行。布尔参数和取值不超过 `MAX_ENUM_VALUES` 的枚举参数逐一枚举（组合数上限 `MAX_ARGUMENT_COMBINATIONS`），其余参数保持未知。条件分支依赖未知值时分叉，并把条件以字段路径写进结果；直接调用按真实代码内联（深度上限 `MAX_CALL_DEPTH`），内联失败时按“未模拟的调用”处理：易失寄存器变为以函数名命名的未知值，并记录原因。`switch` 跳转表（`lea` 取得的映像地址加只读表项）按真实目标跳转。写入运行时对象不会结束路径：写入保存在本路径的覆盖层中（之后读同一位置得到写入值），并作为结果的“写入的运行时状态”输出，例如发动处理把持续时间写进技能状态对象；`ByRef` 参数（il2cpp 参数记录的 `modifier: ByRef`）传入指向临时槽的指针。
 - **来源**：每个值都带来源集合（SkillData 槽位、参数文件字段的叶子路径、EXE 只读常量），结果据此列出数据来源；指针本身不带来源。
@@ -105,7 +107,7 @@ SDK 与 `src` 之间只通过这份 JSON 交接：`src` 不导入本目录的代
 
 ```powershell
 python -B -m sdk.skill_effect_exporter extract                       # EXE 与 il2cpp 取默认位置，写入 src/processed_data/skill_details/data
-python -B -m sdk.skill_effect_exporter extract -e <EXE> -i <il2cpp_dump.json> -n MHWS-in-json/natives -o <输出>
+python -B -m sdk.skill_effect_exporter extract -e <EXE> -i <il2cpp_dump.json> -n MHWA_OBT-in-json/natives -o <输出>
 python -B -m sdk.skill_effect_exporter extract -s HunterSkill_019 -o .tmp/skill-effects/try.json   # 调试单个技能
 python -B -m sdk.skill_effect_exporter extract --all-links -o .tmp/skill-effects/all   # 也求值技能模块跳过的函数
 python -B -m sdk.skill_effect_exporter annotate                      # 修改技能模块后，只更新 index.json 的含义与说明
@@ -119,16 +121,16 @@ python -B -m sdk.skill_effect_exporter new-skill -s HunterSkill_250  # 为新增
 
 ## 游戏更新后的检查
 
-1. 从更新后的游戏 dump 出新的 EXE，并用 REFramework 生成新的 il2cpp dump；重新解包 `MHWS-in-json`。
+1. 从更新后的游戏 dump 出新的 EXE，并用 REFramework 生成新的 il2cpp dump；重新解包 `MHWA_OBT-in-json`。
 2. 运行 `extract`。以下任一项报错都说明代码模式变化，先核对原生指令再修改 `native/scan.py` 或 `config.py`：
    - `getSkillValue` 开头读取 `SkillToGroupSkill`（`mov rax,[rip+X]; movsxd rdx,r8d; mov eax,[rax+rdx*4+ARRAY_DATA_OFFSET]`）与结尾 `xor rcx,rsp; call 栈保护检查`；
-   - `get__SkillParam` 仍是三次读取后 `ret` 的单例链；
+   - 两个参数 getter 都先读全局槽，再沿各自的三个字段读取参数对象，最后 `ret`，末级字段类型与方法返回类型一致；
    - `createSkillToGroupSkill` 仍以 `r8d/r9d` 成对立即数调用同一个写入函数（少于 10 对视为模式变化）。
 3. 核对 `config.py` 的布局常量：用一个已知函数（如 `getSkillBallisticBeginWideRate_Gun`）确认数组长度在 `ARRAY_LENGTH_OFFSET`、元素从 `ARRAY_DATA_OFFSET` 开始；``List`1`` 的 `_items/_size/_version` 偏移与 il2cpp 字段记录一致；`via.rds.Mandrake` 的 `v/m` 字段与 `EquipSkillInfo._SkillLv` 仍按 `v / m` 解码（见 `getSkillLevelCore`）。
 4. 与上一版输出比较 `stats`（各状态的路径数）和关键技能的数值（攻击 `getSkillAttackRate/Add`、弹道强化 `getSkillBallistic*`、恨击 `getSkillViolentAddDamage`）。新出现的 `unsupported` 先看详情：缺指令就在 `native/emulator.py` 补完整语义，缺数据形式就在 `runtime/heap.py` 补对象模型。
 5. 用 `extract --all-links -o .tmp/...` 再运行一次，核对技能模块 `SKIPPED_FUNCTIONS` 中的函数仍然没有本技能可显示的数值（与正常运行的表格行一致），否则删去对应跳过项。复核 `DECLARED_METHODS` 的依据（状态对象的 `_Skill`、调用关系）是否仍成立。
 6. 用新版 dump 复核 `notes.py`、各技能模块的 `NOTES`、专用方法声明和跳过项依据，再更新仓库根 `config.py` 中的 `GAME_VERSION`。若 `remapDifferences` 有变化，同步更新说明。用 `python -m src.processed_data.skill_details --meanings-report <文件.md>` 核对各模块的 `MEANINGS`，补充新出现的效果、移除已不再显示的条目，然后运行 `annotate`。
-7. 构建 `SkillDetails.xlsx` 检查表格；核对数值时直接查看链路 JSON 中的条件与来源。`src` 只核对索引与分片的格式是否一致，不保存游戏版本或解包文件摘要；游戏或 `MHWS-in-json` 更新后必须重新运行 `extract`。
+7. 构建 `SkillDetails.xlsx` 检查表格；核对数值时直接查看链路 JSON 中的条件与来源。`src` 只核对索引与分片的格式是否一致，不保存游戏版本或解包文件摘要；游戏或 `MHWA_OBT-in-json` 更新后必须重新运行 `extract`。
 
 ## 扩展规则
 

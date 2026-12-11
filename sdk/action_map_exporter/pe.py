@@ -5,6 +5,8 @@ from pathlib import Path
 import struct
 from typing import BinaryIO
 
+METADATA_BASE = 0x140000000
+
 
 @dataclass(frozen=True, slots=True)
 class _SectionRange:
@@ -36,14 +38,17 @@ class PeImage:
     def close(self) -> None:
         self._stream.close()
 
+    # IL2CPP method VAs are published in this address space even for a relocated dump.
+    def rva(self, address: int) -> int:
+        for base in (self.image_base, METADATA_BASE):
+            if 0 <= address - base < self.image_size:
+                return address - base
+        return address
+
     def read_function_bytes(self, virtual_address: int, requested_length: int) -> bytes:
         if requested_length <= 0:
             return b""
-        rva = (
-            virtual_address - self.image_base
-            if virtual_address >= self.image_base
-            else virtual_address
-        )
+        rva = self.rva(address=virtual_address)
         if not 0 <= rva <= 0xFFFFFFFF:
             return b""
         section = next(
@@ -61,7 +66,10 @@ class PeImage:
         section_offset = rva - section.virtual_address
         if section_offset >= section.raw_size:
             return b""
-        length = min(requested_length, section.raw_size - section_offset)
+        length = min(
+            requested_length,
+            min(section.raw_size, section.virtual_span) - section_offset,
+        )
         self._stream.seek(section.raw_address + section_offset)
         data = self._stream.read(length)
         if len(data) != length:
@@ -107,9 +115,13 @@ class PeImage:
                 _SectionRange(
                     name=name,
                     virtual_address=virtual_address,
-                    virtual_span=max(virtual_size, raw_size),
+                    virtual_span=virtual_size or raw_size,
                     raw_address=raw_address,
                     raw_size=raw_size,
                 )
             )
+        self.image_size = max(
+            (section.virtual_address + section.virtual_span for section in sections),
+            default=0,
+        )
         return image_base, tuple(sections)

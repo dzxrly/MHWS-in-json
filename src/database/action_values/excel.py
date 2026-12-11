@@ -7,6 +7,7 @@ import math
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from src.shared.action_values.boost_labels import boost_label, localized_boost_row
 from src.shared.excel.styles import StylePalette
 
 from src.database.action_values.build import (
@@ -83,6 +84,8 @@ WRAPPED_COLUMNS = {
 def write_action_value_workbook(
     path: Path,
     data: ActionValueWorkbookData,
+    *,
+    locale: str | None = None,
 ) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -98,6 +101,12 @@ def write_action_value_workbook(
             sheet.append([_safe_cell(row.get(column)) for column in columns])
 
     style_action_value_workbook(workbook, data)
+    if data.boost_modifiers:
+        _write_boost_sheet(
+            workbook=workbook,
+            data=data,
+            locale=locale or path.parent.name,
+        )
     workbook.save(path)
     return path
 
@@ -288,3 +297,49 @@ def _source_line(sources: tuple[str, ...]) -> str:
     if not sources:
         return "RCOL sources: [none]"
     return f"RCOL sources ({len(sources)}): " + " | ".join(sources)
+
+
+def _write_boost_sheet(
+    workbook: Workbook, data: ActionValueWorkbookData, locale: str
+) -> None:
+    sheet = workbook.create_sheet(title=boost_label(key="title", locale=locale))
+    widths = {
+        "scope": 24,
+        "condition": 40,
+        "subject": 29,
+        "move": 36,
+        "level": 14,
+        "channel": 23,
+        "operation": 24,
+        "value": 13,
+        "ordinary": 16,
+        "duration": 16,
+        "note": 58,
+        "field": 54,
+        "source": 80,
+    }
+    sheet.append([boost_label(key=key, locale=locale) for key in widths])
+    for cell in sheet[1]:
+        cell.fill = HEADER_FILL
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.alignment = Alignment(vertical="center", wrap_text=True)
+    sheet.row_dimensions[1].height = 30
+    note_column = tuple(widths).index("note") + 1
+    for modifier in data.boost_modifiers:
+        row = localized_boost_row(
+            modifier=modifier,
+            locale=locale,
+            names=data.boost_names,
+        )
+        sheet.append([row[key] for key in widths])
+        sheet.cell(row=sheet.max_row, column=note_column).alignment = Alignment(
+            vertical="center", wrap_text=True
+        )
+        if row["note"]:
+            sheet.row_dimensions[sheet.max_row].height = (
+                60 if modifier.operation == "pending" else 32
+            )
+    for index, width in enumerate(widths.values(), start=1):
+        sheet.column_dimensions[get_column_letter(index)].width = width
+    sheet.freeze_panes = "C2"
+    sheet.auto_filter.ref = sheet.dimensions

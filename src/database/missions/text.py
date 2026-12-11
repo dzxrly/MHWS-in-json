@@ -1,6 +1,12 @@
 """Quest text policy: preserve line breaks and apply explicit fallbacks."""
 
-from src.shared.text.catalog import ILLEGAL_CHARS_RE, TextPolicy, TextSource, content_at, resolve_refs
+from src.shared.text.catalog import (
+    ILLEGAL_CHARS_RE,
+    TextPolicy,
+    TextSource,
+    content_at,
+    resolve_refs,
+)
 
 
 def clean_text(value: str) -> str:
@@ -17,11 +23,21 @@ class MissionTextResolver:
         self.language_id = language_id
 
     def get_guid(self, guid: str) -> str:
-        return self.resolve(self.source.text(guid, self.language_id) or self.source.text(guid, 1))
+        return self.resolve(
+            value=self.source.text(
+                key=guid,
+                language_id=self.language_id,
+            )
+        )
 
     def get_name(self, name: str) -> str:
-        return self.resolve(self.source.text(name, self.language_id, named=True)
-                            or self.source.text(name, 1, named=True))
+        return self.resolve(
+            value=self.source.text(
+                key=name,
+                language_id=self.language_id,
+                named=True,
+            )
+        )
 
     def local_name(self, name: str) -> str:
         return self.resolve(self.source.text(name, self.language_id, named=True))
@@ -31,7 +47,10 @@ class MissionTextResolver:
 
     def enemy_name(self, guid: str | None, enemy_id: str) -> str:
         if guid:
-            value = self.source.text(guid, self.language_id) or self.source.text(guid, 1) or self.source.text(guid, None)
+            value = self.source.text(
+                key=guid,
+                language_id=self.language_id,
+            )
             if value:
                 return self.resolve(value)
         return self.resolve(self._enemy_name_raw(enemy_id))
@@ -40,13 +59,22 @@ class MissionTextResolver:
         return resolve_refs(clean_text(value), self._name_raw, self._enemy_name_raw)
 
     def _name_raw(self, name: str) -> str:
-        value = self.source.text(name, self.language_id, named=True) or self.source.text(name, 1, named=True)
+        value = self.source.text(
+            key=name,
+            language_id=self.language_id,
+            named=True,
+        )
         if name.startswith("EnemyText_NAME_EM"):
-            return value or self.source.text(name, None, named=True) or name.removeprefix("EnemyText_NAME_")
+            return value or name.removeprefix("EnemyText_NAME_")
         return value
 
     def _enemy_name_raw(self, enemy_id: str) -> str:
         name = f"EnemyText_NAME_{enemy_id}"
-        return (self.source.text(name, self.language_id, named=True)
-                or self.source.text(name, 1, named=True)
-                or self.source.text(name, None, named=True) or enemy_id)
+        return (
+            self.source.text(
+                key=name,
+                language_id=self.language_id,
+                named=True,
+            )
+            or enemy_id
+        )
