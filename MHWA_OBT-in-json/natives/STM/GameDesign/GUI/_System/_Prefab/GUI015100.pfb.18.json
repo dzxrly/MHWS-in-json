@@ -1,0 +1,339 @@
+{
+  "_format": "mhws_pfb_v1",
+  "version": 18,
+  "gameObjects": [
+    {
+      "objectTableIndex": 0,
+      "parentObjectTableIndex": -1,
+      "componentCount": 5,
+      "instanceId": 1,
+      "componentInstanceIds": [
+        2,
+        3,
+        7,
+        9,
+        10
+      ],
+      "childObjectTableIndices": []
+    }
+  ],
+  "gameObjectReferences": [],
+  "resources": [
+    "GUI/ui010000/ui015100/ui015100.gui",
+    "GUI/ui_texture/tex_render/rtt015100_00.rtex"
+  ],
+  "userdata": [
+    "GameDesign/GUI/Common/_UserData/UpdateNoticeData.user"
+  ],
+  "objectTable": [
+    1,
+    2,
+    3,
+    7,
+    9,
+    10
+  ],
+  "instances": [
+    {
+      "id": 0,
+      "class": "",
+      "classHash": "0x00000000",
+      "crc": "0x00000000",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 1,
+      "class": "via.GameObject",
+      "classHash": "0xc902a417",
+      "crc": "0xf24c1ee2",
+      "fields": {
+        "v0": "GUI015100",
+        "v1": "",
+        "v2": 1,
+        "v3": 1,
+        "v4": [
+          0,
+          0,
+          128,
+          191
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 2,
+      "class": "via.Transform",
+      "classHash": "0xdfac3046",
+      "crc": "0x6a8f5ada",
+      "fields": {
+        "v0": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "v1": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "v2": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0,
+          "w": 0.0
+        },
+        "v3": "",
+        "v4": 0,
+        "v5": 0,
+        "v6": 0,
+        "v7": 0,
+        "v8": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 3,
+      "class": "via.gui.GUI",
+      "classHash": "0x25f55eb4",
+      "crc": "0xd8e3657b",
+      "fields": {
+        "v0": 1,
+        "v1": "GUI/ui010000/ui015100/ui015100.gui",
+        "v2": [
+          0,
+          0,
+          128,
+          63
+        ],
+        "v3": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "v4": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "v5": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "v6": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "v7": "",
+        "v8": 1,
+        "v9": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 4,
+      "class": "ace.cGUIInputCtrl`2<app.GUIID.ID,app.GUIFunc.TYPE>",
+      "classHash": "0x270cf2dc",
+      "crc": "0xb6c8ca58",
+      "fields": {
+        "STRUCT__InputBit__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 5,
+      "class": "ace.cGUIInputCtrl`2<app.GUIID.ID,app.GUIFunc.TYPE>",
+      "classHash": "0x270cf2dc",
+      "crc": "0xb6c8ca58",
+      "fields": {
+        "STRUCT__InputBit__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 6,
+      "class": "app.user_data.UpdateNoticeData",
+      "classHash": "0x937dd5c5",
+      "crc": "0x95e63d92",
+      "fields": {},
+      "userdataPath": "GameDesign/GUI/Common/_UserData/UpdateNoticeData.user"
+    },
+    {
+      "id": 7,
+      "class": "app.GUI015100",
+      "classHash": "0x2906c3eb",
+      "crc": "0xae044bdd",
+      "fields": {
+        "v0": 1,
+        "_InputCtrls": {
+          "refInstanceId": 4
+        },
+        "CurrentTargetInputCtrl": {
+          "refInstanceId": 5
+        },
+        "_InfoUserData": {
+          "refInstanceId": 6
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 8,
+      "class": "via.movie.MovieContext",
+      "classHash": "0x3ea845ac",
+      "crc": "0x9dda18c7",
+      "fields": {
+        "v0_PlaybackAudio": false,
+        "v1_PlaybackVideo": true,
+        "v2_Loop": true,
+        "v3_OnMemory": false,
+        "v4_Performance": 1,
+        "v5_Strategy": 1,
+        "v6_DecodeLayer": 0,
+        "v7_BlendMode": 0,
+        "v8_ExternalStorageFileName": "",
+        "v9_VideoDecoderMode": 0,
+        "v10_TimeScalingMode": 0,
+        "v11_Diagnostic": false,
+        "v12_AudioBusId": 4294967295,
+        "v13_AudioKeepValueOnSkipped": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 9,
+      "class": "via.movie.Movie",
+      "classHash": "0xcbbd1062",
+      "crc": "0x2ce03e4b",
+      "fields": {
+        "v0": [
+          8,
+          0,
+          0,
+          0
+        ],
+        "v1": "",
+        "v2": "GUI/ui_texture/tex_render/rtt015100_00.rtex",
+        "v3": "",
+        "v4": [
+          0,
+          0,
+          128,
+          63
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 10,
+      "class": "app.GuiMoviePlayer",
+      "classHash": "0x8b226cef",
+      "crc": "0x4b7f6d07",
+      "fields": {
+        "v0": 1
+      },
+      "userdataPath": null
+    }
+  ],
+  "diagnostics": {
+    "nativeDataInference": false,
+    "interpretedFields": [
+      {
+        "instanceId": 1,
+        "field": "v2",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 1,
+        "field": "v3",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v0",
+        "schemaType": "Data",
+        "interpretedType": "Vec4"
+      },
+      {
+        "instanceId": 2,
+        "field": "v1",
+        "schemaType": "Data",
+        "interpretedType": "Vec4"
+      },
+      {
+        "instanceId": 2,
+        "field": "v2",
+        "schemaType": "Data",
+        "interpretedType": "Vec4"
+      },
+      {
+        "instanceId": 2,
+        "field": "v4",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v5",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v6",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v7",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 3,
+        "field": "v0",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 3,
+        "field": "v8",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 7,
+        "field": "v0",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 10,
+        "field": "v0",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1686 @@
+[
+  {
+    "ace.btable.user_data.BTable": {
+      "_Tables": {
+        "ace.cInstanceGuidArray`1<ace.btable.user_data.BTable.cTableElement>": {
+          "_DataArray": []
+        }
+      },
+      "_ImportBTableList": [],
+      "_OrderBank": {
+        "ace.btable.user_data.BTableOrderBank": {
+          "ref_instance_id": 2,
+          "path": "GameDesign/Enemy/Em1151/00/BTable/Em1151_00_BTableOrderBank.user"
+        }
+      },
+      "_ThisGuid": "0ebb3703-4bd1-0892-168e-bc1fd8113a38",
+      "_ExportBTableType": "app.Em1151_00_BTable_Life_Export",
+      "_ExportTableName": "app.Em1151_00_BTable_Life_Export",
+      "_CommandArgArray": [
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "10155560-979b-42f7-a1f0-de266bf4358e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckEnvironmentTypeArg": {
+            "_EditType": "[1] ABNORMAL"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckLifeActArg": {
+            "_EditType": "[1049189184] SLEEP",
+            "_EditIsMemberSameAction": {
+              "ace.btable.cEditFieldBool": true
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckLifeActArg": {
+            "_EditType": "[1775492096] DRINK",
+            "_EditIsMemberSameAction": {
+              "ace.btable.cEditFieldBool": true
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckLifeActArg": {
+            "_EditType": "[-1998600832] EAT",
+            "_EditIsMemberSameAction": {
+              "ace.btable.cEditFieldBool": true
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckLifeActArg": {
+            "_EditType": "[376250240] UNIQUE_ACT_NO_POINT_0",
+            "_EditIsMemberSameAction": {
+              "ace.btable.cEditFieldBool": true
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetDestArg": {
+            "_EditCategory": "[3] LIFEACT",
+            "Escape": {
+              "app.btable.EmCommonCommand.cSetDestEscapeArg": {
+                "_EditSelectType": "[0] FARTHEST",
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxAngle": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_RandomProbability": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_IsOnFailSelfPos": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "EscapeBackVec": {
+              "app.btable.EmCommonCommand.cSetDestEscapeBackVecArg": {
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_IsOnFailSelfPos": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "EscapeStroll": {
+              "app.btable.EmCommonCommand.cSetDestEscapeStrollArg": {
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_LotteryType": "[0] RANDOM"
+              }
+            },
+            "Desire": {
+              "app.btable.EmCommonCommand.cSetDestDesireArg": {
+                "_UsePointOptionType": "[0] NONE",
+                "_Option": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_MemberPointType": "[0] LEADER_NEAR_POS"
+              }
+            },
+            "Offset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetArg": {
+                "_EditTarget": "[0] SELF",
+                "_EditAngle": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditAdjust": "[0] NONE"
+              }
+            },
+            "TargetNearAngleOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetTargetNearAngleArg": {
+                "_EditAngle1": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditAngle2": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "HeightOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetHeightArg": {
+                "_EditTarget": "[0] SELF",
+                "_EditHeight": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CeilingHeightOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetCeilingHeightArg": {
+                "_EditTarget": "[0] SELF_POS_TARGET_DIR",
+                "_EditCheckOffsetDist": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditTargetMaxHeight": {
+                  "ace.btable.cEditFieldFloat": 50.0
+                }
+              }
+            },
+            "RandomRangeOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetRamdomRangeArg": {
+                "_EditRange": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "TargetHeight": {
+              "app.btable.EmCommonCommand.cSetDestTargetHeightArg": {
+                "_EditHeight": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CombatArea": {
+              "app.btable.EmCommonCommand.cSetDestCombatAreaArg": {
+                "_EditArg": "[0] CURRENT"
+              }
+            },
+            "Hate": {
+              "app.btable.EmCommonCommand.cSetTargetHateArg": {
+                "_EditArg": "[0] DEFAULT"
+              }
+            },
+            "NearestWall": {
+              "app.btable.EmCommonCommand.cSetDestNearestWallArg": {
+                "_EditCheckDist": {
+                  "ace.btable.cEditFieldFloat": 30.0
+                },
+                "_EditFrontOffsetDist": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "Stroll": {
+              "app.btable.EmCommonCommand.cSetDestStrollArg": {
+                "_EditOptionType": "[0] NONE",
+                "_MemberPointType": "[0] LEADER_NEAR_POS",
+                "_EditOptionTag": "[0] DUMMY_10",
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_StrollRadiusSubDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CadaverSearch": {
+              "app.btable.EmCommonCommand.cSetDestCadaverSearch": {
+                "_EditSeartchRange": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditSeraceElipse": "[0] OUTSIDE",
+                "_EditCorpseOffsetRate": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "EmFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestEmFromStoryArg": {
+                "_EnemyID": "[0] INVALID",
+                "_TargetStoryID": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "NpcFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestNpcFromStoryArg": {
+                "_NpcID": "[0] <unknown>"
+              }
+            },
+            "LivesEmFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestLivesEmFromStoryArg": {
+                "_EnemyID": "[0] INVALID",
+                "_Radius": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "LimeStonePoolArg": {
+              "app.btable.EmCommonCommand.cSetDestLimeStonePoolArg": {
+                "_MemberPointType": "[0] LEADER_NEAR_POS"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckEnvironmentTypeArg": {
+            "_EditType": "[1] ABNORMAL"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "10155560-979b-42f7-a1f0-de266bf4358e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "e9bafffc-7789-4e8d-8b8a-cc3c25c64826"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[11] IN_WATER",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[0] ANGRY"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 100
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "10155560-979b-42f7-a1f0-de266bf4358e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "e9bafffc-7789-4e8d-8b8a-cc3c25c64826"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[21] IS_IN_LIME_STONE_POOL",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[0] ANGRY"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 100
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "10155560-979b-42f7-a1f0-de266bf4358e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "e9bafffc-7789-4e8d-8b8a-cc3c25c64826"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "982024cb-3cb6-4d13-bb3b-e05facc28f5f"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "10155560-979b-42f7-a1f0-de266bf4358e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "e9bafffc-7789-4e8d-8b8a-cc3c25c64826"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "982024cb-3cb6-4d13-bb3b-e05facc28f5f"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "982024cb-3cb6-4d13-bb3b-e05facc28f5f"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "10155560-979b-42f7-a1f0-de266bf4358e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "e9bafffc-7789-4e8d-8b8a-cc3c25c64826"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "982024cb-3cb6-4d13-bb3b-e05facc28f5f"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "fd6a1f38-0fcb-4abc-98bd-7eb0bc37ab53"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[0] SLEEP"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "2c6e68ec-addd-4ede-a342-f9116c29b037"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetDestArg": {
+            "_EditCategory": "[3] LIFEACT",
+            "Escape": {
+              "app.btable.EmCommonCommand.cSetDestEscapeArg": {
+                "_EditSelectType": "[0] FARTHEST",
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxAngle": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_RandomProbability": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_IsOnFailSelfPos": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "EscapeBackVec": {
+              "app.btable.EmCommonCommand.cSetDestEscapeBackVecArg": {
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_IsOnFailSelfPos": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "EscapeStroll": {
+              "app.btable.EmCommonCommand.cSetDestEscapeStrollArg": {
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_LotteryType": "[0] RANDOM"
+              }
+            },
+            "Desire": {
+              "app.btable.EmCommonCommand.cSetDestDesireArg": {
+                "_UsePointOptionType": "[0] NONE",
+                "_Option": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_MemberPointType": "[2] NORMAL"
+              }
+            },
+            "Offset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetArg": {
+                "_EditTarget": "[0] SELF",
+                "_EditAngle": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditAdjust": "[0] NONE"
+              }
+            },
+            "TargetNearAngleOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetTargetNearAngleArg": {
+                "_EditAngle1": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditAngle2": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "HeightOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetHeightArg": {
+                "_EditTarget": "[0] SELF",
+                "_EditHeight": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CeilingHeightOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetCeilingHeightArg": {
+                "_EditTarget": "[0] SELF_POS_TARGET_DIR",
+                "_EditCheckOffsetDist": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditTargetMaxHeight": {
+                  "ace.btable.cEditFieldFloat": 50.0
+                }
+              }
+            },
+            "RandomRangeOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetRamdomRangeArg": {
+                "_EditRange": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "TargetHeight": {
+              "app.btable.EmCommonCommand.cSetDestTargetHeightArg": {
+                "_EditHeight": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CombatArea": {
+              "app.btable.EmCommonCommand.cSetDestCombatAreaArg": {
+                "_EditArg": "[0] CURRENT"
+              }
+            },
+            "Hate": {
+              "app.btable.EmCommonCommand.cSetTargetHateArg": {
+                "_EditArg": "[0] DEFAULT"
+              }
+            },
+            "NearestWall": {
+              "app.btable.EmCommonCommand.cSetDestNearestWallArg": {
+                "_EditCheckDist": {
+                  "ace.btable.cEditFieldFloat": 30.0
+                },
+                "_EditFrontOffsetDist": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "Stroll": {
+              "app.btable.EmCommonCommand.cSetDestStrollArg": {
+                "_EditOptionType": "[0] NONE",
+                "_MemberPointType": "[0] LEADER_NEAR_POS",
+                "_EditOptionTag": "[0] DUMMY_10",
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_StrollRadiusSubDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CadaverSearch": {
+              "app.btable.EmCommonCommand.cSetDestCadaverSearch": {
+                "_EditSeartchRange": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditSeraceElipse": "[0] OUTSIDE",
+                "_EditCorpseOffsetRate": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "EmFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestEmFromStoryArg": {
+                "_EnemyID": "[0] INVALID",
+                "_TargetStoryID": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "NpcFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestNpcFromStoryArg": {
+                "_NpcID": "[0] <unknown>"
+              }
+            },
+            "LivesEmFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestLivesEmFromStoryArg": {
+                "_EnemyID": "[0] INVALID",
+                "_Radius": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "LimeStonePoolArg": {
+              "app.btable.EmCommonCommand.cSetDestLimeStonePoolArg": {
+                "_MemberPointType": "[0] LEADER_NEAR_POS"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckInsideLimePoolArg": {
+            "_EditType": {
+              "ace.btable.cEditFieldFloat": 2.0
+            },
+            "_PositionMode": "[1] MOUTH_WATHER"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "10155560-979b-42f7-a1f0-de266bf4358e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[1] THIRSTY"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "2c3829a3-28e0-46eb-94b3-2d68521b6c0a"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[1] THIRSTY"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "2c6e68ec-addd-4ede-a342-f9116c29b037"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetDestArg": {
+            "_EditCategory": "[3] LIFEACT",
+            "Escape": {
+              "app.btable.EmCommonCommand.cSetDestEscapeArg": {
+                "_EditSelectType": "[0] FARTHEST",
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxAngle": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_RandomProbability": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_IsOnFailSelfPos": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "EscapeBackVec": {
+              "app.btable.EmCommonCommand.cSetDestEscapeBackVecArg": {
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_IsOnFailSelfPos": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "EscapeStroll": {
+              "app.btable.EmCommonCommand.cSetDestEscapeStrollArg": {
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_LotteryType": "[0] RANDOM"
+              }
+            },
+            "Desire": {
+              "app.btable.EmCommonCommand.cSetDestDesireArg": {
+                "_UsePointOptionType": "[0] NONE",
+                "_Option": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_MemberPointType": "[2] NORMAL"
+              }
+            },
+            "Offset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetArg": {
+                "_EditTarget": "[0] SELF",
+                "_EditAngle": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditAdjust": "[0] NONE"
+              }
+            },
+            "TargetNearAngleOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetTargetNearAngleArg": {
+                "_EditAngle1": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditAngle2": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "HeightOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetHeightArg": {
+                "_EditTarget": "[0] SELF",
+                "_EditHeight": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CeilingHeightOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetCeilingHeightArg": {
+                "_EditTarget": "[0] SELF_POS_TARGET_DIR",
+                "_EditCheckOffsetDist": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditTargetMaxHeight": {
+                  "ace.btable.cEditFieldFloat": 50.0
+                }
+              }
+            },
+            "RandomRangeOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetRamdomRangeArg": {
+                "_EditRange": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "TargetHeight": {
+              "app.btable.EmCommonCommand.cSetDestTargetHeightArg": {
+                "_EditHeight": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CombatArea": {
+              "app.btable.EmCommonCommand.cSetDestCombatAreaArg": {
+                "_EditArg": "[0] CURRENT"
+              }
+            },
+            "Hate": {
+              "app.btable.EmCommonCommand.cSetTargetHateArg": {
+                "_EditArg": "[0] DEFAULT"
+              }
+            },
+            "NearestWall": {
+              "app.btable.EmCommonCommand.cSetDestNearestWallArg": {
+                "_EditCheckDist": {
+                  "ace.btable.cEditFieldFloat": 5.0
+                },
+                "_EditFrontOffsetDist": {
+                  "ace.btable.cEditFieldFloat": 30.0
+                }
+              }
+            },
+            "Stroll": {
+              "app.btable.EmCommonCommand.cSetDestStrollArg": {
+                "_EditOptionType": "[0] NONE",
+                "_MemberPointType": "[0] LEADER_NEAR_POS",
+                "_EditOptionTag": "[0] DUMMY_10",
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_StrollRadiusSubDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CadaverSearch": {
+              "app.btable.EmCommonCommand.cSetDestCadaverSearch": {
+                "_EditSeartchRange": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditSeraceElipse": "[0] OUTSIDE",
+                "_EditCorpseOffsetRate": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "EmFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestEmFromStoryArg": {
+                "_EnemyID": "[0] INVALID",
+                "_TargetStoryID": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "NpcFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestNpcFromStoryArg": {
+                "_NpcID": "[0] <unknown>"
+              }
+            },
+            "LivesEmFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestLivesEmFromStoryArg": {
+                "_EnemyID": "[0] INVALID",
+                "_Radius": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "LimeStonePoolArg": {
+              "app.btable.EmCommonCommand.cSetDestLimeStonePoolArg": {
+                "_MemberPointType": "[0] LEADER_NEAR_POS"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckGrassPointArg": {
+            "_GrassState": "[0] GRASS_ON"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckGrassPointArg": {
+            "_GrassState": "[1] GRASS_FIRE"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckInsideLimePoolArg": {
+            "_EditType": {
+              "ace.btable.cEditFieldFloat": 2.0
+            },
+            "_PositionMode": "[2] MOUTH_EAT"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "10155560-979b-42f7-a1f0-de266bf4358e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[3] HUNGER"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "56db8000-9fca-49b8-ba3e-bd39dfc94fe7"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[3] HUNGER"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "2c6e68ec-addd-4ede-a342-f9116c29b037"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckSelfTypeArg": {
+            "_EditCategory": "[1] ENEMY",
+            "Enemy": {
+              "app.btable.EmCommonCommand.cCheckTypeEnemyArg": {
+                "_EditArg": "[18] EM1151_00_0"
+              }
+            },
+            "RoleID": {
+              "app.btable.EmCommonCommand.cCheckTypeEnemyRoleIDArg": {
+                "_EditArg": "[0] NORMAL"
+              }
+            },
+            "QuestRank": {
+              "app.btable.EmCommonCommand.cCheckTypeQuestRankArg": {
+                "_EditArg": {
+                  "app.btable.EmCommonCommand.cCheckTypeQuestRankArg.cEditFieldEnumQuest": 0
+                }
+              }
+            },
+            "LegendaryID": {
+              "app.btable.EmCommonCommand.cCheckTypeEnemyLegendaryIDArg": {
+                "_EditArg": "[0] NONE"
+              }
+            },
+            "RewardRank": {
+              "app.btable.EmCommonCommand.cCheckTypeEnemyRewardRankArg": {
+                "_EditArg": "[0] INVALID"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetDestArg": {
+            "_EditCategory": "[22] STROLL",
+            "Escape": {
+              "app.btable.EmCommonCommand.cSetDestEscapeArg": {
+                "_EditSelectType": "[0] FARTHEST",
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxAngle": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_RandomProbability": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_IsOnFailSelfPos": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "EscapeBackVec": {
+              "app.btable.EmCommonCommand.cSetDestEscapeBackVecArg": {
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_IsOnFailSelfPos": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "EscapeStroll": {
+              "app.btable.EmCommonCommand.cSetDestEscapeStrollArg": {
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_LotteryType": "[0] RANDOM"
+              }
+            },
+            "Desire": {
+              "app.btable.EmCommonCommand.cSetDestDesireArg": {
+                "_UsePointOptionType": "[0] NONE",
+                "_Option": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_MemberPointType": "[0] LEADER_NEAR_POS"
+              }
+            },
+            "Offset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetArg": {
+                "_EditTarget": "[0] SELF",
+                "_EditAngle": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditAdjust": "[0] NONE"
+              }
+            },
+            "TargetNearAngleOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetTargetNearAngleArg": {
+                "_EditAngle1": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditAngle2": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "HeightOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetHeightArg": {
+                "_EditTarget": "[0] SELF",
+                "_EditHeight": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CeilingHeightOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetCeilingHeightArg": {
+                "_EditTarget": "[0] SELF_POS_TARGET_DIR",
+                "_EditCheckOffsetDist": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditTargetMaxHeight": {
+                  "ace.btable.cEditFieldFloat": 50.0
+                }
+              }
+            },
+            "RandomRangeOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetRamdomRangeArg": {
+                "_EditRange": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "TargetHeight": {
+              "app.btable.EmCommonCommand.cSetDestTargetHeightArg": {
+                "_EditHeight": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CombatArea": {
+              "app.btable.EmCommonCommand.cSetDestCombatAreaArg": {
+                "_EditArg": "[0] CURRENT"
+              }
+            },
+            "Hate": {
+              "app.btable.EmCommonCommand.cSetTargetHateArg": {
+                "_EditArg": "[0] DEFAULT"
+              }
+            },
+            "NearestWall": {
+              "app.btable.EmCommonCommand.cSetDestNearestWallArg": {
+                "_EditCheckDist": {
+                  "ace.btable.cEditFieldFloat": 30.0
+                },
+                "_EditFrontOffsetDist": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "Stroll": {
+              "app.btable.EmCommonCommand.cSetDestStrollArg": {
+                "_EditOptionType": "[0] NONE",
+                "_MemberPointType": "[0] LEADER_NEAR_POS",
+                "_EditOptionTag": "[0] DUMMY_10",
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_StrollRadiusSubDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CadaverSearch": {
+              "app.btable.EmCommonCommand.cSetDestCadaverSearch": {
+                "_EditSeartchRange": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditSeraceElipse": "[0] OUTSIDE",
+                "_EditCorpseOffsetRate": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "EmFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestEmFromStoryArg": {
+                "_EnemyID": "[0] INVALID",
+                "_TargetStoryID": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "NpcFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestNpcFromStoryArg": {
+                "_NpcID": "[0] <unknown>"
+              }
+            },
+            "LivesEmFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestLivesEmFromStoryArg": {
+                "_EnemyID": "[0] INVALID",
+                "_Radius": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "LimeStonePoolArg": {
+              "app.btable.EmCommonCommand.cSetDestLimeStonePoolArg": {
+                "_MemberPointType": "[0] LEADER_NEAR_POS"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "2c6e68ec-addd-4ede-a342-f9116c29b037"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckSelfTypeArg": {
+            "_EditCategory": "[1] ENEMY",
+            "Enemy": {
+              "app.btable.EmCommonCommand.cCheckTypeEnemyArg": {
+                "_EditArg": "[1909526144] EM1151_00_1"
+              }
+            },
+            "RoleID": {
+              "app.btable.EmCommonCommand.cCheckTypeEnemyRoleIDArg": {
+                "_EditArg": "[0] NORMAL"
+              }
+            },
+            "QuestRank": {
+              "app.btable.EmCommonCommand.cCheckTypeQuestRankArg": {
+                "_EditArg": {
+                  "app.btable.EmCommonCommand.cCheckTypeQuestRankArg.cEditFieldEnumQuest": 0
+                }
+              }
+            },
+            "LegendaryID": {
+              "app.btable.EmCommonCommand.cCheckTypeEnemyLegendaryIDArg": {
+                "_EditArg": "[0] NONE"
+              }
+            },
+            "RewardRank": {
+              "app.btable.EmCommonCommand.cCheckTypeEnemyRewardRankArg": {
+                "_EditArg": "[0] INVALID"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "fd6a1f38-0fcb-4abc-98bd-7eb0bc37ab53"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "8b630c4d-d31e-4fa1-b6aa-08851e451b11"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckEnvironmentTypeArg": {
+            "_EditType": "[1] ABNORMAL"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "10155560-979b-42f7-a1f0-de266bf4358e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "e9bafffc-7789-4e8d-8b8a-cc3c25c64826"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "10155560-979b-42f7-a1f0-de266bf4358e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "e9bafffc-7789-4e8d-8b8a-cc3c25c64826"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "fd6a1f38-0fcb-4abc-98bd-7eb0bc37ab53"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "8b630c4d-d31e-4fa1-b6aa-08851e451b11"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetDestArg": {
+            "_EditCategory": "[22] STROLL",
+            "Escape": {
+              "app.btable.EmCommonCommand.cSetDestEscapeArg": {
+                "_EditSelectType": "[0] FARTHEST",
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxAngle": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_RandomProbability": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_IsOnFailSelfPos": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "EscapeBackVec": {
+              "app.btable.EmCommonCommand.cSetDestEscapeBackVecArg": {
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_IsOnFailSelfPos": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "EscapeStroll": {
+              "app.btable.EmCommonCommand.cSetDestEscapeStrollArg": {
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_LotteryType": "[0] RANDOM"
+              }
+            },
+            "Desire": {
+              "app.btable.EmCommonCommand.cSetDestDesireArg": {
+                "_UsePointOptionType": "[0] NONE",
+                "_Option": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_MemberPointType": "[0] LEADER_NEAR_POS"
+              }
+            },
+            "Offset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetArg": {
+                "_EditTarget": "[0] SELF",
+                "_EditAngle": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditAdjust": "[0] NONE"
+              }
+            },
+            "TargetNearAngleOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetTargetNearAngleArg": {
+                "_EditAngle1": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditAngle2": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "HeightOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetHeightArg": {
+                "_EditTarget": "[0] SELF",
+                "_EditHeight": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CeilingHeightOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetCeilingHeightArg": {
+                "_EditTarget": "[0] SELF_POS_TARGET_DIR",
+                "_EditCheckOffsetDist": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditTargetMaxHeight": {
+                  "ace.btable.cEditFieldFloat": 50.0
+                }
+              }
+            },
+            "RandomRangeOffset": {
+              "app.btable.EmCommonCommand.cSetDestOffsetRamdomRangeArg": {
+                "_EditRange": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "TargetHeight": {
+              "app.btable.EmCommonCommand.cSetDestTargetHeightArg": {
+                "_EditHeight": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CombatArea": {
+              "app.btable.EmCommonCommand.cSetDestCombatAreaArg": {
+                "_EditArg": "[0] CURRENT"
+              }
+            },
+            "Hate": {
+              "app.btable.EmCommonCommand.cSetTargetHateArg": {
+                "_EditArg": "[0] DEFAULT"
+              }
+            },
+            "NearestWall": {
+              "app.btable.EmCommonCommand.cSetDestNearestWallArg": {
+                "_EditCheckDist": {
+                  "ace.btable.cEditFieldFloat": 30.0
+                },
+                "_EditFrontOffsetDist": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "Stroll": {
+              "app.btable.EmCommonCommand.cSetDestStrollArg": {
+                "_EditOptionType": "[0] NONE",
+                "_MemberPointType": "[0] LEADER_NEAR_POS",
+                "_EditOptionTag": "[0] DUMMY_10",
+                "_MaxDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_MinDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_StrollRadiusSubDistance": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "CadaverSearch": {
+              "app.btable.EmCommonCommand.cSetDestCadaverSearch": {
+                "_EditSeartchRange": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                },
+                "_EditSeraceElipse": "[0] OUTSIDE",
+                "_EditCorpseOffsetRate": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "EmFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestEmFromStoryArg": {
+                "_EnemyID": "[0] INVALID",
+                "_TargetStoryID": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "NpcFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestNpcFromStoryArg": {
+                "_NpcID": "[0] <unknown>"
+              }
+            },
+            "LivesEmFromStoryArg": {
+              "app.btable.EmCommonCommand.cSetDestLivesEmFromStoryArg": {
+                "_EnemyID": "[0] INVALID",
+                "_Radius": {
+                  "ace.btable.cEditFieldFloat": 0.0
+                }
+              }
+            },
+            "LimeStonePoolArg": {
+              "app.btable.EmCommonCommand.cSetDestLimeStonePoolArg": {
+                "_MemberPointType": "[0] LEADER_NEAR_POS"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionDesireRecoverArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "fd6a1f38-0fcb-4abc-98bd-7eb0bc37ab53"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            },
+            "_EditType": "[7] LIFE_0"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "2c6e68ec-addd-4ede-a342-f9116c29b037"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        }
+      ],
+      "_UseExportArgData": true
+    }
+  }
+]

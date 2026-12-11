@@ -1,0 +1,4603 @@
+{
+  "_format": "mhws_pfb_v1",
+  "version": 18,
+  "gameObjects": [
+    {
+      "objectTableIndex": 0,
+      "parentObjectTableIndex": -1,
+      "componentCount": 3,
+      "instanceId": 1,
+      "componentInstanceIds": [
+        2,
+        3,
+        290
+      ],
+      "childObjectTableIndices": []
+    }
+  ],
+  "gameObjectReferences": [],
+  "resources": [
+    "GUI/ui010000/ui010300/ui010300.gui"
+  ],
+  "userdata": [],
+  "objectTable": [
+    1,
+    2,
+    3,
+    290
+  ],
+  "instances": [
+    {
+      "id": 0,
+      "class": "",
+      "classHash": "0x00000000",
+      "crc": "0x00000000",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 1,
+      "class": "via.GameObject",
+      "classHash": "0xc902a417",
+      "crc": "0xf24c1ee2",
+      "fields": {
+        "v0": "GUI010300",
+        "v1": "",
+        "v2": 1,
+        "v3": 1,
+        "v4": [
+          0,
+          0,
+          128,
+          191
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 2,
+      "class": "via.Transform",
+      "classHash": "0xdfac3046",
+      "crc": "0x6a8f5ada",
+      "fields": {
+        "v0": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "v1": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "v2": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0,
+          "w": 0.0
+        },
+        "v3": "",
+        "v4": 0,
+        "v5": 0,
+        "v6": 0,
+        "v7": 0,
+        "v8": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 3,
+      "class": "via.gui.GUI",
+      "classHash": "0x25f55eb4",
+      "crc": "0xd8e3657b",
+      "fields": {
+        "v0": 1,
+        "v1": "GUI/ui010000/ui010300/ui010300.gui",
+        "v2": [
+          0,
+          0,
+          128,
+          63
+        ],
+        "v3": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "v4": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "v5": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "v6": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "v7": "",
+        "v8": 1,
+        "v9": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 4,
+      "class": "ace.cGUIInputCtrl`2<app.GUIID.ID,app.GUIFunc.TYPE>",
+      "classHash": "0x270cf2dc",
+      "crc": "0xb6c8ca58",
+      "fields": {
+        "STRUCT__InputBit__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 5,
+      "class": "ace.cGUIInputCtrl`2<app.GUIID.ID,app.GUIFunc.TYPE>",
+      "classHash": "0x270cf2dc",
+      "crc": "0xb6c8ca58",
+      "fields": {
+        "STRUCT__InputBit__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 6,
+      "class": "app.characteredit.Definition.GENDER_Serializable",
+      "classHash": "0x3a9c0cd3",
+      "crc": "0x8b5b6f6e",
+      "fields": {
+        "_Value": -500542688
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 7,
+      "class": "app.characteredit.basic.cGenderIdentity",
+      "classHash": "0x528bd145",
+      "crc": "0x99062bea",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 6
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 8,
+      "class": "app.characteredit.Definition.GENDER_EXPRESSION_Serializable",
+      "classHash": "0x230026db",
+      "crc": "0x857c215b",
+      "fields": {
+        "_Value": -1543886080
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 9,
+      "class": "app.characteredit.protagonist.cGenderExpression",
+      "classHash": "0x851c7356",
+      "crc": "0x5f2a41ab",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 8
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 10,
+      "class": "app.characteredit.Definition.HAIR_STYLE_Serializable",
+      "classHash": "0xe8d543ac",
+      "crc": "0x44938277",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 11,
+      "class": "app.characteredit.protagonist.cHairExchangablePartEdit",
+      "classHash": "0x68c46ffd",
+      "crc": "0x5324b4b1",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 10
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 12,
+      "class": "app.characteredit.Definition.EYEBROW_STYLE_Serializable",
+      "classHash": "0xfd757f62",
+      "crc": "0xe8fc0740",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 13,
+      "class": "app.characteredit.protagonist.cEyebrowExchangablePartEdit",
+      "classHash": "0xb64dfb31",
+      "crc": "0xa5efaa6a",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 12
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 14,
+      "class": "app.characteredit.Definition.BEARD_STYLE_Serializable",
+      "classHash": "0xe97eeb6e",
+      "crc": "0x149ec9dd",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 15,
+      "class": "app.characteredit.protagonist.cBeardExchangablePartEdit",
+      "classHash": "0x170c5888",
+      "crc": "0x8c38966f",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 14
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 16,
+      "class": "app.characteredit.Definition.MOUSTACHE_STYLE_Serializable",
+      "classHash": "0x7e77d6d8",
+      "crc": "0xa338170a",
+      "fields": {
+        "_Value": 427037504
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 17,
+      "class": "app.characteredit.protagonist.cMoustacheExchangablePartEdit",
+      "classHash": "0x697dd71c",
+      "crc": "0x9712e5c7",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 16
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 18,
+      "class": "app.characteredit.Definition.FACIAL_TEXTURE_STYLE_Serializable",
+      "classHash": "0xd06c1a06",
+      "crc": "0x040cd13e",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 19,
+      "class": "app.characteredit.protagonist.cFacialTextureExchangableEdit",
+      "classHash": "0x8718ef9a",
+      "crc": "0xaecc3e7e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 18
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 20,
+      "class": "app.characteredit.Definition.WRINKLE_TEXTURE_STYLE_Serializable",
+      "classHash": "0xbd0e1e4f",
+      "crc": "0x30ae991a",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 21,
+      "class": "app.characteredit.protagonist.cWrinkleTextureExchangableEdit",
+      "classHash": "0x63b4a57b",
+      "crc": "0xbf58104b",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 20
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 22,
+      "class": "app.characteredit.Definition.WRINKLE_EXPRESSION_Serializable",
+      "classHash": "0xb1da78b9",
+      "crc": "0x34cf6c32",
+      "fields": {
+        "_Value": 509587008
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 23,
+      "class": "app.characteredit.protagonist.cWrinkleExpression",
+      "classHash": "0xfee56a5b",
+      "crc": "0xb365c216",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 22
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 24,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 25,
+      "class": "app.characteredit.basic.cPaintAExchangableEdit",
+      "classHash": "0xb380bcce",
+      "crc": "0x0e22fda3",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 24
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 26,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 27,
+      "class": "app.characteredit.basic.cPaintBExchangableEdit",
+      "classHash": "0x19d385c5",
+      "crc": "0xc9905d98",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 26
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 28,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 29,
+      "class": "app.characteredit.basic.cPaintCExchangableEdit",
+      "classHash": "0x3f393adb",
+      "crc": "0x2450854d",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 28
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 30,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 31,
+      "class": "app.characteredit.basic.cPaintDExchangableEdit",
+      "classHash": "0x19164115",
+      "crc": "0x95927691",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 30
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 32,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 33,
+      "class": "app.characteredit.basic.cPaintEExchangableEdit",
+      "classHash": "0x5a971b01",
+      "crc": "0x457b250d",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 32
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 34,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 35,
+      "class": "app.characteredit.basic.cPaintFExchangableEdit",
+      "classHash": "0x8233e085",
+      "crc": "0x311e0330",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 34
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 36,
+      "class": "app.characteredit.basic.cPaintExchangableEdits",
+      "classHash": "0x844d1ce8",
+      "crc": "0xe140d629",
+      "fields": {
+        "_Styles": [
+          {
+            "refInstanceId": 25
+          },
+          {
+            "refInstanceId": 27
+          },
+          {
+            "refInstanceId": 29
+          },
+          {
+            "refInstanceId": 31
+          },
+          {
+            "refInstanceId": 33
+          },
+          {
+            "refInstanceId": 35
+          }
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 37,
+      "class": "app.characteredit.Definition.VOICE_QUALITY_Serializable",
+      "classHash": "0xe33a0c32",
+      "crc": "0xc36015f0",
+      "fields": {
+        "_Value": 811194624
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 38,
+      "class": "app.characteredit.protagonist.cVoiceQuality",
+      "classHash": "0xea6f266a",
+      "crc": "0xcd8b3461",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 37
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 39,
+      "class": "app.characteredit.cVoiceTone",
+      "classHash": "0x78135625",
+      "crc": "0xdc79f434",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 40,
+      "class": "app.characteredit.Definition.UNDERWEAR_STYLE_Serializable",
+      "classHash": "0x6ddc5d22",
+      "crc": "0x2c1e2e59",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 41,
+      "class": "app.characteredit.protagonist.cUpperUnderwearOption",
+      "classHash": "0x75a1f9b6",
+      "crc": "0x4dec7553",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 40
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 42,
+      "class": "app.characteredit.Definition.UNDERWEAR_STYLE_Serializable",
+      "classHash": "0x6ddc5d22",
+      "crc": "0x2c1e2e59",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 43,
+      "class": "app.characteredit.protagonist.cLowerUnderwearOption",
+      "classHash": "0x28f5aeab",
+      "crc": "0xe2ab9b7d",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 42
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 44,
+      "class": "app.characteredit.Definition.INNER_STYLE_Serializable",
+      "classHash": "0x8a185991",
+      "crc": "0xde9ecb17",
+      "fields": {
+        "_Value": 1588428672
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 45,
+      "class": "app.characteredit.protagonist.cInnerStyle",
+      "classHash": "0xdd4f7908",
+      "crc": "0x92d4dc6e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 44
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 46,
+      "class": "app.characteredit.Definition.INNER_STYLE_Serializable",
+      "classHash": "0x8a185991",
+      "crc": "0xde9ecb17",
+      "fields": {
+        "_Value": 1588428672
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 47,
+      "class": "app.characteredit.protagonist.cInnerStyle",
+      "classHash": "0xdd4f7908",
+      "crc": "0x92d4dc6e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 46
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 48,
+      "class": "app.characteredit.Definition.INNER_STYLE_Serializable",
+      "classHash": "0x8a185991",
+      "crc": "0xde9ecb17",
+      "fields": {
+        "_Value": 1588428672
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 49,
+      "class": "app.characteredit.protagonist.cInnerStyle",
+      "classHash": "0xdd4f7908",
+      "crc": "0x92d4dc6e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 48
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 50,
+      "class": "app.characteredit.Definition.INNER_STYLE_Serializable",
+      "classHash": "0x8a185991",
+      "crc": "0xde9ecb17",
+      "fields": {
+        "_Value": 1588428672
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 51,
+      "class": "app.characteredit.protagonist.cInnerStyle",
+      "classHash": "0xdd4f7908",
+      "crc": "0x92d4dc6e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 50
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 52,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 53,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 54,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 55,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 56,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 57,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 58,
+      "class": "app.characteredit.protagonist.cWeaponEdit",
+      "classHash": "0x1fd4db4d",
+      "crc": "0xfacd637e",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 59,
+      "class": "app.characteredit.protagonist.cAmuletEdit",
+      "classHash": "0x872699f9",
+      "crc": "0xda1de941",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 60,
+      "class": "app.characteredit.basic.cHair",
+      "classHash": "0xd1eb29c2",
+      "crc": "0x4eaa38b3",
+      "fields": {
+        "STRUCT__MainColor__Hue": 0,
+        "STRUCT__MainColor__Saturation": 0,
+        "STRUCT__MainColor__Value": 0,
+        "STRUCT__SubColor__Hue": 0,
+        "STRUCT__SubColor__Saturation": 0,
+        "STRUCT__SubColor__Value": 0,
+        "_Contrast": 0.0,
+        "_Shift": 0.5,
+        "_LengthA": 1.0,
+        "_LengthB": 1.0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 61,
+      "class": "app.characteredit.basic.cEyebrow",
+      "classHash": "0xf694cd54",
+      "crc": "0xb7ea8d1b",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 62,
+      "class": "app.characteredit.basic.cBeard",
+      "classHash": "0x963a9fb0",
+      "crc": "0x86f1fb48",
+      "fields": {
+        "STRUCT__MainColor__Hue": 0,
+        "STRUCT__MainColor__Saturation": 0,
+        "STRUCT__MainColor__Value": 0,
+        "STRUCT__SubColor__Hue": 0,
+        "STRUCT__SubColor__Saturation": 0,
+        "STRUCT__SubColor__Value": 0,
+        "_Contrast": 0.0,
+        "_Shift": 0.5
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 63,
+      "class": "app.characteredit.basic.cMoustache",
+      "classHash": "0x8d1c5727",
+      "crc": "0x49ad1826",
+      "fields": {
+        "STRUCT__MainColor__Hue": 0,
+        "STRUCT__MainColor__Saturation": 0,
+        "STRUCT__MainColor__Value": 0,
+        "STRUCT__SubColor__Hue": 0,
+        "STRUCT__SubColor__Saturation": 0,
+        "STRUCT__SubColor__Value": 0,
+        "_Contrast": 0.0,
+        "_Shift": 0.5
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 64,
+      "class": "app.characteredit.basic.cEyes",
+      "classHash": "0x8e17c03d",
+      "crc": "0xe63f6f71",
+      "fields": {
+        "STRUCT__EyeLashColor__Hue": 0,
+        "STRUCT__EyeLashColor__Saturation": 0,
+        "STRUCT__EyeLashColor__Value": 0,
+        "_EyeLashLength": 0.6000000238418579,
+        "_EyeLashThickness": 0.30000001192092896
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 65,
+      "class": "app.characteredit.basic.cLeftEye",
+      "classHash": "0x4ec1f81d",
+      "crc": "0x15b5aedc",
+      "fields": {
+        "STRUCT__IrisColor__Hue": 0,
+        "STRUCT__IrisColor__Saturation": 0,
+        "STRUCT__IrisColor__Value": 0,
+        "_IrisSize": 0.30000001192092896,
+        "STRUCT__ScleraColor__Hue": 0,
+        "STRUCT__ScleraColor__Saturation": 0,
+        "STRUCT__ScleraColor__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 66,
+      "class": "app.characteredit.basic.cRightEye",
+      "classHash": "0x17ca5e0f",
+      "crc": "0xac3804af",
+      "fields": {
+        "STRUCT__IrisColor__Hue": 0,
+        "STRUCT__IrisColor__Saturation": 0,
+        "STRUCT__IrisColor__Value": 0,
+        "_IrisSize": 0.30000001192092896,
+        "STRUCT__ScleraColor__Hue": 0,
+        "STRUCT__ScleraColor__Saturation": 0,
+        "STRUCT__ScleraColor__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 67,
+      "class": "app.characteredit.basic.cMouth",
+      "classHash": "0x77d7c321",
+      "crc": "0xf8ce7ea2",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "STRUCT__Stain__Hue": 0,
+        "STRUCT__Stain__Saturation": 0,
+        "STRUCT__Stain__Value": 0,
+        "_StainTransparency": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 68,
+      "class": "app.characteredit.basic.cSkin",
+      "classHash": "0xf4bf511e",
+      "crc": "0x3d0116bf",
+      "fields": {
+        "_ColorU": 0.15000000596046448,
+        "_ColorV": 0.15000000596046448,
+        "_BlendRate": 0.0,
+        "_Wrinkle": 0.0,
+        "_MuscleDefinition": 0.0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 69,
+      "class": "app.characteredit.basic.cPaintA",
+      "classHash": "0xbacd578d",
+      "crc": "0x1f122c70",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 70,
+      "class": "app.characteredit.basic.cPaintB",
+      "classHash": "0x34e8e65a",
+      "crc": "0xd20f8942",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 71,
+      "class": "app.characteredit.basic.cPaintC",
+      "classHash": "0xc9e0d6e2",
+      "crc": "0x77720400",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 72,
+      "class": "app.characteredit.basic.cPaintD",
+      "classHash": "0xf69d0e20",
+      "crc": "0xa5f24649",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 73,
+      "class": "app.characteredit.basic.cPaintE",
+      "classHash": "0xa0da6520",
+      "crc": "0x7f593e31",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 74,
+      "class": "app.characteredit.basic.cPaintF",
+      "classHash": "0x2bca6086",
+      "crc": "0x92e44d71",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 75,
+      "class": "app.characteredit.basic.cPaints",
+      "classHash": "0x09ccdbeb",
+      "crc": "0x9fd6bdca",
+      "fields": {
+        "_Paints": [
+          {
+            "refInstanceId": 69
+          },
+          {
+            "refInstanceId": 70
+          },
+          {
+            "refInstanceId": 71
+          },
+          {
+            "refInstanceId": 72
+          },
+          {
+            "refInstanceId": 73
+          },
+          {
+            "refInstanceId": 74
+          }
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 76,
+      "class": "app.characteredit.protagonist.cUpperUnderwear",
+      "classHash": "0x96ad44e8",
+      "crc": "0x63f60a6c",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 77,
+      "class": "app.characteredit.protagonist.cLowerUnderwear",
+      "classHash": "0x65fb372e",
+      "crc": "0xcf62c9c2",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 78,
+      "class": "app.characteredit.protagonist.cChestInner",
+      "classHash": "0x50a03f44",
+      "crc": "0x38002a80",
+      "fields": {
+        "STRUCT__ColorA__Hue": 0,
+        "STRUCT__ColorA__Saturation": 0,
+        "STRUCT__ColorA__Value": 0,
+        "STRUCT__ColorB__Hue": 0,
+        "STRUCT__ColorB__Saturation": 0,
+        "STRUCT__ColorB__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 79,
+      "class": "app.characteredit.protagonist.cArmsInner",
+      "classHash": "0xe1f83014",
+      "crc": "0xad91df29",
+      "fields": {
+        "STRUCT__ColorA__Hue": 0,
+        "STRUCT__ColorA__Saturation": 0,
+        "STRUCT__ColorA__Value": 0,
+        "STRUCT__ColorB__Hue": 0,
+        "STRUCT__ColorB__Saturation": 0,
+        "STRUCT__ColorB__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 80,
+      "class": "app.characteredit.protagonist.cWaistInner",
+      "classHash": "0x7284c1cb",
+      "crc": "0x627f01f1",
+      "fields": {
+        "STRUCT__ColorA__Hue": 0,
+        "STRUCT__ColorA__Saturation": 0,
+        "STRUCT__ColorA__Value": 0,
+        "STRUCT__ColorB__Hue": 0,
+        "STRUCT__ColorB__Saturation": 0,
+        "STRUCT__ColorB__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 81,
+      "class": "app.characteredit.protagonist.cLegsInner",
+      "classHash": "0xcfd81ba0",
+      "crc": "0x9f60daac",
+      "fields": {
+        "STRUCT__ColorA__Hue": 0,
+        "STRUCT__ColorA__Saturation": 0,
+        "STRUCT__ColorA__Value": 0,
+        "STRUCT__ColorB__Hue": 0,
+        "STRUCT__ColorB__Saturation": 0,
+        "STRUCT__ColorB__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 82,
+      "class": "app.characteredit.Definition.EYE_STYLE_Serializable",
+      "classHash": "0x84b11ed5",
+      "crc": "0x214f3290",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 83,
+      "class": "app.characteredit.Definition.EYE_STYLE_Serializable",
+      "classHash": "0x84b11ed5",
+      "crc": "0x214f3290",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 84,
+      "class": "app.characteredit.basic.cEyeTriangleEditValue",
+      "classHash": "0x8febce84",
+      "crc": "0xe104103f",
+      "fields": {
+        "_LeftStyle": {
+          "refInstanceId": 82
+        },
+        "_RightStyle": {
+          "refInstanceId": 83
+        },
+        "_LeftValue": 0,
+        "_RightValue": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 85,
+      "class": "app.characteredit.Definition.NOSE_STYLE_Serializable",
+      "classHash": "0x0317fc96",
+      "crc": "0xe96c80c0",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 86,
+      "class": "app.characteredit.Definition.NOSE_STYLE_Serializable",
+      "classHash": "0x0317fc96",
+      "crc": "0xe96c80c0",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 87,
+      "class": "app.characteredit.basic.cNoseTriangleEditValue",
+      "classHash": "0xecba2a29",
+      "crc": "0x83bc6dc1",
+      "fields": {
+        "_LeftStyle": {
+          "refInstanceId": 85
+        },
+        "_RightStyle": {
+          "refInstanceId": 86
+        },
+        "_LeftValue": 0,
+        "_RightValue": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 88,
+      "class": "app.characteredit.Definition.MOUTH_STYLE_Serializable",
+      "classHash": "0xb38702ae",
+      "crc": "0x86a14654",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 89,
+      "class": "app.characteredit.Definition.MOUTH_STYLE_Serializable",
+      "classHash": "0xb38702ae",
+      "crc": "0x86a14654",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 90,
+      "class": "app.characteredit.basic.cMouthTriangleEditValue",
+      "classHash": "0x4dbf0691",
+      "crc": "0x8c369f7e",
+      "fields": {
+        "_LeftStyle": {
+          "refInstanceId": 88
+        },
+        "_RightStyle": {
+          "refInstanceId": 89
+        },
+        "_LeftValue": 0,
+        "_RightValue": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 91,
+      "class": "app.characteredit.Definition.CONTOUR_STYLE_Serializable",
+      "classHash": "0x95fd1fd6",
+      "crc": "0x6a8418bf",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 92,
+      "class": "app.characteredit.Definition.CONTOUR_STYLE_Serializable",
+      "classHash": "0x95fd1fd6",
+      "crc": "0x6a8418bf",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 93,
+      "class": "app.characteredit.basic.cContourTriangleEditValue",
+      "classHash": "0xfb161f3c",
+      "crc": "0x37d603c9",
+      "fields": {
+        "_LeftStyle": {
+          "refInstanceId": 91
+        },
+        "_RightStyle": {
+          "refInstanceId": 92
+        },
+        "_LeftValue": 0,
+        "_RightValue": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 94,
+      "class": "app.characteredit.cEditValues",
+      "classHash": "0x590e34d5",
+      "crc": "0x4b53636f",
+      "fields": {
+        "_Values": []
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 95,
+      "class": "app.characteredit.cEditValues",
+      "classHash": "0x590e34d5",
+      "crc": "0x4b53636f",
+      "fields": {
+        "_Values": []
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 96,
+      "class": "app.characteredit.protagonist.cXYAppearance",
+      "classHash": "0xeef5006b",
+      "crc": "0xcb36db83",
+      "fields": {
+        "_GenderIdentity": {
+          "refInstanceId": 7
+        },
+        "_GenderExpression": {
+          "refInstanceId": 9
+        },
+        "_HairStyle": {
+          "refInstanceId": 11
+        },
+        "_EyebrowStyle": {
+          "refInstanceId": 13
+        },
+        "_BeardStyle": {
+          "refInstanceId": 15
+        },
+        "_MoustacheStyle": {
+          "refInstanceId": 17
+        },
+        "_FacialTextureStyle": {
+          "refInstanceId": 19
+        },
+        "_WrinkleTextureStyle": {
+          "refInstanceId": 21
+        },
+        "_WrinkleExpression": {
+          "refInstanceId": 23
+        },
+        "_PaintStyles": {
+          "refInstanceId": 36
+        },
+        "_VoiceQuality": {
+          "refInstanceId": 38
+        },
+        "_VoiceTone": {
+          "refInstanceId": 39
+        },
+        "_UpperUnderwearOption": {
+          "refInstanceId": 41
+        },
+        "_LowerUnderwearOption": {
+          "refInstanceId": 43
+        },
+        "_ChestInnerStyle": {
+          "refInstanceId": 45
+        },
+        "_ArmsInnerStyle": {
+          "refInstanceId": 47
+        },
+        "_WaistInnerStyle": {
+          "refInstanceId": 49
+        },
+        "_LegsInnerStyle": {
+          "refInstanceId": 51
+        },
+        "_Helm": {
+          "refInstanceId": 52
+        },
+        "_Chest": {
+          "refInstanceId": 53
+        },
+        "_Arms": {
+          "refInstanceId": 54
+        },
+        "_Waist": {
+          "refInstanceId": 55
+        },
+        "_Legs": {
+          "refInstanceId": 56
+        },
+        "_Slinger": {
+          "refInstanceId": 57
+        },
+        "_Weapon": {
+          "refInstanceId": 58
+        },
+        "_Amulet": {
+          "refInstanceId": 59
+        },
+        "_Hair": {
+          "refInstanceId": 60
+        },
+        "_Eyebrow": {
+          "refInstanceId": 61
+        },
+        "_Beard": {
+          "refInstanceId": 62
+        },
+        "_Moustache": {
+          "refInstanceId": 63
+        },
+        "_Eyes": {
+          "refInstanceId": 64
+        },
+        "_LeftEye": {
+          "refInstanceId": 65
+        },
+        "_RightEye": {
+          "refInstanceId": 66
+        },
+        "_Mouth": {
+          "refInstanceId": 67
+        },
+        "_Skin": {
+          "refInstanceId": 68
+        },
+        "_Paints": {
+          "refInstanceId": 75
+        },
+        "_UpperUnderwear": {
+          "refInstanceId": 76
+        },
+        "_LowerUnderwear": {
+          "refInstanceId": 77
+        },
+        "_ChestInner": {
+          "refInstanceId": 78
+        },
+        "_ArmsInner": {
+          "refInstanceId": 79
+        },
+        "_WaistInner": {
+          "refInstanceId": 80
+        },
+        "_LegsInner": {
+          "refInstanceId": 81
+        },
+        "_EyeDetail": {
+          "refInstanceId": 84
+        },
+        "_NoseDetail": {
+          "refInstanceId": 87
+        },
+        "_MouthDetail": {
+          "refInstanceId": 90
+        },
+        "_ContourDetail": {
+          "refInstanceId": 93
+        },
+        "_FaceDetails": {
+          "refInstanceId": 94
+        },
+        "_BodyDetails": {
+          "refInstanceId": 95
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 97,
+      "class": "app.characteredit.Definition.FUR_PATTERN_STYLE_Serializable",
+      "classHash": "0xa697f206",
+      "crc": "0x987ddc31",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 98,
+      "class": "app.characteredit.felyne.cFurPatternExchangableEdit",
+      "classHash": "0x0ad8e0a5",
+      "crc": "0xa60dadf0",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 97
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 99,
+      "class": "app.characteredit.Definition.FELYNE_PAINT_STYLE_Serializable",
+      "classHash": "0xe0ab3ce0",
+      "crc": "0x156de561",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 100,
+      "class": "app.characteredit.felyne.cPaintAExchangableEdit",
+      "classHash": "0x5df6e4d5",
+      "crc": "0xf936901f",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 99
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 101,
+      "class": "app.characteredit.Definition.FELYNE_PAINT_STYLE_Serializable",
+      "classHash": "0xe0ab3ce0",
+      "crc": "0x156de561",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 102,
+      "class": "app.characteredit.felyne.cPaintBExchangableEdit",
+      "classHash": "0xe31fe561",
+      "crc": "0x5da4114e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 101
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 103,
+      "class": "app.characteredit.felyne.cPaintExchangableEdits",
+      "classHash": "0x22a49c14",
+      "crc": "0x6616c073",
+      "fields": {
+        "_Styles": [
+          {
+            "refInstanceId": 100
+          },
+          {
+            "refInstanceId": 102
+          }
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 104,
+      "class": "app.characteredit.Definition.TAIL_STYLE_Serializable",
+      "classHash": "0x278a317e",
+      "crc": "0x25c11c5d",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 105,
+      "class": "app.characteredit.felyne.cTailVisibleEdit",
+      "classHash": "0xfbb487e7",
+      "crc": "0xadf9351b",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 104
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 106,
+      "class": "app.characteredit.Definition.EAR_FUR_STYLE_Serializable",
+      "classHash": "0x2b9a794f",
+      "crc": "0x6364cd8e",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 107,
+      "class": "app.characteredit.felyne.cEarFurVisibleEdit",
+      "classHash": "0xa33781e5",
+      "crc": "0x47755817",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 106
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 108,
+      "class": "app.characteredit.Definition.FACIAL_FUR_STYLE_Serializable",
+      "classHash": "0x791618c0",
+      "crc": "0xc2b6bc6d",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 109,
+      "class": "app.characteredit.felyne.cFacialFurVisibleEdit",
+      "classHash": "0x8ce45d78",
+      "crc": "0x057e6784",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 108
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 110,
+      "class": "app.characteredit.Definition.FELYNE_HAIR_STYLE_Serializable",
+      "classHash": "0xcfb795a6",
+      "crc": "0x7acbe5dc",
+      "fields": {
+        "_Value": 630335296
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 111,
+      "class": "app.characteredit.felyne.cLongHairVisibleEdit",
+      "classHash": "0x6f4a1750",
+      "crc": "0xa7aeccd5",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 110
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 112,
+      "class": "app.characteredit.Definition.FELYNE_VOICE_QUALITY_Serializable",
+      "classHash": "0xe3e89ff5",
+      "crc": "0xb437f9b3",
+      "fields": {
+        "_Value": 1076271360
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 113,
+      "class": "app.characteredit.felyne.cVoiceQuality",
+      "classHash": "0x1ea25cff",
+      "crc": "0x000578f3",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 112
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 114,
+      "class": "app.characteredit.cVoiceTone",
+      "classHash": "0x78135625",
+      "crc": "0xdc79f434",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 115,
+      "class": "app.OtEquipDef.EQUIP_SERIES_ID_Serializable",
+      "classHash": "0x381f75dc",
+      "crc": "0x4cd6f3bd",
+      "fields": {
+        "_Value": -978216832
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 116,
+      "class": "app.characteredit.felyne.cHeadEquip",
+      "classHash": "0x99be11f3",
+      "crc": "0xedf46449",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 115
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 117,
+      "class": "app.OtEquipDef.EQUIP_SERIES_ID_Serializable",
+      "classHash": "0x381f75dc",
+      "crc": "0x4cd6f3bd",
+      "fields": {
+        "_Value": -978216832
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 118,
+      "class": "app.characteredit.felyne.cBodyEquip",
+      "classHash": "0x11652f06",
+      "crc": "0x030d3156",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 117
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 119,
+      "class": "app.OtEquipDef.EQUIP_SERIES_ID_Serializable",
+      "classHash": "0x381f75dc",
+      "crc": "0x4cd6f3bd",
+      "fields": {
+        "_Value": -978216832
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 120,
+      "class": "app.characteredit.felyne.cWeaponEquip",
+      "classHash": "0xcea44050",
+      "crc": "0x1ebe31d9",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 119
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 121,
+      "class": "app.characteredit.felyne.cLeftEye",
+      "classHash": "0x12ea864a",
+      "crc": "0x32c665ef",
+      "fields": {
+        "STRUCT__IrisColor__Hue": 0,
+        "STRUCT__IrisColor__Saturation": 0,
+        "STRUCT__IrisColor__Value": 0,
+        "_IrisSize": 0.30000001192092896
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 122,
+      "class": "app.characteredit.felyne.cRightEye",
+      "classHash": "0xd3cf35c9",
+      "crc": "0xe08b1d94",
+      "fields": {
+        "STRUCT__IrisColor__Hue": 0,
+        "STRUCT__IrisColor__Saturation": 0,
+        "STRUCT__IrisColor__Value": 0,
+        "_IrisSize": 0.30000001192092896
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 123,
+      "class": "app.characteredit.felyne.cFurPattern",
+      "classHash": "0x522fa5c3",
+      "crc": "0x236a74e8",
+      "fields": {
+        "STRUCT__RLayer__Hue": 0,
+        "STRUCT__RLayer__Saturation": 0,
+        "STRUCT__RLayer__Value": 0,
+        "STRUCT__GLayer__Hue": 0,
+        "STRUCT__GLayer__Saturation": 0,
+        "STRUCT__GLayer__Value": 0,
+        "STRUCT__BLayer__Hue": 0,
+        "STRUCT__BLayer__Saturation": 0,
+        "STRUCT__BLayer__Value": 0,
+        "STRUCT__ALayer__Hue": 0,
+        "STRUCT__ALayer__Saturation": 0,
+        "STRUCT__ALayer__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 124,
+      "class": "app.characteredit.felyne.cPaintA",
+      "classHash": "0x589153eb",
+      "crc": "0xf4315527",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 125,
+      "class": "app.characteredit.felyne.cPaintB",
+      "classHash": "0x3ee820b6",
+      "crc": "0x7d092474",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 126,
+      "class": "app.characteredit.felyne.cPaints",
+      "classHash": "0xb22214dc",
+      "crc": "0x10030c75",
+      "fields": {
+        "_Paints": [
+          {
+            "refInstanceId": 124
+          },
+          {
+            "refInstanceId": 125
+          }
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 127,
+      "class": "app.characteredit.Definition.EAR_STYLE_Serializable",
+      "classHash": "0x3fed8cc4",
+      "crc": "0x3be5f16d",
+      "fields": {
+        "_Value": -574235648
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 128,
+      "class": "app.characteredit.felyne.cEarKeyableSemiEditValue",
+      "classHash": "0xb9121e38",
+      "crc": "0x38eae399",
+      "fields": {
+        "_Style": {
+          "refInstanceId": 127
+        },
+        "_Weight": 0.0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 129,
+      "class": "app.characteredit.Definition.FELYNE_EYE_STYLE_Serializable",
+      "classHash": "0x87582bc5",
+      "crc": "0x146ea0d0",
+      "fields": {
+        "_Value": 1149513600
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 130,
+      "class": "app.characteredit.felyne.cEyePiesewiseLinearEditValue",
+      "classHash": "0x6ba1867b",
+      "crc": "0xf61e175e",
+      "fields": {
+        "_Style": {
+          "refInstanceId": 129
+        },
+        "_Weight": 0.0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 131,
+      "class": "app.characteredit.cEditValues",
+      "classHash": "0x590e34d5",
+      "crc": "0x4b53636f",
+      "fields": {
+        "_Values": []
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 132,
+      "class": "app.characteredit.cEditValues",
+      "classHash": "0x590e34d5",
+      "crc": "0x4b53636f",
+      "fields": {
+        "_Values": []
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 133,
+      "class": "app.characteredit.felyne.cAppearance",
+      "classHash": "0xaa0c78a1",
+      "crc": "0xfb8ab220",
+      "fields": {
+        "_FurPatternStyle": {
+          "refInstanceId": 98
+        },
+        "_PaintStyles": {
+          "refInstanceId": 103
+        },
+        "_Tail": {
+          "refInstanceId": 105
+        },
+        "_EarFur": {
+          "refInstanceId": 107
+        },
+        "_FacialFur": {
+          "refInstanceId": 109
+        },
+        "_LongHair": {
+          "refInstanceId": 111
+        },
+        "_VoiceQuality": {
+          "refInstanceId": 113
+        },
+        "_VoiceTone": {
+          "refInstanceId": 114
+        },
+        "_HeadEquip": {
+          "refInstanceId": 116
+        },
+        "_BodyEquip": {
+          "refInstanceId": 118
+        },
+        "_WeaponEquip": {
+          "refInstanceId": 120
+        },
+        "_LeftEye": {
+          "refInstanceId": 121
+        },
+        "_RightEye": {
+          "refInstanceId": 122
+        },
+        "_FurPattern": {
+          "refInstanceId": 123
+        },
+        "_Paints": {
+          "refInstanceId": 126
+        },
+        "_EarDetail": {
+          "refInstanceId": 128
+        },
+        "_EyeDetail": {
+          "refInstanceId": 130
+        },
+        "_FaceDetails": {
+          "refInstanceId": 131
+        },
+        "_EarDetails": {
+          "refInstanceId": 132
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 134,
+      "class": "app.characteredit.seikret.cLeftEye",
+      "classHash": "0x5b71e3df",
+      "crc": "0x3a6a23df",
+      "fields": {
+        "STRUCT__IrisColor__Hue": 0,
+        "STRUCT__IrisColor__Saturation": 0,
+        "STRUCT__IrisColor__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 135,
+      "class": "app.characteredit.seikret.cRightEye",
+      "classHash": "0xfc26f251",
+      "crc": "0x9f4b0236",
+      "fields": {
+        "STRUCT__IrisColor__Hue": 0,
+        "STRUCT__IrisColor__Saturation": 0,
+        "STRUCT__IrisColor__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 136,
+      "class": "app.characteredit.seikret.cBodyColors",
+      "classHash": "0xfe74fed5",
+      "crc": "0x516a2584",
+      "fields": {
+        "STRUCT__RLayer__Hue": 0,
+        "STRUCT__RLayer__Saturation": 0,
+        "STRUCT__RLayer__Value": 0,
+        "STRUCT__GLayer__Hue": 0,
+        "STRUCT__GLayer__Saturation": 0,
+        "STRUCT__GLayer__Value": 0,
+        "STRUCT__BLayer__Hue": 0,
+        "STRUCT__BLayer__Saturation": 0,
+        "STRUCT__BLayer__Value": 0,
+        "STRUCT__ALayer__Hue": 0,
+        "STRUCT__ALayer__Saturation": 0,
+        "STRUCT__ALayer__Value": 0,
+        "_ALayerTransparency": 0,
+        "_ALayerFade": 0.0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 137,
+      "class": "app.PorterDef.VISUAL_SETTING_TYPE_Serializable",
+      "classHash": "0x05d9fd03",
+      "crc": "0xf9c616ee",
+      "fields": {
+        "_Value": 1225443712
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 138,
+      "class": "app.characteredit.seikret.cEquip",
+      "classHash": "0x2e7e364b",
+      "crc": "0xd8049ddd",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 137
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 139,
+      "class": "app.WeaponCharmDef.TYPE_Serializable",
+      "classHash": "0xf653fecd",
+      "crc": "0xf25073bd",
+      "fields": {
+        "_Value": -1
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 140,
+      "class": "app.characteredit.seikret.cCharm",
+      "classHash": "0xe2656f6a",
+      "crc": "0x828df361",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 139
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 141,
+      "class": "app.characteredit.seikret.cAppearance",
+      "classHash": "0x7c5d8052",
+      "crc": "0x63146255",
+      "fields": {
+        "_LeftEye": {
+          "refInstanceId": 134
+        },
+        "_RightEye": {
+          "refInstanceId": 135
+        },
+        "_BodyColors": {
+          "refInstanceId": 136
+        },
+        "_Equip": {
+          "refInstanceId": 138
+        },
+        "_Charm": {
+          "refInstanceId": 140
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 142,
+      "class": "app.user_data.SeikretEquipDefaultColors.Data",
+      "classHash": "0x3b170147",
+      "crc": "0x2c2856f7",
+      "fields": {
+        "ColorA": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "ColorB": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "ColorC": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "PatternColor": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "PatternThickness": 0,
+        "PatternTransparency": 0,
+        "EyeLeftColor": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "EyeRightColor": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 143,
+      "class": "app.characteredit.Definition.GENDER_Serializable",
+      "classHash": "0x3a9c0cd3",
+      "crc": "0x8b5b6f6e",
+      "fields": {
+        "_Value": -500542688
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 144,
+      "class": "app.characteredit.basic.cGenderIdentity",
+      "classHash": "0x528bd145",
+      "crc": "0x99062bea",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 143
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 145,
+      "class": "app.characteredit.Definition.GENDER_EXPRESSION_Serializable",
+      "classHash": "0x230026db",
+      "crc": "0x857c215b",
+      "fields": {
+        "_Value": -1543886080
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 146,
+      "class": "app.characteredit.protagonist.cGenderExpression",
+      "classHash": "0x851c7356",
+      "crc": "0x5f2a41ab",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 145
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 147,
+      "class": "app.characteredit.Definition.HAIR_STYLE_Serializable",
+      "classHash": "0xe8d543ac",
+      "crc": "0x44938277",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 148,
+      "class": "app.characteredit.protagonist.cHairExchangablePartEdit",
+      "classHash": "0x68c46ffd",
+      "crc": "0x5324b4b1",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 147
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 149,
+      "class": "app.characteredit.Definition.EYEBROW_STYLE_Serializable",
+      "classHash": "0xfd757f62",
+      "crc": "0xe8fc0740",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 150,
+      "class": "app.characteredit.protagonist.cEyebrowExchangablePartEdit",
+      "classHash": "0xb64dfb31",
+      "crc": "0xa5efaa6a",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 149
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 151,
+      "class": "app.characteredit.Definition.BEARD_STYLE_Serializable",
+      "classHash": "0xe97eeb6e",
+      "crc": "0x149ec9dd",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 152,
+      "class": "app.characteredit.protagonist.cBeardExchangablePartEdit",
+      "classHash": "0x170c5888",
+      "crc": "0x8c38966f",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 151
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 153,
+      "class": "app.characteredit.Definition.MOUSTACHE_STYLE_Serializable",
+      "classHash": "0x7e77d6d8",
+      "crc": "0xa338170a",
+      "fields": {
+        "_Value": 427037504
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 154,
+      "class": "app.characteredit.protagonist.cMoustacheExchangablePartEdit",
+      "classHash": "0x697dd71c",
+      "crc": "0x9712e5c7",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 153
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 155,
+      "class": "app.characteredit.Definition.FACIAL_TEXTURE_STYLE_Serializable",
+      "classHash": "0xd06c1a06",
+      "crc": "0x040cd13e",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 156,
+      "class": "app.characteredit.protagonist.cFacialTextureExchangableEdit",
+      "classHash": "0x8718ef9a",
+      "crc": "0xaecc3e7e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 155
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 157,
+      "class": "app.characteredit.Definition.WRINKLE_TEXTURE_STYLE_Serializable",
+      "classHash": "0xbd0e1e4f",
+      "crc": "0x30ae991a",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 158,
+      "class": "app.characteredit.protagonist.cWrinkleTextureExchangableEdit",
+      "classHash": "0x63b4a57b",
+      "crc": "0xbf58104b",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 157
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 159,
+      "class": "app.characteredit.Definition.WRINKLE_EXPRESSION_Serializable",
+      "classHash": "0xb1da78b9",
+      "crc": "0x34cf6c32",
+      "fields": {
+        "_Value": 509587008
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 160,
+      "class": "app.characteredit.protagonist.cWrinkleExpression",
+      "classHash": "0xfee56a5b",
+      "crc": "0xb365c216",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 159
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 161,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 162,
+      "class": "app.characteredit.basic.cPaintAExchangableEdit",
+      "classHash": "0xb380bcce",
+      "crc": "0x0e22fda3",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 161
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 163,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 164,
+      "class": "app.characteredit.basic.cPaintBExchangableEdit",
+      "classHash": "0x19d385c5",
+      "crc": "0xc9905d98",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 163
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 165,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 166,
+      "class": "app.characteredit.basic.cPaintCExchangableEdit",
+      "classHash": "0x3f393adb",
+      "crc": "0x2450854d",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 165
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 167,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 168,
+      "class": "app.characteredit.basic.cPaintDExchangableEdit",
+      "classHash": "0x19164115",
+      "crc": "0x95927691",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 167
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 169,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 170,
+      "class": "app.characteredit.basic.cPaintEExchangableEdit",
+      "classHash": "0x5a971b01",
+      "crc": "0x457b250d",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 169
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 171,
+      "class": "app.characteredit.Definition.PAINT_STYLE_Serializable",
+      "classHash": "0x82885e29",
+      "crc": "0xc945e695",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 172,
+      "class": "app.characteredit.basic.cPaintFExchangableEdit",
+      "classHash": "0x8233e085",
+      "crc": "0x311e0330",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 171
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 173,
+      "class": "app.characteredit.basic.cPaintExchangableEdits",
+      "classHash": "0x844d1ce8",
+      "crc": "0xe140d629",
+      "fields": {
+        "_Styles": [
+          {
+            "refInstanceId": 162
+          },
+          {
+            "refInstanceId": 164
+          },
+          {
+            "refInstanceId": 166
+          },
+          {
+            "refInstanceId": 168
+          },
+          {
+            "refInstanceId": 170
+          },
+          {
+            "refInstanceId": 172
+          }
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 174,
+      "class": "app.characteredit.Definition.VOICE_QUALITY_Serializable",
+      "classHash": "0xe33a0c32",
+      "crc": "0xc36015f0",
+      "fields": {
+        "_Value": 811194624
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 175,
+      "class": "app.characteredit.protagonist.cVoiceQuality",
+      "classHash": "0xea6f266a",
+      "crc": "0xcd8b3461",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 174
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 176,
+      "class": "app.characteredit.cVoiceTone",
+      "classHash": "0x78135625",
+      "crc": "0xdc79f434",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 177,
+      "class": "app.characteredit.Definition.UNDERWEAR_STYLE_Serializable",
+      "classHash": "0x6ddc5d22",
+      "crc": "0x2c1e2e59",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 178,
+      "class": "app.characteredit.protagonist.cUpperUnderwearOption",
+      "classHash": "0x75a1f9b6",
+      "crc": "0x4dec7553",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 177
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 179,
+      "class": "app.characteredit.Definition.UNDERWEAR_STYLE_Serializable",
+      "classHash": "0x6ddc5d22",
+      "crc": "0x2c1e2e59",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 180,
+      "class": "app.characteredit.protagonist.cLowerUnderwearOption",
+      "classHash": "0x28f5aeab",
+      "crc": "0xe2ab9b7d",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 179
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 181,
+      "class": "app.characteredit.Definition.INNER_STYLE_Serializable",
+      "classHash": "0x8a185991",
+      "crc": "0xde9ecb17",
+      "fields": {
+        "_Value": 1588428672
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 182,
+      "class": "app.characteredit.protagonist.cInnerStyle",
+      "classHash": "0xdd4f7908",
+      "crc": "0x92d4dc6e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 181
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 183,
+      "class": "app.characteredit.Definition.INNER_STYLE_Serializable",
+      "classHash": "0x8a185991",
+      "crc": "0xde9ecb17",
+      "fields": {
+        "_Value": 1588428672
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 184,
+      "class": "app.characteredit.protagonist.cInnerStyle",
+      "classHash": "0xdd4f7908",
+      "crc": "0x92d4dc6e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 183
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 185,
+      "class": "app.characteredit.Definition.INNER_STYLE_Serializable",
+      "classHash": "0x8a185991",
+      "crc": "0xde9ecb17",
+      "fields": {
+        "_Value": 1588428672
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 186,
+      "class": "app.characteredit.protagonist.cInnerStyle",
+      "classHash": "0xdd4f7908",
+      "crc": "0x92d4dc6e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 185
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 187,
+      "class": "app.characteredit.Definition.INNER_STYLE_Serializable",
+      "classHash": "0x8a185991",
+      "crc": "0xde9ecb17",
+      "fields": {
+        "_Value": 1588428672
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 188,
+      "class": "app.characteredit.protagonist.cInnerStyle",
+      "classHash": "0xdd4f7908",
+      "crc": "0x92d4dc6e",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 187
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 189,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 190,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 191,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 192,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 193,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 194,
+      "class": "app.characteredit.protagonist.cChestStyleSeriesPairEdit",
+      "classHash": "0xd8e43a68",
+      "crc": "0xad1059ff",
+      "fields": {
+        "_ID": 0,
+        "_SubID": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 195,
+      "class": "app.characteredit.protagonist.cWeaponEdit",
+      "classHash": "0x1fd4db4d",
+      "crc": "0xfacd637e",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 196,
+      "class": "app.characteredit.protagonist.cAmuletEdit",
+      "classHash": "0x872699f9",
+      "crc": "0xda1de941",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 197,
+      "class": "app.characteredit.basic.cHair",
+      "classHash": "0xd1eb29c2",
+      "crc": "0x4eaa38b3",
+      "fields": {
+        "STRUCT__MainColor__Hue": 0,
+        "STRUCT__MainColor__Saturation": 0,
+        "STRUCT__MainColor__Value": 0,
+        "STRUCT__SubColor__Hue": 0,
+        "STRUCT__SubColor__Saturation": 0,
+        "STRUCT__SubColor__Value": 0,
+        "_Contrast": 0.0,
+        "_Shift": 0.5,
+        "_LengthA": 1.0,
+        "_LengthB": 1.0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 198,
+      "class": "app.characteredit.basic.cEyebrow",
+      "classHash": "0xf694cd54",
+      "crc": "0xb7ea8d1b",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 199,
+      "class": "app.characteredit.basic.cBeard",
+      "classHash": "0x963a9fb0",
+      "crc": "0x86f1fb48",
+      "fields": {
+        "STRUCT__MainColor__Hue": 0,
+        "STRUCT__MainColor__Saturation": 0,
+        "STRUCT__MainColor__Value": 0,
+        "STRUCT__SubColor__Hue": 0,
+        "STRUCT__SubColor__Saturation": 0,
+        "STRUCT__SubColor__Value": 0,
+        "_Contrast": 0.0,
+        "_Shift": 0.5
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 200,
+      "class": "app.characteredit.basic.cMoustache",
+      "classHash": "0x8d1c5727",
+      "crc": "0x49ad1826",
+      "fields": {
+        "STRUCT__MainColor__Hue": 0,
+        "STRUCT__MainColor__Saturation": 0,
+        "STRUCT__MainColor__Value": 0,
+        "STRUCT__SubColor__Hue": 0,
+        "STRUCT__SubColor__Saturation": 0,
+        "STRUCT__SubColor__Value": 0,
+        "_Contrast": 0.0,
+        "_Shift": 0.5
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 201,
+      "class": "app.characteredit.basic.cEyes",
+      "classHash": "0x8e17c03d",
+      "crc": "0xe63f6f71",
+      "fields": {
+        "STRUCT__EyeLashColor__Hue": 0,
+        "STRUCT__EyeLashColor__Saturation": 0,
+        "STRUCT__EyeLashColor__Value": 0,
+        "_EyeLashLength": 0.6000000238418579,
+        "_EyeLashThickness": 0.30000001192092896
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 202,
+      "class": "app.characteredit.basic.cLeftEye",
+      "classHash": "0x4ec1f81d",
+      "crc": "0x15b5aedc",
+      "fields": {
+        "STRUCT__IrisColor__Hue": 0,
+        "STRUCT__IrisColor__Saturation": 0,
+        "STRUCT__IrisColor__Value": 0,
+        "_IrisSize": 0.30000001192092896,
+        "STRUCT__ScleraColor__Hue": 0,
+        "STRUCT__ScleraColor__Saturation": 0,
+        "STRUCT__ScleraColor__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 203,
+      "class": "app.characteredit.basic.cRightEye",
+      "classHash": "0x17ca5e0f",
+      "crc": "0xac3804af",
+      "fields": {
+        "STRUCT__IrisColor__Hue": 0,
+        "STRUCT__IrisColor__Saturation": 0,
+        "STRUCT__IrisColor__Value": 0,
+        "_IrisSize": 0.30000001192092896,
+        "STRUCT__ScleraColor__Hue": 0,
+        "STRUCT__ScleraColor__Saturation": 0,
+        "STRUCT__ScleraColor__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 204,
+      "class": "app.characteredit.basic.cMouth",
+      "classHash": "0x77d7c321",
+      "crc": "0xf8ce7ea2",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "STRUCT__Stain__Hue": 0,
+        "STRUCT__Stain__Saturation": 0,
+        "STRUCT__Stain__Value": 0,
+        "_StainTransparency": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 205,
+      "class": "app.characteredit.basic.cSkin",
+      "classHash": "0xf4bf511e",
+      "crc": "0x3d0116bf",
+      "fields": {
+        "_ColorU": 0.15000000596046448,
+        "_ColorV": 0.15000000596046448,
+        "_BlendRate": 0.0,
+        "_Wrinkle": 0.0,
+        "_MuscleDefinition": 0.0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 206,
+      "class": "app.characteredit.basic.cPaintA",
+      "classHash": "0xbacd578d",
+      "crc": "0x1f122c70",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 207,
+      "class": "app.characteredit.basic.cPaintB",
+      "classHash": "0x34e8e65a",
+      "crc": "0xd20f8942",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 208,
+      "class": "app.characteredit.basic.cPaintC",
+      "classHash": "0xc9e0d6e2",
+      "crc": "0x77720400",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 209,
+      "class": "app.characteredit.basic.cPaintD",
+      "classHash": "0xf69d0e20",
+      "crc": "0xa5f24649",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 210,
+      "class": "app.characteredit.basic.cPaintE",
+      "classHash": "0xa0da6520",
+      "crc": "0x7f593e31",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 211,
+      "class": "app.characteredit.basic.cPaintF",
+      "classHash": "0x2bca6086",
+      "crc": "0x92e44d71",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0,
+        "_Transparency": 0,
+        "_ScaleX": 1.0,
+        "_ScaleY": 1.0,
+        "_OffsetX": 0.0,
+        "_OffsetY": 0.0,
+        "_Rough": 0.0,
+        "_Metallic": 0.0,
+        "_Emissive": 0.0,
+        "_Normal": 0.0,
+        "_Rotation": 0.0,
+        "_Symmetry": false,
+        "_FlipX": false,
+        "_FlipY": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 212,
+      "class": "app.characteredit.basic.cPaints",
+      "classHash": "0x09ccdbeb",
+      "crc": "0x9fd6bdca",
+      "fields": {
+        "_Paints": [
+          {
+            "refInstanceId": 206
+          },
+          {
+            "refInstanceId": 207
+          },
+          {
+            "refInstanceId": 208
+          },
+          {
+            "refInstanceId": 209
+          },
+          {
+            "refInstanceId": 210
+          },
+          {
+            "refInstanceId": 211
+          }
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 213,
+      "class": "app.characteredit.protagonist.cUpperUnderwear",
+      "classHash": "0x96ad44e8",
+      "crc": "0x63f60a6c",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 214,
+      "class": "app.characteredit.protagonist.cLowerUnderwear",
+      "classHash": "0x65fb372e",
+      "crc": "0xcf62c9c2",
+      "fields": {
+        "STRUCT__Color__Hue": 0,
+        "STRUCT__Color__Saturation": 0,
+        "STRUCT__Color__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 215,
+      "class": "app.characteredit.protagonist.cChestInner",
+      "classHash": "0x50a03f44",
+      "crc": "0x38002a80",
+      "fields": {
+        "STRUCT__ColorA__Hue": 0,
+        "STRUCT__ColorA__Saturation": 0,
+        "STRUCT__ColorA__Value": 0,
+        "STRUCT__ColorB__Hue": 0,
+        "STRUCT__ColorB__Saturation": 0,
+        "STRUCT__ColorB__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 216,
+      "class": "app.characteredit.protagonist.cArmsInner",
+      "classHash": "0xe1f83014",
+      "crc": "0xad91df29",
+      "fields": {
+        "STRUCT__ColorA__Hue": 0,
+        "STRUCT__ColorA__Saturation": 0,
+        "STRUCT__ColorA__Value": 0,
+        "STRUCT__ColorB__Hue": 0,
+        "STRUCT__ColorB__Saturation": 0,
+        "STRUCT__ColorB__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 217,
+      "class": "app.characteredit.protagonist.cWaistInner",
+      "classHash": "0x7284c1cb",
+      "crc": "0x627f01f1",
+      "fields": {
+        "STRUCT__ColorA__Hue": 0,
+        "STRUCT__ColorA__Saturation": 0,
+        "STRUCT__ColorA__Value": 0,
+        "STRUCT__ColorB__Hue": 0,
+        "STRUCT__ColorB__Saturation": 0,
+        "STRUCT__ColorB__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 218,
+      "class": "app.characteredit.protagonist.cLegsInner",
+      "classHash": "0xcfd81ba0",
+      "crc": "0x9f60daac",
+      "fields": {
+        "STRUCT__ColorA__Hue": 0,
+        "STRUCT__ColorA__Saturation": 0,
+        "STRUCT__ColorA__Value": 0,
+        "STRUCT__ColorB__Hue": 0,
+        "STRUCT__ColorB__Saturation": 0,
+        "STRUCT__ColorB__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 219,
+      "class": "app.characteredit.Definition.EYE_STYLE_Serializable",
+      "classHash": "0x84b11ed5",
+      "crc": "0x214f3290",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 220,
+      "class": "app.characteredit.Definition.EYE_STYLE_Serializable",
+      "classHash": "0x84b11ed5",
+      "crc": "0x214f3290",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 221,
+      "class": "app.characteredit.basic.cEyeTriangleEditValue",
+      "classHash": "0x8febce84",
+      "crc": "0xe104103f",
+      "fields": {
+        "_LeftStyle": {
+          "refInstanceId": 219
+        },
+        "_RightStyle": {
+          "refInstanceId": 220
+        },
+        "_LeftValue": 0,
+        "_RightValue": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 222,
+      "class": "app.characteredit.Definition.NOSE_STYLE_Serializable",
+      "classHash": "0x0317fc96",
+      "crc": "0xe96c80c0",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 223,
+      "class": "app.characteredit.Definition.NOSE_STYLE_Serializable",
+      "classHash": "0x0317fc96",
+      "crc": "0xe96c80c0",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 224,
+      "class": "app.characteredit.basic.cNoseTriangleEditValue",
+      "classHash": "0xecba2a29",
+      "crc": "0x83bc6dc1",
+      "fields": {
+        "_LeftStyle": {
+          "refInstanceId": 222
+        },
+        "_RightStyle": {
+          "refInstanceId": 223
+        },
+        "_LeftValue": 0,
+        "_RightValue": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 225,
+      "class": "app.characteredit.Definition.MOUTH_STYLE_Serializable",
+      "classHash": "0xb38702ae",
+      "crc": "0x86a14654",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 226,
+      "class": "app.characteredit.Definition.MOUTH_STYLE_Serializable",
+      "classHash": "0xb38702ae",
+      "crc": "0x86a14654",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 227,
+      "class": "app.characteredit.basic.cMouthTriangleEditValue",
+      "classHash": "0x4dbf0691",
+      "crc": "0x8c369f7e",
+      "fields": {
+        "_LeftStyle": {
+          "refInstanceId": 225
+        },
+        "_RightStyle": {
+          "refInstanceId": 226
+        },
+        "_LeftValue": 0,
+        "_RightValue": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 228,
+      "class": "app.characteredit.Definition.CONTOUR_STYLE_Serializable",
+      "classHash": "0x95fd1fd6",
+      "crc": "0x6a8418bf",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 229,
+      "class": "app.characteredit.Definition.CONTOUR_STYLE_Serializable",
+      "classHash": "0x95fd1fd6",
+      "crc": "0x6a8418bf",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 230,
+      "class": "app.characteredit.basic.cContourTriangleEditValue",
+      "classHash": "0xfb161f3c",
+      "crc": "0x37d603c9",
+      "fields": {
+        "_LeftStyle": {
+          "refInstanceId": 228
+        },
+        "_RightStyle": {
+          "refInstanceId": 229
+        },
+        "_LeftValue": 0,
+        "_RightValue": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 231,
+      "class": "app.characteredit.cEditValues",
+      "classHash": "0x590e34d5",
+      "crc": "0x4b53636f",
+      "fields": {
+        "_Values": []
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 232,
+      "class": "app.characteredit.cEditValues",
+      "classHash": "0x590e34d5",
+      "crc": "0x4b53636f",
+      "fields": {
+        "_Values": []
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 233,
+      "class": "app.NpcDef.CUSTOM_VARI_Serializable",
+      "classHash": "0xbf5f117b",
+      "crc": "0x64cc69d9",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 234,
+      "class": "app.characteredit.cNpcCustomVari",
+      "classHash": "0x1f207aa3",
+      "crc": "0x1f2d84ce",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 233
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 235,
+      "class": "app.characteredit.protagonist.cCostumeColor",
+      "classHash": "0x8bf74698",
+      "crc": "0xa30b9071",
+      "fields": {
+        "STRUCT__ColorA__Hue": 0,
+        "STRUCT__ColorA__Saturation": 0,
+        "STRUCT__ColorA__Value": 0,
+        "STRUCT__ColorB__Hue": 0,
+        "STRUCT__ColorB__Saturation": 0,
+        "STRUCT__ColorB__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 236,
+      "class": "app.characteredit.protagonist.cCostumeHeadPartsVisible",
+      "classHash": "0x80f4ce91",
+      "crc": "0xdae2d0ea",
+      "fields": {
+        "_Visible": true
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 237,
+      "class": "app.characteredit.protagonist.cXXRoomServiceAppearance",
+      "classHash": "0x5b8a3069",
+      "crc": "0xa424482d",
+      "fields": {
+        "_GenderIdentity": {
+          "refInstanceId": 144
+        },
+        "_GenderExpression": {
+          "refInstanceId": 146
+        },
+        "_HairStyle": {
+          "refInstanceId": 148
+        },
+        "_EyebrowStyle": {
+          "refInstanceId": 150
+        },
+        "_BeardStyle": {
+          "refInstanceId": 152
+        },
+        "_MoustacheStyle": {
+          "refInstanceId": 154
+        },
+        "_FacialTextureStyle": {
+          "refInstanceId": 156
+        },
+        "_WrinkleTextureStyle": {
+          "refInstanceId": 158
+        },
+        "_WrinkleExpression": {
+          "refInstanceId": 160
+        },
+        "_PaintStyles": {
+          "refInstanceId": 173
+        },
+        "_VoiceQuality": {
+          "refInstanceId": 175
+        },
+        "_VoiceTone": {
+          "refInstanceId": 176
+        },
+        "_UpperUnderwearOption": {
+          "refInstanceId": 178
+        },
+        "_LowerUnderwearOption": {
+          "refInstanceId": 180
+        },
+        "_ChestInnerStyle": {
+          "refInstanceId": 182
+        },
+        "_ArmsInnerStyle": {
+          "refInstanceId": 184
+        },
+        "_WaistInnerStyle": {
+          "refInstanceId": 186
+        },
+        "_LegsInnerStyle": {
+          "refInstanceId": 188
+        },
+        "_Helm": {
+          "refInstanceId": 189
+        },
+        "_Chest": {
+          "refInstanceId": 190
+        },
+        "_Arms": {
+          "refInstanceId": 191
+        },
+        "_Waist": {
+          "refInstanceId": 192
+        },
+        "_Legs": {
+          "refInstanceId": 193
+        },
+        "_Slinger": {
+          "refInstanceId": 194
+        },
+        "_Weapon": {
+          "refInstanceId": 195
+        },
+        "_Amulet": {
+          "refInstanceId": 196
+        },
+        "_Hair": {
+          "refInstanceId": 197
+        },
+        "_Eyebrow": {
+          "refInstanceId": 198
+        },
+        "_Beard": {
+          "refInstanceId": 199
+        },
+        "_Moustache": {
+          "refInstanceId": 200
+        },
+        "_Eyes": {
+          "refInstanceId": 201
+        },
+        "_LeftEye": {
+          "refInstanceId": 202
+        },
+        "_RightEye": {
+          "refInstanceId": 203
+        },
+        "_Mouth": {
+          "refInstanceId": 204
+        },
+        "_Skin": {
+          "refInstanceId": 205
+        },
+        "_Paints": {
+          "refInstanceId": 212
+        },
+        "_UpperUnderwear": {
+          "refInstanceId": 213
+        },
+        "_LowerUnderwear": {
+          "refInstanceId": 214
+        },
+        "_ChestInner": {
+          "refInstanceId": 215
+        },
+        "_ArmsInner": {
+          "refInstanceId": 216
+        },
+        "_WaistInner": {
+          "refInstanceId": 217
+        },
+        "_LegsInner": {
+          "refInstanceId": 218
+        },
+        "_EyeDetail": {
+          "refInstanceId": 221
+        },
+        "_NoseDetail": {
+          "refInstanceId": 224
+        },
+        "_MouthDetail": {
+          "refInstanceId": 227
+        },
+        "_ContourDetail": {
+          "refInstanceId": 230
+        },
+        "_FaceDetails": {
+          "refInstanceId": 231
+        },
+        "_BodyDetails": {
+          "refInstanceId": 232
+        },
+        "_Costume": {
+          "refInstanceId": 234
+        },
+        "_CostumeColor": {
+          "refInstanceId": 235
+        },
+        "_CostumeHeadPartsVisible": {
+          "refInstanceId": 236
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 238,
+      "class": "app.NpcDef.CUSTOM_VARI_Serializable",
+      "classHash": "0xbf5f117b",
+      "crc": "0x64cc69d9",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 239,
+      "class": "app.characteredit.cNpcCustomVari",
+      "classHash": "0x1f207aa3",
+      "crc": "0x1f2d84ce",
+      "fields": {
+        "_Value": {
+          "refInstanceId": 238
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 240,
+      "class": "app.characteredit.pugee.cCostumeColor",
+      "classHash": "0x8a53b34c",
+      "crc": "0xce34fc97",
+      "fields": {
+        "STRUCT__ColorA__Hue": 0,
+        "STRUCT__ColorA__Saturation": 0,
+        "STRUCT__ColorA__Value": 0,
+        "STRUCT__ColorB__Hue": 0,
+        "STRUCT__ColorB__Saturation": 0,
+        "STRUCT__ColorB__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 241,
+      "class": "app.characteredit.pugee.cAppearance",
+      "classHash": "0xd0f83c60",
+      "crc": "0xe104e1da",
+      "fields": {
+        "_Costume": {
+          "refInstanceId": 239
+        },
+        "_CostumeColor": {
+          "refInstanceId": 240
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 242,
+      "class": "app.cPreviewTentEditor",
+      "classHash": "0x3069ddb7",
+      "crc": "0xbccb0ad6",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 243,
+      "class": "app.user_data.SeikretEquipDefaultColors.Data",
+      "classHash": "0x3b170147",
+      "crc": "0x2c2856f7",
+      "fields": {
+        "ColorA": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "ColorB": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "ColorC": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "PatternColor": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "PatternThickness": 0,
+        "PatternTransparency": 0,
+        "EyeLeftColor": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "EyeRightColor": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 244,
+      "class": "app.CharaEditGUICharacterSelect",
+      "classHash": "0xc5d2d971",
+      "crc": "0x0f3974c7",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 245,
+      "class": "app.CharaEditGUIItemSelect",
+      "classHash": "0x48d3af43",
+      "crc": "0x6e222489",
+      "fields": {
+        "_IsMotionStopHunter": false,
+        "_IsMotionStopPalico": false,
+        "_NowData": {
+          "refInstanceId": 0
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 246,
+      "class": "app.CharaEditGUIViewOptions",
+      "classHash": "0x74a412d9",
+      "crc": "0xa43a259d",
+      "fields": {
+        "Background": 0,
+        "EquipDisplay": false,
+        "SeikretEquipDisplay": true,
+        "HairDisplay": true,
+        "BikiniDisplay": false,
+        "WipeCameraOption": 0,
+        "HunterMotionSample": 0,
+        "PalicoMotionSample": 0,
+        "RoomServiceMotionSample": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 247,
+      "class": "app.CharaEditGUIRecipeWindow",
+      "classHash": "0x6414f2f5",
+      "crc": "0xbd94dbb7",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 248,
+      "class": "app.CharaEditGUISaveLoad",
+      "classHash": "0x15bceaec",
+      "crc": "0xa51052c7",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 249,
+      "class": "app.CharaEditGUISkinPalette",
+      "classHash": "0xa4081aca",
+      "crc": "0xd073e1a8",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 250,
+      "class": "app.CharaEditGUITriangleBlend",
+      "classHash": "0x55782c82",
+      "crc": "0x873a93c4",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 251,
+      "class": "app.CharaEditGUILinearBlend",
+      "classHash": "0x2b0e5e26",
+      "crc": "0xdaadc50a",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 252,
+      "class": "app.CharaEditGUISquare",
+      "classHash": "0x2881a72c",
+      "crc": "0x52ab3a43",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 253,
+      "class": "app.CharaEditGUIThumbnailWindow",
+      "classHash": "0xd9cc6f4c",
+      "crc": "0xe54833b4",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 254,
+      "class": "app.CharaEditGUIWipeCamera",
+      "classHash": "0x9dbe7672",
+      "crc": "0xdda28dfa",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 255,
+      "class": "app.CharaEditGUICharmList",
+      "classHash": "0x4a11a281",
+      "crc": "0xa4e34715",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 256,
+      "class": "app.CharaEditGUIPaintList",
+      "classHash": "0xc498489c",
+      "crc": "0xa39f06da",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 257,
+      "class": "app.cGUIPreviewOverCursor",
+      "classHash": "0x03b1dd2f",
+      "crc": "0x1739eb1f",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 258,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 259,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 260,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 261,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 262,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 263,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 264,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 265,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 266,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 267,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 268,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 269,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 270,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 271,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 272,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 273,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 274,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 275,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 276,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 277,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 278,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 279,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 280,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 281,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 282,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 283,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 284,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 285,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 286,
+      "class": "ace.Bitset",
+      "classHash": "0x1ca59446",
+      "crc": "0x1f6006d9",
+      "fields": {
+        "_Value": [
+          0
+        ],
+        "_MaxElement": 32
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 287,
+      "class": "app.cPreviewTentEditor",
+      "classHash": "0x3069ddb7",
+      "crc": "0xbccb0ad6",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 288,
+      "class": "app.CharaEditGUIDef.TentCustomizeSceneInfo",
+      "classHash": "0x4e420b7f",
+      "crc": "0x2ec8b360",
+      "fields": {
+        "SceneController": {
+          "refInstanceId": 0
+        },
+        "TentEditor": {
+          "refInstanceId": 287
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 289,
+      "class": "app.CharaEditGUIDef.NPCCustomizeSceneInfo",
+      "classHash": "0x01ef58ef",
+      "crc": "0x4ddfa3fc",
+      "fields": {
+        "SceneController": {
+          "refInstanceId": 0
+        }
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 290,
+      "class": "app.GUI010300",
+      "classHash": "0x26eea60d",
+      "crc": "0xc52537cd",
+      "fields": {
+        "v0": 1,
+        "_InputCtrls": {
+          "refInstanceId": 4
+        },
+        "CurrentTargetInputCtrl": {
+          "refInstanceId": 5
+        },
+        "_SceneType": 0,
+        "_EditCharaType": -1,
+        "_SaveIndex": -1,
+        "_BeforeHunterAppearance": {
+          "refInstanceId": 96
+        },
+        "_BeforeHunterPresetIndex": -1,
+        "_BeforePalicoAppearance": {
+          "refInstanceId": 133
+        },
+        "_BeforePalicoPresetIndex": -1,
+        "_BeforePalicoCatVoice": 1,
+        "_BeforeSeikretAppearance": {
+          "refInstanceId": 141
+        },
+        "_BeforeSeikretEquipColorsCache": {
+          "refInstanceId": 142
+        },
+        "_BeforeUseOriginalColorCheck": false,
+        "_BeforeRoomServiceAppearance": {
+          "refInstanceId": 237
+        },
+        "_BeforeRoomServicePresetIndex": -1,
+        "_BeforePugeeAppearance": {
+          "refInstanceId": 241
+        },
+        "_BeforePugeeCostumeColorCache": [],
+        "_BeforePugeeCostumeColorCheck": false,
+        "_BeforeCustume": -1,
+        "_BeforeGlasses": -1,
+        "_BeforeGlassesSeparateCheck": false,
+        "_BeforePreviewTentEditor": {
+          "refInstanceId": 242
+        },
+        "_TentHeadMainColorCache": [],
+        "_TentHeadSubColorCache": [],
+        "_TentBodyMainColorCache": [],
+        "_TentBodySubColorCache": [],
+        "_HairLengthCache": [],
+        "_SeikretEquipCache": 0,
+        "STRUCT__SeikretEquipUseOriginalColorCache__Value": 0,
+        "_SeikretEquipColorsCache": {
+          "refInstanceId": 243
+        },
+        "_PugeeCostumeCache": -1,
+        "STRUCT__PugeeCostumeUseOriginalColorCache__Value": 0,
+        "_PugeeCostumeColorCache": [
+          {
+            "inlineClass": "app.characteredit.Definition.COLOR_HSV",
+            "fields": {
+              "_Hue": 0,
+              "_Saturation": 0,
+              "_Value": 0
+            }
+          },
+          {
+            "inlineClass": "app.characteredit.Definition.COLOR_HSV",
+            "fields": {
+              "_Hue": 0,
+              "_Saturation": 0,
+              "_Value": 0
+            }
+          }
+        ],
+        "CharacterSelect": {
+          "refInstanceId": 244
+        },
+        "ItemSelect": {
+          "refInstanceId": 245
+        },
+        "ViewOptions": {
+          "refInstanceId": 246
+        },
+        "RecipeWindow": {
+          "refInstanceId": 247
+        },
+        "SaveLoad": {
+          "refInstanceId": 248
+        },
+        "SkinPalette": {
+          "refInstanceId": 249
+        },
+        "TriangleBlend": {
+          "refInstanceId": 250
+        },
+        "LinearBlend": {
+          "refInstanceId": 251
+        },
+        "Square": {
+          "refInstanceId": 252
+        },
+        "ThumbnailWindow": {
+          "refInstanceId": 253
+        },
+        "WipeCamera": {
+          "refInstanceId": 254
+        },
+        "CharmList": {
+          "refInstanceId": 255
+        },
+        "PaintList": {
+          "refInstanceId": 256
+        },
+        "ModelOnCursor": {
+          "refInstanceId": 257
+        },
+        "_AvailableInnerStyles": [],
+        "_AvailableHairStyles": [],
+        "_AvailableEyebrowStyles": [],
+        "_AvailableBeardStyles": [],
+        "_AvailableMoustacheStyles": [],
+        "_AvailableFacialTextureStyles": [],
+        "_AvailableWrinkleStyles": [],
+        "_AvailablePaintStyles": [],
+        "_AvailableEarStyles": [],
+        "_AvailableFelyneEyeStyles": [],
+        "_AvailableFacialFurStyles": [],
+        "_AvailableEarFurStyles": [],
+        "_AvailableTailStyles": [],
+        "_AvailableFurPatternStyles": [],
+        "_AvailableFelynePaintStyles": [],
+        "_AvailableSeikretEquipStyles": [],
+        "_AvailableSeikretCharms": [],
+        "_AvailableTentLargeFacilities": [],
+        "_AvailableTentSmallFacilities": [],
+        "_AvailableTentLanterns": [],
+        "_AvailableTentHeadClothTypes": [],
+        "_AvailableTentBodyClothTypes": [],
+        "_AvailableAlmaCostumes": [],
+        "_AvailableAlmaGlasses": [],
+        "_AvailableErikCostumes": [],
+        "_AvailableGemmaCostumes": [],
+        "_AvailableRoomServiceCostumes": [],
+        "_AvailablePugeeCostumes": [],
+        "_AvailableTentStampTypes": [],
+        "_OwnedInnerStylesBitset": {
+          "refInstanceId": 258
+        },
+        "_OwnedHairStylesBitset": {
+          "refInstanceId": 259
+        },
+        "_OwnedEyebrowStylesBitset": {
+          "refInstanceId": 260
+        },
+        "_OwnedBeardStylesBitset": {
+          "refInstanceId": 261
+        },
+        "_OwnedMoustacheStylesBitset": {
+          "refInstanceId": 262
+        },
+        "_OwnedFacialTextureStylesBitset": {
+          "refInstanceId": 263
+        },
+        "_OwnedWrinkleStylesBitset": {
+          "refInstanceId": 264
+        },
+        "_OwnedPaintStylesBitset": {
+          "refInstanceId": 265
+        },
+        "_OwnedEarStylesBitset": {
+          "refInstanceId": 266
+        },
+        "_OwnedFelyneEyeStylesBitset": {
+          "refInstanceId": 267
+        },
+        "_OwnedFacialFurStylesBitset": {
+          "refInstanceId": 268
+        },
+        "_OwnedEarFurStylesBitset": {
+          "refInstanceId": 269
+        },
+        "_OwnedTailStylesBitset": {
+          "refInstanceId": 270
+        },
+        "_OwnedFurPatternStylesBitset": {
+          "refInstanceId": 271
+        },
+        "_OwnedFelynePaintStylesBitset": {
+          "refInstanceId": 272
+        },
+        "_OwnedSeikretEquipStylesBitset": {
+          "refInstanceId": 273
+        },
+        "_OwnedSeikretCharmsBitset": {
+          "refInstanceId": 274
+        },
+        "_OwnedTentLargeFacilitiesBitset": {
+          "refInstanceId": 275
+        },
+        "_OwnedTentSmallFacilitiesBitset": {
+          "refInstanceId": 276
+        },
+        "_OwnedTentLanternsBitset": {
+          "refInstanceId": 277
+        },
+        "_OwnedTentHeadClothTypesBitset": {
+          "refInstanceId": 278
+        },
+        "_OwnedTentBodyClothTypesBitset": {
+          "refInstanceId": 279
+        },
+        "_OwnedTentStampTypesBitset": {
+          "refInstanceId": 280
+        },
+        "_OwnedAlmaCostumesBitset": {
+          "refInstanceId": 281
+        },
+        "_OwnedAlmaGlassesBitset": {
+          "refInstanceId": 282
+        },
+        "_OwnedErikCostumesBitset": {
+          "refInstanceId": 283
+        },
+        "_OwnedGemmaCostumesBitset": {
+          "refInstanceId": 284
+        },
+        "_OwnedRoomServiceCostumesBitset": {
+          "refInstanceId": 285
+        },
+        "_OwnedPugeeCostumesBitset": {
+          "refInstanceId": 286
+        },
+        "_TentCustomizeSceneInfo": {
+          "refInstanceId": 288
+        },
+        "_NPCCustomizeSceneInfo": {
+          "refInstanceId": 289
+        },
+        "SliderSpeed": 0.032999999821186066,
+        "InitialStepDuration": 0.15000000596046448,
+        "_HunterEditItemData": {
+          "refInstanceId": 0
+        },
+        "_OtomoEditItemData": {
+          "refInstanceId": 0
+        },
+        "_HunterAdjustEditItemData": {
+          "refInstanceId": 0
+        },
+        "_OtomoAdjustEditItemData": {
+          "refInstanceId": 0
+        },
+        "_HunterTicketEditItemData": {
+          "refInstanceId": 0
+        },
+        "_OtomoTicketEditItemData": {
+          "refInstanceId": 0
+        },
+        "_HunterMREditItemData": {
+          "refInstanceId": 0
+        },
+        "_OtomoMREditItemData": {
+          "refInstanceId": 0
+        },
+        "_SeikretEditItemData": {
+          "refInstanceId": 0
+        },
+        "_SeikretPartialEditItemData": {
+          "refInstanceId": 0
+        },
+        "_TentEditItemData": {
+          "refInstanceId": 0
+        },
+        "_NPC001EditItemData": {
+          "refInstanceId": 0
+        },
+        "_NPC002EditItemData": {
+          "refInstanceId": 0
+        },
+        "_NPC003EditItemData": {
+          "refInstanceId": 0
+        },
+        "_RSCustomizeEditItemData": {
+          "refInstanceId": 0
+        },
+        "_RSCostumeChangeEditItemData": {
+          "refInstanceId": 0
+        },
+        "_PugeeCustomizeEditItemData": {
+          "refInstanceId": 0
+        },
+        "_HunterOtomoViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_HunterViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_OtomoViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_SeikretViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_SeikretPartialViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_TentViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_NPC001ViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_NPC002ViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_NPC003ViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_RoomServiceViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_PugeeCustomizeViewOptionsData": {
+          "refInstanceId": 0
+        },
+        "_LoadedOBTData": false
+      },
+      "userdataPath": null
+    }
+  ],
+  "diagnostics": {
+    "nativeDataInference": false,
+    "interpretedFields": [
+      {
+        "instanceId": 1,
+        "field": "v2",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 1,
+        "field": "v3",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v0",
+        "schemaType": "Data",
+        "interpretedType": "Vec4"
+      },
+      {
+        "instanceId": 2,
+        "field": "v1",
+        "schemaType": "Data",
+        "interpretedType": "Vec4"
+      },
+      {
+        "instanceId": 2,
+        "field": "v2",
+        "schemaType": "Data",
+        "interpretedType": "Vec4"
+      },
+      {
+        "instanceId": 2,
+        "field": "v4",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v5",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v6",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v7",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 3,
+        "field": "v0",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 3,
+        "field": "v8",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 290,
+        "field": "v0",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      }
+    ]
+  }
+}

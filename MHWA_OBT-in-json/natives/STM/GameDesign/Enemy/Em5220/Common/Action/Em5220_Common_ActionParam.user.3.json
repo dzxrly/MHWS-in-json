@@ -1,0 +1,930 @@
+[
+  {
+    "ace.user_data.ActionParam": {
+      "_ActionClassList": [
+        {
+          "app.Em5220Action.cSysIdle": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0
+          }
+        },
+        {
+          "app.Em5220Action.cWait": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.CharacterCommonActionComponent.acPlayMotion": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0
+          }
+        },
+        {
+          "app.Em5220Action.cWaitFly": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acLoopTime": {
+                          "_LoopSec": 1.0
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0
+          }
+        },
+        {
+          "app.Em5220Action.cEntranceFly": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveSetting": {
+                          "IsSuccess": false,
+                          "IsWalkAction": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveRotMotionController": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveFinish": {
+                          "_ArrivalDistance": 3.0,
+                          "_IsUseOverrideVecType": false,
+                          "_OverrideCheckArrivalVecType": "[1] XZ"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveDistInsurance": {
+                          "_MoveDistance": -1.0,
+                          "_MoveDistanceMin": -1.0,
+                          "_DistanceType": "[0] XZ",
+                          "_OffsetAngle": 0.0
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveActionMotionSpeed": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acArraivalAdjust": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveStopRequest": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acLoopMotChecker": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlySetting": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlyHightLevelSetting": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlappingWing": {
+                          "_RiseAndDropDetectionAngle": 20.0,
+                          "_CanFlappingHeight": 8.0,
+                          "_FlappingFrequencyVer1": 2,
+                          "_FlappingFrequencyVer2": 5
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0,
+            "_IsOverwriteTurnSpeed": false,
+            "_TurnSpeed": 120.0
+          }
+        },
+        {
+          "app.Em5220Action.cFly": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveSetting": {
+                          "IsSuccess": false,
+                          "IsWalkAction": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveRotMotionController": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveFinish": {
+                          "_ArrivalDistance": 3.0,
+                          "_IsUseOverrideVecType": false,
+                          "_OverrideCheckArrivalVecType": "[1] XZ"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveDistInsurance": {
+                          "_MoveDistance": 1000.0,
+                          "_MoveDistanceMin": -1.0,
+                          "_DistanceType": "[1] XYZ",
+                          "_OffsetAngle": 0.0
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveActionMotionSpeed": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acArraivalAdjust": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveStopRequest": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acLoopMotChecker": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlySetting": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlyHightLevelSetting": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlappingWing": {
+                          "_RiseAndDropDetectionAngle": 20.0,
+                          "_CanFlappingHeight": 8.0,
+                          "_FlappingFrequencyVer1": 2,
+                          "_FlappingFrequencyVer2": 5
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0,
+            "_IsOverwriteTurnSpeed": false,
+            "_TurnSpeed": 120.0
+          }
+        },
+        {
+          "app.Em5220Action.cDie": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acCommonFall": {
+                          "_ShootVelocity": [
+                            0.0,
+                            -9.8,
+                            0.0,
+                            0.0
+                          ],
+                          "_GroundIgnoreShootFrame": 1
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acRequestAction": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acRotateDamage": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0
+          }
+        },
+        {
+          "app.Em5220Action.cScareFly": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveSetting": {
+                          "IsSuccess": false,
+                          "IsWalkAction": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveRotMotionController": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveFinish": {
+                          "_ArrivalDistance": 3.0,
+                          "_IsUseOverrideVecType": false,
+                          "_OverrideCheckArrivalVecType": "[1] XZ"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveDistInsurance": {
+                          "_MoveDistance": -1.0,
+                          "_MoveDistanceMin": -1.0,
+                          "_DistanceType": "[0] XZ",
+                          "_OffsetAngle": 0.0
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveActionMotionSpeed": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acArraivalAdjust": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveStopRequest": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acLoopMotChecker": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlySetting": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlyHightLevelSetting": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlappingWing": {
+                          "_RiseAndDropDetectionAngle": 20.0,
+                          "_CanFlappingHeight": 8.0,
+                          "_FlappingFrequencyVer1": 2,
+                          "_FlappingFrequencyVer2": 5
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0,
+            "_IsOverwriteTurnSpeed": false,
+            "_TurnSpeed": 540.0,
+            "_AdjustSpeed": 1.5
+          }
+        },
+        {
+          "app.Em5220Action.cTurnFly": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acLoopTime": {
+                          "_LoopSec": 1.0
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0
+          }
+        },
+        {
+          "app.Em5220Action.cToWaitPointFly": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveSetting": {
+                          "IsSuccess": false,
+                          "IsWalkAction": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveRotMotionController": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveFinish": {
+                          "_ArrivalDistance": 3.0,
+                          "_IsUseOverrideVecType": false,
+                          "_OverrideCheckArrivalVecType": "[1] XZ"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveDistInsurance": {
+                          "_MoveDistance": -1.0,
+                          "_MoveDistanceMin": -1.0,
+                          "_DistanceType": "[0] XZ",
+                          "_OffsetAngle": 0.0
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveActionMotionSpeed": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acArraivalAdjust": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acMoveStopRequest": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acLoopMotChecker": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlySetting": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlyHightLevelSetting": {}
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acFlappingWing": {
+                          "_RiseAndDropDetectionAngle": 20.0,
+                          "_CanFlappingHeight": 8.0,
+                          "_FlappingFrequencyVer1": 2,
+                          "_FlappingFrequencyVer2": 5
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0,
+            "_IsOverwriteTurnSpeed": false,
+            "_TurnSpeed": 60.0
+          }
+        },
+        {
+          "app.Em5220Action.cStartFly": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.CharacterCommonActionComponent.acPlayMotion": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0
+          }
+        },
+        {
+          "app.Em5220Action.cEndFly": {
+            "_ActionComponentArray": {
+              "app.AppActionUtil.cActionParamEditableArray`1<app.cCharacterActionComponentBase>": {
+                "_ElementList": [
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.EmCommonActionComponent.acSequenceFilterSetting": {
+                          "_ActionParamFilterList": [],
+                          "_RuntimeFilterList": []
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "app.AppActionUtil.cActionParamEditableArray`1.cElement<app.cCharacterActionComponentBase>": {
+                      "Data": {
+                        "app.CharacterCommonActionComponent.acPlayMotion": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "_MotionSequenceFilters": [],
+            "_SubStamina": 0,
+            "_SubHate": 0,
+            "_OptionBit": 0,
+            "_AttrBit": {
+              "app.EnemyDef.ACT_ATTR": [],
+              "_MaxElement": 45,
+              "_WordCount": 2
+            },
+            "_OverrideMotionRate_Angry": 1.0,
+            "_OverrideMotionRate_Tired": 1.0
+          }
+        }
+      ],
+      "_BranchedParamsList": [],
+      "_ActionInfoList": [
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "a8e971c6-5a0e-411a-af43-655095944da4",
+            "_ActionGuid": "ad020ce4-1303-416e-8e2b-530316d98aac",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        },
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "f164807d-bc2e-42e7-951b-fa51f55bedeb",
+            "_ActionGuid": "e7fe7ba9-0626-4943-afd9-a059313c7e1b",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        },
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "99965932-e3ea-4e6a-a22c-8b924dc30dcf",
+            "_ActionGuid": "5cd26677-abc1-4bcc-b852-9915af3ad012",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        },
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "3f8c6e71-5428-4877-9653-12c947163900",
+            "_ActionGuid": "658826b9-5b9d-4c41-9f7e-679b50a66830",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        },
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "f4f44393-80fe-4007-8aec-53b72677e5a2",
+            "_ActionGuid": "212e2b80-3ff7-4b72-ad96-c997f938908c",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        },
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "3f430f94-ab7a-49d7-918e-a4d17552116d",
+            "_ActionGuid": "e3ad4abd-c68c-49ea-b6e3-0f5bd75d3755",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        },
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "056fb017-7479-49d8-bed0-06c71f9210de",
+            "_ActionGuid": "17fc56a5-5fd7-463e-9198-16759468fcae",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        },
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "a8d53d86-cbff-4499-bbec-29d7b8567421",
+            "_ActionGuid": "5a59ef4b-c1d1-420c-9205-559933d8715a",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        },
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "dc11149b-9f31-47cd-987c-4ceddae73a27",
+            "_ActionGuid": "5f87c719-014e-44a2-977f-7bc98b674eae",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        },
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "37eba72f-6cd6-4daf-844a-443207acebd7",
+            "_ActionGuid": "5469dd65-f920-4dc3-90ea-c8f0e9919bc1",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        },
+        {
+          "ace.user_data.ActionParam.cInfo": {
+            "_Guid": "1c389df0-6dfa-4dae-af4e-fb7998282c73",
+            "_ActionGuid": "cdefaf0b-f838-48be-82d0-52e26503a406",
+            "_OverrideSourceActionParamGuid": "00000000-0000-0000-0000-000000000000",
+            "_OverrideParamNameArray": [],
+            "_OverrideOwnerAction": false,
+            "_IsBaseAction": false
+          }
+        }
+      ],
+      "_ActionIDHolder": {
+        "ace.cActionIDHolder": {
+          "_ActionID": {
+            "ace.user_data.ActionID": {
+              "ref_instance_id": 71,
+              "path": "GameDesign/Enemy/Em5220/Common/Action/Em5220_Common_ActionID.user"
+            }
+          },
+          "_ExportGuid": "ed7fd9d7-e7e1-41ba-ad2e-79b30c71620b"
+        }
+      },
+      "_IsUseBranchedParam": false,
+      "_BaseActionParam": {
+        "": {}
+      }
+    }
+  }
+]

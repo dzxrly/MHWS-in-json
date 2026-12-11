@@ -1,0 +1,98 @@
+[
+  {
+    "goatree.user_data.GoalDefinition": {
+      "_SelfGuid": "8bba8724-a2d4-4258-b1f2-ce19f0ea2296",
+      "_RootGoalNameHash": {
+        "app.cStrHashHeavy": {
+          "_Hash": 4175418299
+        }
+      },
+      "_ParentAssetList": [
+        {
+          "goatree.user_data.GoalDefinition.cParentAsset": {
+            "_Asset": {
+              "goatree.user_data.GoalDefinition": {
+                "ref_instance_id": 2,
+                "path": "GameDesign/NPC/Data/AIGoaTree/Alone/JyuMrv_Alone_Gather_Guard.user"
+              }
+            }
+          }
+        },
+        {
+          "goatree.user_data.GoalDefinition.cParentAsset": {
+            "_Asset": {
+              "goatree.user_data.GoalDefinition": {
+                "ref_instance_id": 4,
+                "path": "GameDesign/NPC/Data/AIGoaTree/Alone/JyuMrv_Alone_Gather_Explorer.user"
+              }
+            }
+          }
+        }
+      ],
+      "_CustomGoalList": [],
+      "_GoalList": [
+        {
+          "goatree.cGoalPackage_Basic": {
+            "_GoalNameHash": {
+              "app.cStrHashHeavy": {
+                "_Hash": 4175418299
+              }
+            },
+            "_BuildType": "[0] SET",
+            "_SubGoalSelectType": "[0] MOST_DESIRABILITY",
+            "_EndlessLoop": false,
+            "_ParallelWhenInterrupted": false,
+            "_UseableToReferent": false,
+            "_OverridableToReferent": false,
+            "_GoalParam": {
+              "goatree.cGoalParam_SubGoalEnd": {
+                "_SubGoalWrapper": {
+                  "goatree.cGoalParam_Composite.cSubGoalWrapper": {
+                    "_SubGoalList": [
+                      {
+                        "goatree.cGoalParam_Composite.cSubGoalSetting": {
+                          "_AssetGuid": "e32f8de3-48cb-4ef6-9a3d-d6f0630ef015",
+                          "_GoalNameHash": {
+                            "app.cStrHashHeavy": {
+                              "_Hash": 4175418299
+                            }
+                          },
+                          "_JustOnce": false,
+                          "_Inverse": false,
+                          "_IgnoreInterrupt": false,
+                          "_EvaluatorParam": {
+                            "app.NpcGoaTreeEvaluators.cCheckNpcID_Param": {
+                              "_NpcID": "[30449] NPC320_51_008"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "goatree.cGoalParam_Composite.cSubGoalSetting": {
+                          "_AssetGuid": "59b49bf2-d543-4b91-894c-ac76eebb6f4d",
+                          "_GoalNameHash": {
+                            "app.cStrHashHeavy": {
+                              "_Hash": 4175418299
+                            }
+                          },
+                          "_JustOnce": false,
+                          "_Inverse": false,
+                          "_IgnoreInterrupt": false,
+                          "_EvaluatorParam": {
+                            "goatree.cEvaluatorParam_Max": {}
+                          }
+                        }
+                      }
+                    ],
+                    "_InterruptGoalList": []
+                  }
+                }
+              }
+            },
+            "_GoalEffectParams": []
+          }
+        }
+      ]
+    }
+  }
+]

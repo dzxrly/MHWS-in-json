@@ -1,0 +1,134 @@
+[
+  {
+    "app.user_data.NpcAITableLayerData": {
+      "_ConditionParams": [
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cDetectAttackArea_Param": {
+                "_WhereNeedAvoid": false,
+                "_ReactJumpDodge": false,
+                "_OnlyFrameDodge": true,
+                "_WhereNeedGuard": false,
+                "_CheckCanGuard": false,
+                "_IgnoreShell": true,
+                "_IgnoreDisabling": false,
+                "_IgnoreEffect": false
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckRangeInCombatEnemy_Param": {
+                "_Range": {
+                  "s": 0.0,
+                  "r": 10.0
+                },
+                "_SeparateBoostMode": false,
+                "_Range_BoostOn": {
+                  "s": 0.0,
+                  "r": 0.0
+                },
+                "_Range_BoostOff": {
+                  "s": 0.0,
+                  "r": 0.0
+                }
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckParrySuccess_Param": {}
+            },
+            "_Inverse": true,
+            "_IsContinue": true
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckWpOn_Param": {}
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        }
+      ],
+      "_TableHolder": {
+        "app.cNpcAITableHolder": {
+          "_Setting": {
+            "app.cNpcAITableHolder.cSetting": {
+              "_LayerType": "[0] FROM_TOP",
+              "_DisableInterrupt": false
+            }
+          },
+          "_TableList": [
+            {
+              "app.cNpcAITableHolder.cTableData": {
+                "_InstanceGuid": "f6282708-4be9-463f-9050-5a5601f66297",
+                "_TableData": {
+                  "app.user_data.NpcAITableActionData": {
+                    "ref_instance_id": 10,
+                    "path": "GameDesign/NPC/Partner/AIThinkData/Combat/Wp04/2_AITableAction/CbtWp04_ParryUpper_AITableAction.user"
+                  }
+                }
+              }
+            },
+            {
+              "app.cNpcAITableHolder.cTableData": {
+                "_InstanceGuid": "b0b4898e-4bc5-4544-be22-be42507a2d1f",
+                "_TableData": {
+                  "app.user_data.NpcAITableActionData": {
+                    "ref_instance_id": 12,
+                    "path": "GameDesign/NPC/Partner/AIThinkData/Combat/Wp04/2_AITableAction/CbtWp04_ParryUpperCharge_AITableAction.user"
+                  }
+                }
+              }
+            },
+            {
+              "app.cNpcAITableHolder.cTableData": {
+                "_InstanceGuid": "042989dd-2711-45af-b50d-842348f8f283",
+                "_TableData": {
+                  "app.user_data.NpcAITableActionData": {
+                    "ref_instance_id": 14,
+                    "path": "GameDesign/NPC/Partner/AIThinkData/Combat/Wp04/2_AITableAction/CbtWp04_Parry_Charge_To_UpperSuperCharge_AITableAction.user"
+                  }
+                }
+              }
+            },
+            {
+              "app.cNpcAITableHolder.cTableData": {
+                "_InstanceGuid": "065616d1-2dee-4cf6-bc36-223e180571ee",
+                "_TableData": {
+                  "app.user_data.NpcAITableActionData": {
+                    "ref_instance_id": 16,
+                    "path": "GameDesign/NPC/Partner/AIThinkData/Combat/Wp04/2_AITableAction/CbtWp04_ParryUpperSuperCharge_AITableAction.user"
+                  }
+                }
+              }
+            },
+            {
+              "app.cNpcAITableHolder.cTableData": {
+                "_InstanceGuid": "0889d7f3-656e-47c5-8f1f-0bc6264e1d0b",
+                "_TableData": {
+                  "app.user_data.NpcAITableActionData": {
+                    "ref_instance_id": 18,
+                    "path": "GameDesign/NPC/Partner/AIThinkData/Combat/Wp04/2_AITableAction/CbtWp04_ParryBoostAddStamp_AITableAction.user"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,379 @@
+[
+  {
+    "ace.btable.user_data.BTable": {
+      "_Tables": {
+        "ace.cInstanceGuidArray`1<ace.btable.user_data.BTable.cTableElement>": {
+          "_DataArray": []
+        }
+      },
+      "_ImportBTableList": [
+        {
+          "ace.btable.user_data.BTable": {
+            "ref_instance_id": 2,
+            "path": "GameDesign/Enemy/Em0167/00/BTable/Em0167_00_BTable_CommonAttack.user"
+          }
+        }
+      ],
+      "_OrderBank": {
+        "ace.btable.user_data.BTableOrderBank": {
+          "ref_instance_id": 3,
+          "path": "GameDesign/Enemy/Em0167/00/BTable/Em0167_00_BTableOrderBank.user"
+        }
+      },
+      "_ThisGuid": "872ead02-304b-4044-82e7-a8fce7efd55d",
+      "_ExportBTableType": "app.Em0167_00_BTable_Unique00_Export",
+      "_ExportTableName": "app.Em0167_00_BTable_Unique00_Export",
+      "_CommandArgArray": [
+        {
+          "app.Em0167_00BTableCommandArg.cCheckUniqueInterruptTypeArg": {
+            "_EditCheckState": "[1] ASSIST"
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cCheckUniqueInterruptTypeArg": {
+            "_EditCheckState": "[4] INDEPENDENT_ACTION_END"
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cCheckUniqueInterruptTypeArg": {
+            "_EditCheckState": "[5] TALK"
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cCheckUniqueInterruptLateJoinStateArg": {
+            "_UniqueInterruptLateJoinState": "[0] _0"
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cSetDestEm0167UniqueArg": {
+            "_EditCategory": "[1] OFFSET_BEFORE_ASSIST_ATTACK_FROM_BOSS",
+            "Offset": {
+              "app.Em0167_00BTableCommandArg.cSetDestEm0167Unique_OffsetArg": {
+                "_IsChangeHeightFromGround": {
+                  "ace.btable.cEditFieldBool": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckDistanceArg": {
+            "_Distance": {
+              "ace.btable.cEditFieldFloat": 15.0
+            },
+            "_CheckType": "[0] NEAR",
+            "_CheckHeightType": "[0] HIGH",
+            "_AxisType": "[0] XZ",
+            "_BaseType": "[0] SELF"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckAngleArg": {
+            "_BaseType": "[0] FRONT",
+            "_AngleWidth": {
+              "ace.btable.cEditFieldFloat": 180.0
+            },
+            "_Option": "[0] NONE",
+            "_Option2": "[0] NONE"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "d0349fb8-e7a5-4232-b289-a24b8b836403"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "dfac366f-19d7-450f-ba35-9d87a846c9a9"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "8ca67ade-4fb5-4a90-8a5c-a1159b2a1106"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "060c0086-ef8f-4cc9-bd35-5a275936e4a0"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "5d21f950-ddd3-4c0e-bca0-20c15370e067"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "8accdaa0-fe15-46ff-afb6-8c244c2e6971"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "04521e11-8f36-43b0-95bf-e904383b4d64"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "036b2f45-b510-43ef-8e4a-40a9ea1622a5"
+            }
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cSetUniqueInterruptLateJoinStateArg": {
+            "_UniqueInterruptLateJoinState": "[1] _1"
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cCheckUniqueInterruptLateJoinStateArg": {
+            "_UniqueInterruptLateJoinState": "[1] _1"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "ccfa5585-850c-4031-a1aa-6caf14f3697c"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cSetUniqueInterruptLateJoinStateArg": {
+            "_UniqueInterruptLateJoinState": "[2] _2"
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cCheckUniqueInterruptAttackResultArg": {
+            "_UniqueInterruptAttackResult": "[1] SUCCESS"
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cSetDestEm0167UniqueArg": {
+            "_EditCategory": "[10] BOSS_TARGET",
+            "Offset": {
+              "app.Em0167_00BTableCommandArg.cSetDestEm0167Unique_OffsetArg": {
+                "_IsChangeHeightFromGround": {
+                  "ace.btable.cEditFieldBool": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cSetDestEm0167UniqueArg": {
+            "_EditCategory": "[12] BOSS",
+            "Offset": {
+              "app.Em0167_00BTableCommandArg.cSetDestEm0167Unique_OffsetArg": {
+                "_IsChangeHeightFromGround": {
+                  "ace.btable.cEditFieldBool": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckDistanceArg": {
+            "_Distance": {
+              "ace.btable.cEditFieldFloat": 9.0
+            },
+            "_CheckType": "[0] NEAR",
+            "_CheckHeightType": "[0] HIGH",
+            "_AxisType": "[0] XZ",
+            "_BaseType": "[0] SELF"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckAngleArg": {
+            "_BaseType": "[2] RIGHT",
+            "_AngleWidth": {
+              "ace.btable.cEditFieldFloat": 180.0
+            },
+            "_Option": "[0] NONE",
+            "_Option2": "[0] NONE"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "6c522033-80e4-40a8-9ca7-78311e8d2744"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "4b502457-fad2-49e1-99a4-6cdb6822d361"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cSetDestEm0167UniqueArg": {
+            "_EditCategory": "[10] BOSS_TARGET",
+            "Offset": {
+              "app.Em0167_00BTableCommandArg.cSetDestEm0167Unique_OffsetArg": {
+                "_IsChangeHeightFromGround": {
+                  "ace.btable.cEditFieldBool": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "4c75050c-8b8c-4b1b-adbc-ea754fc8064c"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "1b5a1502-fc26-4991-a6cf-f9be2cbbbbf8"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "6d3f8c5d-0dbe-4b82-95a6-b8e6be6f3f62"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "1dc43ff3-218d-4264-b38e-283070beede7"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.Em0167_00BTableCommandArg.cSetDestEm0167UniqueArg": {
+            "_EditCategory": "[12] BOSS",
+            "Offset": {
+              "app.Em0167_00BTableCommandArg.cSetDestEm0167Unique_OffsetArg": {
+                "_IsChangeHeightFromGround": {
+                  "ace.btable.cEditFieldBool": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckDistanceArg": {
+            "_Distance": {
+              "ace.btable.cEditFieldFloat": 10.0
+            },
+            "_CheckType": "[0] NEAR",
+            "_CheckHeightType": "[0] HIGH",
+            "_AxisType": "[0] XZ",
+            "_BaseType": "[0] SELF"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "c25aaa32-9911-458f-a0ef-2ce06aa852c2"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "a71e1ea0-989d-4455-8fbd-b4d2581d800e"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "2a4f3b23-887b-4faa-82fc-6399a6de6ce4"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "3a05b114-a139-4bdc-b74f-2f55fa183e07"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        }
+      ],
+      "_UseExportArgData": true
+    }
+  }
+]

@@ -1,0 +1,150 @@
+[
+  {
+    "app.user_data.NpcAITableActionData": {
+      "_ConditionParams": [
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckHateCombatEnemy_Param": {
+                "_IgnoreSoftCC": false,
+                "_IgnoreHardCC": true
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckRangeInCombatEnemy_Param": {
+                "_Range": {
+                  "s": 0.0,
+                  "r": 15.0
+                },
+                "_SeparateBoostMode": false,
+                "_Range_BoostOn": {
+                  "s": 0.0,
+                  "r": 0.0
+                },
+                "_Range_BoostOff": {
+                  "s": 0.0,
+                  "r": 0.0
+                }
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckAnyCancelSpecifiedWeaponOff_Param": {
+                "_Immediate": false,
+                "_Strict": false,
+                "_IsWpSpOn": false,
+                "_ActionSelector": {
+                  "app.cNpcHunterActionSelector": {
+                    "_Category": -614648896,
+                    "_Action": 11
+                  }
+                }
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckTargetActionTimer_Param": {
+                "_ElapsedTimeSec": 1.0,
+                "_CompareType": "[5] LESS_OR_EQUAL"
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckTargetActionTotalTime_Param": {
+                "_Range": {
+                  "s": 6.0,
+                  "r": 74.0
+                }
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cDetectAttackAreaForFrame_Param": {
+                "_HitRemainFrameRange": {
+                  "s": 0.0,
+                  "r": 120.0
+                },
+                "_IgnoreDisabling": true,
+                "_IgnoreEffect": false,
+                "_CheckCanGuard": false,
+                "_CheckCanParry": false,
+                "_IsUseWpOffFrameRange": false,
+                "_WpOffFrameRange": {
+                  "s": 30.0,
+                  "r": 30.0
+                },
+                "_IgnoreArea": false
+              }
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cDetectAttackArea_Param": {
+                "_WhereNeedAvoid": false,
+                "_ReactJumpDodge": false,
+                "_OnlyFrameDodge": true,
+                "_WhereNeedGuard": false,
+                "_CheckCanGuard": false,
+                "_IgnoreShell": true,
+                "_IgnoreDisabling": true,
+                "_IgnoreEffect": false
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        }
+      ],
+      "_ActionSetting": {
+        "app.user_data.NpcAITableActionData.cActionSetting": {
+          "_ForceInterrupt": true,
+          "_TableEnd": false
+        }
+      },
+      "_Param": {
+        "app.user_data.NpcAITableActionData.cNpcAITableEffectHolder": {
+          "_Param": {
+            "app.NpcAITableEffects.cStreakAct_Param": {
+              "_StreakPlanData": {
+                "app.user_data.NpcStreakPlanData": {
+                  "ref_instance_id": 17,
+                  "path": "GameDesign/NPC/Partner/AIThinkData/Combat/Wp06/3_StreakPlan/CbtWp06_Passive_BoostAction_StreakPlan.user"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

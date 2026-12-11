@@ -1,0 +1,73 @@
+[
+  {
+    "app.user_data.NpcAITableActionData": {
+      "_ConditionParams": [
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckHateCombatEnemy_Param": {
+                "_IgnoreSoftCC": false,
+                "_IgnoreHardCC": true
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckAnyCancelSpecifiedWeaponOff_Param": {
+                "_Immediate": false,
+                "_Strict": false,
+                "_IsWpSpOn": false,
+                "_ActionSelector": {
+                  "app.cNpcHunterActionSelector": {
+                    "_Category": -614648896,
+                    "_Action": 11
+                  }
+                }
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cDetectAttackReaction_Param": {
+                "_ReactType_Fixed": "[69] WP06_BOOST_ACTION",
+                "_CheckCancelDerived": false,
+                "_IsNoHit": false,
+                "_CheckCanGuard": false
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        }
+      ],
+      "_ActionSetting": {
+        "app.user_data.NpcAITableActionData.cActionSetting": {
+          "_ForceInterrupt": true,
+          "_TableEnd": false
+        }
+      },
+      "_Param": {
+        "app.user_data.NpcAITableActionData.cNpcAITableEffectHolder": {
+          "_Param": {
+            "app.NpcAITableEffects.cStreakAct_Param": {
+              "_StreakPlanData": {
+                "app.user_data.NpcStreakPlanData": {
+                  "ref_instance_id": 9,
+                  "path": "GameDesign/NPC/Partner/AIThinkData/Combat/Wp06/3_StreakPlan/CbtWp06_Passive_BoostAction_StreakPlan.user"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,967 @@
+[
+  {
+    "app.user_data.EmPropParamUnique": {
+      "_Info": {
+        "app.cEmProp0004_00ParamUniqueInfo": {
+          "DecoParam": {
+            "app.cEmDecoParam": {
+              "RoutinePackList": [
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "通常",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "歩き(地上)",
+                                    "ActionGuid": "e8b1963f-484a-4178-b4ce-1fea0bde879f",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "歩き(地上)",
+                                    "ActionGuid": "e8b1963f-484a-4178-b4ce-1fea0bde879f",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 15
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "通常固定",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 40
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 15
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 35
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 20
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "食いしん坊",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 30
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 10
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "歩き(地上)",
+                                    "ActionGuid": "e8b1963f-484a-4178-b4ce-1fea0bde879f",
+                                    "Prob": 10
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 35
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 10
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "歩き(地上)",
+                                    "ActionGuid": "e8b1963f-484a-4178-b4ce-1fea0bde879f",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 35
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "食いしん坊固定",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 30
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 10
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 40
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 40
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "毛繕い多め",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 30
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 35
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "歩き(地上)",
+                                    "ActionGuid": "e8b1963f-484a-4178-b4ce-1fea0bde879f",
+                                    "Prob": 10
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 40
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "毛繕い多め固定",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 30
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 35
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 40
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "索敵多め",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 10
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 35
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "歩き(地上)",
+                                    "ActionGuid": "e8b1963f-484a-4178-b4ce-1fea0bde879f",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 5
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 10
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 35
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "歩き(地上)",
+                                    "ActionGuid": "e8b1963f-484a-4178-b4ce-1fea0bde879f",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "索敵多め固定",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 30
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 40
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 15
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 30
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 40
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "歩きがち",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "歩き(地上)",
+                                    "ActionGuid": "e8b1963f-484a-4178-b4ce-1fea0bde879f",
+                                    "Prob": 35
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "5dbed536-3181-42cc-af2e-4fabf40c5e1c",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "毛繕い",
+                                    "ActionGuid": "d81f6450-251c-43b3-b88b-578432a07efa",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "ebbb7f4e-61a4-42e6-bd3b-64d72235226d",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "歩き(地上)",
+                                    "ActionGuid": "e8b1963f-484a-4178-b4ce-1fea0bde879f",
+                                    "Prob": 35
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "食事",
+                                    "ActionGuid": "ea26de63-57bb-4c3d-8c33-2dcd041ac136",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              "ActionID": {
+                "ace.cActionIDHolder": {
+                  "_ActionID": {
+                    "ace.user_data.ActionID": {
+                      "ref_instance_id": 67,
+                      "path": "GameDesign/Enemy/Prop/0004_00/EmProp0004_00_ActionID.user"
+                    }
+                  },
+                  "_ExportGuid": "8a1e202b-5f4d-4f17-beaf-780a06123485"
+                }
+              },
+              "ActionParam": {
+                "ace.user_data.ActionParam": {
+                  "ref_instance_id": 69,
+                  "path": "GameDesign/Enemy/Prop/0004_00/EmProp0004_00_ActionParam.user"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

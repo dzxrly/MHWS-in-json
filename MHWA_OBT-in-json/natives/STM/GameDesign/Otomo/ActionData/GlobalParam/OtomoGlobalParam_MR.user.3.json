@@ -1,0 +1,87 @@
+[
+  {
+    "app.user_data.OtomoGlobalParam_MR": {
+      "_GlideDashSpeedRate": {
+        "app.user_data.GlideDashSpeedRateParam": {
+          "ref_instance_id": 1,
+          "path": "GameDesign/Porter/Data/PorterGlideDashSpeedRateParam.user"
+        }
+      },
+      "_AirStreamGlide": {
+        "app.user_data.AirStreamGlideParam": {
+          "ref_instance_id": 2,
+          "path": "GameDesign/Porter/Data/PorterAirStreamGlideParam.user"
+        }
+      },
+      "_GlideRouteAiParam": {
+        "app.user_data.OtomoGlobalParam_MR.cGlideRouteParam": {
+          "_StartPosReachDistance": 1.5,
+          "_StartPosEffectiveDistance": 30.0
+        }
+      },
+      "_CannonballCarryParam": {
+        "app.user_data.OtomoGlobalParam_MR.cCannonballCarryParam": {
+          "_StartReachCannonDistance": 20.0,
+          "_DistanceToFindNextCannon": 20.0,
+          "_CancelDistanceFronPl": 30.0,
+          "_MaxCarryCount": 10,
+          "_CancelAppealDistanceFronPl": 30.0,
+          "_CancelAppealDistanceFronPl_Near": 2.0,
+          "_AppealActionTime": 20.0,
+          "_CoolTime": 200.0,
+          "_AddCoolTime": 60.0,
+          "_LotteryWaitTime": 60.0,
+          "_LotteryProbability": 70,
+          "_CreateCannonballFrame": 45.0
+        }
+      },
+      "_BallistaParam": {
+        "app.user_data.OtomoGlobalParam_MR.cBallistaParam": {
+          "_StartReachBallistaDistance": 20.0,
+          "_StartReachBallistaDistanceForEm": 100.0,
+          "_StartReachBallistaDegreeForEm": 180.0,
+          "_NotCollectArrowCount": 4,
+          "_IncreaseArrowNum": 10,
+          "_MaxHaveArrowNum": 10,
+          "_CancelDistanceFronPl": 30.0,
+          "_CoolTime": 200.0,
+          "_LotteryWaitTime": 60.0,
+          "_LotteryProbability": 70
+        }
+      },
+      "_QuestMaster_BarrelBomb_Rate": 5.0,
+      "_Em0167CatchConstLerpSec": 0.08,
+      "_LimitPosYParam": {
+        "app.user_data.OtomoGlobalParam_MR.cLimitPosYParam": {
+          "_DefaultMaxPosY": 300.0,
+          "_OverwriteList": [
+            {
+              "app.user_data.OtomoGlobalParam_MR.cLimitPosYParam.cLimitPosYStage": {
+                "_StageID_Fixed": "[19604] ST706",
+                "_Max": 900.0
+              }
+            },
+            {
+              "app.user_data.OtomoGlobalParam_MR.cLimitPosYParam.cLimitPosYStage": {
+                "_StageID_Fixed": "[15956] ST106",
+                "_Max": 900.0
+              }
+            }
+          ]
+        }
+      },
+      "_PhotoReactionData": {
+        "app.user_data.OtomoPhotoReactionData": {
+          "ref_instance_id": 9,
+          "path": "GameDesign/Otomo/DataParam/OtomoPhotoReactionData.user"
+        }
+      },
+      "_AIStateParamForSpecificEnemy": {
+        "app.user_data.OtomoAIStateParamForSpecificEnemy": {
+          "ref_instance_id": 10,
+          "path": "GameDesign/Otomo/DataParam/OtomoAIStateParamForSpecificEnemy.user"
+        }
+      }
+    }
+  }
+]

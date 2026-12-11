@@ -1,0 +1,83 @@
+[
+  {
+    "app.user_data.NpcStreakActionData": {
+      "_TerminateType": "[0] ACTION_EXECUTED",
+      "_ActionEffectParam": {
+        "app.user_data.NpcStreakActionData.cNpcStreakEffectHolder_Action": {
+          "_Param": {
+            "app.NpcStreakEffects.cLanceAttack_FinishStingerCharge_Param": {
+              "_InputType": "[1] CHARGE_SP_01",
+              "_ChargeType": "[3] CHARGE_COUNTER",
+              "_CounterFrameRange": {
+                "s": -999.0,
+                "r": 1006.0
+              }
+            }
+          }
+        }
+      },
+      "_LStickEffectParam": {
+        "app.user_data.NpcStreakActionData.cNpcStreakEffectHolder_LStick": {
+          "_Param": {
+            "app.cNpcStreakEffectParam_None": {}
+          }
+        }
+      },
+      "_AimEffectParam": {
+        "app.user_data.NpcStreakActionData.cNpcStreakEffectHolder_Aim": {
+          "_Param": {
+            "app.NpcStreakEffects.cSetTargetParts_AimParam": {
+              "_StartType": "[0] NONE",
+              "_EndType": "[0] NONE",
+              "_CanAimWpOff": false,
+              "_UseParabora": "[0] NONE",
+              "_NoUseFlickAim": false,
+              "_TraceAimType": "[0] DEFAULT",
+              "_StartActionSelector": {
+                "app.cNpcHunterActionSelector": {
+                  "_Category": -1675163520,
+                  "_Action": 13
+                }
+              },
+              "_EndActionSelector": {
+                "app.cNpcHunterActionSelector": {
+                  "_Category": 773579456,
+                  "_Action": 0
+                }
+              },
+              "_IsOverwritePartsType": false,
+              "_OverwritePartsType": "[-156120704] NEAR_PARTS"
+            }
+          }
+        }
+      },
+      "_EvaluatorParams": [
+        {
+          "app.user_data.NpcStreakActionData.cNpcStreakEvaluatorHolder": {
+            "_Param": {
+              "app.NpcStreakEvaluators.cCheckAnyCancelSpecified_Param": {
+                "_Immediate": true,
+                "_Strict": false,
+                "_ActionSelector": {
+                  "app.cNpcHunterActionSelector": {
+                    "_Category": -1675163520,
+                    "_Action": 60
+                  }
+                }
+              }
+            },
+            "_Inverse": false
+          }
+        },
+        {
+          "app.user_data.NpcStreakActionData.cNpcStreakEvaluatorHolder": {
+            "_Param": {
+              "app.NpcStreakEvaluators.cCheckGuard_Param": {}
+            },
+            "_Inverse": false
+          }
+        }
+      ]
+    }
+  }
+]

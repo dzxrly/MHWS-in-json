@@ -1,0 +1,120 @@
+[
+  {
+    "app.user_data.NpcAITableLayerData": {
+      "_ConditionParams": [
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckCanUseBoostMode_Param": {}
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckBoostTime_Param": {
+                "_Timer": 0.25
+              }
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckBoostAction_Param": {}
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckWp06ActionGuard_Param": {}
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckWp06ActionPowerGuard_Param": {
+                "_IsReaction": false
+              }
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckWp06CanBlockWinDerived_Param": {}
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckDamageEnd_Param": {}
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckOption_Param": {
+                "_OptionType": "[0] PARRY"
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        }
+      ],
+      "_TableHolder": {
+        "app.cNpcAITableHolder": {
+          "_Setting": {
+            "app.cNpcAITableHolder.cSetting": {
+              "_LayerType": "[0] FROM_TOP",
+              "_DisableInterrupt": true
+            }
+          },
+          "_TableList": [
+            {
+              "app.cNpcAITableHolder.cTableData": {
+                "_InstanceGuid": "c521a47e-bb64-4f8c-814f-e77ba88a2db9",
+                "_TableData": {
+                  "app.user_data.NpcAITableLayerData": {
+                    "ref_instance_id": 18,
+                    "path": "GameDesign/NPC/Partner/AIThinkData/Combat/Wp06/1_AITableLayer/CbtWp06_Passive_Parry_Normal_AITableLayer.user"
+                  }
+                }
+              }
+            },
+            {
+              "app.cNpcAITableHolder.cTableData": {
+                "_InstanceGuid": "1846d82c-6cb7-453f-a4c0-ba0c22341621",
+                "_TableData": {
+                  "app.user_data.NpcAITableLayerData": {
+                    "ref_instance_id": 20,
+                    "path": "GameDesign/NPC/Partner/AIThinkData/Combat/Wp06/1_AITableLayer/CbtWp06_Passive_Parry_Special_AITableLayer.user"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+]

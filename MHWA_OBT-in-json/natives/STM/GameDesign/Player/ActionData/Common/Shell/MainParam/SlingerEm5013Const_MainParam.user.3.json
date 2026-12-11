@@ -1,0 +1,485 @@
+[
+  {
+    "ace.user_data.ShellMainParam": {
+      "_ShellMiniParams": [
+        {
+          "ace.cShellminiParamCommon": {
+            "MiniParamName": "Common",
+            "MiniParamtype": "[1] COMMON",
+            "_IsDependedOn": false,
+            "UpdateOrder": -1,
+            "LateUpdateOrder": -1,
+            "_LifeSec": 20.0,
+            "_HitOnSec": 0.0
+          }
+        },
+        {
+          "app.cShellminiParamPlSlinger": {
+            "MiniParamName": "Slinger",
+            "MiniParamtype": "[6] DATA",
+            "_IsDependedOn": false,
+            "UpdateOrder": 500,
+            "LateUpdateOrder": 500,
+            "_SlingerType": "[302] SLINGER_EM5013_CONST",
+            "_IsCreateSoundReact": false,
+            "_IsBlastSoundReact": false,
+            "_IsSoundReactRadiusOverwrite": false,
+            "_SoundReactRadius": 5.0,
+            "_QuestExAttackRate": 2.0,
+            "_QuestMasterAttackRate": 3.0
+          }
+        },
+        {
+          "app.cShellminiParamMeshAttach": {
+            "MiniParamName": "MoveMeshAttach",
+            "MiniParamtype": "[2] MOVE",
+            "_IsDependedOn": false,
+            "UpdateOrder": 200,
+            "LateUpdateOrder": 200,
+            "_ConstraintOption": "[1320527616] KEEP_ROT_AT_START",
+            "_OffsetPos": [
+              0.0,
+              0.0,
+              -0.2,
+              0.0
+            ],
+            "_OffsetRot": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "_IsIgnoreFur": true,
+            "_JointConstSinkRateToJoint": 0.1,
+            "_KeepParentDir": true,
+            "_IsBlastWhenEmSleed": false,
+            "_IsBlastWhenPartsBreak": false,
+            "_IsKillEmShellTimerStop": true
+          }
+        },
+        {
+          "app.cShellminiParamCallLifespanChildShell": {
+            "MiniParamName": "CallLifespanChildShell",
+            "MiniParamtype": "[4] CALL_CHILD",
+            "_IsDependedOn": false,
+            "UpdateOrder": 0,
+            "LateUpdateOrder": 0,
+            "_CreateNum": 1,
+            "_Offset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "_IsInheritChildScaleValue": false,
+            "_IsRotWorldY": false,
+            "STRUCT__StartRot__HasValue": false,
+            "STRUCT__StartRot__Value": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "STRUCT__OffsetRot__HasValue": false,
+            "STRUCT__OffsetRot__Value": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "_IsSameTimeCall": false,
+            "_IsCreateShellOwnerPos": false,
+            "_IsChainShell": false,
+            "_ChainID": 0,
+            "_LinkParentChainID": 0,
+            "_IsStartPosYParentChainPosY": false,
+            "_IsConstShell": false,
+            "_IsSetForntVecChaildShellRot": false,
+            "_IsAdjustHorizontalShellRot": false,
+            "_ChildOverrideParam": {
+              "app.cShellminiParamCallChildShell.cChildOverrideSetting": {
+                "_OffsetArray": [
+                  {
+                    "_HasValue": false,
+                    "_Value": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "_StartRotArray": [
+                  {
+                    "_HasValue": false,
+                    "_Value": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "_OffsetRotArray": [
+                  {
+                    "_HasValue": false,
+                    "_Value": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "_IsOnTheCircle": false,
+                "_Radius": 0.0
+              }
+            },
+            "_LifespanShell": {
+              "ace.cChildShellGenerateParam": {
+                "_IsPassingHitID": false,
+                "_ShellNameHash": 3912231432
+              }
+            }
+          }
+        },
+        {
+          "app.cShellminiParamColHit": {
+            "MiniParamName": "AppColHit",
+            "MiniParamtype": "[3] COLLISION",
+            "_IsDependedOn": false,
+            "UpdateOrder": 100,
+            "LateUpdateOrder": 100,
+            "_ColHitFlag": 3,
+            "_SubCollisionIDList": [],
+            "_IsHitOwner": false,
+            "_IsHitOwnerOhterShell": true,
+            "_IsHitAnimalCollision": false,
+            "_IsDisableNearestHit": false,
+            "_IsNoHitAttackerShell": false,
+            "_IsDamageShellNoSort": false,
+            "_IsDamageDestory": false,
+            "_IsNotDestroyOnZeroDamage": false,
+            "_IsEnableDynamicShape": false,
+            "_IsCreateShellOnDestory": false,
+            "_IsCheckRequestDestroy_OnDamage": false,
+            "_IsCheckBarrierHit": false,
+            "_IsAttackBarrierHitDestroy": false,
+            "_CheckBarrierHitOffsetY": 0.0,
+            "_IsCallHitEffectNoDestroy": false,
+            "_IsUseLifeTimerRateHitOn": false,
+            "_AppHitTerrainSetting": {
+              "app.cShellminiParamColHit.HitTerrainSetting": {
+                "_FirstTerrainHitType": "[0] FINISH",
+                "_ShellHitWaterBehavior": "[3] CONTINUE",
+                "_ShellHitGroundBehavior": "[3] CONTINUE",
+                "STRUCT__ShellHitWallBehavior__HasValue": false,
+                "STRUCT__ShellHitWallBehavior__Value": "[0] FINISH",
+                "STRUCT__ShellHitCeilingBehavior__HasValue": false,
+                "STRUCT__ShellHitCeilingBehavior__Value": "[0] FINISH",
+                "_IsFirstTerrainCheck": false,
+                "_FirstTerrainCheckJoint": {
+                  "ace.cJointHash": {
+                    "_Hash": 0
+                  }
+                },
+                "STRUCT__FirstTerrainCheckOffset__HasValue": false,
+                "STRUCT__FirstTerrainCheckOffset__Value": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "_FirstTerrainCheckGoalJoint": {
+                  "ace.cJointHash": {
+                    "_Hash": 0
+                  }
+                },
+                "STRUCT__FirstTerrainCheckGoalOffset__HasValue": false,
+                "STRUCT__FirstTerrainCheckGoalOffset__Value": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "_TimeNotHitInTerrain": -1.0,
+                "_IsShellHitTerrainCorrect": true,
+                "_IsShellHitTerrainWaterCorrect": true,
+                "STRUCT__HitTerrainLimitDeg__HasValue": false,
+                "STRUCT__HitTerrainLimitDeg__Value": 0.0,
+                "_ShellAttackColLifeSec": -1.0
+              }
+            },
+            "_IsAddTerrainContinueWhenTerrainPreProcessFail": false,
+            "_IsLateJoint": false,
+            "_IsHitWallCheckVoxel": false,
+            "_IsNotMakeHitID": false,
+            "_IsInitColliderPosOnStart": false,
+            "_IsCallTerrainShellHitWater": false,
+            "_IsUseLatestHitTerrainNormal": false,
+            "_IsNotCreateShellWhenFirstTerrainCheck": false
+          }
+        },
+        {
+          "app.cShellMiniParamSetMotion": {
+            "MiniParamName": "SetMotion",
+            "MiniParamtype": "[7] OTHER",
+            "_IsDependedOn": false,
+            "UpdateOrder": 1,
+            "LateUpdateOrder": 0,
+            "_MotionInfos": [
+              {
+                "app.cShellMiniParamSetMotion.MotionInfo": {
+                  "_MotionBank": 0,
+                  "_MotionID": 70,
+                  "_InterPolationFrame": 0.0
+                }
+              }
+            ],
+            "_UseRootMotion": false
+          }
+        },
+        {
+          "app.cShellminiParamCallCustomChildShell": {
+            "MiniParamName": "CallCustomChildShell",
+            "MiniParamtype": "[4] CALL_CHILD",
+            "_IsDependedOn": false,
+            "UpdateOrder": 0,
+            "LateUpdateOrder": 0,
+            "_CreateNum": 1,
+            "_Offset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "_IsInheritChildScaleValue": false,
+            "_IsRotWorldY": false,
+            "STRUCT__StartRot__HasValue": false,
+            "STRUCT__StartRot__Value": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "STRUCT__OffsetRot__HasValue": false,
+            "STRUCT__OffsetRot__Value": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "_IsSameTimeCall": false,
+            "_IsCreateShellOwnerPos": false,
+            "_IsChainShell": false,
+            "_ChainID": 0,
+            "_LinkParentChainID": 0,
+            "_IsStartPosYParentChainPosY": false,
+            "_IsConstShell": true,
+            "_IsSetForntVecChaildShellRot": false,
+            "_IsAdjustHorizontalShellRot": false,
+            "_ChildOverrideParam": {
+              "app.cShellminiParamCallChildShell.cChildOverrideSetting": {
+                "_OffsetArray": [
+                  {
+                    "_HasValue": false,
+                    "_Value": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "_StartRotArray": [
+                  {
+                    "_HasValue": false,
+                    "_Value": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "_OffsetRotArray": [
+                  {
+                    "_HasValue": false,
+                    "_Value": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "_IsOnTheCircle": false,
+                "_Radius": 0.0
+              }
+            },
+            "_ShellList": {
+              "ace.cChildShellGenerateParam": {
+                "_IsPassingHitID": false,
+                "_ShellNameHash": 487200545
+              }
+            },
+            "_ShellIndex": "[0] INDEX_1"
+          }
+        },
+        {
+          "app.cShellminiParamPlEm5013Const": {
+            "MiniParamName": "Em5013Const",
+            "MiniParamtype": "[7] OTHER",
+            "_IsDependedOn": false,
+            "UpdateOrder": 0,
+            "LateUpdateOrder": 0,
+            "_BiteShellIndex_Stamina": "[0] INDEX_1",
+            "_BiteShellIndex_Energy": "[1] INDEX_2",
+            "_BiteShellIndex_Normal": "[2] INDEX_3",
+            "_BiteDelayTime": 0.5,
+            "_BiteRepeatTime": 0.5,
+            "_BiteRepeatCount": -1.0
+          }
+        },
+        {
+          "app.cShellminiParamCallCustomChildShell": {
+            "MiniParamName": "CallCustomChildShell",
+            "MiniParamtype": "[4] CALL_CHILD",
+            "_IsDependedOn": false,
+            "UpdateOrder": 0,
+            "LateUpdateOrder": 0,
+            "_CreateNum": 1,
+            "_Offset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "_IsInheritChildScaleValue": false,
+            "_IsRotWorldY": false,
+            "STRUCT__StartRot__HasValue": false,
+            "STRUCT__StartRot__Value": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "STRUCT__OffsetRot__HasValue": false,
+            "STRUCT__OffsetRot__Value": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "_IsSameTimeCall": false,
+            "_IsCreateShellOwnerPos": false,
+            "_IsChainShell": false,
+            "_ChainID": 0,
+            "_LinkParentChainID": 0,
+            "_IsStartPosYParentChainPosY": false,
+            "_IsConstShell": true,
+            "_IsSetForntVecChaildShellRot": false,
+            "_IsAdjustHorizontalShellRot": false,
+            "_ChildOverrideParam": {
+              "app.cShellminiParamCallChildShell.cChildOverrideSetting": {
+                "_OffsetArray": [],
+                "_StartRotArray": [],
+                "_OffsetRotArray": [],
+                "_IsOnTheCircle": false,
+                "_Radius": 0.0
+              }
+            },
+            "_ShellList": {
+              "ace.cChildShellGenerateParam": {
+                "_IsPassingHitID": false,
+                "_ShellNameHash": 194226499
+              }
+            },
+            "_ShellIndex": "[1] INDEX_2"
+          }
+        },
+        {
+          "app.cShellminiParamCallCustomChildShell": {
+            "MiniParamName": "CallCustomChildShell",
+            "MiniParamtype": "[4] CALL_CHILD",
+            "_IsDependedOn": false,
+            "UpdateOrder": 0,
+            "LateUpdateOrder": 0,
+            "_CreateNum": 1,
+            "_Offset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "_IsInheritChildScaleValue": false,
+            "_IsRotWorldY": false,
+            "STRUCT__StartRot__HasValue": false,
+            "STRUCT__StartRot__Value": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "STRUCT__OffsetRot__HasValue": false,
+            "STRUCT__OffsetRot__Value": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "_IsSameTimeCall": false,
+            "_IsCreateShellOwnerPos": false,
+            "_IsChainShell": false,
+            "_ChainID": 0,
+            "_LinkParentChainID": 0,
+            "_IsStartPosYParentChainPosY": false,
+            "_IsConstShell": true,
+            "_IsSetForntVecChaildShellRot": false,
+            "_IsAdjustHorizontalShellRot": false,
+            "_ChildOverrideParam": {
+              "app.cShellminiParamCallChildShell.cChildOverrideSetting": {
+                "_OffsetArray": [],
+                "_StartRotArray": [],
+                "_OffsetRotArray": [],
+                "_IsOnTheCircle": false,
+                "_Radius": 0.0
+              }
+            },
+            "_ShellList": {
+              "ace.cChildShellGenerateParam": {
+                "_IsPassingHitID": false,
+                "_ShellNameHash": 1532827230
+              }
+            },
+            "_ShellIndex": "[2] INDEX_3"
+          }
+        },
+        {
+          "app.cShellminiParamPLConstraintSync": {
+            "MiniParamName": "PLConstraintSync",
+            "MiniParamtype": "[6] DATA",
+            "_IsDependedOn": false,
+            "UpdateOrder": 600,
+            "LateUpdateOrder": 600,
+            "_ConstType": "[1] MESH",
+            "_IsWpShell": false,
+            "_IsDestroySync": true,
+            "_IsRelicaDestroySync": false
+          }
+        }
+      ],
+      "_CommonParam": {
+        "ace.cShellminiParamCommon": {
+          "MiniParamName": "Common",
+          "MiniParamtype": "[1] COMMON",
+          "_IsDependedOn": false,
+          "UpdateOrder": -1,
+          "LateUpdateOrder": -1,
+          "_LifeSec": 20.0,
+          "_HitOnSec": 0.0
+        }
+      }
+    }
+  }
+]

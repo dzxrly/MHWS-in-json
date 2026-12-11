@@ -1,0 +1,583 @@
+{
+  "_format": "mhws_pfb_v1",
+  "version": 18,
+  "gameObjects": [
+    {
+      "objectTableIndex": 0,
+      "parentObjectTableIndex": -1,
+      "componentCount": 3,
+      "instanceId": 1,
+      "componentInstanceIds": [
+        2,
+        3,
+        25
+      ],
+      "childObjectTableIndices": []
+    }
+  ],
+  "gameObjectReferences": [],
+  "resources": [
+    "GUI/ui080000/ui080100/ui080101.gui"
+  ],
+  "userdata": [],
+  "objectTable": [
+    1,
+    2,
+    3,
+    25
+  ],
+  "instances": [
+    {
+      "id": 0,
+      "class": "",
+      "classHash": "0x00000000",
+      "crc": "0x00000000",
+      "fields": {},
+      "userdataPath": null
+    },
+    {
+      "id": 1,
+      "class": "via.GameObject",
+      "classHash": "0xc902a417",
+      "crc": "0xf24c1ee2",
+      "fields": {
+        "v0": "GUI080101",
+        "v1": "",
+        "v2": 1,
+        "v3": 1,
+        "v4": [
+          0,
+          0,
+          128,
+          191
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 2,
+      "class": "via.Transform",
+      "classHash": "0xdfac3046",
+      "crc": "0x6a8f5ada",
+      "fields": {
+        "v0": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        },
+        "v1": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "v2": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0,
+          "w": 0.0
+        },
+        "v3": "",
+        "v4": 0,
+        "v5": 0,
+        "v6": 0,
+        "v7": 0,
+        "v8": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 3,
+      "class": "via.gui.GUI",
+      "classHash": "0x25f55eb4",
+      "crc": "0xd8e3657b",
+      "fields": {
+        "v0": 1,
+        "v1": "GUI/ui080000/ui080100/ui080101.gui",
+        "v2": [
+          0,
+          0,
+          128,
+          63
+        ],
+        "v3": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "v4": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "v5": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "v6": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "v7": "",
+        "v8": 1,
+        "v9": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 4,
+      "class": "ace.cGUIInputCtrl`2<app.GUIID.ID,app.GUIFunc.TYPE>",
+      "classHash": "0x270cf2dc",
+      "crc": "0xb6c8ca58",
+      "fields": {
+        "STRUCT__InputBit__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 5,
+      "class": "ace.cGUIInputCtrl`2<app.GUIID.ID,app.GUIFunc.TYPE>",
+      "classHash": "0x270cf2dc",
+      "crc": "0xb6c8ca58",
+      "fields": {
+        "STRUCT__InputBit__Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 6,
+      "class": "app.GUIFlowProcessing.cContext",
+      "classHash": "0xae21be0b",
+      "crc": "0xadda2377",
+      "fields": {
+        "CurrentUI": {
+          "refInstanceId": 0
+        },
+        "CurrentEquipUI": {
+          "refInstanceId": 0
+        },
+        "IsCancel": false,
+        "State": 0,
+        "_IsFadeInEndActionInvoke": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 7,
+      "class": "app.ProcessingGUIContext",
+      "classHash": "0xbc289ea7",
+      "crc": "0xfee0788e",
+      "fields": {
+        "BuyEquipBoxIndex": -1,
+        "BuyEquipBoxIndexArray": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "SelectIndex": -1,
+        "FilterType": 0,
+        "FreeValue0": -1,
+        "FreeValue1": -1,
+        "BuyEquipIndex": 11,
+        "BuyEquipIndexOtomo": 3,
+        "ScrollRateX": 0.0,
+        "ScrollRateY": 0.0,
+        "SelectedInsectRecipeIndex": [
+          0,
+          0,
+          0
+        ],
+        "Series": 0,
+        "CharacterType": 0,
+        "IsUnlockOuter": false,
+        "IsForceSimpleDemo": false
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 8,
+      "class": "app.ItemDef.RARE_Serializable",
+      "classHash": "0x314f7c06",
+      "crc": "0x9f2315f3",
+      "fields": {
+        "_Value": 18
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 9,
+      "class": "app.WeaponDef.ATTR_Serializable",
+      "classHash": "0x9b3156b1",
+      "crc": "0x60e3b2d3",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 10,
+      "class": "app.WeaponDef.ATTR_Serializable",
+      "classHash": "0x9b3156b1",
+      "crc": "0x60e3b2d3",
+      "fields": {
+        "_Value": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 11,
+      "class": "app.WeaponDef.ROD_INSECT_LV_Serializable",
+      "classHash": "0xbd0a3e2b",
+      "crc": "0x2bee37e5",
+      "fields": {
+        "_Value": -60156936
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 12,
+      "class": "app.Wp05Def.UNIQUE_TYPE_Serializable",
+      "classHash": "0x33ea8d6d",
+      "crc": "0x4926cf0a",
+      "fields": {
+        "_Value": -1373429760
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 13,
+      "class": "app.Wp05Def.WP05_MUSIC_SKILL_HIGH_FREQ_TYPE_Serializable",
+      "classHash": "0x4031e646",
+      "crc": "0x567256d5",
+      "fields": {
+        "_Value": -903091968
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 14,
+      "class": "app.Wp05Def.WP05_HIBIKI_SKILL_TYPE_Serializable",
+      "classHash": "0x0f4dcac2",
+      "crc": "0x225b9b56",
+      "fields": {
+        "_Value": -1286112512
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 15,
+      "class": "app.MainShellType.TYPE_Serializable",
+      "classHash": "0x7b28f25e",
+      "crc": "0xc0bb86a8",
+      "fields": {
+        "_Value": 247855488
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 16,
+      "class": "app.Wp13Def.SPECIAL_AMMO_TYPE_Serializable",
+      "classHash": "0x3bc92367",
+      "crc": "0x906d245e",
+      "fields": {
+        "_Value": 1685175680
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 17,
+      "class": "app.EnergyEfficiencyType.TYPE_Serializable",
+      "classHash": "0xa3a9ecf8",
+      "crc": "0xed7d9dee",
+      "fields": {
+        "_Value": -18538126
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 18,
+      "class": "app.AmmoStrengthType.TYPE_Serializable",
+      "classHash": "0xcac10626",
+      "crc": "0xd784972b",
+      "fields": {
+        "_Value": -1434871552
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 19,
+      "class": "app.BowgunEnergyShellType.NORMAL_Serializable",
+      "classHash": "0xfcc02ac1",
+      "crc": "0x80b0100b",
+      "fields": {
+        "_Value": 1372910720
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 20,
+      "class": "app.BowgunEnergyShellType.POWER_Serializable",
+      "classHash": "0x98cda10e",
+      "crc": "0xc9ab3a92",
+      "fields": {
+        "_Value": 62024620
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 21,
+      "class": "app.BowgunEnergyShellType.WEAK_Serializable",
+      "classHash": "0xfc280fe7",
+      "crc": "0xbeef864f",
+      "fields": {
+        "_Value": 1635952640
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 22,
+      "class": "app.Wp07Def.SHELL_TYPE_Serializable",
+      "classHash": "0x40df1fc1",
+      "crc": "0x3f1c77d5",
+      "fields": {
+        "_Value": -324406336
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 23,
+      "class": "app.Wp07ShellLevel.SHELL_LV_Serializable",
+      "classHash": "0x339d8bfa",
+      "crc": "0xe160779b",
+      "fields": {
+        "_Value": 1226920576
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 24,
+      "class": "app.user_data.WeaponData.cData",
+      "classHash": "0x045cb10d",
+      "crc": "0x77d21e9d",
+      "fields": {
+        "_Index": 0,
+        "_Type": 0,
+        "_ModelId": 0,
+        "_CustomModelId": 0,
+        "_LongSword": 0,
+        "_ShortSword": 0,
+        "_TwinSword": 0,
+        "_Tachi": 0,
+        "_Hammer": 0,
+        "_Whistle": 0,
+        "_Lance": 0,
+        "_GunLance": 0,
+        "_SlashAxe": 0,
+        "_ChargeAxe": 0,
+        "_Rod": 0,
+        "_Bow": 0,
+        "_HeavyBowgun": 0,
+        "_LightBowgun": 0,
+        "_Name": "00000000-0000-0000-0000-000000000000",
+        "_Explain": "00000000-0000-0000-0000-000000000000",
+        "_SortId": 0,
+        "_Price": 0,
+        "_Rare": {
+          "refInstanceId": 8
+        },
+        "_Attack": 0,
+        "_Defense": 0,
+        "_Critical": 0,
+        "_Attribute": {
+          "refInstanceId": 9
+        },
+        "_AttributeValue": 0,
+        "_SubAttribute": {
+          "refInstanceId": 10
+        },
+        "_SubAttributeValue": 0,
+        "_SlotLevel": [],
+        "_RodInsectLv": {
+          "refInstanceId": 11
+        },
+        "_Wp08BinType": 0,
+        "_Wp08BinValue": 0,
+        "_Wp09BinType": 0,
+        "_Wp05UniqueType": {
+          "refInstanceId": 12
+        },
+        "_Wp05MusicSkillHighFreqType": {
+          "refInstanceId": 13
+        },
+        "_Wp05HibikiSkillType": {
+          "refInstanceId": 14
+        },
+        "_MainShell": {
+          "refInstanceId": 15
+        },
+        "_ShellLv": [],
+        "_ShellNum": [],
+        "_RapidShellNum": [],
+        "_IsRappid": [],
+        "_CustomizePattern": [],
+        "_Wp13SpecialAmmo": {
+          "refInstanceId": 16
+        },
+        "_EnergyEfficiency": {
+          "refInstanceId": 17
+        },
+        "_AmmoStrength": {
+          "refInstanceId": 18
+        },
+        "_EnergyShellTypeNormal": {
+          "refInstanceId": 19
+        },
+        "_EnergyShellTypePower": {
+          "refInstanceId": 20
+        },
+        "_EnergyShellTypeWeak": {
+          "refInstanceId": 21
+        },
+        "_DispSilencer": false,
+        "_DispBarrel": false,
+        "_isLoadingBin": [],
+        "_SharpnessValList": [],
+        "_TakumiValList": [],
+        "_Wp07ShellType": {
+          "refInstanceId": 22
+        },
+        "_Wp07ShellLv": {
+          "refInstanceId": 23
+        },
+        "_Skill": [],
+        "_SkillLevel": [],
+        "_BarrierSealed": 0
+      },
+      "userdataPath": null
+    },
+    {
+      "id": 25,
+      "class": "app.GUI080101",
+      "classHash": "0x43b27a02",
+      "crc": "0xd7d9f3b3",
+      "fields": {
+        "v0": 1,
+        "_InputCtrls": {
+          "refInstanceId": 4
+        },
+        "CurrentTargetInputCtrl": {
+          "refInstanceId": 5
+        },
+        "v3": {
+          "refInstanceId": 6
+        },
+        "FlowContext": {
+          "refInstanceId": 7
+        },
+        "_IsScroll": false,
+        "_CurrentWeaponData": {
+          "refInstanceId": 24
+        },
+        "_CurrentMode": 0
+      },
+      "userdataPath": null
+    }
+  ],
+  "diagnostics": {
+    "nativeDataInference": false,
+    "interpretedFields": [
+      {
+        "instanceId": 1,
+        "field": "v2",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 1,
+        "field": "v3",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v0",
+        "schemaType": "Data",
+        "interpretedType": "Vec4"
+      },
+      {
+        "instanceId": 2,
+        "field": "v1",
+        "schemaType": "Data",
+        "interpretedType": "Vec4"
+      },
+      {
+        "instanceId": 2,
+        "field": "v2",
+        "schemaType": "Data",
+        "interpretedType": "Vec4"
+      },
+      {
+        "instanceId": 2,
+        "field": "v4",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v5",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v6",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 2,
+        "field": "v7",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 3,
+        "field": "v0",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 3,
+        "field": "v8",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      },
+      {
+        "instanceId": 25,
+        "field": "v0",
+        "schemaType": "Data",
+        "interpretedType": "U8"
+      }
+    ]
+  }
+}

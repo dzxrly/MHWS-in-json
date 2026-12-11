@@ -1,0 +1,55 @@
+[
+  {
+    "ace.btable.user_data.BTable": {
+      "_Tables": {
+        "ace.cInstanceGuidArray`1<ace.btable.user_data.BTable.cTableElement>": {
+          "_DataArray": []
+        }
+      },
+      "_ImportBTableList": [],
+      "_OrderBank": {
+        "ace.btable.user_data.BTableOrderBank": {
+          "ref_instance_id": 2,
+          "path": "GameDesign/Enemy/Em0027/00/BTable/Em0027_00_BTableOrderBank.user"
+        }
+      },
+      "_ThisGuid": "5250d9e2-ba98-0f4d-0bc0-4356f67f492b",
+      "_ExportBTableType": "app.Em0027_00_BTable_Damage_Export",
+      "_ExportTableName": "app.Em0027_00_BTable_Damage_Export",
+      "_CommandArgArray": [
+        {
+          "app.btable.EmCommonCommand.cActionSwitchArg": {
+            "_EditArg": "[1] DAMAGE"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "2a7535c7-a5ac-432d-9f53-20c525d46a03"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "ace.btable.cSetTimerValueArg": {
+            "_TargetVariableIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "5844943d-d5f1-496f-8adc-709313bb1022"
+            },
+            "_SetType": "[0] ACTIVATE"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cRequestSelectedActionArg": {
+            "_EditArg": "[0] DAMAGE"
+          }
+        }
+      ],
+      "_UseExportArgData": true
+    }
+  }
+]

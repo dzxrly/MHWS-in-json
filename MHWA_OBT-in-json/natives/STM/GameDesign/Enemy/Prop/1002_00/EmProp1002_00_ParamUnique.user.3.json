@@ -1,0 +1,323 @@
+[
+  {
+    "app.user_data.EmPropParamUnique": {
+      "_Info": {
+        "app.cEmProp1002_00ParamUniqueInfo": {
+          "DecoParam": {
+            "app.cEmDecoParam": {
+              "RoutinePackList": [
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "固定/動作少なめ",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "cdafe3fe-4a05-472e-a59c-75c10957d0d1",
+                                    "Prob": 60
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "0eafa00d-7b6b-49f7-be28-4323275a997f",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "リフレッシュ(地上)",
+                                    "ActionGuid": "1245eb07-8738-484a-b866-cb4705fb9a37",
+                                    "Prob": 25
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "cdafe3fe-4a05-472e-a59c-75c10957d0d1",
+                                    "Prob": 90
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "0eafa00d-7b6b-49f7-be28-4323275a997f",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "cdafe3fe-4a05-472e-a59c-75c10957d0d1",
+                                    "Prob": 55
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "0eafa00d-7b6b-49f7-be28-4323275a997f",
+                                    "Prob": 15
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "リフレッシュ(地上)",
+                                    "ActionGuid": "1245eb07-8738-484a-b866-cb4705fb9a37",
+                                    "Prob": 30
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "固定/動作多め",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "cdafe3fe-4a05-472e-a59c-75c10957d0d1",
+                                    "Prob": 45
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "0eafa00d-7b6b-49f7-be28-4323275a997f",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "リフレッシュ(地上)",
+                                    "ActionGuid": "1245eb07-8738-484a-b866-cb4705fb9a37",
+                                    "Prob": 30
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "cdafe3fe-4a05-472e-a59c-75c10957d0d1",
+                                    "Prob": 65
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "0eafa00d-7b6b-49f7-be28-4323275a997f",
+                                    "Prob": 35
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "cdafe3fe-4a05-472e-a59c-75c10957d0d1",
+                                    "Prob": 40
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "0eafa00d-7b6b-49f7-be28-4323275a997f",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "リフレッシュ(地上)",
+                                    "ActionGuid": "1245eb07-8738-484a-b866-cb4705fb9a37",
+                                    "Prob": 35
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "移動あり",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "cdafe3fe-4a05-472e-a59c-75c10957d0d1",
+                                    "Prob": 40
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "0eafa00d-7b6b-49f7-be28-4323275a997f",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "リフレッシュ(地上)",
+                                    "ActionGuid": "1245eb07-8738-484a-b866-cb4705fb9a37",
+                                    "Prob": 25
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "移動(地上)",
+                                    "ActionGuid": "dfec1259-9a4e-4445-8663-4922f64090a7",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(地上)",
+                                    "ActionGuid": "cdafe3fe-4a05-472e-a59c-75c10957d0d1",
+                                    "Prob": 20
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(地上)",
+                                    "ActionGuid": "0eafa00d-7b6b-49f7-be28-4323275a997f",
+                                    "Prob": 35
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "リフレッシュ(地上)",
+                                    "ActionGuid": "1245eb07-8738-484a-b866-cb4705fb9a37",
+                                    "Prob": 30
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "移動(地上)",
+                                    "ActionGuid": "dfec1259-9a4e-4445-8663-4922f64090a7",
+                                    "Prob": 15
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              "ActionID": {
+                "ace.cActionIDHolder": {
+                  "_ActionID": {
+                    "ace.user_data.ActionID": {
+                      "ref_instance_id": 33,
+                      "path": "GameDesign/Enemy/Prop/1002_00/EmProp1002_00_ActionID.user"
+                    }
+                  },
+                  "_ExportGuid": "b4c97899-fc6a-4452-823b-a8b1ef45a22e"
+                }
+              },
+              "ActionParam": {
+                "ace.user_data.ActionParam": {
+                  "ref_instance_id": 35,
+                  "path": "GameDesign/Enemy/Prop/1002_00/EmProp1002_00_ActionParam.user"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

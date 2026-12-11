@@ -1,0 +1,112 @@
+[
+  {
+    "goatree.user_data.GoalDefinition": {
+      "_SelfGuid": "03bbb4c4-d8ea-40d4-ac18-33fbfcc5f441",
+      "_RootGoalNameHash": {
+        "app.cStrHashHeavy": {
+          "_Hash": 4175418299
+        }
+      },
+      "_ParentAssetList": [],
+      "_CustomGoalList": [],
+      "_GoalList": [
+        {
+          "goatree.cGoalPackage_Basic": {
+            "_GoalNameHash": {
+              "app.cStrHashHeavy": {
+                "_Hash": 1008500182
+              }
+            },
+            "_BuildType": "[0] SET",
+            "_SubGoalSelectType": "[1] SEQUENTIAL",
+            "_EndlessLoop": false,
+            "_ParallelWhenInterrupted": false,
+            "_UseableToReferent": true,
+            "_OverridableToReferent": false,
+            "_GoalParam": {
+              "goatree.cGoalParam_SubGoalEnd": {
+                "_SubGoalWrapper": {
+                  "goatree.cGoalParam_Composite.cSubGoalWrapper": {
+                    "_SubGoalList": [
+                      {
+                        "goatree.cGoalParam_Composite.cSubGoalSetting": {
+                          "_AssetGuid": "03bbb4c4-d8ea-40d4-ac18-33fbfcc5f441",
+                          "_GoalNameHash": {
+                            "app.cStrHashHeavy": {
+                              "_Hash": 2814818116
+                            }
+                          },
+                          "_JustOnce": false,
+                          "_Inverse": false,
+                          "_IgnoreInterrupt": false,
+                          "_EvaluatorParam": {
+                            "goatree.cEvaluatorParam_Max": {}
+                          }
+                        }
+                      }
+                    ],
+                    "_InterruptGoalList": []
+                  }
+                }
+              }
+            },
+            "_GoalEffectParams": []
+          }
+        },
+        {
+          "goatree.cGoalPackage_Basic": {
+            "_GoalNameHash": {
+              "app.cStrHashHeavy": {
+                "_Hash": 2814818116
+              }
+            },
+            "_BuildType": "[0] SET",
+            "_SubGoalSelectType": "[0] MOST_DESIRABILITY",
+            "_EndlessLoop": false,
+            "_ParallelWhenInterrupted": false,
+            "_UseableToReferent": false,
+            "_OverridableToReferent": false,
+            "_GoalParam": {
+              "app.OtomoGoaTreeGoals.cActionEnd_Param": {
+                "_SubGoalWrapper": {
+                  "goatree.cGoalParam_Composite.cSubGoalWrapper": {
+                    "_SubGoalList": [],
+                    "_InterruptGoalList": []
+                  }
+                },
+                "_IsWaitActionEnd": false,
+                "_IgnoreSuspensionGoal": false,
+                "_IsIgnoreForceInterruptActionGoalEnd": false,
+                "_IsEnableActionEnd": false,
+                "_IsEnableInterruptGoalEnd": false,
+                "_IsReserveAIState": false,
+                "_IsEnableCancel": false,
+                "_IsIgnoreInterruptGoalEnd": false,
+                "_IsPressByTargetEm": false
+              }
+            },
+            "_GoalEffectParams": [
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.OtomoGoaTreeGoalEffects.cSetUseReservedCallAssistNpc_Param": {}
+                  }
+                }
+              },
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.OtomoGoaTreeGoalEffects.cRequestChangeAction_Param": {
+                      "_ActionID": "b54b512b-962e-422c-8e0c-d79cd636e913",
+                      "_AppendDataType": "[25] CALL_ASSIST_NPC_TYPE"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

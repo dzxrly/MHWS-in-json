@@ -1,0 +1,74 @@
+[
+  {
+    "app.user_data.EmParamUnique": {
+      "_GenusInfo": {
+        "app.cEnemyParamUniqueInfo": {}
+      },
+      "_SpeciesInfo": {
+        "app.cEm0027_00ParamUniqueInfo": {
+          "InitialFlameModeProbability": 0.5,
+          "InitialBarrierLevel": 1,
+          "AngryBarrierLevel": 2,
+          "_BarrierModeMeats": {
+            "app.enemy.em0027.cBarrierModeMeatsParam": {
+              "Meats": [
+                {
+                  "app.enemy.em0027.cBarrierModeMeatParam": {
+                    "Mode": "[0] FLAME",
+                    "Meats": [
+                      "[0] NORMAL",
+                      "[2] CUSTOM1",
+                      "[2] CUSTOM1"
+                    ]
+                  }
+                },
+                {
+                  "app.enemy.em0027.cBarrierModeMeatParam": {
+                    "Mode": "[1] BLAST",
+                    "Meats": [
+                      "[0] NORMAL",
+                      "[3] CUSTOM2",
+                      "[3] CUSTOM2"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "_BarrierMaxValues": {
+            "app.enemy.em0027.cBarrierMaxValuesParam": {
+              "Values": [
+                50,
+                50,
+                -1
+              ]
+            }
+          },
+          "_MultiPartsCarryRate": [
+            {
+              "app.MultiPartsCarryRate": {
+                "_DamagedRate": 30,
+                "_ResetRate": 30
+              }
+            }
+          ],
+          "_BarrierLevelZeroTimeMax": 10,
+          "_BarrierLevelZeroTimeMaxSuccessed": 45,
+          "_HeadBreakableRate": 30,
+          "_CheckAngryAddRate": 30,
+          "_CheckDpsAddRate": 20,
+          "_BarrierEndAddAngryTimer": 30,
+          "_BarrierEndAddDpsCheckValue": 10.0,
+          "_AngryTimerResetBorderSec": 20.0,
+          "_EatRockOffset": [
+            0.0,
+            0.75,
+            0.0,
+            0.0
+          ],
+          "_EatRockFallSpeed": 0.2
+        }
+      }
+    }
+  }
+]

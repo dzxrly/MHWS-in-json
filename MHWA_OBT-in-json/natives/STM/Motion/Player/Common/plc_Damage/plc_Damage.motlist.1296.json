@@ -1,0 +1,350 @@
+{
+  "_format": "re_engine_motlist_action_tracks_v1",
+  "sourcePath": "STM/Motion/Player/Common/plc_Damage/plc_Damage.motlist.1296",
+  "motlistName": "plc_Damage",
+  "motlistVersion": 1296,
+  "motlistVersionName": "1296",
+  "trackFilters": [
+    "property:_RequestSetID"
+  ],
+  "statistics": {
+    "totalMotions": 285,
+    "matchedMotions": 2,
+    "inspectedClips": 1564,
+    "matchedClips": 2,
+    "matchedTracks": 2,
+    "requestSetMappings": 2
+  },
+  "requestSetMappings": [
+    {
+      "motionId": 463,
+      "motionName": "plc_Damage_463",
+      "motionType": "MotFile",
+      "clipSource": "motion",
+      "clipIndex": 0,
+      "mainTrackName": "app.motion_track.AttackCollision_PlBody",
+      "trackIndex": 1,
+      "trackName": "app.motion_track.AttackCollision_PlBody",
+      "propertyIndex": 2,
+      "propertyPath": "_RequestSetID",
+      "requestSetId": 7,
+      "startFrame": 24.0,
+      "endFrame": 30.0
+    },
+    {
+      "motionId": 464,
+      "motionName": "plc_Damage_464_Loop",
+      "motionType": "MotFile",
+      "clipSource": "motion",
+      "clipIndex": 0,
+      "mainTrackName": "app.motion_track.AttackCollision_PlBody",
+      "trackIndex": 1,
+      "trackName": "app.motion_track.AttackCollision_PlBody",
+      "propertyIndex": 2,
+      "propertyPath": "_RequestSetID",
+      "requestSetId": 7,
+      "startFrame": 23.0,
+      "endFrame": 27.0
+    }
+  ],
+  "motions": [
+    {
+      "motionId": 463,
+      "motionName": "plc_Damage_463",
+      "motionType": "MotFile",
+      "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "mainTrackName": "app.motion_track.AttackCollision_PlBody",
+          "frameCount": 30.0,
+          "tracks": [
+            {
+              "index": 1,
+              "name": "app.motion_track.AttackCollision_PlBody",
+              "startFrame": 0.0,
+              "endFrame": 0.0,
+              "properties": [
+                {
+                  "name": "_IsInRange",
+                  "path": "_IsInRange",
+                  "dataType": "Bool",
+                  "arrayIndex": -1,
+                  "startFrame": 24.0,
+                  "endFrame": 30.0,
+                  "keys": [
+                    {
+                      "frame": 24.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    },
+                    {
+                      "frame": 30.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    }
+                  ]
+                },
+                {
+                  "name": "_On",
+                  "path": "_On",
+                  "dataType": "Bool",
+                  "arrayIndex": -1,
+                  "startFrame": 0.0,
+                  "endFrame": 30.0,
+                  "keys": [
+                    {
+                      "frame": 0.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    },
+                    {
+                      "frame": 24.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": true
+                    },
+                    {
+                      "frame": 30.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": true
+                    },
+                    {
+                      "frame": 31.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    }
+                  ]
+                },
+                {
+                  "name": "_RequestSetID",
+                  "path": "_RequestSetID",
+                  "dataType": "U32",
+                  "arrayIndex": -1,
+                  "startFrame": 24.0,
+                  "endFrame": 30.0,
+                  "keys": [
+                    {
+                      "frame": 24.0,
+                      "keyType": "CompactKey",
+                      "extra": false,
+                      "interpolation": "Discrete",
+                      "value": 7
+                    },
+                    {
+                      "frame": 30.0,
+                      "keyType": "CompactKey",
+                      "extra": false,
+                      "interpolation": "Event",
+                      "value": 7
+                    }
+                  ]
+                },
+                {
+                  "name": "_HitIDGroup",
+                  "path": "_HitIDGroup",
+                  "dataType": "Enum",
+                  "arrayIndex": -1,
+                  "startFrame": 24.0,
+                  "endFrame": 30.0,
+                  "keys": [
+                    {
+                      "frame": 24.0,
+                      "keyType": "NoHermiteKey",
+                      "extra": false,
+                      "interpolation": "Discrete",
+                      "value": "NONE"
+                    },
+                    {
+                      "frame": 30.0,
+                      "keyType": "NoHermiteKey",
+                      "extra": false,
+                      "interpolation": "Event",
+                      "value": "NONE"
+                    }
+                  ]
+                },
+                {
+                  "name": "_IsHoldGroup",
+                  "path": "_IsHoldGroup",
+                  "dataType": "Bool",
+                  "arrayIndex": -1,
+                  "startFrame": 24.0,
+                  "endFrame": 30.0,
+                  "keys": [
+                    {
+                      "frame": 24.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    },
+                    {
+                      "frame": 30.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "motionId": 464,
+      "motionName": "plc_Damage_464_Loop",
+      "motionType": "MotFile",
+      "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "mainTrackName": "app.motion_track.AttackCollision_PlBody",
+          "frameCount": 27.0,
+          "tracks": [
+            {
+              "index": 1,
+              "name": "app.motion_track.AttackCollision_PlBody",
+              "startFrame": 0.0,
+              "endFrame": 0.0,
+              "properties": [
+                {
+                  "name": "_IsInRange",
+                  "path": "_IsInRange",
+                  "dataType": "Bool",
+                  "arrayIndex": -1,
+                  "startFrame": 23.0,
+                  "endFrame": 27.0,
+                  "keys": [
+                    {
+                      "frame": 23.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    },
+                    {
+                      "frame": 27.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    }
+                  ]
+                },
+                {
+                  "name": "_On",
+                  "path": "_On",
+                  "dataType": "Bool",
+                  "arrayIndex": -1,
+                  "startFrame": 0.0,
+                  "endFrame": 27.0,
+                  "keys": [
+                    {
+                      "frame": 0.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    },
+                    {
+                      "frame": 23.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": true
+                    },
+                    {
+                      "frame": 27.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": true
+                    },
+                    {
+                      "frame": 28.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    }
+                  ]
+                },
+                {
+                  "name": "_RequestSetID",
+                  "path": "_RequestSetID",
+                  "dataType": "U32",
+                  "arrayIndex": -1,
+                  "startFrame": 23.0,
+                  "endFrame": 27.0,
+                  "keys": [
+                    {
+                      "frame": 23.0,
+                      "keyType": "CompactKey",
+                      "extra": false,
+                      "interpolation": "Discrete",
+                      "value": 7
+                    },
+                    {
+                      "frame": 27.0,
+                      "keyType": "CompactKey",
+                      "extra": false,
+                      "interpolation": "Event",
+                      "value": 7
+                    }
+                  ]
+                },
+                {
+                  "name": "_HitIDGroup",
+                  "path": "_HitIDGroup",
+                  "dataType": "Enum",
+                  "arrayIndex": -1,
+                  "startFrame": 23.0,
+                  "endFrame": 27.0,
+                  "keys": [
+                    {
+                      "frame": 23.0,
+                      "keyType": "NoHermiteKey",
+                      "extra": false,
+                      "interpolation": "Discrete",
+                      "value": "NONE"
+                    },
+                    {
+                      "frame": 27.0,
+                      "keyType": "NoHermiteKey",
+                      "extra": false,
+                      "interpolation": "Event",
+                      "value": "NONE"
+                    }
+                  ]
+                },
+                {
+                  "name": "_IsHoldGroup",
+                  "path": "_IsHoldGroup",
+                  "dataType": "Bool",
+                  "arrayIndex": -1,
+                  "startFrame": 23.0,
+                  "endFrame": 27.0,
+                  "keys": [
+                    {
+                      "frame": 23.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    },
+                    {
+                      "frame": 27.0,
+                      "keyType": "BoolKey",
+                      "extra": false,
+                      "value": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

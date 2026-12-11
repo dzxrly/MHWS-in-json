@@ -1,0 +1,265 @@
+[
+  {
+    "app.user_data.EmPropParamUnique": {
+      "_Info": {
+        "app.cEmProp1002_01ParamUniqueInfo": {
+          "DecoParam": {
+            "app.cEmDecoParam": {
+              "RoutinePackList": [
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "通常",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 1,
+                        "Prob": 100.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(空中)",
+                                    "ActionGuid": "9a241a24-37cb-4d24-b1a7-192e2bcce73c",
+                                    "Prob": 45
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(空中)",
+                                    "ActionGuid": "9c057d52-f881-4099-a2d7-69a216f5891d",
+                                    "Prob": 45
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "移動(空中)",
+                                    "ActionGuid": "86ca59d8-3bd3-4326-b18d-649bbfd93792",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(空中)",
+                                    "ActionGuid": "9a241a24-37cb-4d24-b1a7-192e2bcce73c",
+                                    "Prob": 45
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(空中)",
+                                    "ActionGuid": "9c057d52-f881-4099-a2d7-69a216f5891d",
+                                    "Prob": 45
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "移動(空中)",
+                                    "ActionGuid": "86ca59d8-3bd3-4326-b18d-649bbfd93792",
+                                    "Prob": 10
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "固定",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 2,
+                        "Prob": 0.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(空中)",
+                                    "ActionGuid": "9a241a24-37cb-4d24-b1a7-192e2bcce73c",
+                                    "Prob": 50
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(空中)",
+                                    "ActionGuid": "9c057d52-f881-4099-a2d7-69a216f5891d",
+                                    "Prob": 50
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(空中)",
+                                    "ActionGuid": "9a241a24-37cb-4d24-b1a7-192e2bcce73c",
+                                    "Prob": 55
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(空中)",
+                                    "ActionGuid": "9c057d52-f881-4099-a2d7-69a216f5891d",
+                                    "Prob": 45
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "app.cEmDecoParam.cRoutinePack": {
+                    "Comment": "走り多め",
+                    "ActionLotteryTiming": {
+                      "app.cEmDecoParam.cActionLotteryTiming": {
+                        "LeastPointNum": 3,
+                        "Prob": 100.0
+                      }
+                    },
+                    "_ActionPackList": {
+                      "app.cEnumerableParam`2<app.EnvironmentType.ENVIRONMENT_Fixed,app.cEmDecoParam.cActionPack>": {
+                        "_ParamList": [
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1961958400] RUIN",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(空中)",
+                                    "ActionGuid": "9a241a24-37cb-4d24-b1a7-192e2bcce73c",
+                                    "Prob": 45
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(空中)",
+                                    "ActionGuid": "9c057d52-f881-4099-a2d7-69a216f5891d",
+                                    "Prob": 50
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "移動(空中)",
+                                    "ActionGuid": "86ca59d8-3bd3-4326-b18d-649bbfd93792",
+                                    "Prob": 5
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[-1111779072] ABNORMAL",
+                              "Enable": false,
+                              "ActionList": []
+                            }
+                          },
+                          {
+                            "app.cEmDecoParam.cActionPack": {
+                              "EnumValue": "[1272023808] FERTILITY",
+                              "Enable": true,
+                              "ActionList": [
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "索敵(空中)",
+                                    "ActionGuid": "9a241a24-37cb-4d24-b1a7-192e2bcce73c",
+                                    "Prob": 50
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "待機(空中)",
+                                    "ActionGuid": "9c057d52-f881-4099-a2d7-69a216f5891d",
+                                    "Prob": 45
+                                  }
+                                },
+                                {
+                                  "app.cEmDecoParam.cAction": {
+                                    "ActionName": "移動(空中)",
+                                    "ActionGuid": "86ca59d8-3bd3-4326-b18d-649bbfd93792",
+                                    "Prob": 5
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              "ActionID": {
+                "ace.cActionIDHolder": {
+                  "_ActionID": {
+                    "ace.user_data.ActionID": {
+                      "ref_instance_id": 24,
+                      "path": "GameDesign/Enemy/Prop/1002_00/EmProp1002_00_ActionID.user"
+                    }
+                  },
+                  "_ExportGuid": "b4c97899-fc6a-4452-823b-a8b1ef45a22e"
+                }
+              },
+              "ActionParam": {
+                "ace.user_data.ActionParam": {
+                  "ref_instance_id": 26,
+                  "path": "GameDesign/Enemy/Prop/1002_00/EmProp1002_00_ActionParam.user"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

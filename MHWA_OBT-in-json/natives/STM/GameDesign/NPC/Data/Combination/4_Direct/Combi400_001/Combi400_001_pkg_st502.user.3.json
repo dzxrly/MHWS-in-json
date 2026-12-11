@@ -1,0 +1,157 @@
+[
+  {
+    "app.user_data.NpcCombinationPackage": {
+      "_ParamHolder": {
+        "app.user_data.NpcCombinationPackage.cParam_BaseHolder": {
+          "app.user_data.NpcCombinationPackage.cGossip_Param": {
+            "_Fsm": "GameDesign/NPC/Data/Combination/4_Direct/Combi400_001/Combi400_001_fsm.fsmv2",
+            "_DisableTalk": false,
+            "_CanInterrupt": true,
+            "_IsInterruptEnd": false,
+            "_InterruptEndTime": {
+              "s": 15.0,
+              "r": 15.0
+            },
+            "_DisableUpstreamSkip": false,
+            "_CenterData": {
+              "app.cNpcDestinationData": {
+                "_Pos": [
+                  92.28,
+                  1.8234,
+                  -170.0333,
+                  0.0
+                ],
+                "_DegY": -85
+              }
+            },
+            "_Range": 1.5,
+            "_DestType": "[1] PACKAGE_OFFSET",
+            "_CombiType": "[0] INVALID",
+            "_ForceBind": false,
+            "_Situations": [
+              {
+                "app.cNpcCombinationSituation": {
+                  "_Character": {
+                    "app.cNpcCombinationSituation.cNpc": {
+                      "_DestData": {
+                        "app.cNpcDestinationData": {
+                          "_Pos": [
+                            0.6,
+                            0.0,
+                            0.1,
+                            0.0
+                          ],
+                          "_DegY": -80
+                        }
+                      },
+                      "_VisualChecker": {
+                        "app.cNpcCombinationVisualChecker": {
+                          "_SkeletonType": "[0] INVALID",
+                          "_Gender": "[-1] NOTHING",
+                          "_ParamPackOwCategory": "[0] INVALID",
+                          "_VisualType": {
+                            "app.cNpcVisualTypeChecker": {
+                              "_Species": 0,
+                              "_ModelKindFixedID": 1897164032
+                            }
+                          },
+                          "_ID": "[26442] NPC101_02_001"
+                        }
+                      },
+                      "_IsTerminateAction": false,
+                      "_MotionPack_Base": {
+                        "app.user_data.NpcMotionPack_Base": {
+                          "ref_instance_id": 6,
+                          "path": "GameDesign/NPC/Data/Combination/_MotionPack/Combi400_001_A_MotionPack.user"
+                        }
+                      },
+                      "_MotionPack_Sub": {
+                        "app.user_data.NpcMotionPack_Sub": {
+                          "ref_instance_id": 7,
+                          "path": "GameDesign/NPC/Data/Combination/_MotionPack/Combi400_001_A_MotionPack_Sub.user"
+                        }
+                      },
+                      "_IsMotionPackFullLoad": false,
+                      "_Accessories": {
+                        "app.cNpcAccessoryIDHolder": {
+                          "_AccessoryTypes": [
+                            65535,
+                            65535,
+                            65535
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "app.cNpcCombinationSituation": {
+                  "_Character": {
+                    "app.cNpcCombinationSituation.cNpc": {
+                      "_DestData": {
+                        "app.cNpcDestinationData": {
+                          "_Pos": [
+                            -0.5,
+                            0.0,
+                            -0.1,
+                            0.0
+                          ],
+                          "_DegY": 80
+                        }
+                      },
+                      "_VisualChecker": {
+                        "app.cNpcCombinationVisualChecker": {
+                          "_SkeletonType": "[0] INVALID",
+                          "_Gender": "[-1] NOTHING",
+                          "_ParamPackOwCategory": "[0] INVALID",
+                          "_VisualType": {
+                            "app.cNpcVisualTypeChecker": {
+                              "_Species": 0,
+                              "_ModelKindFixedID": 1897164032
+                            }
+                          },
+                          "_ID": "[2107575808] NPC320_12_016"
+                        }
+                      },
+                      "_IsTerminateAction": false,
+                      "_MotionPack_Base": {
+                        "app.user_data.NpcMotionPack_Base": {
+                          "ref_instance_id": 14,
+                          "path": "GameDesign/NPC/Data/Combination/_MotionPack/Combi400_001_B_MotionPack.user"
+                        }
+                      },
+                      "_MotionPack_Sub": {
+                        "app.user_data.NpcMotionPack_Sub": {
+                          "ref_instance_id": 15,
+                          "path": "GameDesign/NPC/Data/Combination/_MotionPack/Combi400_001_B_MotionPack_Sub.user"
+                        }
+                      },
+                      "_IsMotionPackFullLoad": false,
+                      "_Accessories": {
+                        "app.cNpcAccessoryIDHolder": {
+                          "_AccessoryTypes": [
+                            65535,
+                            65535,
+                            65535
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "_LookAtDestinations": [],
+            "_IsBind": true,
+            "_DialogueID": "[23799] Dia_NpcGossip_AllStage_MR003_300",
+            "_DialogueID_Sub": "[0] INVALID",
+            "_StartDist": 5.0,
+            "_CoolTime": -1.0,
+            "_CheckRayCast": true
+          }
+        }
+      }
+    }
+  }
+]

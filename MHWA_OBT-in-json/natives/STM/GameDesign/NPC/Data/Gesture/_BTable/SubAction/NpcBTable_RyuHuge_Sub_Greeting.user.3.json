@@ -1,0 +1,93 @@
+[
+  {
+    "ace.btable.user_data.BTable": {
+      "_Tables": {
+        "ace.cInstanceGuidArray`1<ace.btable.user_data.BTable.cTableElement>": {
+          "_DataArray": []
+        }
+      },
+      "_ImportBTableList": [],
+      "_OrderBank": {
+        "ace.btable.user_data.BTableOrderBank": {
+          "ref_instance_id": 2,
+          "path": "GameDesign/NPC/Data/Gesture/_BTable/_Setting/NpcBTableOrderBank_Gesture.user"
+        }
+      },
+      "_ThisGuid": "695b6b8d-6272-06ba-3d13-5703d3af5ee3",
+      "_ExportBTableType": "app.NpcBTable_RyuHuge_Sub_Greeting_Export",
+      "_ExportTableName": "",
+      "_CommandArgArray": [
+        {
+          "app.btable.NpcCommand.cRunningActionArg": {
+            "_EditLayer": "[0] BASE",
+            "_EditTime": {
+              "ace.btable.cEditFieldFloat": 1.0
+            }
+          }
+        },
+        {
+          "app.btable.NpcCommand.cCaptureArg": {
+            "_EditLayer": "[1516758528] GREETING"
+          }
+        },
+        {
+          "app.btable.NpcCommand.cDecideTargetArg": {
+            "_EditCond": "[0] RANDOM"
+          }
+        },
+        {
+          "app.btable.NpcCommand.cDecide_LevelArg": {
+            "_EditLevel": "[1] LV1"
+          }
+        },
+        {
+          "app.btable.NpcCommand.cCaptureArg": {
+            "_EditLayer": "[1516758528] GREETING"
+          }
+        },
+        {
+          "app.btable.NpcCommand.cDecideTargetArg": {
+            "_EditCond": "[0] RANDOM"
+          }
+        },
+        {
+          "app.btable.NpcCommand.cDecide_LevelArg": {
+            "_EditLevel": "[2] LV2"
+          }
+        },
+        {
+          "app.btable.NpcCommand.cTargetCharacterArg": {
+            "_EditTargetChara": "[1685733888] PLAYER",
+            "_EditTargetChara2": "[925281088] INVALID",
+            "_EditTargetChara3": "[925281088] INVALID"
+          }
+        },
+        {
+          "app.btable.NpcCommand.cRemoveTargetArg": {
+            "_EditRemoveType": "[0] INTERACTED"
+          }
+        },
+        {
+          "app.btable.NpcCommand.cRangeArg": {
+            "_EditDistance": {
+              "ace.btable.cEditFieldFloat": 8.5
+            },
+            "_EditForward": "[0] F",
+            "_EditAngle": {
+              "ace.btable.cEditFieldFloat": 120.0
+            },
+            "_EditDistanceMin": {
+              "ace.btable.cEditFieldFloat": 2.0
+            }
+          }
+        },
+        {
+          "app.btable.NpcCommand.cCaptureArg": {
+            "_EditLayer": "[1516758528] GREETING"
+          }
+        }
+      ],
+      "_UseExportArgData": true
+    }
+  }
+]

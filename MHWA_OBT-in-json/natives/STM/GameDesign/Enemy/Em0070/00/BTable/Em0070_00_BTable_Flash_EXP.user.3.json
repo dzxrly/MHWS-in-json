@@ -1,0 +1,1983 @@
+[
+  {
+    "ace.btable.user_data.BTable": {
+      "_Tables": {
+        "ace.cInstanceGuidArray`1<ace.btable.user_data.BTable.cTableElement>": {
+          "_DataArray": []
+        }
+      },
+      "_ImportBTableList": [
+        {
+          "ace.btable.user_data.BTable": {
+            "ref_instance_id": 2,
+            "path": "GameDesign/Enemy/Em0070/00/BTable/Em0070_00_BTable_CommonAttack.user"
+          }
+        }
+      ],
+      "_OrderBank": {
+        "ace.btable.user_data.BTableOrderBank": {
+          "ref_instance_id": 3,
+          "path": "GameDesign/Enemy/Em0070/00/BTable/Em0070_00_BTableOrderBank.user"
+        }
+      },
+      "_ThisGuid": "4eadf6bb-ea7c-0bb6-0479-f95cfecaa0b5",
+      "_ExportBTableType": "app.Em0070_00_BTable_Flash_EXP_Export",
+      "_ExportTableName": "app.Em0070_00_BTable_Flash_EXP_Export",
+      "_CommandArgArray": [
+        {
+          "app.btable.EmCommonCommand.cCheckDistanceArg": {
+            "_Distance": {
+              "ace.btable.cEditFieldFloat": 5.0
+            },
+            "_CheckType": "[0] NEAR",
+            "_CheckHeightType": "[0] HIGH",
+            "_AxisType": "[0] XZ",
+            "_BaseType": "[0] SELF"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckDistanceArg": {
+            "_Distance": {
+              "ace.btable.cEditFieldFloat": 10.0
+            },
+            "_CheckType": "[0] NEAR",
+            "_CheckHeightType": "[0] HIGH",
+            "_AxisType": "[0] XZ",
+            "_BaseType": "[0] SELF"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckDistanceArg": {
+            "_Distance": {
+              "ace.btable.cEditFieldFloat": 15.0
+            },
+            "_CheckType": "[0] NEAR",
+            "_CheckHeightType": "[0] HIGH",
+            "_AxisType": "[0] XZ",
+            "_BaseType": "[0] SELF"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckDistanceArg": {
+            "_Distance": {
+              "ace.btable.cEditFieldFloat": 20.0
+            },
+            "_CheckType": "[0] NEAR",
+            "_CheckHeightType": "[0] HIGH",
+            "_AxisType": "[0] XZ",
+            "_BaseType": "[0] SELF"
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[3] STATUS",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[1] TIRED"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d90cbbcd-364d-41a1-b1a4-c121dce4300d"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|7c4f64df-d3c1-4b26-a17d-018dbaded64e"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d403f6b6-1585-46dd-bb6c-54418b2e5aed"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|5280abad-d23d-46ad-8dbc-e938e1f50440"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|1bbd0940-30e1-4792-a8f8-3c72ebe36a32"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[3] STATUS",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[0] ANGRY"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|00ac3492-3959-4930-ad09-c235b864f0ce"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d90cbbcd-364d-41a1-b1a4-c121dce4300d"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|7c4f64df-d3c1-4b26-a17d-018dbaded64e"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d403f6b6-1585-46dd-bb6c-54418b2e5aed"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|1bbd0940-30e1-4792-a8f8-3c72ebe36a32"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d90cbbcd-364d-41a1-b1a4-c121dce4300d"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|7c4f64df-d3c1-4b26-a17d-018dbaded64e"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d403f6b6-1585-46dd-bb6c-54418b2e5aed"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|1bbd0940-30e1-4792-a8f8-3c72ebe36a32"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[3] STATUS",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[1] TIRED"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d90cbbcd-364d-41a1-b1a4-c121dce4300d"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|7c4f64df-d3c1-4b26-a17d-018dbaded64e"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d403f6b6-1585-46dd-bb6c-54418b2e5aed"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|5280abad-d23d-46ad-8dbc-e938e1f50440"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|1bbd0940-30e1-4792-a8f8-3c72ebe36a32"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[3] STATUS",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[0] ANGRY"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|00ac3492-3959-4930-ad09-c235b864f0ce"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d90cbbcd-364d-41a1-b1a4-c121dce4300d"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|7c4f64df-d3c1-4b26-a17d-018dbaded64e"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d403f6b6-1585-46dd-bb6c-54418b2e5aed"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|1bbd0940-30e1-4792-a8f8-3c72ebe36a32"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d90cbbcd-364d-41a1-b1a4-c121dce4300d"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|7c4f64df-d3c1-4b26-a17d-018dbaded64e"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|97cd28a8-bbd5-42e9-bfa5-4ffb00ce9f63"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d403f6b6-1585-46dd-bb6c-54418b2e5aed"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|1bbd0940-30e1-4792-a8f8-3c72ebe36a32"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[3] STATUS",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[1] TIRED"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|97cd28a8-bbd5-42e9-bfa5-4ffb00ce9f63"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d403f6b6-1585-46dd-bb6c-54418b2e5aed"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|5280abad-d23d-46ad-8dbc-e938e1f50440"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|6675b55f-0514-4802-b0fa-ab7d0222af18"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[3] STATUS",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[0] ANGRY"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|97cd28a8-bbd5-42e9-bfa5-4ffb00ce9f63"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d403f6b6-1585-46dd-bb6c-54418b2e5aed"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|6675b55f-0514-4802-b0fa-ab7d0222af18"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|97cd28a8-bbd5-42e9-bfa5-4ffb00ce9f63"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|d403f6b6-1585-46dd-bb6c-54418b2e5aed"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|6675b55f-0514-4802-b0fa-ab7d0222af18"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[3] STATUS",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[1] TIRED"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|97cd28a8-bbd5-42e9-bfa5-4ffb00ce9f63"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|5280abad-d23d-46ad-8dbc-e938e1f50440"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|6675b55f-0514-4802-b0fa-ab7d0222af18"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[3] STATUS",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[0] ANGRY"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|97cd28a8-bbd5-42e9-bfa5-4ffb00ce9f63"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|6675b55f-0514-4802-b0fa-ab7d0222af18"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": []
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|97cd28a8-bbd5-42e9-bfa5-4ffb00ce9f63"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|6675b55f-0514-4802-b0fa-ab7d0222af18"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": []
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[3] STATUS",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[1] TIRED"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|5280abad-d23d-46ad-8dbc-e938e1f50440"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|6675b55f-0514-4802-b0fa-ab7d0222af18"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cCheckStatusArg": {
+            "_EditCategory": "[3] STATUS",
+            "StandState": {
+              "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+                "_EditState": {
+                  "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+                    "STRUCT__Value_Type": "[0] COMMON",
+                    "STRUCT__Value_Value": 0
+                  }
+                }
+              }
+            },
+            "BadConditions": {
+              "app.btable.EmCommonCommand.cCheckStatusBadConditionsArg": {
+                "_EditArg": "[0] POISON"
+              }
+            },
+            "Status": {
+              "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+                "_EditArg": "[0] ANGRY"
+              }
+            },
+            "Health": {
+              "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+                "_EditHealthRate": {
+                  "ace.btable.cEditFieldInt": 0
+                }
+              }
+            },
+            "AIState": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            },
+            "HolderType": {
+              "app.btable.EmCommonCommand.cCheckStatusHolderTypeArg": {
+                "_EditHolderType": "[0] NONE"
+              }
+            },
+            "DangerLevel": {
+              "app.btable.EmCommonCommand.cCheckStatusDangerLevelArg": {
+                "_EditCheckType": "[0] HIGH"
+              }
+            },
+            "NPCJackSituation": {
+              "app.btable.cCheckStatusNPCJackSituation": {
+                "_EditSituation": "[0] NONE"
+              }
+            },
+            "DownDir": {
+              "app.btable.cCheckStatusDownDirArg": {
+                "_EditArg": "[0] LEFT"
+              }
+            },
+            "GroundMaterial": {
+              "app.btable.cCheckGroundMaterialArg": {
+                "_EditArg": "[0] SNOW"
+              }
+            },
+            "Stage": {
+              "app.btable.cCheckStage": {
+                "_CheckStage": "[0] ST101",
+                "_IsCheckAreaNo": {
+                  "ace.btable.cEditFieldBool": true
+                },
+                "_CheckAreaNo": {
+                  "ace.btable.cEditFieldInt": 0
+                },
+                "_IsExcludeHalfCombatArea": {
+                  "ace.btable.cEditFieldBool": false
+                }
+              }
+            },
+            "AIStatePrev": {
+              "app.btable.EmCommonCommand.cCheckStatusAIStatePrevArg": {
+                "_EditArg": "[0] LIFE"
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|6675b55f-0514-4802-b0fa-ab7d0222af18"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": []
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|6675b55f-0514-4802-b0fa-ab7d0222af18"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": []
+                }
+              }
+            }
+          }
+        },
+        {
+          "app.btable.EmCommonCommand.cSetSkipActionTblArg": {
+            "_SkipActionTblList": {
+              "app.btable.EmBTableEditField.cEditFieldTableIndexList": {
+                "app.btable.EmBTableEditField.ImportTableIndexList": {
+                  "_ImportTableIndexList": [
+                    {
+                      "app.btable.EmBTableEditField.ImportTableIndex": {
+                        "_EditImportBTableGuid": "fb6e5d94-8a05-4ed5-a9d2-6de728b64eef|0e0acbeb-920c-4e5d-85d3-9e72a1218227"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "_UseExportArgData": true
+    }
+  }
+]

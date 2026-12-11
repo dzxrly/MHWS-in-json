@@ -1,0 +1,561 @@
+[
+  {
+    "goatree.user_data.GoalDefinition": {
+      "_SelfGuid": "ec5c8594-074d-0056-2377-4404c11029bf",
+      "_RootGoalNameHash": {
+        "app.cStrHashHeavy": {
+          "_Hash": 4175418299
+        }
+      },
+      "_ParentAssetList": [],
+      "_CustomGoalList": [],
+      "_GoalList": [
+        {
+          "goatree.cGoalPackage_Basic": {
+            "_GoalNameHash": {
+              "app.cStrHashHeavy": {
+                "_Hash": 4175418299
+              }
+            },
+            "_BuildType": "[0] SET",
+            "_SubGoalSelectType": "[1] SEQUENTIAL",
+            "_EndlessLoop": false,
+            "_ParallelWhenInterrupted": false,
+            "_UseableToReferent": false,
+            "_OverridableToReferent": false,
+            "_GoalParam": {
+              "goatree.cGoalParam_SubGoalEnd": {
+                "_SubGoalWrapper": {
+                  "goatree.cGoalParam_Composite.cSubGoalWrapper": {
+                    "_SubGoalList": [
+                      {
+                        "goatree.cGoalParam_Composite.cSubGoalSetting": {
+                          "_AssetGuid": "ec5c8594-074d-0056-2377-4404c11029bf",
+                          "_GoalNameHash": {
+                            "app.cStrHashHeavy": {
+                              "_Hash": 62229336
+                            }
+                          },
+                          "_JustOnce": false,
+                          "_Inverse": false,
+                          "_IgnoreInterrupt": false,
+                          "_EvaluatorParam": {
+                            "app.NpcGoaTreeEvaluators.cCheckPorterRiding_Param": {}
+                          }
+                        }
+                      },
+                      {
+                        "goatree.cGoalParam_Composite.cSubGoalSetting": {
+                          "_AssetGuid": "ec5c8594-074d-0056-2377-4404c11029bf",
+                          "_GoalNameHash": {
+                            "app.cStrHashHeavy": {
+                              "_Hash": 3638330834
+                            }
+                          },
+                          "_JustOnce": false,
+                          "_Inverse": false,
+                          "_IgnoreInterrupt": false,
+                          "_EvaluatorParam": {
+                            "app.NpcGoaTreeEvaluators.cCheckPorterRideingSecondary_Param": {}
+                          }
+                        }
+                      },
+                      {
+                        "goatree.cGoalParam_Composite.cSubGoalSetting": {
+                          "_AssetGuid": "ec5c8594-074d-0056-2377-4404c11029bf",
+                          "_GoalNameHash": {
+                            "app.cStrHashHeavy": {
+                              "_Hash": 3918046225
+                            }
+                          },
+                          "_JustOnce": false,
+                          "_Inverse": false,
+                          "_IgnoreInterrupt": false,
+                          "_EvaluatorParam": {
+                            "goatree.cEvaluatorParam_Max": {}
+                          }
+                        }
+                      }
+                    ],
+                    "_InterruptGoalList": []
+                  }
+                }
+              }
+            },
+            "_GoalEffectParams": []
+          }
+        },
+        {
+          "goatree.cGoalPackage_Basic": {
+            "_GoalNameHash": {
+              "app.cStrHashHeavy": {
+                "_Hash": 62229336
+              }
+            },
+            "_BuildType": "[0] SET",
+            "_SubGoalSelectType": "[0] MOST_DESIRABILITY",
+            "_EndlessLoop": false,
+            "_ParallelWhenInterrupted": false,
+            "_UseableToReferent": false,
+            "_OverridableToReferent": false,
+            "_GoalParam": {
+              "goatree.cGoalParam_EffectTerminationParam": {
+                "_SubGoalWrapper": {
+                  "goatree.cGoalParam_Composite.cSubGoalWrapper": {
+                    "_SubGoalList": [],
+                    "_InterruptGoalList": []
+                  }
+                }
+              }
+            },
+            "_GoalEffectParams": [
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cDismountPorter_Param": {
+                      "Immediate": false,
+                      "NonStopDismount": false
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "goatree.cGoalPackage_Basic": {
+            "_GoalNameHash": {
+              "app.cStrHashHeavy": {
+                "_Hash": 3638330834
+              }
+            },
+            "_BuildType": "[0] SET",
+            "_SubGoalSelectType": "[0] MOST_DESIRABILITY",
+            "_EndlessLoop": false,
+            "_ParallelWhenInterrupted": false,
+            "_UseableToReferent": false,
+            "_OverridableToReferent": false,
+            "_GoalParam": {
+              "goatree.cGoalParam_EffectTerminationParam": {
+                "_SubGoalWrapper": {
+                  "goatree.cGoalParam_Composite.cSubGoalWrapper": {
+                    "_SubGoalList": [],
+                    "_InterruptGoalList": []
+                  }
+                }
+              }
+            },
+            "_GoalEffectParams": [
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cDismountSecondary_Param": {
+                      "Immediate": false
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "goatree.cGoalPackage_Basic": {
+            "_GoalNameHash": {
+              "app.cStrHashHeavy": {
+                "_Hash": 3918046225
+              }
+            },
+            "_BuildType": "[0] SET",
+            "_SubGoalSelectType": "[0] MOST_DESIRABILITY",
+            "_EndlessLoop": false,
+            "_ParallelWhenInterrupted": false,
+            "_UseableToReferent": false,
+            "_OverridableToReferent": false,
+            "_GoalParam": {
+              "goatree.cGoalParam_SubGoalEnd": {
+                "_SubGoalWrapper": {
+                  "goatree.cGoalParam_Composite.cSubGoalWrapper": {
+                    "_SubGoalList": [
+                      {
+                        "goatree.cGoalParam_Composite.cSubGoalSetting": {
+                          "_AssetGuid": "ec5c8594-074d-0056-2377-4404c11029bf",
+                          "_GoalNameHash": {
+                            "app.cStrHashHeavy": {
+                              "_Hash": 1898681928
+                            }
+                          },
+                          "_JustOnce": false,
+                          "_Inverse": false,
+                          "_IgnoreInterrupt": false,
+                          "_EvaluatorParam": {
+                            "app.NpcGoaTreeEvaluators.cCheckStoryMoveRange_Param": {
+                              "_RangeType": "[0] SHORT"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "goatree.cGoalParam_Composite.cSubGoalSetting": {
+                          "_AssetGuid": "ec5c8594-074d-0056-2377-4404c11029bf",
+                          "_GoalNameHash": {
+                            "app.cStrHashHeavy": {
+                              "_Hash": 1780956606
+                            }
+                          },
+                          "_JustOnce": false,
+                          "_Inverse": false,
+                          "_IgnoreInterrupt": false,
+                          "_EvaluatorParam": {
+                            "app.NpcGoaTreeEvaluators.cCheckStoryMoveRange_Param": {
+                              "_RangeType": "[2] LONG"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "goatree.cGoalParam_Composite.cSubGoalSetting": {
+                          "_AssetGuid": "ec5c8594-074d-0056-2377-4404c11029bf",
+                          "_GoalNameHash": {
+                            "app.cStrHashHeavy": {
+                              "_Hash": 1940183377
+                            }
+                          },
+                          "_JustOnce": false,
+                          "_Inverse": false,
+                          "_IgnoreInterrupt": false,
+                          "_EvaluatorParam": {
+                            "goatree.cEvaluatorParam_Max": {}
+                          }
+                        }
+                      }
+                    ],
+                    "_InterruptGoalList": []
+                  }
+                }
+              }
+            },
+            "_GoalEffectParams": [
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cUpdateNavigation_Param": {
+                      "_TargetType": "[-655492992] MASTER_PL",
+                      "STRUCT__Reach__HasValue": true,
+                      "STRUCT__Reach__Value": 3.0,
+                      "_DisableStreet": true,
+                      "_IsUseHunterNavFilter": true,
+                      "_IsUseAdjuster": true,
+                      "_AdjustParam": {
+                        "app.mcNpcNaviDirectionAdjuster.cAdjustParam": {
+                          "_AheadDist": 1.5,
+                          "_DetectDist": 6.0,
+                          "_AvoidRate": 1.0,
+                          "_IsAvoidPlayer": true,
+                          "_IsAvoidNpc": true,
+                          "_IsAvoidPoint": true,
+                          "_IsAvoidPorter": true,
+                          "_IsAvoidOtomo": true,
+                          "_IsAvoidEmZako": true,
+                          "_IsAvoidEmBoss": false,
+                          "_IsAvoidGimmick": true
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cMoveSpeedCalculate_Param": {
+                      "_SpeedCalcParam": {
+                        "app.mcNpcMoveSpeedCalculator.cCalcFollowPlayer_Param": {
+                          "_MoveTypeDests": [
+                            {
+                              "app.mcNpcMoveSpeedCalculator.cCalcFollowPlayer_Param.cMoveTypeDest": {
+                                "_Dest": 5.0,
+                                "_SpeedLv": "[1] STOP"
+                              }
+                            },
+                            {
+                              "app.mcNpcMoveSpeedCalculator.cCalcFollowPlayer_Param.cMoveTypeDest": {
+                                "_Dest": 9.0,
+                                "_SpeedLv": "[2] WALK"
+                              }
+                            },
+                            {
+                              "app.mcNpcMoveSpeedCalculator.cCalcFollowPlayer_Param.cMoveTypeDest": {
+                                "_Dest": 12.0,
+                                "_SpeedLv": "[3] RUN"
+                              }
+                            },
+                            {
+                              "app.mcNpcMoveSpeedCalculator.cCalcFollowPlayer_Param.cMoveTypeDest": {
+                                "_Dest": 9999.0,
+                                "_SpeedLv": "[4] DASH"
+                              }
+                            }
+                          ],
+                          "_Threshold": 2.0
+                        }
+                      },
+                      "STRUCT__OverwriteMoveBlendRate__HasValue": false,
+                      "STRUCT__OverwriteMoveBlendRate__Value": 0.0
+                    }
+                  }
+                }
+              },
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cSetTargetPositionOverlap_Param": {}
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "goatree.cGoalPackage_Basic": {
+            "_GoalNameHash": {
+              "app.cStrHashHeavy": {
+                "_Hash": 1898681928
+              }
+            },
+            "_BuildType": "[0] SET",
+            "_SubGoalSelectType": "[0] MOST_DESIRABILITY",
+            "_EndlessLoop": false,
+            "_ParallelWhenInterrupted": false,
+            "_UseableToReferent": false,
+            "_OverridableToReferent": false,
+            "_GoalParam": {
+              "app.NpcGoaTreeGoals.cGoalParam_NoEnd": {
+                "_SubGoalWrapper": {
+                  "goatree.cGoalParam_Composite.cSubGoalWrapper": {
+                    "_SubGoalList": [],
+                    "_InterruptGoalList": []
+                  }
+                }
+              }
+            },
+            "_GoalEffectParams": [
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cSetTargetScoringPoint_LifeNpc_Param": {
+                      "_TargetType": "[-655492992] MASTER_PL",
+                      "_TargetParam": {
+                        "app.mcNpcTargetController.cScoringPoint_Param": {
+                          "_ScoringData": {
+                            "app.user_data.NpcPQSScoringData": {
+                              "ref_instance_id": 49,
+                              "path": "GameDesign/NPC/Data/AIGoaTree/Mission/Human_Adult/PointQuery/Mission_Follow_Short_EXP_PQSScoringData.user"
+                            }
+                          },
+                          "_VerticalData": {
+                            "": {}
+                          },
+                          "_RelayingData": {
+                            "app.user_data.NpcPQSRelayingData": {
+                              "ref_instance_id": 50,
+                              "path": "GameDesign/NPC/Data/AIGoaTree/Mission/Human_Adult/PointQuery/Mission_Follow_PQSRelayingData.user"
+                            }
+                          },
+                          "_RouteType": "[1] RELAYING_ROUTE",
+                          "_DirectionType": "[0] INVALID",
+                          "_EnvLayer": "[0] SHORT",
+                          "_IsEnableJointTarget": false,
+                          "_AbsolutelyOverwrite": false,
+                          "_JudgeLength": 2.0,
+                          "_IsPredictMove": false,
+                          "STRUCT__UseRootPointWhenTargetFar__HasValue": false,
+                          "STRUCT__UseRootPointWhenTargetFar__Value": 0.0
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cHunterMoveByStick_Param": {
+                      "STRUCT__OverwriteSpeedLv__HasValue": false,
+                      "STRUCT__OverwriteSpeedLv__Value": "[0] INVALID",
+                      "_IsTurn": false,
+                      "_IsWarp": false,
+                      "_TurnTarget": "[0] COMBAT_ENEMY",
+                      "_TurnRange": 90.0,
+                      "_ShieldRange": 90.0,
+                      "_StickMagunitude": 0.5
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "goatree.cGoalPackage_Basic": {
+            "_GoalNameHash": {
+              "app.cStrHashHeavy": {
+                "_Hash": 1940183377
+              }
+            },
+            "_BuildType": "[0] SET",
+            "_SubGoalSelectType": "[0] MOST_DESIRABILITY",
+            "_EndlessLoop": false,
+            "_ParallelWhenInterrupted": false,
+            "_UseableToReferent": false,
+            "_OverridableToReferent": false,
+            "_GoalParam": {
+              "app.NpcGoaTreeGoals.cGoalParam_NoEnd": {
+                "_SubGoalWrapper": {
+                  "goatree.cGoalParam_Composite.cSubGoalWrapper": {
+                    "_SubGoalList": [],
+                    "_InterruptGoalList": []
+                  }
+                }
+              }
+            },
+            "_GoalEffectParams": [
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cSetTargetScoringPoint_LifeNpc_Param": {
+                      "_TargetType": "[-655492992] MASTER_PL",
+                      "_TargetParam": {
+                        "app.mcNpcTargetController.cScoringPoint_Param": {
+                          "_ScoringData": {
+                            "app.user_data.NpcPQSScoringData": {
+                              "ref_instance_id": 57,
+                              "path": "GameDesign/NPC/Data/AIGoaTree/Mission/Human_Adult/PointQuery/Mission_Follow_Normal_EXP_PQSScoringData.user"
+                            }
+                          },
+                          "_VerticalData": {
+                            "": {}
+                          },
+                          "_RelayingData": {
+                            "app.user_data.NpcPQSRelayingData": {
+                              "ref_instance_id": 50,
+                              "path": "GameDesign/NPC/Data/AIGoaTree/Mission/Human_Adult/PointQuery/Mission_Follow_PQSRelayingData.user"
+                            }
+                          },
+                          "_RouteType": "[1] RELAYING_ROUTE",
+                          "_DirectionType": "[0] INVALID",
+                          "_EnvLayer": "[0] SHORT",
+                          "_IsEnableJointTarget": false,
+                          "_AbsolutelyOverwrite": false,
+                          "_JudgeLength": 2.0,
+                          "_IsPredictMove": false,
+                          "STRUCT__UseRootPointWhenTargetFar__HasValue": false,
+                          "STRUCT__UseRootPointWhenTargetFar__Value": 0.0
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cHunterMoveByStick_Param": {
+                      "STRUCT__OverwriteSpeedLv__HasValue": false,
+                      "STRUCT__OverwriteSpeedLv__Value": "[0] INVALID",
+                      "_IsTurn": false,
+                      "_IsWarp": false,
+                      "_TurnTarget": "[0] COMBAT_ENEMY",
+                      "_TurnRange": 90.0,
+                      "_ShieldRange": 90.0,
+                      "_StickMagunitude": 0.5
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "goatree.cGoalPackage_Basic": {
+            "_GoalNameHash": {
+              "app.cStrHashHeavy": {
+                "_Hash": 1780956606
+              }
+            },
+            "_BuildType": "[0] SET",
+            "_SubGoalSelectType": "[0] MOST_DESIRABILITY",
+            "_EndlessLoop": false,
+            "_ParallelWhenInterrupted": false,
+            "_UseableToReferent": false,
+            "_OverridableToReferent": false,
+            "_GoalParam": {
+              "app.NpcGoaTreeGoals.cGoalParam_NoEnd": {
+                "_SubGoalWrapper": {
+                  "goatree.cGoalParam_Composite.cSubGoalWrapper": {
+                    "_SubGoalList": [],
+                    "_InterruptGoalList": []
+                  }
+                }
+              }
+            },
+            "_GoalEffectParams": [
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cSetTargetScoringPoint_LifeNpc_Param": {
+                      "_TargetType": "[-655492992] MASTER_PL",
+                      "_TargetParam": {
+                        "app.mcNpcTargetController.cScoringPoint_Param": {
+                          "_ScoringData": {
+                            "app.user_data.NpcPQSScoringData": {
+                              "ref_instance_id": 62,
+                              "path": "GameDesign/NPC/Data/AIGoaTree/Mission/Human_Adult/PointQuery/Mission_Follow_Long_EXP_PQSSocringData.user"
+                            }
+                          },
+                          "_VerticalData": {
+                            "": {}
+                          },
+                          "_RelayingData": {
+                            "app.user_data.NpcPQSRelayingData": {
+                              "ref_instance_id": 50,
+                              "path": "GameDesign/NPC/Data/AIGoaTree/Mission/Human_Adult/PointQuery/Mission_Follow_PQSRelayingData.user"
+                            }
+                          },
+                          "_RouteType": "[1] RELAYING_ROUTE",
+                          "_DirectionType": "[0] INVALID",
+                          "_EnvLayer": "[0] SHORT",
+                          "_IsEnableJointTarget": false,
+                          "_AbsolutelyOverwrite": false,
+                          "_JudgeLength": 2.0,
+                          "_IsPredictMove": false,
+                          "STRUCT__UseRootPointWhenTargetFar__HasValue": false,
+                          "STRUCT__UseRootPointWhenTargetFar__Value": 0.0
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "goatree.cGoalPackage.cGoalEffectHolder": {
+                  "_Param": {
+                    "app.NpcGoaTreeEffects.cHunterMoveByStick_Param": {
+                      "STRUCT__OverwriteSpeedLv__HasValue": false,
+                      "STRUCT__OverwriteSpeedLv__Value": "[0] INVALID",
+                      "_IsTurn": false,
+                      "_IsWarp": false,
+                      "_TurnTarget": "[0] COMBAT_ENEMY",
+                      "_TurnRange": 90.0,
+                      "_ShieldRange": 90.0,
+                      "_StickMagunitude": 0.5
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

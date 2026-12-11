@@ -1,0 +1,73 @@
+[
+  {
+    "app.user_data.NpcAITableActionData": {
+      "_ConditionParams": [
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckHateCombatEnemy_Param": {
+                "_IgnoreSoftCC": false,
+                "_IgnoreHardCC": true
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cDetectAttackAreaForFrame_Param": {
+                "_HitRemainFrameRange": {
+                  "s": -9999.0,
+                  "r": 10007.0
+                },
+                "_IgnoreDisabling": true,
+                "_IgnoreEffect": false,
+                "_CheckCanGuard": true,
+                "_CheckCanParry": false,
+                "_IsUseWpOffFrameRange": true,
+                "_WpOffFrameRange": {
+                  "s": -9999.0,
+                  "r": 10011.0
+                },
+                "_IgnoreArea": false
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckWp06ActionPowerGuardReaction_Param": {}
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        }
+      ],
+      "_ActionSetting": {
+        "app.user_data.NpcAITableActionData.cActionSetting": {
+          "_ForceInterrupt": true,
+          "_TableEnd": false
+        }
+      },
+      "_Param": {
+        "app.user_data.NpcAITableActionData.cNpcAITableEffectHolder": {
+          "_Param": {
+            "app.NpcAITableEffects.cStreak_Param": {
+              "_StreakPlanData": {
+                "app.user_data.NpcStreakPlanData": {
+                  "ref_instance_id": 8,
+                  "path": "GameDesign/NPC/Partner/AIThinkData/Combat/Wp06/3_StreakPlan/CbtWp06_Passive_GuardNormal_StreakPlan.user"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

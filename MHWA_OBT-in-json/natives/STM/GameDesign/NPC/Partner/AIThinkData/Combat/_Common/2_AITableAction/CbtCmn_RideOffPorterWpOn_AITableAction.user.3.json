@@ -1,0 +1,190 @@
+[
+  {
+    "app.user_data.NpcAITableActionData": {
+      "_ConditionParams": [
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckSign_Param": {
+                "_IsCheckIgnore": true,
+                "_IsUseMargin": false,
+                "_IsUseReactionNotify": false,
+                "_IsUseReactionNotifySelf": false,
+                "_IsUseEx00": false,
+                "_MarginTimeRange": {
+                  "s": 0.0,
+                  "r": 0.0
+                }
+              }
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckPorterRiding_Param": {}
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckFoundCombatEnemy_Param": {}
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckRandom_Param": {
+                "_ParameterType": "[1] PORTER_JUMP_ATTACK",
+                "_Percentage": 100
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckTargetEnemySleep_Param": {}
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckTargetEnemyFly_Param": {
+                "_CheckFlyingTime": false,
+                "_TimeRange": {
+                  "s": 0.0,
+                  "r": 0.0
+                }
+              }
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckTargetEnemyDive_Param": {}
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckTargetEnemyEnableBadCondition_Param": {
+                "_Condition": "[16] RIDE"
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckRideCountCombatTarget_Param": {
+                "_CountRange": {
+                  "s": 0,
+                  "r": 0
+                }
+              }
+            },
+            "_Inverse": false,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckGuardBlock_Param": {}
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cActiveBadConditionsCombatEnemy_Param": {
+                "_Condition": [
+                  "[8] PARALYSE",
+                  "[9] PARALYSE_EM",
+                  "[19] STUN",
+                  "[20] STUN_EM"
+                ]
+              }
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        },
+        {
+          "app.user_data.NpcAITableData.cNpcAITableConditionHolder": {
+            "_Param": {
+              "app.NpcAITableConditions.cCheckRideRefrainCombatTarget_Param": {}
+            },
+            "_Inverse": true,
+            "_IsContinue": false
+          }
+        }
+      ],
+      "_ActionSetting": {
+        "app.user_data.NpcAITableActionData.cActionSetting": {
+          "_ForceInterrupt": false,
+          "_TableEnd": false
+        }
+      },
+      "_Param": {
+        "app.user_data.NpcAITableActionData.cNpcAITableEffectHolder": {
+          "_Param": {
+            "app.NpcAITableEffects.cStreakWpType_Param": {
+              "_CommonData": {
+                "app.user_data.NpcStreakPlanData": {
+                  "ref_instance_id": 26,
+                  "path": "GameDesign/NPC/Partner/AIThinkData/Combat/_Common/3_StreakPlan/CbtCmn_RideOffWpOn_StreakPlan.user"
+                }
+              },
+              "_Wp00Data": {
+                "": {}
+              },
+              "_Wp01Data": {
+                "": {}
+              },
+              "_Wp04Data": {
+                "": {}
+              },
+              "_Wp05Data": {
+                "": {}
+              },
+              "_Wp06Data": {
+                "": {}
+              },
+              "_Wp12Data": {
+                "": {}
+              },
+              "_Wp13Data": {
+                "": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

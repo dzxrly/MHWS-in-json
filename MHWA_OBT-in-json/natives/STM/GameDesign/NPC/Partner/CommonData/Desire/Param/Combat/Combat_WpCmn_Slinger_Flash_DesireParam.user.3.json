@@ -1,0 +1,207 @@
+[
+  {
+    "app.user_data.NpcDesireParam": {
+      "_DefaultParam": {
+        "app.user_data.NpcDesireParam.cParam": {
+          "_CoolTime": {
+            "app.user_data.NpcDesireParam.cParam.cCoolTime": {
+              "_Complete": {
+                "s": 0.0,
+                "r": 0.0
+              },
+              "_Cancel": {
+                "s": 0.0,
+                "r": 0.0
+              },
+              "_Group": {
+                "s": 0.0,
+                "r": 0.0
+              }
+            }
+          },
+          "_StartConditionParams": [
+            {
+              "app.cNpcDesireConditionHolder": {
+                "_Param": {
+                  "app.NpcDesireConditions.cAlwaysFalse_Param": {}
+                },
+                "_Inverse": false
+              }
+            }
+          ],
+          "_EndConditionParams": [],
+          "_ContinueConditionParams": []
+        }
+      },
+      "_OverwriteKindParams": [
+        {
+          "app.user_data.NpcDesireParam.cKindParam": {
+            "_Param": {
+              "app.user_data.NpcDesireParam.cParam": {
+                "_CoolTime": {
+                  "app.user_data.NpcDesireParam.cParam.cCoolTime": {
+                    "_Complete": {
+                      "s": 900.0,
+                      "r": 300.0
+                    },
+                    "_Cancel": {
+                      "s": 30.0,
+                      "r": 30.0
+                    },
+                    "_Group": {
+                      "s": 420.0,
+                      "r": 840.0
+                    }
+                  }
+                },
+                "_StartConditionParams": [
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cMissionTargetCombatEnemy_Param": {}
+                      },
+                      "_Inverse": false
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cItemHasCheck_Param": {
+                          "_ItemID": "[16] ITEM_0014"
+                        }
+                      },
+                      "_Inverse": false
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cCanShotSlinger_Param": {
+                          "_AmmoType": "[-513505248] FLASH",
+                          "_CheckEnableShoot": true
+                        }
+                      },
+                      "_Inverse": false
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cCanBadConditionCombatEnemy_Param": {
+                          "_Condition": "[23] FLASH",
+                          "_ResistLevel": "[1] HALF"
+                        }
+                      },
+                      "_Inverse": false
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cActiveBadConditionCombatEnemy_Param": {
+                          "_Condition": "[23] FLASH"
+                        }
+                      },
+                      "_Inverse": true
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cPlayerHealthLow_Param": {
+                          "_HealthThreshold": 30,
+                          "_IsIgnoreDead": true
+                        }
+                      },
+                      "_Inverse": false
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cEnableSptItem_Param": {
+                          "ItemType": "[0] FLASH"
+                        }
+                      },
+                      "_Inverse": false
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cSetSlingerShotTarget_Param": {
+                          "_TargetType": "[1] TARGET_EM",
+                          "_IsDungTarget": false,
+                          "_TargetEnemyRange": 0.0,
+                          "_SlingerTargetRange": 0.0,
+                          "_PlToGM039Range": {
+                            "s": 0.0,
+                            "r": 0.0
+                          }
+                        }
+                      },
+                      "_Inverse": false
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cRangeInTargetEnemy_Param": {
+                          "_Range": {
+                            "s": 0.0,
+                            "r": 30.0
+                          }
+                        }
+                      },
+                      "_Inverse": false
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cCheckEnemyOverThanNpc_Param": {}
+                      },
+                      "_Inverse": false
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cCheckEnableFlashForSt402_Param": {}
+                      },
+                      "_Inverse": true
+                    }
+                  },
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cCheckGuardBlock_Param": {}
+                      },
+                      "_Inverse": true
+                    }
+                  }
+                ],
+                "_EndConditionParams": [
+                  {
+                    "app.cNpcDesireConditionHolder": {
+                      "_Param": {
+                        "app.NpcDesireConditions.cShootSlinger_Param": {
+                          "_IsWeakAmmo": false,
+                          "_AmmoType": "[-513505248] FLASH"
+                        }
+                      },
+                      "_Inverse": false
+                    }
+                  }
+                ],
+                "_ContinueConditionParams": []
+              }
+            },
+            "_KindType": "[-481422144] HEAL_ITEM",
+            "_KindLv": "[-779717760] LV2"
+          }
+        }
+      ]
+    }
+  }
+]

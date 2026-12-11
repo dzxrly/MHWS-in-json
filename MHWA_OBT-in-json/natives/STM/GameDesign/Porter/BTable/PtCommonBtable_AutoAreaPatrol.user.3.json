@@ -1,0 +1,114 @@
+[
+  {
+    "ace.btable.user_data.BTable": {
+      "_Tables": {
+        "ace.cInstanceGuidArray`1<ace.btable.user_data.BTable.cTableElement>": {
+          "_DataArray": []
+        }
+      },
+      "_ImportBTableList": [
+        {
+          "ace.btable.user_data.BTable": {
+            "ref_instance_id": 2,
+            "path": "GameDesign/Porter/BTable/PtCommonBTable_ActionSwitch.user"
+          }
+        }
+      ],
+      "_OrderBank": {
+        "ace.btable.user_data.BTableOrderBank": {
+          "ref_instance_id": 3,
+          "path": "GameDesign/Porter/BTable/PtCommonBTableOrderBank.user"
+        }
+      },
+      "_ThisGuid": "3dbdace6-5c3a-4287-a41b-d94b0d516995",
+      "_ExportBTableType": "app.PtCommonBtable_AutoAreaPatrol_Export",
+      "_ExportTableName": "app.PtCommonBtable_AutoAreaPatrol_Export",
+      "_CommandArgArray": [
+        {
+          "app.btable.PorterCommonCommand.cSetMoveSpeedArg": {
+            "_EditType": "[0] STOP"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cSelectNavigationDestinationArg": {
+            "_EditType": "[0] FOLLOW_TARGET"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cPtAutoAreaPatrolPhaseArg": {
+            "_TargetPhase": "[1] WAIT_STOP"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cSetMoveSpeedArg": {
+            "_EditType": "[0] STOP"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cPtAutoAreaPatrolPhaseArg": {
+            "_TargetPhase": "[5] AUTO_AREA_PATROL_WAIT_START"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cPtAutoAreaPatrolPhaseArg": {
+            "_TargetPhase": "[3] AUTO_AREA_PATROL"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cPtAutoAreaPatrolPhaseArg": {
+            "_TargetPhase": "[5] AUTO_AREA_PATROL_WAIT_START"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cPtAutoAreaPatrolPhaseArg": {
+            "_TargetPhase": "[2] START_ACTION"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cSetMoveSpeedArg": {
+            "_EditType": "[0] STOP"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cSelectActionArg": {
+            "_EditAssetIndex": {
+              "ace.btable.cEditFieldDropBox`1<System.Int32>": 0
+            },
+            "_EditActionGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "15b8b840-18a4-4109-ade3-90799a676468"
+            },
+            "_EditBranchedParamGuid": {
+              "ace.btable.cEditFieldDropBox`1<System.Guid>": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cPtAutoAreaPatrolPhaseArg": {
+            "_TargetPhase": "[3] AUTO_AREA_PATROL"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cPtAutoAreaPatrolPhaseArg": {
+            "_TargetPhase": "[6] AUTO_AREA_PATROL_WAIT_START_ACTION_END"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cSetMoveSpeedArg": {
+            "_EditType": "[0] STOP"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cPtAutoAreaPatrolPhaseArg": {
+            "_TargetPhase": "[6] AUTO_AREA_PATROL_WAIT_START_ACTION_END"
+          }
+        },
+        {
+          "app.btable.PorterCommonCommand.cPtAutoAreaPatrolPhaseArg": {
+            "_TargetPhase": "[3] AUTO_AREA_PATROL"
+          }
+        }
+      ],
+      "_UseExportArgData": true
+    }
+  }
+]

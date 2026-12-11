@@ -1,0 +1,124 @@
+[
+  {
+    "app.user_data.NpcStreakActionData": {
+      "_TerminateType": "[0] ACTION_EXECUTED",
+      "_ActionEffectParam": {
+        "app.user_data.NpcStreakActionData.cNpcStreakEffectHolder_Action": {
+          "_Param": {
+            "app.NpcStreakEffects.cSetDodge_ActionParam": {
+              "_DodgeType": "[0] TARGET_DEPART",
+              "_SpecifiedDist": 0.0,
+              "_IsEscapeDodge": true,
+              "_IsUseLongBack": false
+            }
+          }
+        }
+      },
+      "_LStickEffectParam": {
+        "app.user_data.NpcStreakActionData.cNpcStreakEffectHolder_LStick": {
+          "_Param": {
+            "app.NpcStreakEffects.cAwayTarget_Param": {
+              "_IsDash": true,
+              "_IsStop": false,
+              "_StopDist": 25.0
+            }
+          }
+        }
+      },
+      "_AimEffectParam": {
+        "app.user_data.NpcStreakActionData.cNpcStreakEffectHolder_Aim": {
+          "_Param": {
+            "app.cNpcStreakEffectParam_None": {}
+          }
+        }
+      },
+      "_EvaluatorParams": [
+        {
+          "app.user_data.NpcStreakActionData.cNpcStreakEvaluatorHolder": {
+            "_Param": {
+              "app.NpcStreakEvaluators.cCheckPorterRiding_Param": {}
+            },
+            "_Inverse": true
+          }
+        },
+        {
+          "app.user_data.NpcStreakActionData.cNpcStreakEvaluatorHolder": {
+            "_Param": {
+              "app.NpcStreakEvaluators.cCheckWpOn_Param": {}
+            },
+            "_Inverse": true
+          }
+        },
+        {
+          "app.user_data.NpcStreakActionData.cNpcStreakEvaluatorHolder": {
+            "_Param": {
+              "app.NpcStreakEvaluators.cCheckCanDodge_Param": {}
+            },
+            "_Inverse": false
+          }
+        },
+        {
+          "app.user_data.NpcStreakActionData.cNpcStreakEvaluatorHolder": {
+            "_Param": {
+              "app.NpcStreakEvaluators.cCheckTargetActionID_Param": {
+                "_ActionIDSelecter": {
+                  "app.cEmActionIDSelecter": {
+                    "_Value": "a14e2f50-f0e4-4a31-9289-d2e18e26e815",
+                    "_EmID": "[18117] EM0027_00_0",
+                    "_Holder": {
+                      "ace.cActionIDHolder": {
+                        "_ActionID": {
+                          "ace.user_data.ActionID": {
+                            "ref_instance_id": 13,
+                            "path": "GameDesign/Enemy/Em0027/00/Action/Em0027_00_ActionID.user"
+                          }
+                        },
+                        "_ExportGuid": "22e058ce-ffb0-0e2c-2aa7-26c1785b60d4"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "_Inverse": false
+          }
+        },
+        {
+          "app.user_data.NpcStreakActionData.cNpcStreakEvaluatorHolder": {
+            "_Param": {
+              "app.NpcStreakEvaluators.cCheckTargetActionTimer_Param": {
+                "_ElapsedTimeSec": 2.8,
+                "_CompareType": "[5] LESS_OR_EQUAL"
+              }
+            },
+            "_Inverse": false
+          }
+        },
+        {
+          "app.user_data.NpcStreakActionData.cNpcStreakEvaluatorHolder": {
+            "_Param": {
+              "app.NpcStreakEvaluators.cCheckTargetActionTimer_Param": {
+                "_ElapsedTimeSec": 2.5,
+                "_CompareType": "[4] GREATER_OR_EQUAL"
+              }
+            },
+            "_Inverse": false
+          }
+        },
+        {
+          "app.user_data.NpcStreakActionData.cNpcStreakEvaluatorHolder": {
+            "_Param": {
+              "app.NpcStreakEvaluators.cCheckRangeInCombatEnemy_Param": {
+                "_Range": {
+                  "s": 0.0,
+                  "r": 30.0
+                }
+              }
+            },
+            "_Inverse": false
+          }
+        }
+      ]
+    }
+  }
+]

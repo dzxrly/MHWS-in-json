@@ -1,0 +1,52 @@
+[
+  {
+    "ace.btable.user_data.BTable": {
+      "_Tables": {
+        "ace.cInstanceGuidArray`1<ace.btable.user_data.BTable.cTableElement>": {
+          "_DataArray": []
+        }
+      },
+      "_ImportBTableList": [],
+      "_OrderBank": {
+        "ace.btable.user_data.BTableOrderBank": {
+          "ref_instance_id": 2,
+          "path": "GameDesign/NPC/Data/Gesture/_BTable/_Setting/NpcBTableOrderBank_Gesture.user"
+        }
+      },
+      "_ThisGuid": "1c7647d0-ca81-079a-28ee-ee72cad28982",
+      "_ExportBTableType": "app.NpcBTable_Cmn_Sub_Noren_Export",
+      "_ExportTableName": "",
+      "_CommandArgArray": [
+        {
+          "app.btable.NpcCommand.cTargetPointGraphInteractArg": {
+            "_EditTargetPoint": "[7] PUSH_NOREN",
+            "_EditTargetPoint2": "[0] NONE",
+            "_EditTargetPoint3": "[0] NONE",
+            "_EditTargetPoint4": "[0] NONE",
+            "_EditTargetPoint5": "[0] NONE"
+          }
+        },
+        {
+          "app.btable.NpcCommand.cRangeArg": {
+            "_EditDistance": {
+              "ace.btable.cEditFieldFloat": 0.85
+            },
+            "_EditForward": "[0] F",
+            "_EditAngle": {
+              "ace.btable.cEditFieldFloat": 70.0
+            },
+            "_EditDistanceMin": {
+              "ace.btable.cEditFieldFloat": 0.0
+            }
+          }
+        },
+        {
+          "app.btable.NpcCommand.cDecideTargetArg": {
+            "_EditCond": "[1] NEAR"
+          }
+        }
+      ],
+      "_UseExportArgData": true
+    }
+  }
+]

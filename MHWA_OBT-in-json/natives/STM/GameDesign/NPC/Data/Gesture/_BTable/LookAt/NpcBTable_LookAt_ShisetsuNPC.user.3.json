@@ -1,0 +1,48 @@
+[
+  {
+    "ace.btable.user_data.BTable": {
+      "_Tables": {
+        "ace.cInstanceGuidArray`1<ace.btable.user_data.BTable.cTableElement>": {
+          "_DataArray": []
+        }
+      },
+      "_ImportBTableList": [],
+      "_OrderBank": {
+        "ace.btable.user_data.BTableOrderBank": {
+          "ref_instance_id": 2,
+          "path": "GameDesign/NPC/Data/Gesture/_BTable/_Setting/NpcBTableOrderBank_Gesture.user"
+        }
+      },
+      "_ThisGuid": "28cc5b0e-b878-0f1b-0237-6e5a9037f8cf",
+      "_ExportBTableType": "app.NpcBTable_LookAt_ShisetsuNPC_Export",
+      "_ExportTableName": "",
+      "_CommandArgArray": [
+        {
+          "app.btable.NpcCommand.cTargetFacilityNpcArg": {
+            "_EditType": "[0] DUMMY"
+          }
+        },
+        {
+          "app.btable.NpcCommand.cRangeArg": {
+            "_EditDistance": {
+              "ace.btable.cEditFieldFloat": 5.0
+            },
+            "_EditForward": "[0] F",
+            "_EditAngle": {
+              "ace.btable.cEditFieldFloat": 60.0
+            },
+            "_EditDistanceMin": {
+              "ace.btable.cEditFieldFloat": 0.25
+            }
+          }
+        },
+        {
+          "app.btable.NpcCommand.cDecideTargetArg": {
+            "_EditCond": "[1] NEAR"
+          }
+        }
+      ],
+      "_UseExportArgData": true
+    }
+  }
+]
