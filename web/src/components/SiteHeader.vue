@@ -12,7 +12,7 @@ defineProps({ wide: Boolean });
 const route = useRoute();
 const locale = useLocale();
 const { common: copy, seo } = messages(locale);
-const title = seo.siteTitle;
+const brandLabel = [copy.gameTitle + " Beta " + seo.siteSuffix, copy.home].join(seo.titleSeparator);
 const home = localPath(locale, "/");
 const isHome = computed(() => route.path === home || route.path === home.slice(0, -1));
 const mounted = ref(false);
@@ -21,10 +21,12 @@ onMounted(() => { mounted.value = true; });
 </script>
 
 <template>
-  <header class="site-header" :class="{ wide, home: isHome, condensed: pageHeader.condensed, tools: pageHeader.tools }">
+  <header class="site-header" :class="{ wide, condensed: pageHeader.condensed, tools: pageHeader.tools }">
     <div class="header-inner">
-      <a class="site-brand" :href="home" :aria-label="[title, copy.home].join(seo.titleSeparator)" :aria-current="isHome ? 'page' : undefined">
-        <component :is="isHome ? 'h1' : 'span'" class="brand-name">{{ title }}</component>
+      <a class="site-brand" :href="home" :aria-label="brandLabel" :aria-current="isHome ? 'page' : undefined">
+        <component :is="isHome ? 'h1' : 'span'" class="brand-name">
+          <span class="brand-game">{{ copy.gameTitle }}&nbsp;<sup class="brand-beta" lang="en">Beta</sup></span> <span class="brand-suffix">{{ seo.siteSuffix }}</span>
+        </component>
       </a>
       <div class="header-center">
         <span class="header-title" :aria-hidden="!pageHeader.condensed">{{ pageHeader.title }}</span>

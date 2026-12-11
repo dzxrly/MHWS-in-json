@@ -15,7 +15,7 @@ useSeoMeta({
 
 <template>
   <section class="language-landing">
-    <h1 :lang="LOCALES[titleLocale].tag">{{ title }}</h1>
+    <h1 :lang="LOCALES[titleLocale].tag">{{ title }}&nbsp;<sup class="brand-beta">Beta</sup></h1>
     <nav :aria-label="navLabel">
       <a v-for="locale in localeIds" :key="locale" class="tonal-button"
         :href="localPath(locale, '/')" :lang="LOCALES[locale].tag" :hreflang="LOCALES[locale].tag"
@@ -26,5 +26,6 @@ useSeoMeta({
 
 <style scoped>
 .language-landing { display: grid; justify-items: center; gap: 1.5rem; padding: 2rem 0; }
+.language-landing h1 { min-width: 0; text-align: center; overflow-wrap: anywhere; }
 .language-landing nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
 </style>
