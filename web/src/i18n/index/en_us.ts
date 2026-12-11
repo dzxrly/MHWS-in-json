@@ -17,6 +17,10 @@ export default {
     reload: "Reload",
     download: "Download the full dataset",
     downloadDescription: "Multilingual workbooks, processed data, and source JSON.",
+    ascendanceBanner: {
+      prompt: "Need the database from Monster Hunter Wilds: Ascendance?",
+      action: "Visit mhwa-obt.eggtargaryen.com",
+    },
     preview: "This research preview includes behavior trees for a limited set of monsters.",
     notFound: {
       title: "Page not found",

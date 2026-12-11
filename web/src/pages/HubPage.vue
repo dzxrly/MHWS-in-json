@@ -10,6 +10,7 @@ import { SITE_ORIGIN } from "../seo/config";
 import { sites } from "../sites";
 
 const RELEASES = "https://github.com/dzxrly/MHWS-in-json/releases/latest";
+const ASCENDANCE_SITE_ORIGIN = "https://mhwa-obt.eggtargaryen.com";
 const ssr = useSsrDataContext();
 const router = useRouter();
 const locale = useLocale();
@@ -17,6 +18,7 @@ const text = messages(locale);
 const copy = text.common;
 const { siteTitle: title, siteDescription: description } = text.seo;
 const home = localPath(locale, "/");
+const ascendanceHref = `${ASCENDANCE_SITE_ORIGIN}${home}`;
 const entriesKey = `hub:entries:${locale}`;
 const siteEntries = shallowRef(getPreloadedSlice<Record<string, string>>(entriesKey, ssr) ?? {});
 const siteInfo = shallowRef(getPreloadedSlice<SiteInfo>("site.json", ssr));
@@ -56,6 +58,18 @@ useSeoMeta({
 
 <template>
   <div class="page hub">
+    <SiteCard
+      class="ascendance-banner"
+      :href="ascendanceHref"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span class="banner-icon" aria-hidden="true"><Icon name="info" /></span>
+      <span class="banner-text">
+        <span class="banner-prompt">{{ copy.ascendanceBanner.prompt }}</span>{{ " " }}<span class="banner-action">{{ copy.ascendanceBanner.action }}</span>
+      </span>
+      <span class="card-arrow" aria-hidden="true"><Icon name="external" /></span>
+    </SiteCard>
     <ul class="site-grid">
       <li v-for="site in cards" :key="site.id">
         <SiteCard class="site-card" :href="siteEntries[site.id] ?? localPath(locale, site.path)">
@@ -83,6 +97,85 @@ useSeoMeta({
 </template>
 
 <style scoped>
+.ascendance-banner {
+  margin-bottom: 16px;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-radius: var(--shape-l-plus);
+  background: color-mix(in srgb, var(--primary-container) 48%, var(--surface-low));
+  border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--on-primary-container);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ascendance-banner:focus-visible {
+  background: color-mix(in srgb, var(--primary-container) 66%, var(--surface-low));
+  border-color: color-mix(in srgb, var(--primary) 34%, transparent);
+  border-radius: var(--radius);
+}
+.ascendance-banner:active {
+  border-radius: var(--shape-m);
+}
+.banner-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--shape-m);
+  background: var(--primary);
+  color: var(--on-primary);
+  transition:
+    border-radius var(--dur-spring) var(--spring),
+    transform var(--dur-spring) var(--spring);
+}
+.banner-icon .icon {
+  width: 20px;
+  height: 20px;
+}
+.banner-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.banner-prompt {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--on-primary-container);
+}
+.banner-action {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+.ascendance-banner .card-arrow {
+  background: var(--surface-low);
+  color: var(--primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ascendance-banner:hover {
+    background: color-mix(in srgb, var(--primary-container) 66%, var(--surface-low));
+    border-color: color-mix(in srgb, var(--primary) 34%, transparent);
+    border-radius: var(--radius);
+  }
+  .ascendance-banner:hover .banner-icon {
+    border-radius: 50%;
+    transform: rotate(-8deg);
+  }
+  .ascendance-banner:hover .banner-action {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
 .site-grid {
   list-style: none;
   margin: 0;
@@ -139,6 +232,11 @@ useSeoMeta({
   border-radius: 20px;
 }
 @media (max-width: 479px) {
+  .ascendance-banner {
+    margin-bottom: 12px;
+    gap: 12px;
+    padding: 12px 16px;
+  }
   .site-grid {
     grid-template-columns: 1fr;
     gap: 12px;

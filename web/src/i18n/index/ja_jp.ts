@@ -17,6 +17,10 @@ export default {
     reload: "再読み込み",
     download: "全データをダウンロード",
     downloadDescription: "各言語のデータベース、加工済みデータ、元の JSON ファイル。",
+    ascendanceBanner: {
+      prompt: "『モンスターハンターワイルズ：アセンダンス』のデータベースをお探しですか？",
+      action: "mhwa-obt.eggtargaryen.com を開く",
+    },
     preview: "研究用プレビューです。行動ロジックは一部のモンスターのみ掲載しています。",
     notFound: {
       title: "ページが見つかりません",

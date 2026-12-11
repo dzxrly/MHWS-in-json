@@ -6,6 +6,9 @@
 
 </div>
 
+> [!IMPORTANT]
+> 需要《怪物猎人荒野：凌越》的数据库吗？请参阅 <https://github.com/dzxrly/MHWS-in-json/blob/MHWAOBT/docs/README.zh-Hans.md>。
+
 将仓库中的 MHWS JSON 数据转换为 Excel 工作簿和发布压缩包。JSON 目录结构参考 [eigeen/mhws-data-dump-scripts](https://github.com/eigeen/mhws-data-dump-scripts) 和 [dtlnor/MHWs-in-json](https://github.com/dtlnor/MHWs-in-json)。
 
 <div align="center">

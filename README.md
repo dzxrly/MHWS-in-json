@@ -6,6 +6,9 @@
 
 </div>
 
+> [!IMPORTANT]
+> Need the database from Monster Hunter Wilds: Ascendance? See https://github.com/dzxrly/MHWS-in-json/blob/MHWAOBT/README.md.
+
 Converts the bundled MHWS JSON data into Excel workbooks and release archives. The JSON layout follows [eigeen/mhws-data-dump-scripts](https://github.com/eigeen/mhws-data-dump-scripts) and [dtlnor/MHWs-in-json](https://github.com/dtlnor/MHWs-in-json).
 
 <div align="center">

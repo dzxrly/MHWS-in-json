@@ -17,6 +17,10 @@ export default {
     reload: "重新載入",
     download: "完整資料下載",
     downloadDescription: "各語言資料庫試算表、整理後的資料與原始 JSON。",
+    ascendanceBanner: {
+      prompt: "需要《Monster Hunter Wilds: Ascendance》的資料庫嗎？",
+      action: "前往 mhwa-obt.eggtargaryen.com",
+    },
     preview: "這是研究預覽。魔物行動邏輯僅包含部分魔物。",
     notFound: {
       title: "找不到頁面",

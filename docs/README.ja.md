@@ -6,6 +6,9 @@
 
 </div>
 
+> [!IMPORTANT]
+> 『モンスターハンターワイルズ：アセンダンス』のデータベースをお探しですか？ https://github.com/dzxrly/MHWS-in-json/blob/MHWAOBT/docs/README.ja.md をご覧ください。
+
 リポジトリに収録した『モンスターハンターワイルズ』の JSON データを、Excel ブックと配布用アーカイブに変換します。JSON のディレクトリ構成は [eigeen/mhws-data-dump-scripts](https://github.com/eigeen/mhws-data-dump-scripts) と [dtlnor/MHWs-in-json](https://github.com/dtlnor/MHWs-in-json) を参考にしています。
 
 <div align="center">
