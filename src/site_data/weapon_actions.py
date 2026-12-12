@@ -6,11 +6,18 @@ from pathlib import Path
 
 from config import ACTION_MAP_ENV_VAR
 from src.database.action_values.build import SHEET_NAMES, build_action_value_workbook
+from src.shared.action_values.action_map import parse_mapping_conditions
 from src.shared.action_values.catalog import (
     load_action_value_catalog,
     mapping_representatives,
 )
 from src.shared.action_values.boost_labels import boost_label, localized_boost_row
+from src.shared.action_values.motion_paths import (
+    motion_path_conditions,
+    motion_path_frames,
+    motion_path_label,
+    motion_path_stage,
+)
 from src.shared.source.user3 import normalize
 
 from .locales import SITE_LANGUAGES
@@ -190,6 +197,8 @@ class WeaponText:
 
     def condition(self, *, condition, scope):
         kind = condition["kind"]
+        if kind == "motion_paths":
+            return _localized_motion_paths(paths=condition["paths"], locale=self.locale)
         if kind == "collision_configuration":
             labels = [self.label(key=role) for role in condition["roles"]]
             if condition["ammoLevel"] is not None:
@@ -260,23 +269,41 @@ class WeaponText:
         )
 
 
-def _workbook_conditions(*, cell):
-    if not cell:
-        return ()
-    # Decode before splitting so punctuation in string values remains intact.
-    decoder = json.JSONDecoder()
-    conditions = []
-    while True:
-        condition, end = decoder.raw_decode(s=cell)
-        conditions.append(condition)
-        if end == len(cell):
-            return conditions
-        if not cell.startswith(
-            "; ",
-            end,
-        ):
-            raise ValueError(f"Invalid MappingCondition separator in {cell!r}")
-        cell = cell[end + 2 :]
+def _localized_motion_paths(*, paths, locale):
+    def label(key, **values):
+        return motion_path_label(key=key, locale=locale, **values)
+
+    choices = []
+    for path in paths:
+        parts = [
+            label(key="animation_id", bank=path["bankId"], motion=path["motionId"])
+        ]
+        if stage := motion_path_stage(path=path, locale=locale):
+            parts.append(stage)
+        start, end, trigger = motion_path_frames(path=path)
+        if start is not None:
+            if end is None or start == end:
+                parts.append(label(key="hit_frame", frame=_display_frame(frame=start)))
+            else:
+                parts.append(
+                    label(
+                        key="hit_range",
+                        start=_display_frame(frame=start),
+                        end=_display_frame(frame=end),
+                    )
+                )
+        if trigger is not None:
+            parts.append(label(key="trigger", frame=_display_frame(frame=trigger)))
+        parts.extend(motion_path_conditions(path=path, locale=locale))
+        choices.append(label(key="and").join(parts))
+    choices = tuple(dict.fromkeys(choices))
+    if len(choices) == 1:
+        return choices[0]
+    return label(key="or").join(f"({choice})" for choice in choices)
+
+
+def _display_frame(*, frame):
+    return str(int(frame)) if int(frame) == frame else f"{frame:.3f}"
 
 
 def _action_sheets(*, repository):
@@ -328,7 +355,7 @@ def _action_sheets(*, repository):
                             "elementRate": row.get("_StatusAttrRate"),
                             "statusRate": row.get("_StatusConditionRate"),
                         },
-                        _workbook_conditions(cell=row["MappingCondition"]),
+                        parse_mapping_conditions(cell=row["MappingCondition"]),
                         fixed_element,
                         row["_AttrValue"] if fixed_element != "NONE" else None,
                         bow_variant,

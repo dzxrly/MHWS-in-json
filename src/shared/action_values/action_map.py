@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .motion_paths import validate_motion_paths
+
 ACTION_MAP_FORMAT = "mhws_static_action_request_set_map_v2"
 ACTION_MAP_SCOPES = {
     **{f"Wp{index:02d}": None for index in range(14)},
@@ -239,7 +241,32 @@ def _conditions(
         isinstance(condition, dict) for condition in result
     ):
         raise ValueError(f"{where}.conditions must be an object array")
+    motion_paths_seen = False
+    for index, condition in enumerate(result):
+        if condition.get("kind") != "motion_paths":
+            continue
+        location = f"{where}.conditions[{index}]"
+        if motion_paths_seen:
+            raise ValueError(f"{location} repeats the motion_paths condition")
+        validate_motion_paths(paths=condition.get("paths"), where=f"{location}.paths")
+        motion_paths_seen = True
     return tuple(dict(condition) for condition in result)
+
+
+def parse_mapping_conditions(*, cell: str | None) -> tuple[dict[str, Any], ...]:
+    if not cell:
+        return ()
+    # Decode each object before reading the separator, which may occur in a string.
+    decoder = json.JSONDecoder()
+    conditions = []
+    while True:
+        condition, end = decoder.raw_decode(s=cell)
+        conditions.append(condition)
+        if end == len(cell):
+            return tuple(conditions)
+        if not cell.startswith("; ", end):
+            raise ValueError(f"Invalid MappingCondition separator in {cell!r}")
+        cell = cell[end + 2 :]
 
 
 def _required_string(value: dict[str, Any], key: str, where: str) -> str:

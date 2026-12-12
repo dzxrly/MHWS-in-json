@@ -26,7 +26,7 @@
 - **任务信息**：按分类、星级与历战状态筛选或搜索，列表与各分类均按星级从高到低排列。每个任务有独立页面，可查看目标血量分布、不同状态与人数等条件下的战斗倍率与报酬。大师等级任务用 M★ 标示星级。
 - **怪物行动逻辑**：共 5 只大型怪物，变种各有独立页面。提供可按距离、角度和状态筛选的出招决策树（支持搜索与导出 SVG），以及原始流程图与动作名称对照表。
 - **技能效果数值**：查看每个技能在各等级下的效果数值、计算方式与生效条件，支持按类别筛选和关键词搜索。每个技能有独立页面，附带适用情形与代码依据。OBT 官方文本保留原有的拒用标记。
-- **武器动作值**：覆盖全部 14 种武器与弹药，可按武器切换并搜索动作名。列出各命中判定的动作值、固定属性及数值（“—”表示未指定固定属性）、固定伤害、眩晕值、属性／异常／部位破坏倍率与判定说明。每条判定列出增幅标记与充能，另按武器列出条件修正。
+- **武器动作值**：覆盖全部 14 种武器与弹药，可按武器切换并搜索动作名。沿用静态映射按不同判定路径呈现适用条件与帧区间（区分投射物的触发帧与命中帧，并明确标出未知条件），同时列出各命中的源动作值（`_Attack`）、固定属性及数值（“—”表示未指定固定属性）、固定伤害、眩晕值、属性／异常／部位破坏倍率。每条判定列出增幅标记与充能，另按武器列出条件修正。
 
 ## 运行
 
@@ -104,7 +104,7 @@ skill_pool.json
 
 - 怪物行动逻辑（`sdk.enemy_logic_exporter`）：从游戏文件中提取怪物行动逻辑，生成行动图网页使用的 JSON。`src/processed_data/enemy_battle_logic/models` 中的 5 份模型保留未知分支的标记。
 - 技能效果（`sdk.skill_effect_exporter`）：找出原生代码中使用每个技能的函数并按等级求值，生成 `SkillDetails.xlsx` 使用的技能效果链路 JSON。
-- 武器动作映射（`sdk.action_map_exporter`）：用匹配的 dump 和转换后的 JSON 生成 `MHWA_OBT-in-json/ActionMap.json`，为 `WeaponActionValues.xlsx` 提供动作名称。
+- 武器动作映射（`sdk.action_map_exporter`）：沿用原入口读取静态资源（含重新导出的 OBT MOTLIST JSON）与同版 dump，仅输出 `MHWA_OBT-in-json/ActionMap.json`，供 `WeaponActionValues.xlsx` 与网站使用。
 
 SDK 需要使用者提供从内存 dump 出的游戏 EXE（如 `MonsterHunterWilds_dump.exe`）和 REFramework `il2cpp_dump.json`，不记录游戏版本。环境搭建（`sdk/setup_env.ps1`）与用法见 [SDK 使用说明](../sdk/docs/README.zh-Hans.md)。只重新生成网站或表格时不需要 SDK。
 
@@ -112,4 +112,4 @@ SDK 需要使用者提供从内存 dump 出的游戏 EXE（如 `MonsterHunterWil
 
 - `SkillDetails.xlsx`：每行是一个技能在某一等级的一个效果，列出数值、作用对象、计算方式、生效条件和单位。数值按“只装备该技能”求得；随情形变化的数值按情形分行列出。 “未列出”收录 OBT 原表缺失的技能编号。有原生链路的技能按探测等级 Lv.1–5 取值，正式等级上限未知。缺少已核实名称时，保留技能编号、原生方法名或字段名。
 - `MissionData.xlsx`：每个任务完成条件占一行。`SoloHealth` 列出可能的初始单人最大血量，计入任务难度、随机血量档位和 Legendary 倍率。
-- `WeaponActionValues.xlsx` 需要 `MHWA_OBT-in-json/ActionMap.json`，可使用同版本输入运行 `python -m sdk.action_map_exporter extract` 重新生成，或通过 `MHWS_ACTION_MAP_PATH` 指定其他文件。`MappingNameSource` 表示显示名称取自哪里，`MappingConfidence` 表示动作与命中判定之间的映射有何种程度的依据。未匹配到的动作 `MappingName` 留空。
+- `WeaponActionValues.xlsx` 与网站读取 `MHWA_OBT-in-json/ActionMap.json`；使用同版 dump 与重新导出的 MOTLIST JSON 等静态资源运行 `python -m sdk.action_map_exporter extract` 即可重建，或通过 `MHWS_ACTION_MAP_PATH` 指定其他文件。`动画判定路径` 工作表中每条动画判定路径独立一行，按 `来源行` 链接可回到武器表；`requestSetID` 与 `_Attack` 为原判定值，`命中起始帧`、`命中结束帧` 与 `投射物触发帧` 分列展示，同一动作不同路径的数值不要直接相加。`MappingNameSource` 表示显示名称取自哪里，`MappingConfidence` 表示动作与命中判定之间的映射有何种程度的依据，未匹配到的动作 `MappingName` 留空。

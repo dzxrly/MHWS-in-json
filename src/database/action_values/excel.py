@@ -7,7 +7,15 @@ import math
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.hyperlink import Hyperlink
+from src.shared.action_values.action_map import parse_mapping_conditions
 from src.shared.action_values.boost_labels import boost_label, localized_boost_row
+from src.shared.action_values.motion_paths import (
+    motion_path_conditions,
+    motion_path_frames,
+    motion_path_label,
+    motion_path_stage,
+)
 from src.shared.excel.styles import StylePalette
 
 from src.database.action_values.build import (
@@ -101,14 +109,107 @@ def write_action_value_workbook(
             sheet.append([_safe_cell(row.get(column)) for column in columns])
 
     style_action_value_workbook(workbook, data)
+    locale = locale or path.parent.name
     if data.boost_modifiers:
         _write_boost_sheet(
             workbook=workbook,
             data=data,
-            locale=locale or path.parent.name,
+            locale=locale,
         )
+    _write_motion_path_sheet(workbook=workbook, data=data, locale=locale)
     workbook.save(path)
     return path
+
+
+def _write_motion_path_sheet(
+    *, workbook: Workbook, data: ActionValueWorkbookData, locale: str
+) -> None:
+    widths = {
+        "source_row": 32,
+        "move": 35,
+        "requestSetID": 15,
+        "_Attack": 12,
+        "animation": 20,
+        "stage": 17,
+        "hit_start": 17,
+        "hit_end": 17,
+        "trigger_header": 20,
+        "conditions": 70,
+    }
+    sheet = None
+    detail_row = 1
+    separator = motion_path_label(key="and", locale=locale)
+    body_alignment = Alignment(horizontal="left", vertical="center")
+    wrapped_alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    for sheet_name, rows in data.sheets.items():
+        source_sheet = sheet_name.replace("'", "''")
+        for source_row, row in enumerate(rows, start=3):
+            for condition in parse_mapping_conditions(cell=row.get("MappingCondition")):
+                if condition["kind"] != "motion_paths":
+                    continue
+                if sheet is None:
+                    sheet = workbook.create_sheet(
+                        title=motion_path_label(key="sheet", locale=locale)
+                    )
+                    sheet.append(
+                        [
+                            (
+                                key
+                                if key in ("requestSetID", "_Attack")
+                                else motion_path_label(key=key, locale=locale)
+                            )
+                            for key in widths
+                        ]
+                    )
+                for path in condition["paths"]:
+                    start, end, trigger = motion_path_frames(path=path)
+                    description = separator.join(
+                        motion_path_conditions(path=path, locale=locale)
+                    )
+                    sheet.append(
+                        [
+                            f"{sheet_name}!{source_row}",
+                            _safe_cell(row["MappingName"]),
+                            row["requestSetID"],
+                            row["_Attack"],
+                            f"{path['bankId']}/{path['motionId']}",
+                            motion_path_stage(path=path, locale=locale),
+                            start,
+                            end,
+                            trigger,
+                            description or None,
+                        ]
+                    )
+                    detail_row += 1
+                    source = sheet.cell(row=detail_row, column=1)
+                    source.hyperlink = Hyperlink(
+                        ref=source.coordinate,
+                        location=f"'{source_sheet}'!A{source_row}",
+                    )
+                    source.style = "Hyperlink"
+                    for cell in sheet[detail_row]:
+                        cell.alignment = body_alignment
+                    sheet.cell(row=detail_row, column=len(widths)).alignment = (
+                        wrapped_alignment
+                    )
+                    if description:
+                        lines = math.ceil(
+                            _text_width(description) / (widths["conditions"] - 2)
+                        )
+                        sheet.row_dimensions[detail_row].height = max(
+                            21, 15 * lines + 6
+                        )
+    if sheet is None:
+        return
+    for cell in sheet[1]:
+        cell.fill = HEADER_FILL
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.alignment = Alignment(vertical="center", wrap_text=True)
+    for index, width in enumerate(widths.values(), start=1):
+        sheet.column_dimensions[get_column_letter(index)].width = width
+    sheet.row_dimensions[1].height = 32
+    sheet.freeze_panes = "C2"
+    sheet.auto_filter.ref = sheet.dimensions
 
 
 def style_action_value_workbook(
