@@ -177,7 +177,8 @@ class MotionSetScanner:
         index: int,
         operand: int,
     ) -> list[tuple[MotionTarget, tuple[tuple[str, str | int], ...]]]:
-        immediate = instructions[index].immediate(operand)
+        instruction = instructions[index]
+        immediate = instruction.immediate(operand)
         # A 64-bit MotionGroupSet is matched on the full immediate first; its
         # low half is a group hash and must not be read as a MotionSet.
         group = self.groups.find(scope, immediate) if self.groups else None
@@ -190,6 +191,9 @@ class MotionSetScanner:
                 if (target := self.targets.find(scope, member.motion_set_id))
                 is not None
             ]
+        # CMP and TEST set flags without writing a motion value.
+        if instruction.mnemonic in {Mnemonic.CMP, Mnemonic.TEST}:
+            return []
         target = self.targets.find(scope, _to_int32(immediate))
         return [] if target is None else [(target, ())]
 

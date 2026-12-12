@@ -227,6 +227,22 @@ class MotionSetScannerGroupTests(unittest.TestCase):
         hits = self._scan(_mov_rcx(GROUP_SET) + CMP_RAX_RCX + RET, self.groups)
         self.assertEqual(hits, [])
 
+    def test_motion_set_immediate_ignores_flag_only_checks(self) -> None:
+        immediate = struct.pack("<I", MOTION_SET)
+        # cmp, test, add, adc, and xor eax, imm32
+        hits = self._scan(
+            code=b"".join(
+                opcode + immediate
+                for opcode in (b"\x3d", b"\xa9", b"\x05", b"\x15", b"\x35")
+            )
+            + RET,
+            groups=self.groups,
+        )
+        self.assertEqual(
+            first=[hit.instruction_code for hit in hits],
+            second=["Add_EAX_imm32", "Adc_EAX_imm32", "Xor_EAX_imm32"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

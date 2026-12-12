@@ -11,6 +11,7 @@ from .action_relations import (
     unresolved_action_to_dict,
     unresolved_coordinate_to_dict,
 )
+from .crimson import CRIMSON_TYPES, add_crimson_branches
 from .external_collisions import (
     EXTERNAL_COLLISION_TYPE,
     build_external_collision_relations,
@@ -18,6 +19,7 @@ from .external_collisions import (
     handling_owner,
     scan_external_collisions,
 )
+from .mikiri import MIKIRI_TYPES, add_mikiri_branch
 from .motion_fields import ConstructorMotionScanner
 from .motion_catalogs import (
     MOTLIST_FORMAT,
@@ -26,6 +28,7 @@ from .motion_catalogs import (
     MotionTargetCatalog,
 )
 from .motion_groups import MotionGroupCatalog
+from .motion_filters import FILTER_TYPES, apply_wp03_filters
 from .pe import PeImage
 from .pfb import PfbResourceCatalog, canonical_prefab_path
 from .request_sets import RequestSetCatalog
@@ -42,7 +45,13 @@ from .scanners import (
 from .shell_relations import build_shell_relations, unresolved_shell_to_dict
 from .shell_requests import resolve_shell_requests
 from .shells import ShellCatalog
+from .slash_direction import DIRECTION_TYPES, add_slash_directions
 from .track_colliders import TrackColliderCatalog
+from .track_conditions import (
+    FILTER_TYPES as TRACK_CONDITION_TYPES,
+    add_track_conditions,
+    verify_track_filters,
+)
 
 FORMAT_NAME = "mhws_static_action_request_set_map_v2"
 LogCallback = Callable[[str], None]
@@ -105,7 +114,16 @@ def build_action_map(
     from .shared.native_validation import load_native_metadata, verify_native_rules
 
     report("核对当前 EXE 与 IL2CPP 中的原生规则证据...")
-    metadata = load_native_metadata(settings.il2cpp_dump_path)
+    metadata = load_native_metadata(
+        il2cpp=settings.il2cpp_dump_path,
+        extra_types=(
+            MIKIRI_TYPES
+            | CRIMSON_TYPES
+            | DIRECTION_TYPES
+            | FILTER_TYPES
+            | TRACK_CONDITION_TYPES
+        ),
+    )
     verify_native_rules(
         settings.executable_path, settings.il2cpp_dump_path, metadata=metadata
     )
@@ -120,8 +138,17 @@ def build_action_map(
     report(f"MOTBANK 条目: {len(banks.entries)}")
 
     report("读取 Python 导出的 MOTLIST request-set 事件...")
-    motlists = MotlistJsonCatalog.load(settings.natives_directory)
-    motion_targets = MotionTargetCatalog.build(banks, motlists)
+    motlists = MotlistJsonCatalog.load(root=settings.natives_directory)
+    motion_targets = MotionTargetCatalog.build(
+        banks=banks,
+        motlists=motlists,
+    )
+    if motion_targets.unmatched_banks:
+        missing = ", ".join(
+            f"{bank.source_path} → {bank.motlist_path}"
+            for bank in motion_targets.unmatched_banks
+        )
+        raise FileNotFoundError(f"武器 MOTBANK 引用的 MOTLIST JSON 缺失: {missing}")
     report(
         f"MOTLIST 文档: {len(motlists.documents)}；"
         f"含 request-set 的 MotionSet: {len(motion_targets.targets)}"
@@ -166,6 +193,7 @@ def build_action_map(
         }
     )
     methods = metadata.select(target_types)
+    records = metadata.records
     del metadata
     classes_in_dump = sum(
         bool(methods.target_methods.get(type_name)) for type_name in action_type_names
@@ -184,6 +212,10 @@ def build_action_map(
     handling_calls_by_action = {}
     external_sources = []
     with PeImage(settings.executable_path) as image:
+        verify_track_filters(
+            image=image,
+            records=records,
+        )
         initializer = next(
             (
                 method
@@ -271,6 +303,32 @@ def build_action_map(
                         ],
                     )
                 )
+        add_mikiri_branch(
+            catalog=action_catalog,
+            scanner=scanner,
+            records=records,
+            methods=methods,
+            hits_by_action=hits_by_action,
+        )
+        add_crimson_branches(
+            catalog=action_catalog,
+            scanner=scanner,
+            records=records,
+            methods=methods,
+            hits_by_action=hits_by_action,
+        )
+        add_slash_directions(
+            scanner=scanner,
+            records=records,
+            methods=methods,
+            hits_by_action=hits_by_action,
+        )
+        apply_wp03_filters(
+            scanner=scanner,
+            records=records,
+            methods=methods,
+            hits_by_action=hits_by_action,
+        )
         if external_target is not None:
             for type_name in sorted(handling_type_names):
                 scope = type_name.removeprefix("app.cHunter").removesuffix("Handling")
@@ -325,6 +383,7 @@ def build_action_map(
     action_relations = _merge_action_relations(
         [*action_result.relations, *shell_result.relations, *external_relations]
     )
+    add_track_conditions(relations=action_relations)
     insect_relations = build_insect_attack_relations(
         action_catalog.natives_directory,
         _resolve_enums_path(

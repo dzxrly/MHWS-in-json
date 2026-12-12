@@ -69,6 +69,8 @@ python -B -m sdk.action_map_exporter extract -e <dump 出的 EXE> -i <il2cpp_dum
 
 預設寫入 `MHWS-in-json/ActionMap.json`。先準備轉換後的資源 JSON，再用匹配的 dump 執行本命令。SDK 直接讀取轉換後的 JSON，不再需要 PAK、Release list、原始 PFB/MOTBANK、REE-Lib 或 .NET。它檢查自身必要的資源及引用閉包，無關 PFB 轉換失敗不會阻斷產生；必要檔案（包括引用的子 PFB）缺失、閉包內身分有歧義或原生規則發生變化時明確失敗，保留原輸出。閉包之外的無關 PFB 存在重複版本時，不阻斷產生。
 
+正式版 `.motlist.992.json` 需要重新從原始 MOTLIST 轉出 `sequenceCategoryMask`、`motionFlags`、帶類別的完整片段目錄（含無對應軌道的覆蓋片段）以及軌道過濾欄位。SDK 會先依類別選片，再處理軌道條件。
+
 每次產生只串流讀取一次 IL2CPP JSON，原生規則校驗和動作方法選擇共用這份索引；只保留方法索引和規則所需的型別記錄。
 
 ActionMap 依 scope、RCOL 路徑、requestSet ID、key hash 和來源序號精確比對碰撞 requestSet，工作簿建置器直接讀取這份 JSON。v2 對映保留證據等級、條件、未解析項及原生證據。產生前按方法身分、正規化指令、引用表和中繼資料核對依賴版本的碰撞規則，遊戲更新後規則變化需要複核。Schema 位於 `sdk/action_map_exporter/data`，產生端測試位於 `tests/sdk/action_map`；`src` 獨立驗證 JSON。遊戲更新時依序複製新版 JSON、重建 ActionMap、重新提取技能與魔物 JSON，再建置表格和網站。維護規則見 [AGENTS.md](../action_map_exporter/AGENTS.md)。

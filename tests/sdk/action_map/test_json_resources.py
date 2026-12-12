@@ -18,7 +18,7 @@ from sdk.action_map_exporter.builder import (
 )
 from sdk.action_map_exporter.models import PfbResourceDocument
 from types import SimpleNamespace
-from sdk.action_map_exporter.motion_catalogs import MotbankCatalog
+from sdk.action_map_exporter.motion_catalogs import MotbankCatalog, MotlistJsonCatalog
 from sdk.action_map_exporter.pfb import PfbResourceCatalog
 from sdk.action_map_exporter.shared.json_io import write_json_atomic
 
@@ -89,6 +89,77 @@ class JsonResourcesTests(unittest.TestCase):
             path.unlink()
             with self.assertRaisesRegex(ValueError, "Wp13"):
                 MotbankCatalog.load_from_directory(root)
+
+    def test_motlist_selects_whole_clips_before_reading_requests(self):
+        source = "STM/Motion/Player/Weapon/Wp13/Main.motlist.992"
+        motion = {
+            "motionId": 1,
+            "motionFlags": 0,
+            "sequenceCategoryMask": 0,
+            "clips": [
+                {"source": "motion", "index": 0, "category": 0},
+                {"source": "motion", "index": 1, "category": 3},
+                {"source": "motion", "index": 2, "category": 3},
+                {"source": "override", "index": 0, "category": 0, "tracks": []},
+                {"source": "override", "index": 1, "category": 3},
+            ],
+        }
+        document = {
+            "_format": "re_engine_motlist_action_tracks_v1",
+            "sourcePath": source,
+            "motions": [motion],
+            "requestSetMappings": [
+                {
+                    "motionId": 1,
+                    "clipSource": clip["source"],
+                    "clipIndex": clip["index"],
+                    "clipCategory": clip["category"],
+                    "requestSetId": request,
+                }
+                for clip, requests in zip(
+                    motion["clips"],
+                    [[4], [5], [6], [], [9, 7, 9]],
+                    strict=True,
+                )
+                for request in requests
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for mask, flags, expected in (
+                (0, 0, [9, 7, 9]),
+                (8, 0, [9, 7, 9, 6]),
+                (9, 0, [4, 9, 7, 9, 6]),
+                (9, 4, [9, 7, 9]),
+            ):
+                motion.update(
+                    sequenceCategoryMask=mask,
+                    motionFlags=flags,
+                )
+                write(
+                    root=root,
+                    relative=source + ".json",
+                    document=document,
+                )
+                result = MotlistJsonCatalog.load(root=root).find(motlist_path=source)
+                self.assertEqual(
+                    first=[
+                        event.request_set_id for event in result.events_by_motion[1]
+                    ],
+                    second=expected,
+                )
+            del motion["sequenceCategoryMask"]
+            write(
+                root=root,
+                relative=source + ".json",
+                document=document,
+            )
+            catalog = MotlistJsonCatalog.load(root=root)
+            with self.assertRaisesRegex(
+                expected_exception=ValueError,
+                expected_regex="Main.motlist.992.json.*重新转换",
+            ):
+                catalog.find(motlist_path=source)
 
     def test_prefab_resource_table_keeps_archive_paths_and_follows_cycles(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -311,7 +382,10 @@ class ExportBoundaryTests(unittest.TestCase):
                         entries=[]
                     ),
                     "builder.MotlistJsonCatalog.load": SimpleNamespace(documents=[]),
-                    "builder.MotionTargetCatalog.build": SimpleNamespace(targets=[]),
+                    "builder.MotionTargetCatalog.build": SimpleNamespace(
+                        targets=[],
+                        unmatched_banks=[],
+                    ),
                     "builder.MotionGroupCatalog.load": SimpleNamespace(
                         groups=[], verified_extends=0
                     ),

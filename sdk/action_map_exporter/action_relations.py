@@ -234,6 +234,7 @@ def build_action_relations(
         actions_with_motion_sets += 1
         mapped = action in mapped_actions
         for context in action_contexts:
+            variant = context.hits[0].variant_guide
             for event_group in context.event_groups:
                 resolved = _resolve_request_set(
                     context,
@@ -241,6 +242,12 @@ def build_action_relations(
                     exact_track_rcols,
                     track_rcols,
                 )
+                if any(hit.variant_evidence for hit in context.hits) and (
+                    resolved is None or resolved.method != "track_owner_collider"
+                ):
+                    raise ValueError(
+                        f"{(variant or action).internal_name}: 攻击轨道无法唯一定位 requestSet {event_group.request_set_id}"
+                    )
                 if resolved is None:
                     if event_group.candidates:
                         reason = "request_set_coordinate_ambiguous"
@@ -272,7 +279,9 @@ def build_action_relations(
                 mapped = True
                 mapped_actions.add(action)
                 builder = _get_relation_builder(
-                    relation_builders, action, resolved.request_set
+                    builders=relation_builders,
+                    action=variant or action,
+                    request_set=resolved.request_set,
                 )
                 builder.add_source("static_action_motion")
                 builder.add_resolution(resolved.method)
@@ -290,7 +299,26 @@ def build_action_relations(
                         "motionName": event_group.events[0].motion_name,
                         "trackName": event_group.events[0].track_name,
                         "eventCount": len(event_group.events),
+                        "trackEvents": [
+                            {
+                                "clipSource": event.clip_source,
+                                "clipIndex": event.clip_index,
+                                **(
+                                    {"clipCategory": event.clip_category}
+                                    if event.clip_category is not None
+                                    else {}
+                                ),
+                                "mainTrackName": event.main_track_name,
+                                "trackIndex": event.track_index,
+                                "startFrame": event.start_frame,
+                                "endFrame": event.end_frame,
+                                **dict(event.track_data),
+                            }
+                            for event in event_group.events
+                        ],
                     }
+                    if hit.active_filter:
+                        evidence["activeFilter"] = dict(hit.active_filter)
                     if event_group.route is not None:
                         evidence["trackColliderOwner"] = event_group.route.owner
                     inherited = (
@@ -303,6 +331,9 @@ def build_action_relations(
                     if hit.motion_group:
                         builder.add_resolution("motion_group_set")
                         evidence["motionGroup"] = dict(hit.motion_group)
+                    if hit.variant_evidence:
+                        builder.add_resolution("conditional_motion_set")
+                        evidence["motionBranch"] = dict(hit.variant_evidence)
                     if hit.field_evidence:
                         builder.add_resolution("constructor_motion_field")
                         evidence["fieldWrite"] = dict(hit.field_evidence)
@@ -403,11 +434,12 @@ def _build_resolution_contexts(
     exact_track_rcols: dict[tuple[str, str, str], dict[str, str]] = {}
     track_rcols: dict[tuple[str, str], dict[str, str]] = {}
     for action in actions:
-        action_hash = get_action_name_hash(action)
-        hit_groups: dict[int, list[MotionSetHit]] = {}
+        hit_groups: dict[tuple[int, ActionGuide | None], list[MotionSetHit]] = {}
         for hit in hits_by_action[action]:
-            hit_groups.setdefault(hit.target.motion_set_id, []).append(hit)
+            key = hit.target.motion_set_id, hit.variant_guide
+            hit_groups.setdefault(key, []).append(hit)
         for hits in hit_groups.values():
+            action_hash = get_action_name_hash(action=hits[0].variant_guide or action)
             target = hits[0].target
             grouped_events: dict[tuple[int, str], list[MotlistRequestSetEvent]] = {}
             for event in target.events:
@@ -451,7 +483,7 @@ def _build_resolution_contexts(
                 )
             )
 
-            if action_hash is None:
+            if action_hash is None or hits[0].variant_guide:
                 continue
             for event_group in event_groups:
                 matching_rcols = _distinct_ignore_case(

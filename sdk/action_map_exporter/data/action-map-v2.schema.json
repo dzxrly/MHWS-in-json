@@ -153,6 +153,36 @@
       "type": "object",
       "allOf": [
         {
+          "if": {"required": ["kind"], "properties": {"kind": {"const": "slash_direction"}}},
+          "then": {
+            "required": ["direction"],
+            "properties": {"direction": {"enum": ["F", "B", "L", "R"]}}
+          }
+        },
+        {
+          "if": {"required": ["kind"], "properties": {"kind": {"const": "motion_track"}}},
+          "then": {
+            "oneOf": [
+              {
+                "required": ["chargeLevels"],
+                "properties": {
+                  "chargeLevels": {"enum": [[0], [1], [2], [3], [0, 1]]},
+                  "secondHitEnhanced": {"type": "boolean"}
+                },
+                "not": {"anyOf": [{"required": ["corruptedMantleActive"]}, {"required": ["excludedChargeLevels"]}]}
+              },
+              {
+                "required": ["corruptedMantleActive"],
+                "properties": {
+                  "corruptedMantleActive": {"const": true},
+                  "excludedChargeLevels": {"enum": [[0], [0, 1, 2]]}
+                },
+                "not": {"anyOf": [{"required": ["chargeLevels"]}, {"required": ["secondHitEnhanced"]}]}
+              }
+            ]
+          }
+        },
+        {
           "if": {"required": ["kind"], "properties": {"kind": {"const": "collision_configuration"}}},
           "then": {
             "required": ["roles", "ammoLevel"],
@@ -193,9 +223,49 @@
         "enabledByDefault": {"type": ["boolean", "null"]}
       }
     },
+    "filterMask": {"type": "integer", "minimum": 0, "maximum": 4294967295},
     "motionEvidence": {
       "type": "object",
       "properties": {
+        "trackEvents": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["clipSource", "clipIndex", "mainTrackName", "trackIndex", "startFrame", "endFrame"],
+            "properties": {
+              "clipSource": {"type": "string"},
+              "clipIndex": {"type": "integer", "minimum": 0},
+              "clipCategory": {"type": "integer"},
+              "mainTrackName": {"type": "string"},
+              "trackIndex": {"type": "integer", "minimum": 0},
+              "trackDataIndex": {"type": "integer", "minimum": 0},
+              "trackDataId": {"type": "integer"},
+              "startFrame": {"type": "number"},
+              "endFrame": {"type": ["number", "null"]},
+              "filter0": {"$ref": "#/$defs/filterMask"},
+              "filter1": {"$ref": "#/$defs/filterMask"},
+              "filter2": {"$ref": "#/$defs/filterMask"},
+              "invalidFilter0": {"$ref": "#/$defs/filterMask"},
+              "invalidFilter1": {"$ref": "#/$defs/filterMask"},
+              "invalidFilter2": {"$ref": "#/$defs/filterMask"}
+            }
+          }
+        },
+        "activeFilter": {
+          "type": "object",
+          "required": ["field", "page", "bit", "callerType", "callerMethod", "callerFunctionAddress", "loadInstructionAddress", "callInstructionAddress", "callTarget"],
+          "properties": {
+            "field": {"type": "string", "minLength": 1},
+            "page": {"type": "integer", "minimum": 0, "maximum": 2},
+            "bit": {"type": "integer", "minimum": 0, "maximum": 31},
+            "callerType": {"type": "string", "minLength": 1},
+            "callerMethod": {"type": "string", "minLength": 1},
+            "callerFunctionAddress": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
+            "loadInstructionAddress": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
+            "callInstructionAddress": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
+            "callTarget": {"type": "string", "pattern": "^0x[0-9a-f]+$"}
+          }
+        },
         "fieldWrite": {
           "type": "object",
           "required": ["declaringType", "fieldName", "fieldOffset", "fieldWidth", "writeOffset", "writeWidth", "laneByteOffset", "loadInstructionAddress", "initializerType"],

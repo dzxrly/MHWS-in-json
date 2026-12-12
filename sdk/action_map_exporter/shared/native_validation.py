@@ -203,11 +203,13 @@ def _needed_types(proof):
     return result
 
 
-def load_native_metadata(il2cpp):
-    """Keep this run's small method index and the rule types' signatures."""
+def load_native_metadata(il2cpp, *, extra_types=()):
+    """Keep this run's small method index and the requested signatures."""
     proof = json.loads(RULES_PATH.read_text(encoding="utf8"))
     return Il2CppMethodCatalog.load(
-        Path(il2cpp), record_types=_needed_types(proof), strict_addresses=True
+        path=Path(il2cpp),
+        record_types=_needed_types(proof).union(extra_types),
+        strict_addresses=True,
     )
 
 

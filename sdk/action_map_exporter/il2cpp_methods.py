@@ -128,7 +128,17 @@ class Il2CppMethodCatalog:
                     isinstance(field, dict)
                     and field.get("type") in {"System.UInt32", "System.Int32"}
                     and "Static" not in str(field.get("flags", ""))
-                    and _MOTION_FIELD.search(name)
+                    and (
+                        _MOTION_FIELD.search(name)
+                        # Wp12/Wp13 share the packed store at 0x1404b14bd.
+                        # 0x147e4a352 and 0x147e4a411 read its two UInt32
+                        # fields for setMotion (0x14585f780).
+                        or (
+                            type_name == "app.WpGunActions.cWpSlidingOn"
+                            and field["type"] == "System.UInt32"
+                            and name in {"_SlidingJumpStertMotID", "_SlidingJumpMotID"}
+                        )
+                    )
                 ):
                     offset = _parse_address(field.get("offset_from_base"))
                     if offset:

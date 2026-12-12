@@ -133,6 +133,37 @@ class ConstructorMotionTests(unittest.TestCase):
         self.assertEqual(self.scan(branch(0x1000, 0x1000) + b"\xc3"), [])
         self.assertEqual(self.scan(b"\xeb\xfe"), [])
 
+    def test_sliding_jump_motid_fields_are_specific_to_the_gun_base(self) -> None:
+        base = "app.WpGunActions.cWpSlidingOn"
+        fields = {
+            name: {"type": "System.UInt32", "offset_from_base": offset}
+            for name, offset in (
+                ("_SlidingJumpStertMotID", "10c"),
+                ("_SlidingJumpMotID", "110"),
+                ("_OtherMotID", "114"),
+            )
+        }
+        document = {
+            "Child": {"parent": base},
+            base: {"fields": fields},
+            "Unrelated": {"fields": fields},
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "dump.json"
+            path.write_text(
+                data=json.dumps(obj=document),
+                encoding="utf8",
+            )
+            catalog = Il2CppMethodCatalog.load(path=path)
+        self.assertEqual(
+            first={
+                offset: field.name
+                for offset, field in catalog.motion_fields(type_name="Child").items()
+            },
+            second={0x10C: "_SlidingJumpStertMotID", 0x110: "_SlidingJumpMotID"},
+        )
+        self.assertFalse(catalog.motion_fields(type_name="Unrelated"))
+
     def test_metadata_loads_parent_closure_and_filters_width_and_static(self) -> None:
         def member(name, type_name="System.UInt32", flags="Private"):
             return {"type": type_name, "flags": flags, "offset_from_base": "0x100"}

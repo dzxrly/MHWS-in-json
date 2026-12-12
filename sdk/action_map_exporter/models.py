@@ -49,6 +49,9 @@ class MotlistRequestSetEvent:
     track_name: str
     start_frame: float
     end_frame: float | None
+    clip_category: int | None = None
+    # Keep only fields supplied by this track. A missing mask is not zero.
+    track_data: tuple[tuple[str, int], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +91,9 @@ class MotionSetHit:
     field_evidence: tuple[tuple[str, str | int], ...] = ()
     constructor_chain: tuple[tuple[str, str, int, int], ...] = ()
     motion_group: tuple[tuple[str, str | int], ...] = ()
+    variant_guide: ActionGuide | None = None
+    variant_evidence: tuple[tuple[str, str | int], ...] = ()
+    active_filter: tuple[tuple[str, str | int], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
