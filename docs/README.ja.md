@@ -115,4 +115,4 @@ SDK を使うには、ゲームのメモリーダンプから取得した実行�
 
 - `SkillDetails.xlsx` の各行には、あるレベルでの 1 つのスキル効果について、効果量、適用対象、計算方法、発動条件、単位を記載しています。効果量は対象のスキルだけを装備で付与した場合の値です。条件によって変わる値は条件ごとに行を分けています。
 - `MissionData.xlsx` では、クエストのクリア条件を 1 行ずつ記載しています。`SoloHealth` はクエスト難度、抽選される体力段階、個体の形態補正（`Legendary`）を反映した、ソロ時の開始時最大体力の候補です。
-- `WeaponActionValues.xlsx` の生成には `MHWS-in-json/ActionMap.json` が必要です。同じゲームバージョンの入力で `python -m sdk.action_map_exporter extract` を実行して再生成するか、`MHWS_ACTION_MAP_PATH` で別のファイルを指定してください。`MappingNameSource` は表示名の出典、`MappingConfidence` は動作とヒット判定を結び付ける根拠の確かさを示します。対応する動作名が見つからない判定は `MappingName` が空欄です。
+- `WeaponActionValues.xlsx` の生成には `MHWS-in-json/ActionMap.json` が必要です。同じゲームバージョンの入力で `python -m sdk.action_map_exporter extract` を実行して再生成するか、`MHWS_ACTION_MAP_PATH` で別のファイルを指定してください。`MappingNameSource` は表示名の出典、`MappingConfidence` は動作とヒット判定を結び付ける根拠の確かさを示します。`MappingCondition` には斬撃の方向と、関連するトラックで共通して確認できた条件（溜め段階、真・溜め斬りの 2 段目の強化の有無、蝕攻の装衣の発動状態など）を記録します。対応する動作名が見つからない判定は `MappingName` が空欄です。

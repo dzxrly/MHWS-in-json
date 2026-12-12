@@ -239,6 +239,35 @@ def _conditions(
         isinstance(condition, dict) for condition in result
     ):
         raise ValueError(f"{where}.conditions must be an object array")
+    for index, condition in enumerate(result):
+        kind = condition.get("kind")
+        if kind == "slash_direction":
+            valid = condition.get("direction") in ("F", "B", "L", "R")
+        elif kind == "motion_track":
+            if "chargeLevels" in condition:
+                levels = condition["chargeLevels"]
+                valid = (
+                    levels in ([0], [1], [2], [3], [0, 1])
+                    and all(type(level) is int for level in levels)
+                    and type(condition.get("secondHitEnhanced", False)) is bool
+                    and "corruptedMantleActive" not in condition
+                    and "excludedChargeLevels" not in condition
+                )
+            else:
+                excluded = condition.get("excludedChargeLevels")
+                valid = (
+                    condition.get("corruptedMantleActive") is True
+                    and "secondHitEnhanced" not in condition
+                    and (
+                        "excludedChargeLevels" not in condition
+                        or excluded in ([0], [0, 1, 2])
+                        and all(type(level) is int for level in excluded)
+                    )
+                )
+        else:
+            continue
+        if not valid:
+            raise ValueError(f"{where}.conditions[{index}] invalid {kind}: {condition}")
     return tuple(dict(condition) for condition in result)
 
 

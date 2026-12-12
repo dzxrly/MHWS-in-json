@@ -193,6 +193,59 @@ class WeaponText:
 
     def condition(self, *, condition, scope):
         kind = condition["kind"]
+        if kind == "slash_direction":
+            return self.label(key=f"slash_direction_{condition['direction']}")
+        if kind == "motion_track":
+            labels = []
+            charge_levels = condition.get("chargeLevels")
+            if charge_levels:
+                level = charge_levels[0]
+                if len(charge_levels) == 2:
+                    level = self.label(
+                        key="charge_level_or",
+                        first=level,
+                        second=charge_levels[1],
+                    )
+                labels.append(
+                    self.label(
+                        key="charge_level",
+                        level=level,
+                    )
+                )
+            if "secondHitEnhanced" in condition:
+                labels.append(
+                    self.label(
+                        key=(
+                            "second_hit_enhanced"
+                            if condition["secondHitEnhanced"]
+                            else "second_hit_unenhanced"
+                        )
+                    )
+                )
+            if condition.get("corruptedMantleActive"):
+                labels.append(
+                    self.label(
+                        key="mantle_active",
+                        mantle=self.game_name(key="Item_IT_629"),
+                    )
+                )
+            excluded = condition.get("excludedChargeLevels")
+            if excluded:
+                level = (
+                    excluded[0]
+                    if len(excluded) == 1
+                    else f"{excluded[0]}–{excluded[-1]}"
+                )
+                labels.append(
+                    self.label(
+                        key="charge_level_excluded",
+                        charge=self.label(
+                            key="charge_level",
+                            level=level,
+                        ),
+                    )
+                )
+            return " · ".join(labels)
         if kind == "collision_configuration":
             labels = [self.label(key=role) for role in condition["roles"]]
             if condition["ammoLevel"] is not None:

@@ -115,4 +115,4 @@ SDK 需要使用者提供从内存 dump 出的游戏 EXE（如 `MonsterHunterWil
 
 - `SkillDetails.xlsx`：每行是一个技能在某一等级的一个效果，列出数值、作用对象、计算方式、生效条件和单位。数值按“只装备该技能”求得；随情形变化的数值按情形分行列出。
 - `MissionData.xlsx`：每个任务完成条件占一行。`SoloHealth` 列出可能的初始单人最大血量，计入任务难度、随机血量档位和 Legendary 倍率。
-- `WeaponActionValues.xlsx` 需要 `MHWS-in-json/ActionMap.json`，可使用同版本输入运行 `python -m sdk.action_map_exporter extract` 重新生成，或通过 `MHWS_ACTION_MAP_PATH` 指定其他文件。`MappingNameSource` 表示显示名称取自哪里，`MappingConfidence` 表示动作与命中判定之间的映射有何种程度的依据。未匹配到的动作 `MappingName` 留空。
+- `WeaponActionValues.xlsx` 需要 `MHWS-in-json/ActionMap.json`，可使用同版本输入运行 `python -m sdk.action_map_exporter extract` 重新生成，或通过 `MHWS_ACTION_MAP_PATH` 指定其他文件。`MappingNameSource` 表示显示名称取自哪里，`MappingConfidence` 表示动作与命中判定之间的映射有何种程度的依据。`MappingCondition` 记录斩击方向，以及关联轨道一致且已核实的条件，如蓄力等级、真·蓄力斩第二段是否强化、蚀攻衣装是否生效。未匹配到的动作 `MappingName` 留空。
