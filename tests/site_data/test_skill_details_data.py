@@ -111,6 +111,10 @@ class SkillWebTests(unittest.TestCase):
                 }
             ],
         )
+        self.assertNotIn("resourceOpenSkills", self.skills["HunterSkill_007"])
+        for entry in self.skills.values():
+            for reference in entry.get("resourceOpenSkills", []):
+                self.assertNotEqual(reference["id"], entry["id"])
 
     def test_unlisted_probe_is_labeled_in_all_four_languages(self):
         for locale in ("zh-hans", "en", "ja", "zh-hant"):

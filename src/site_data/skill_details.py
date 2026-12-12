@@ -182,11 +182,13 @@ def build_site_data(
             for target in links["skills"].get(skill_id, {}).get("openSkills", [])
         )
     # An openSkill entry is a resource relation, not proof of code equivalence.
-    # Preserve disagreements (currently including 093) without inventing remaps.
+    # Preserve disagreements (currently including 093) without inventing remaps,
+    # while skipping the self-references that normal skills carry in SkillData.
     for row in repository.table(SKILL_DATA):
+        owner_id = row["skillId"]
         for target in row["openSkill"]:
-            if target in skills and target not in remap:
-                owner = skills[row["skillId"]]
+            if target != owner_id and target in skills and target not in remap:
+                owner = skills[owner_id]
                 reference = {
                     "id": owner["id"],
                     "name": owner["name"],
