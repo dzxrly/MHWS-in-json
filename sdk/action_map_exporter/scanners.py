@@ -190,6 +190,10 @@ class MotionSetScanner:
                 if (target := self.targets.find(scope, member.motion_set_id))
                 is not None
             ]
+        # Current animation checks can reference another action's motion.
+        # Arithmetic (e.g. the red Mikiri offset) can actually produce a value.
+        if instructions[index].mnemonic in {Mnemonic.CMP, Mnemonic.TEST}:
+            return []
         target = self.targets.find(scope, _to_int32(immediate))
         return [] if target is None else [(target, ())]
 

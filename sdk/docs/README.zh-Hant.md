@@ -67,11 +67,11 @@ python -B -m sdk.action_map_exporter extract
 python -B -m sdk.action_map_exporter extract -e <dump 出的 EXE> -i <il2cpp_dump.json> -n MHWA_OBT-in-json/natives -o .tmp/action-map/ActionMap.json
 ```
 
-預設寫入 `MHWA_OBT-in-json/ActionMap.json`。先準備轉換後的資源 JSON，再用匹配的 dump 執行本命令。SDK 直接讀取轉換後的 JSON，不再需要 PAK、Release list、原始 PFB/MOTBANK、REE-Lib 或 .NET。它檢查自身必要的資源及引用閉包，無關 PFB 轉換失敗不會阻斷產生；必要檔案（包括引用的子 PFB）缺失、閉包內身分有歧義或原生規則發生變化時明確失敗，保留原輸出。閉包之外的無關 PFB 存在重複版本時，不阻斷產生。
+預設且唯一的輸出為 `MHWA_OBT-in-json/ActionMap.json`，無須額外分析檔案。先從原始資源重新匯出轉換後的 JSON，再沿用本入口搭配同版本 dump 執行。用於重建對映的新版 OBT MOTLIST JSON 須從原始動畫重新匯出，一份動畫資源對應一份同名 JSON，包含類別與覆蓋遮罩、空覆蓋片段、軌道過濾位元與投射物觸發鍵；舊資料缺失的條件不能視作零。SDK 直接讀取轉換後的靜態 JSON，不再需要 PAK、Release list、原始 PFB/MOTBANK、REE-Lib 或 .NET。它檢查自身必要的資源及引用閉包，無關 PFB 轉換失敗不會阻斷產生；必要檔案（包括引用的子 PFB）缺失、閉包內身分有歧義或原生規則發生變化時明確失敗，保留原輸出。閉包之外的無關 PFB 存在重複版本時，不阻斷產生。
 
 每次產生只串流讀取一次 IL2CPP JSON，原生規則校驗和動作方法選擇共用這份索引；只保留方法索引和規則所需的型別記錄。
 
-ActionMap 依 scope、RCOL 路徑、requestSet ID、key hash 和來源序號精確比對碰撞 requestSet，工作簿建置器直接讀取這份 JSON。v2 對映保留證據等級、條件、未解析項及原生證據。產生前按方法身分、正規化指令、引用表和中繼資料核對依賴版本的碰撞規則，遊戲更新後規則變化需要複核。Schema 位於 `sdk/action_map_exporter/data`，產生端測試位於 `tests/sdk/action_map`；`src` 獨立驗證 JSON。遊戲更新時依序複製新版 JSON、重建 ActionMap、重新提取技能與魔物 JSON，再建置表格和網站。維護規則見 [AGENTS.md](../action_map_exporter/AGENTS.md)。
+ActionMap 依 scope、RCOL 路徑、requestSet ID、key hash 和來源序號精確比對碰撞 requestSet。活頁簿建置器與網站直接讀取這份靜態對映，依不同判定路徑呈現適用條件與幀區間，區分投射物觸發幀與命中幀，以 `_Attack` 作為來源動作值，並明確標示未知條件。v2 對映保留證據等級、條件、未解析項及原生證據。產生前按方法身分、正規化指令、引用表和中繼資料核對依賴版本的碰撞規則，遊戲更新後規則變化需要複核。Schema 位於 `sdk/action_map_exporter/data`，產生端測試位於 `tests/sdk/action_map`；`src` 獨立驗證 JSON。遊戲更新時依序複製新版 JSON、重建 ActionMap、重新提取技能與魔物 JSON，再建置表格和網站。維護規則見 [AGENTS.md](../action_map_exporter/AGENTS.md)。
 
 ## 魔物行動邏輯 SDK（`sdk.enemy_logic_exporter`）
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 
@@ -49,6 +49,7 @@ class MotlistRequestSetEvent:
     track_name: str
     start_frame: float
     end_frame: float | None
+    track_data: dict[str, object] = field(default_factory=dict, hash=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +57,9 @@ class MotlistIndexDocument:
     source_path: str
     motlist_name: str
     events_by_motion: dict[int, tuple[MotlistRequestSetEvent, ...]]
+    shoot_triggers: dict[int, tuple[dict[str, object], ...]] = field(
+        default_factory=dict
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +71,7 @@ class MotionTarget:
     motlist_source_path: str
     motlist_name: str
     events: tuple[MotlistRequestSetEvent, ...]
+    shoot_triggers: tuple[dict[str, object], ...] = field(default=(), hash=False)
 
 
 @dataclass(frozen=True, slots=True)

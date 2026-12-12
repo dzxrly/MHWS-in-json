@@ -46,6 +46,20 @@ _VOLATILE = {
     Register.R11,
 }
 _ARGUMENTS = {Register.RCX, Register.RDX, Register.R8, Register.R9}
+_VECTOR_MOVES = {
+    Mnemonic.MOVAPS,
+    Mnemonic.MOVUPS,
+    Mnemonic.MOVAPD,
+    Mnemonic.MOVUPD,
+    Mnemonic.MOVDQA,
+    Mnemonic.MOVDQU,
+    Mnemonic.VMOVAPS,
+    Mnemonic.VMOVUPS,
+    Mnemonic.VMOVAPD,
+    Mnemonic.VMOVUPD,
+    Mnemonic.VMOVDQA,
+    Mnemonic.VMOVDQU,
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +67,7 @@ class _Constant:
     value: int
     instruction: int
     code: int
+    next_ip: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -318,6 +333,27 @@ class ConstructorMotionScanner:
                     )
                 if alias is not None and size == 8:
                     state.aliases[reg] = alias
+            elif (
+                instruction.mnemonic in _VECTOR_MOVES
+                and RegisterExt.is_xmm(dest)
+                and instruction.op1_kind == OpKind.MEMORY
+                and instruction.memory_base == Register.RIP
+                and not instruction.has_op_mask
+            ):
+                block = self.image.read_rdata(
+                    address=instruction.ip_rel_memory_address,
+                    size=16,
+                )
+                if len(block) == 16:
+                    state.constants[reg] = _Constant(
+                        value=int.from_bytes(
+                            bytes=block,
+                            byteorder="little",
+                        ),
+                        instruction=instruction.ip,
+                        code=instruction.code,
+                        next_ip=instruction.next_ip,
+                    )
             elif instruction.mnemonic == Mnemonic.LEA and size == 8:
                 offset = _object_offset(instruction, aliases)
                 if offset is not None:
@@ -336,19 +372,28 @@ class ConstructorMotionScanner:
         size = MemorySizeExt.size(instruction.memory_size)
         touched = [p for p in fields if p < offset + size and offset < p + 4]
         state.values.update(dict.fromkeys(touched))
-        if (
-            instruction.mnemonic != Mnemonic.MOV
-            or instruction.op0_kind != OpKind.MEMORY
-            or constant is None
-        ):
+        if instruction.op0_kind != OpKind.MEMORY or constant is None:
             return
-        # A packed value is accepted only when BOTH lanes have explicit 32-bit
-        # Motion metadata. An integer next to a pointer must never be split.
-        if size not in (4, 8) or any(
-            offset + lane not in fields for lane in range(0, size, 4)
+        if size == 16:
+            # State joins also have to agree on the adjacent load. A branch
+            # bypassing it cannot borrow a constant from linear disassembly.
+            if (
+                instruction.mnemonic not in _VECTOR_MOVES
+                or instruction.has_op_mask
+                or not RegisterExt.is_xmm(instruction.op1_register)
+                or constant.next_ip != instruction.ip
+            ):
+                return
+        elif (
+            instruction.mnemonic != Mnemonic.MOV
+            or size not in (4, 8)
+            # A packed scalar could be a pointer. Require both typed lanes.
+            or any(offset + lane not in fields for lane in range(0, size, 4))
         ):
             return
         for lane in range(0, size, 4):
+            if offset + lane not in fields:
+                continue
             unsigned = (constant.value >> (lane * 8)) & 0xFFFFFFFF
             value = unsigned if unsigned < 0x80000000 else unsigned - 0x100000000
             state.values[offset + lane] = _Assignment(

@@ -16,6 +16,7 @@ from .models import (
     UnresolvedCoordinate,
     UnresolvedNameHash,
 )
+from .motion_conditions import motion_path, dark_wave_paths
 from .request_sets import RequestSetCatalog, canonical_rcol_path
 from .track_colliders import TrackColliderCatalog, TrackColliderRoute
 from .utils import murmur3_utf16
@@ -64,13 +65,19 @@ class _RelationBuilder:
         self.action = action
         self.request_set = request_set
         self._evidence: dict[str, dict[str, object]] = {}
+        self._paths: list[dict] = []
+        self.shell_evidence: list[dict] = []
         self._resolutions: set[str] = set()
         self._sources: set[str] = set()
         self._name_candidates: tuple[int, ...] = ()
         self._inherited_classes: set[str] = set()
         self._has_own_motion_hit = False
 
-    def add_evidence(self, item: dict[str, object]) -> None:
+    def add_evidence(
+        self, item: dict[str, object], *, path: dict | None = None
+    ) -> None:
+        if path is not None and path not in self._paths:
+            self._paths.append(path)
         self._evidence[json.dumps(item, sort_keys=True)] = item
 
     def add_resolution(self, value: str) -> None:
@@ -125,7 +132,7 @@ class _RelationBuilder:
                         int(item["motionSetId"]),
                     ),
                 ),
-                "shellEvidence": [],
+                "shellEvidence": self.shell_evidence,
             }
         )
         inherited = self._inherited_declaring_classes()
@@ -134,6 +141,10 @@ class _RelationBuilder:
             # reader must be able to tell it from the class's own motion.
             relation["conditions"].append(
                 {"kind": "inherited_action_method", "declaringClasses": inherited}
+            )
+        if self._paths:
+            relation["conditions"].append(
+                {"kind": "motion_paths", "paths": self._paths}
             )
         return relation
 
@@ -158,7 +169,50 @@ def build_action_relations(
     *,
     guides: list[ActionGuide] | None = None,
     track_colliders: TrackColliderCatalog | None = None,
+    resource_relations: list[dict] | None = None,
 ) -> ActionRelationResult:
+    dark_wave = None
+    if resource_relations is not None:
+        resources = [
+            row
+            for row in resource_relations
+            if row["resourceIdentity"] == "shell:Wp00:1"
+        ]
+        if len(resources) != 1:
+            raise ValueError(
+                f"shell:Wp00:1 需要唯一的弹体资源关系，实际 {len(resources)}"
+            )
+        resource = resources[0]
+        matches = [
+            record
+            for record in request_sets.find(
+                scope="Wp00",
+                request_set_id=resource["requestSetId"],
+            )
+            if record.rcol == resource["rcol"]
+            and record.key_hash == resource["keyHash"]
+            and record.source_request_set_ordinal == resource["sourceRequestSetOrdinal"]
+            and record.user_data_type == "app.col_user_data.AttackParamPlShell"
+        ]
+        if (
+            len(matches) != 1
+            or resource["scope"] != "Wp00"
+            or resource["confidence"] != "proven"
+            or resource["resourceInternalName"] != "DARK_WAVE"
+            or not any(
+                item.get("sourceScope") == "Wp00"
+                and item.get("fixedId") == 1
+                and item.get("collisionId") == resource["requestSetId"]
+                and any(
+                    ref["role"] == "primary"
+                    for ref in item.get("collisionReferences", [])
+                )
+                for item in resource["evidence"]
+            )
+        ):
+            raise ValueError("shell:Wp00:1 缺少 DARK_WAVE 的直接 PFB/RCOL 主判定证据")
+        dark_wave = matches[0]
+
     contexts, exact_track_rcols, track_rcols = _build_resolution_contexts(
         actions, hits_by_action, request_sets, track_colliders
     )
@@ -277,20 +331,7 @@ def build_action_relations(
                 builder.add_source("static_action_motion")
                 builder.add_resolution(resolved.method)
                 for hit in context.hits:
-                    evidence: dict[str, object] = {
-                        "actionClass": hit.action_class,
-                        "methodName": hit.method_name,
-                        "functionAddress": f"0x{hit.function_address:x}",
-                        "instructionAddress": f"0x{hit.instruction_address:x}",
-                        "instructionCode": hit.instruction_code,
-                        "motionSetId": hit.target.motion_set_id,
-                        "bankId": hit.target.bank_id,
-                        "motionId": hit.target.motion_id,
-                        "motlistSourcePath": hit.target.motlist_source_path,
-                        "motionName": event_group.events[0].motion_name,
-                        "trackName": event_group.events[0].track_name,
-                        "eventCount": len(event_group.events),
-                    }
+                    evidence = _hit_evidence(hit=hit)
                     if event_group.route is not None:
                         evidence["trackColliderOwner"] = event_group.route.owner
                     inherited = (
@@ -317,7 +358,51 @@ def build_action_relations(
                             }
                             for cls, name, address, call in hit.constructor_chain
                         ]
-                    builder.add_evidence(evidence)
+                    for event in event_group.events:
+                        proof = {
+                            **evidence,
+                            "motionName": event.motion_name,
+                            "trackName": event.track_name,
+                            "startFrame": event.start_frame,
+                            "endFrame": event.end_frame,
+                            **event.track_data,
+                        }
+                        path = motion_path(
+                            action=action,
+                            target=context.target,
+                            event=event,
+                            proof=proof,
+                        )
+                        builder.add_evidence(
+                            item=proof,
+                            path=path,
+                        )
+            if dark_wave is not None:
+                for hit in context.hits:
+                    for path, proof in dark_wave_paths(
+                        action=action,
+                        hit=hit,
+                    ):
+                        mapped = True
+                        mapped_actions.add(action)
+                        builder = _get_relation_builder(
+                            builders=relation_builders,
+                            action=action,
+                            request_set=dark_wave,
+                        )
+                        builder.add_source("static_action_motion+static_shell_prefab")
+                        builder.add_resolution("hunter_basic_shoot_trigger")
+                        builder.add_resolution("shell_list_prefab_rcol_request_set")
+                        builder.shell_evidence = resource["evidence"]
+                        builder.add_evidence(
+                            item={
+                                **_hit_evidence(hit=hit),
+                                **proof,
+                                "resourceIdentity": resource["resourceIdentity"],
+                            },
+                            path=path,
+                        )
+
         if not mapped:
             unresolved_actions.append(
                 _unresolved(
@@ -359,6 +444,21 @@ def build_action_relations(
         missing_coordinates=missing_coordinates,
         unresolved_names=unresolved_names,
     )
+
+
+def _hit_evidence(*, hit: MotionSetHit) -> dict:
+    return {
+        "actionClass": hit.action_class,
+        "methodName": hit.method_name,
+        "functionAddress": f"0x{hit.function_address:x}",
+        "instructionAddress": f"0x{hit.instruction_address:x}",
+        "instructionCode": hit.instruction_code,
+        "motionSetId": hit.target.motion_set_id,
+        "bankId": hit.target.bank_id,
+        "motionId": hit.target.motion_id,
+        "motlistSourcePath": hit.target.motlist_source_path,
+        "eventCount": 1,
+    }
 
 
 def action_identity(action: ActionSeed | ActionGuide) -> str:

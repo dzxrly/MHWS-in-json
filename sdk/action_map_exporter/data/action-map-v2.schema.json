@@ -89,7 +89,9 @@
         },
         "conditions": {
           "type": "array",
-          "items": {"$ref": "#/$defs/condition"}
+          "items": {"$ref": "#/$defs/condition"},
+          "contains": {"type": "object", "required": ["kind"], "properties": {"kind": {"const": "motion_paths"}}},
+          "minContains": 0, "maxContains": 1
         }
       }
     },
@@ -149,9 +151,40 @@
         }
       ]
     },
+    "motionPath": {
+      "type": "object",
+      "required": ["bankId", "motionId", "startFrame", "endFrame"],
+      "additionalProperties": false,
+      "properties": {
+        "bankId": {"type": "integer"},
+        "motionId": {"type": "integer"},
+        "startFrame": {"type": "number"},
+        "endFrame": {"type": ["number", "null"]},
+        "chargeLevel": {"type": "integer", "minimum": 0, "maximum": 4},
+        "excludeChargeMask": {"type": "integer", "minimum": 0},
+        "enhanced": {"type": "boolean"},
+        "mantle": {"type": "boolean"},
+        "stage": {"enum": ["first", "second", "additional", "shell", "main"]},
+        "skill": {"const": "HunterSkill_240"},
+        "minChargeLevel": {"type": "integer"},
+        "actionClass": {"type": "string", "minLength": 1},
+        "branch": {"enum": ["red", "horn_neutral", "horn_sliding", "horn_landing"]},
+        "unknownFilters": {"type": "boolean"},
+        "triggerFrame": {"type": "number"}
+      }
+    },
     "condition": {
       "type": "object",
       "allOf": [
+        {
+          "if": {"required": ["kind"], "properties": {"kind": {"const": "motion_paths"}}},
+          "then": {
+            "required": ["paths"],
+            "properties": {
+              "paths": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/motionPath"}}
+            }
+          }
+        },
         {
           "if": {"required": ["kind"], "properties": {"kind": {"const": "collision_configuration"}}},
           "then": {
@@ -196,6 +229,19 @@
     "motionEvidence": {
       "type": "object",
       "properties": {
+        "clipSource": {"enum": ["motion", "override"]},
+        "clipIndex": {"type": "integer", "minimum": 0},
+        "clipCategory": {"type": "integer", "minimum": 0, "maximum": 15},
+        "sequenceCategoryMask": {"type": "integer", "minimum": 0, "maximum": 65535},
+        "trackIndex": {"type": "integer", "minimum": 0},
+        "trackDataIndex": {"type": "integer", "minimum": 0},
+        "trackDataId": {"type": "integer"},
+        "filter0": {"type": "integer"}, "filter1": {"type": "integer"}, "filter2": {"type": "integer"},
+        "invalidFilter0": {"type": "integer"}, "invalidFilter1": {"type": "integer"}, "invalidFilter2": {"type": "integer"},
+        "trackProperties": {"type": "object", "additionalProperties": {"type": "array"}},
+        "startFrame": {"type": "number"},
+        "endFrame": {"type": ["number", "null"]},
+        "triggerFrame": {"type": "number"},
         "fieldWrite": {
           "type": "object",
           "required": ["declaringType", "fieldName", "fieldOffset", "fieldWidth", "writeOffset", "writeWidth", "laneByteOffset", "loadInstructionAddress", "initializerType"],
@@ -203,8 +249,10 @@
             "declaringType": {"type": "string", "minLength": 1},
             "fieldName": {"type": "string", "minLength": 1},
             "fieldOffset": {"type": "integer", "minimum": 0}, "fieldWidth": {"const": 4},
-            "writeOffset": {"type": "integer", "minimum": 0}, "writeWidth": {"enum": [4, 8]},
-            "laneByteOffset": {"enum": [0, 4]},
+            "writeOffset": {"type": "integer", "minimum": 0}, "writeWidth": {"enum": [4, 8, 16]},
+            "laneByteOffset": {"enum": [0, 4, 8, 12]},
+            "fieldReadAddress": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
+            "playAddress": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
             "loadInstructionAddress": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
             "initializerType": {"type": "string", "minLength": 1}
           }

@@ -11,6 +11,7 @@ from sdk.action_map_exporter.il2cpp_methods import Il2CppMethodCatalog, MotionFi
 from sdk.action_map_exporter.models import Il2CppMethod, MotionTarget
 from sdk.action_map_exporter.motion_catalogs import MotionTargetCatalog
 from sdk.action_map_exporter.motion_fields import ConstructorMotionScanner
+from sdk.action_map_exporter.scanners import MotionSetScanner
 
 
 @dataclass
@@ -19,6 +20,11 @@ class CodeImage:
 
     def read_function_bytes(self, address: int, size: int) -> bytes:
         return self.functions.get(address, b"")[:size]
+
+    def read_rdata(self, *, address: int, size: int) -> bytes:
+        if address != 0x3000:
+            return b""
+        return bytes.fromhex("ffffffff 00000000 01400100 02400100")[:size]
 
 
 def store(offset: int, value: int) -> bytes:
@@ -84,6 +90,61 @@ class ConstructorMotionTests(unittest.TestCase):
         self.assertEqual(self.scan(code, members=self.members[:1]), [])
         self.assertEqual(
             self.scan(b"\x48\xb8" + struct.pack("<Q", 0x1400200014001) + b"\xc3"), []
+        )
+
+    def test_adjacent_vector_load_only_surviving_typed_lanes(self) -> None:
+        # vmovaps xmm0,[rip+...] / vmovups [rdx+0xf8],xmm0
+        load = bytes.fromhex("c5 f8 28 05 f8 1f 00 00")
+        write = bytes.fromhex("c5 f8 11 82 f8 00 00 00")
+        hits = self.scan(child=load + write + b"\xc3")
+        self.assertEqual(
+            first=[
+                (
+                    h.target.motion_set_id,
+                    dict(h.field_evidence)["writeWidth"],
+                    dict(h.field_evidence)["laneByteOffset"],
+                )
+                for h in hits
+            ],
+            second=[(0x14001, 16, 8), (0x14002, 16, 12)],
+        )
+        changed = self.scan(
+            child=load
+            + write
+            + store(
+                offset=0x100,
+                value=0,
+            )
+            + b"\xc3"
+        )
+        self.assertEqual(
+            first=[h.target.motion_set_id for h in changed],
+            second=[0x14002],
+        )
+        self.assertFalse(expr=self.scan(child=load + b"\x90" + write + b"\xc3"))
+        self.assertFalse(
+            expr=self.scan(child=load + write.replace(b"\x82", b"\x8a") + b"\xc3")
+        )
+        # A second predecessor can bypass the load, even though it is adjacent.
+        split = bytes.fromhex("85 c0 74 08 c5 f8 28 05 f4 1f 00 00")
+        self.assertFalse(expr=self.scan(child=split + write + b"\xc3"))
+
+    def test_scalar_motion_comparison_is_not_playback(self) -> None:
+        # cmp eax,14001h / test eax,14002h / mov r8d,14003h
+        code = bytes.fromhex("3d 01400100 a9 02400100 41 b8 03400100 c3")
+        scanner = MotionSetScanner(
+            image=CodeImage(functions={0x1000: code}),
+            targets=self.targets,
+            function_addresses=[0x1000],
+            max_function_bytes=4096,
+        )
+        hits = scanner.scan(
+            scope="Wp00",
+            method=self.method,
+        )
+        self.assertEqual(
+            first=[h.target.motion_set_id for h in hits],
+            second=[0x14003],
         )
 
     def test_parent_initialization_child_override_and_shared_address(self) -> None:

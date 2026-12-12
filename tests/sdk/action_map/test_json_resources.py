@@ -311,7 +311,9 @@ class ExportBoundaryTests(unittest.TestCase):
                         entries=[]
                     ),
                     "builder.MotlistJsonCatalog.load": SimpleNamespace(documents=[]),
-                    "builder.MotionTargetCatalog.build": SimpleNamespace(targets=[]),
+                    "builder.MotionTargetCatalog.build": SimpleNamespace(
+                        targets=[], unmatched_banks=[]
+                    ),
                     "builder.MotionGroupCatalog.load": SimpleNamespace(
                         groups=[], verified_extends=0
                     ),

@@ -45,6 +45,23 @@ class PeImage:
                 return address - base
         return address
 
+    def read_rdata(self, *, address: int, size: int) -> bytes:
+        # The memory dump marks even .rdata writable. Require a complete,
+        # file-backed range in that section, never a neighbouring section.
+        rva = self.rva(address=address)
+        if not any(
+            section.name == ".rdata"
+            and section.virtual_address <= rva
+            and rva + size
+            <= section.virtual_address + min(section.virtual_span, section.raw_size)
+            for section in self._sections
+        ):
+            return b""
+        return self.read_function_bytes(
+            virtual_address=address,
+            requested_length=size,
+        )
+
     def read_function_bytes(self, virtual_address: int, requested_length: int) -> bytes:
         if requested_length <= 0:
             return b""

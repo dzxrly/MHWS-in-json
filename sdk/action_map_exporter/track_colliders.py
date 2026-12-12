@@ -8,6 +8,7 @@ from pathlib import Path
 from .request_sets import canonical_rcol_path
 
 PFB_FORMAT = "mhws_pfb_v1"
+PLAYER_BODY_TRACK = "app.motion_track.AttackCollision_PlBody"
 WEAPON_TRACK = "app.motion_track.AttackCollision_PlWp"
 WEAPON_BODY_TRACK = "app.motion_track.AttackCollision_PlWpBody"
 # HunterCharacter.cMotionSupporter.evMotionTrack_WpBodyAttackCollision sets the
@@ -75,6 +76,19 @@ class TrackColliderCatalog:
         player_groups = _player_collider_groups(
             _load_pfb(player_paths[0]), player_paths[0]
         )
+        # HunterCharacter.cMotionSupporter.evMotionTrack_AttackCollision
+        # selects group 1 (PlAttack) at 0x140f50588, independently of WpType.
+        if len(player_groups) < 2 or not canonical_rcol_path(player_groups[1]).endswith(
+            "/plattack.rcol"
+        ):
+            raise ValueError("Player.pfb RequestSetCollider 组 1 应为 PlAttack")
+        player_route = TrackColliderRoute(
+            track_name=PLAYER_BODY_TRACK,
+            owner="player_prefab_group_1",
+            rcols=(canonical_rcol_path(player_groups[1]),),
+        )
+        for wp_type in range(14):
+            routes[(f"Wp{wp_type:02d}", PLAYER_BODY_TRACK)] = player_route
         for scope in weapon_rcols:
             index = int(scope[2:]) + WEAPON_BODY_GROUP_OFFSET
             if index >= len(player_groups):

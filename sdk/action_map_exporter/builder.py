@@ -18,6 +18,8 @@ from .external_collisions import (
     handling_owner,
     scan_external_collisions,
 )
+from .motion_branches import refine_motion_hits
+from .motion_conditions import verify_motion_rules
 from .motion_fields import ConstructorMotionScanner
 from .motion_catalogs import (
     MOTLIST_FORMAT,
@@ -120,8 +122,19 @@ def build_action_map(
     report(f"MOTBANK 条目: {len(banks.entries)}")
 
     report("读取 Python 导出的 MOTLIST request-set 事件...")
-    motlists = MotlistJsonCatalog.load(settings.natives_directory)
+    motlists = MotlistJsonCatalog.load(
+        root=settings.natives_directory,
+        banks=banks,
+    )
     motion_targets = MotionTargetCatalog.build(banks, motlists)
+    if motion_targets.unmatched_banks:
+        missing = [
+            f"{bank.motlist_path} (来自 {bank.source_path})"
+            for bank in motion_targets.unmatched_banks
+        ]
+        raise ValueError(
+            f"MOTBANK 引用的 MOTLIST JSON 缺失或格式无效: {', '.join(missing)}"
+        )
     report(
         f"MOTLIST 文档: {len(motlists.documents)}；"
         f"含 request-set 的 MotionSet: {len(motion_targets.targets)}"
@@ -183,7 +196,9 @@ def build_action_map(
     hits_by_action = {}
     handling_calls_by_action = {}
     external_sources = []
+
     with PeImage(settings.executable_path) as image:
+        verify_motion_rules(image=image)
         initializer = next(
             (
                 method
@@ -257,6 +272,13 @@ def build_action_map(
                     for hit in scanner.scan(action.scope, method)
                 ),
             ]
+            hits_by_action[action] = refine_motion_hits(
+                action=action,
+                hits=hits_by_action[action],
+                methods=methods,
+                targets=motion_targets,
+                image=image,
+            )
             handling_calls_by_action[action] = [
                 hit for method in action_methods for hit in call_scanner.scan(method)
             ]
@@ -294,14 +316,6 @@ def build_action_map(
     )
 
     report("构建动作关系并执行 requestSet 消歧...")
-    action_result = build_action_relations(
-        actions,
-        hits_by_action,
-        request_sets,
-        methods.target_methods,
-        guides=action_catalog.guides,
-        track_colliders=track_colliders,
-    )
     shell_resolution = resolve_shell_requests(shells, prefabs, request_sets)
     shell_result = build_shell_relations(
         shells,
@@ -318,6 +332,15 @@ def build_action_map(
         request_sets,
         ammo_item_map,
         resolution=shell_resolution,
+    )
+    action_result = build_action_relations(
+        actions,
+        hits_by_action,
+        request_sets,
+        methods.target_methods,
+        guides=action_catalog.guides,
+        track_colliders=track_colliders,
+        resource_relations=resource_result.relations,
     )
     external_relations = build_external_collision_relations(
         external_sources, request_sets, track_colliders
@@ -528,6 +551,19 @@ def _merge_action_relations(
             ]:
                 values.setdefault(repr(value), value)
             current[list_name] = sorted(values.values(), key=repr)
+        conditions = current["conditions"]
+        alternatives = [
+            item for item in conditions if item.get("kind") == "motion_paths"
+        ]
+        if len(alternatives) > 1:
+            paths = []
+            for group in alternatives:
+                for path in group["paths"]:
+                    if path not in paths:
+                        paths.append(path)
+            current["conditions"] = [
+                item for item in conditions if item.get("kind") != "motion_paths"
+            ] + [{"kind": "motion_paths", "paths": paths}]
         current_confidence = str(current.get("confidence", "proven"))
         incoming_confidence = str(relation.get("confidence", "proven"))
         if confidence_order[incoming_confidence] > confidence_order[current_confidence]:
