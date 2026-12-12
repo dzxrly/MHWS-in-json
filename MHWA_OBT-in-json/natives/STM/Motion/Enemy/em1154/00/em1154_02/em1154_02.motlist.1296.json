@@ -5,7 +5,8 @@
   "motlistVersion": 1296,
   "motlistVersionName": "1296",
   "trackFilters": [
-    "property:_RequestSetID"
+    "property:_RequestSetID",
+    "property:app.motion_track.HunterBasic._ShootTrg"
   ],
   "statistics": {
     "totalMotions": 10,
@@ -22,6 +23,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.AttackCollision_Em",
       "trackIndex": 1,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -29,6 +31,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 0,
       "startFrame": 6.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 13.0
     },
     {
@@ -37,6 +47,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.AttackCollision_Em",
       "trackIndex": 1,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -44,6 +55,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 0,
       "startFrame": 6.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 13.0
     },
     {
@@ -52,6 +71,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.AttackCollision_Em",
       "trackIndex": 1,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -59,6 +79,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 0,
       "startFrame": 5.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 12.0
     },
     {
@@ -67,6 +95,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.AttackCollision_Em",
       "trackIndex": 1,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -74,6 +103,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 0,
       "startFrame": 5.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 12.0
     },
     {
@@ -82,6 +119,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.AttackCollision_Em",
       "trackIndex": 1,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -89,6 +127,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 0,
       "startFrame": 3.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 8.0
     },
     {
@@ -97,6 +143,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.AttackCollision_Em",
       "trackIndex": 1,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -104,6 +151,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 0,
       "startFrame": 3.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 8.0
     }
   ],
@@ -112,10 +167,28 @@
       "motionId": 8,
       "motionName": "em1154_02_008",
       "motionType": "MotFile",
+      "sequenceCategoryMask": 0,
       "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundTriggerTracksApp",
+          "frameCount": 55.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 87.0,
+          "tracks": []
+        },
         {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.AttackCollision_Em",
           "frameCount": 87.0,
           "tracks": [
@@ -251,7 +324,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
@@ -261,10 +342,28 @@
       "motionId": 9,
       "motionName": "em1154_02_008",
       "motionType": "MotFile",
+      "sequenceCategoryMask": 0,
       "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundTriggerTracksApp",
+          "frameCount": 55.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 87.0,
+          "tracks": []
+        },
         {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.AttackCollision_Em",
           "frameCount": 87.0,
           "tracks": [
@@ -400,7 +499,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
@@ -410,10 +517,20 @@
       "motionId": 10,
       "motionName": "em1154_02_010",
       "motionType": "MotFile",
+      "sequenceCategoryMask": 0,
       "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 72.0,
+          "tracks": []
+        },
         {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.AttackCollision_Em",
           "frameCount": 72.0,
           "tracks": [
@@ -549,7 +666,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
@@ -559,10 +684,20 @@
       "motionId": 11,
       "motionName": "em1154_02_010",
       "motionType": "MotFile",
+      "sequenceCategoryMask": 0,
       "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 72.0,
+          "tracks": []
+        },
         {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.AttackCollision_Em",
           "frameCount": 72.0,
           "tracks": [
@@ -698,7 +833,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
@@ -708,10 +851,28 @@
       "motionId": 23,
       "motionName": "em1154_02_023",
       "motionType": "MotFile",
+      "sequenceCategoryMask": 0,
       "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundTriggerTracksApp",
+          "frameCount": 56.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 30.0,
+          "tracks": []
+        },
         {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.AttackCollision_Em",
           "frameCount": 8.0,
           "tracks": [
@@ -847,7 +1008,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
@@ -857,10 +1026,28 @@
       "motionId": 24,
       "motionName": "em1154_02_023",
       "motionType": "MotFile",
+      "sequenceCategoryMask": 0,
       "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundTriggerTracksApp",
+          "frameCount": 56.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 30.0,
+          "tracks": []
+        },
         {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.AttackCollision_Em",
           "frameCount": 8.0,
           "tracks": [
@@ -996,7 +1183,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }

@@ -5,7 +5,8 @@
   "motlistVersion": 1296,
   "motlistVersionName": "1296",
   "trackFilters": [
-    "property:_RequestSetID"
+    "property:_RequestSetID",
+    "property:app.motion_track.HunterBasic._ShootTrg"
   ],
   "statistics": {
     "totalMotions": 12,
@@ -22,6 +23,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.AttackCollision_Em",
       "trackIndex": 1,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -29,6 +31,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 10,
       "startFrame": 113.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 164.0
     },
     {
@@ -37,13 +47,22 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.ShellCreate",
       "trackIndex": 1,
       "trackName": "app.motion_track.ShellCreate",
       "propertyIndex": 2,
       "propertyPath": "_RequestSetID",
       "requestSetId": 3,
-      "startFrame": 131.0
+      "startFrame": 131.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0
     },
     {
       "motionId": 19,
@@ -51,6 +70,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.EmMotionTrack.EnemyProcess",
       "trackIndex": 3,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -58,6 +78,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 13,
       "startFrame": 0.0,
+      "trackDataIndex": 2,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 30.0
     }
   ],
@@ -66,10 +94,36 @@
       "motionId": 3,
       "motionName": "em0151_09_003",
       "motionType": "MotFile",
+      "sequenceCategoryMask": 0,
       "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundTriggerTracksApp",
+          "frameCount": 158.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 2,
+          "mainTrackName": "via.effect.script.VFXRangeTrack",
+          "frameCount": 200.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 2,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 199.0,
+          "tracks": []
+        },
         {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.AttackCollision_Em",
           "frameCount": 164.0,
           "tracks": [
@@ -205,7 +259,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
@@ -215,10 +277,36 @@
       "motionId": 5,
       "motionName": "em0151_09_005",
       "motionType": "MotFile",
+      "sequenceCategoryMask": 0,
       "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundTriggerTracksApp",
+          "frameCount": 215.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 2,
+          "mainTrackName": "via.effect.script.VFXRangeTrack",
+          "frameCount": 210.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 2,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 260.0,
+          "tracks": []
+        },
         {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.ShellCreate",
           "frameCount": 175.0,
           "tracks": [
@@ -322,7 +410,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
@@ -332,10 +428,36 @@
       "motionId": 19,
       "motionName": "em0151_09_019",
       "motionType": "MotFile",
+      "sequenceCategoryMask": 0,
       "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundTriggerTracksApp",
+          "frameCount": 135.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 2,
+          "mainTrackName": "via.effect.script.VFXRangeTrack",
+          "frameCount": 136.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 2,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 189.0,
+          "tracks": []
+        },
         {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.EmMotionTrack.EnemyProcess",
           "frameCount": 31.0,
           "tracks": [
@@ -465,7 +587,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 2,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }

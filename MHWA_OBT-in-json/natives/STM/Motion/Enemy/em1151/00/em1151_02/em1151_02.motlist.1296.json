@@ -5,7 +5,8 @@
   "motlistVersion": 1296,
   "motlistVersionName": "1296",
   "trackFilters": [
-    "property:_RequestSetID"
+    "property:_RequestSetID",
+    "property:app.motion_track.HunterBasic._ShootTrg"
   ],
   "statistics": {
     "totalMotions": 1,
@@ -22,6 +23,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.EmMotionTrack.RotAdjustTargetRange",
       "trackIndex": 2,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -29,6 +31,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 1,
       "startFrame": 68.0,
+      "trackDataIndex": 1,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 121.0
     }
   ],
@@ -37,10 +47,28 @@
       "motionId": 10,
       "motionName": "em1151_02_010",
       "motionType": "MotFile",
+      "sequenceCategoryMask": 0,
       "clips": [
+        {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundTriggerTracksApp",
+          "frameCount": 169.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 7,
+          "mainTrackName": "",
+          "frameCount": "-Infinity",
+          "tracks": []
+        },
         {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.EmMotionTrack.RotAdjustTargetRange",
           "frameCount": 121.0,
           "tracks": [
@@ -176,7 +204,15 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 1,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
