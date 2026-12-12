@@ -22,13 +22,22 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.ShellCreate",
       "trackIndex": 1,
       "trackName": "app.motion_track.ShellCreate",
       "propertyIndex": 2,
       "propertyPath": "_RequestSetID",
       "requestSetId": 10,
-      "startFrame": 1.0
+      "startFrame": 1.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 3,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0
     },
     {
       "motionId": 13,
@@ -36,6 +45,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.EmMotionTrack.PosAdjustTargetDynamic",
       "trackIndex": 2,
       "trackName": "app.motion_track.ShellCreate",
@@ -43,6 +53,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 28,
       "startFrame": 0.0,
+      "trackDataIndex": 1,
+      "trackDataId": -1,
+      "filter0": 1,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 1.0
     },
     {
@@ -51,6 +69,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.EmMotionTrack.PosAdjustTargetDynamic",
       "trackIndex": 2,
       "trackName": "app.motion_track.ShellCreate",
@@ -58,6 +77,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 28,
       "startFrame": 0.0,
+      "trackDataIndex": 1,
+      "trackDataId": -1,
+      "filter0": 1,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 1.0
     },
     {
@@ -66,13 +93,22 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.ShellCreate",
       "trackIndex": 1,
       "trackName": "app.motion_track.ShellCreate",
       "propertyIndex": 2,
       "propertyPath": "_RequestSetID",
       "requestSetId": 28,
-      "startFrame": 0.0
+      "startFrame": 0.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0
     },
     {
       "motionId": 29,
@@ -80,13 +116,22 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.Em0166_00MotionTrack.SetHatchOpen",
       "trackIndex": 2,
       "trackName": "app.motion_track.ShellCreate",
       "propertyIndex": 2,
       "propertyPath": "_RequestSetID",
       "requestSetId": 28,
-      "startFrame": 0.0
+      "startFrame": 0.0,
+      "trackDataIndex": 1,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0
     },
     {
       "motionId": 30,
@@ -94,13 +139,22 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.Em0166_00MotionTrack.SetHatchOpen",
       "trackIndex": 2,
       "trackName": "app.motion_track.ShellCreate",
       "propertyIndex": 2,
       "propertyPath": "_RequestSetID",
       "requestSetId": 28,
-      "startFrame": 0.0
+      "startFrame": 0.0,
+      "trackDataIndex": 1,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0
     }
   ],
   "motions": [
@@ -110,8 +164,25 @@
       "motionType": "MotFile",
       "clips": [
         {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundLoopTriggerTracksApp",
+          "frameCount": 540.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 120.0,
+          "tracks": []
+        },
+        {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.ShellCreate",
           "frameCount": 120.0,
           "tracks": [
@@ -480,11 +551,21 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 3,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
-      ]
+      ],
+      "sequenceCategoryMask": 0,
+      "motionFlags": 0
     },
     {
       "motionId": 13,
@@ -492,8 +573,33 @@
       "motionType": "MotFile",
       "clips": [
         {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundLoopTriggerTracksApp",
+          "frameCount": 49.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 2,
+          "mainTrackName": "via.effect.script.VFXRangeTrack",
+          "frameCount": 49.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 2,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 49.0,
+          "tracks": []
+        },
+        {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.EmMotionTrack.PosAdjustTargetDynamic",
           "frameCount": 49.0,
           "tracks": [
@@ -993,11 +1099,21 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 1,
+              "trackDataId": -1,
+              "filter0": 1,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
-      ]
+      ],
+      "sequenceCategoryMask": 0,
+      "motionFlags": 0
     },
     {
       "motionId": 15,
@@ -1005,8 +1121,33 @@
       "motionType": "MotFile",
       "clips": [
         {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundLoopTriggerTracksApp",
+          "frameCount": 49.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 2,
+          "mainTrackName": "via.effect.script.VFXRangeTrack",
+          "frameCount": 49.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 2,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 49.0,
+          "tracks": []
+        },
+        {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.EmMotionTrack.PosAdjustTargetDynamic",
           "frameCount": 49.0,
           "tracks": [
@@ -1506,11 +1647,21 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 1,
+              "trackDataId": -1,
+              "filter0": 1,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
-      ]
+      ],
+      "sequenceCategoryMask": 0,
+      "motionFlags": 0
     },
     {
       "motionId": 28,
@@ -1518,8 +1669,33 @@
       "motionType": "MotFile",
       "clips": [
         {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundLoopTriggerTracksApp",
+          "frameCount": 99.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 2,
+          "mainTrackName": "via.effect.script.VFXRangeTrack",
+          "frameCount": 22.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 2,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 22.0,
+          "tracks": []
+        },
+        {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.ShellCreate",
           "frameCount": 22.0,
           "tracks": [
@@ -1882,11 +2058,21 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
-      ]
+      ],
+      "sequenceCategoryMask": 0,
+      "motionFlags": 0
     },
     {
       "motionId": 29,
@@ -1894,8 +2080,33 @@
       "motionType": "MotFile",
       "clips": [
         {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundLoopTriggerTracksApp",
+          "frameCount": 99.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 2,
+          "mainTrackName": "via.effect.script.VFXRangeTrack",
+          "frameCount": 33.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 2,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 33.0,
+          "tracks": []
+        },
+        {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.Em0166_00MotionTrack.SetHatchOpen",
           "frameCount": 33.0,
           "tracks": [
@@ -2258,11 +2469,21 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 1,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
-      ]
+      ],
+      "sequenceCategoryMask": 0,
+      "motionFlags": 0
     },
     {
       "motionId": 30,
@@ -2270,8 +2491,25 @@
       "motionType": "MotFile",
       "clips": [
         {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundLoopTriggerTracksApp",
+          "frameCount": 99.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 33.0,
+          "tracks": []
+        },
+        {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.Em0166_00MotionTrack.SetHatchOpen",
           "frameCount": 33.0,
           "tracks": [
@@ -2634,11 +2872,21 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 1,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
-      ]
+      ],
+      "sequenceCategoryMask": 0,
+      "motionFlags": 0
     }
   ]
 }

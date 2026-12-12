@@ -22,6 +22,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.EmMotionTrack.RotAdjustTargetRange",
       "trackIndex": 2,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -29,6 +30,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 0,
       "startFrame": 120.0,
+      "trackDataIndex": 1,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 132.0
     },
     {
@@ -37,6 +46,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.AttackCollision_Em",
       "trackIndex": 1,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -44,6 +54,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 0,
       "startFrame": 0.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 28.0
     },
     {
@@ -52,6 +70,7 @@
       "motionType": "MotFile",
       "clipSource": "override",
       "clipIndex": 0,
+      "clipCategory": 0,
       "mainTrackName": "app.motion_track.AttackCollision_Em",
       "trackIndex": 1,
       "trackName": "app.motion_track.AttackCollision_Em",
@@ -59,6 +78,14 @@
       "propertyPath": "_RequestSetID",
       "requestSetId": 0,
       "startFrame": 0.0,
+      "trackDataIndex": 0,
+      "trackDataId": -1,
+      "filter0": 0,
+      "filter1": 0,
+      "filter2": 0,
+      "invalidFilter0": 0,
+      "invalidFilter1": 0,
+      "invalidFilter2": 0,
       "endFrame": 12.0
     }
   ],
@@ -69,8 +96,25 @@
       "motionType": "MotFile",
       "clips": [
         {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundTriggerTracksApp",
+          "frameCount": 105.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 132.0,
+          "tracks": []
+        },
+        {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.EmMotionTrack.RotAdjustTargetRange",
           "frameCount": 132.0,
           "tracks": [
@@ -206,11 +250,21 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 1,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
-      ]
+      ],
+      "sequenceCategoryMask": 0,
+      "motionFlags": 0
     },
     {
       "motionId": 28,
@@ -218,8 +272,25 @@
       "motionType": "MotFile",
       "clips": [
         {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundLoopTriggerTracksApp",
+          "frameCount": 28.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 28.0,
+          "tracks": []
+        },
+        {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.AttackCollision_Em",
           "frameCount": 28.0,
           "tracks": [
@@ -349,11 +420,21 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
-      ]
+      ],
+      "sequenceCategoryMask": 0,
+      "motionFlags": 0
     },
     {
       "motionId": 29,
@@ -361,8 +442,33 @@
       "motionType": "MotFile",
       "clips": [
         {
+          "source": "motion",
+          "index": 0,
+          "category": 1,
+          "mainTrackName": "app.snd_mot_track.SoundTriggerTracksApp",
+          "frameCount": 91.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 1,
+          "category": 2,
+          "mainTrackName": "via.effect.script.VFXRangeTrack",
+          "frameCount": 10.0,
+          "tracks": []
+        },
+        {
+          "source": "motion",
+          "index": 2,
+          "category": 7,
+          "mainTrackName": "app.motion_track.EmMotionTrack.DisableLookAt",
+          "frameCount": 78.0,
+          "tracks": []
+        },
+        {
           "source": "override",
           "index": 0,
+          "category": 0,
           "mainTrackName": "app.motion_track.AttackCollision_Em",
           "frameCount": 12.0,
           "tracks": [
@@ -492,11 +598,21 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "trackDataIndex": 0,
+              "trackDataId": -1,
+              "filter0": 0,
+              "filter1": 0,
+              "filter2": 0,
+              "invalidFilter0": 0,
+              "invalidFilter1": 0,
+              "invalidFilter2": 0
             }
           ]
         }
-      ]
+      ],
+      "sequenceCategoryMask": 0,
+      "motionFlags": 0
     }
   ]
 }
