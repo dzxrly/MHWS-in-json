@@ -4,6 +4,35 @@ from ..config import GAME_VERSION
 
 SKILL_ID = "HunterSkill_030"
 
+OVER_LIMIT = {
+    "levels": [4, 5],
+    "note": "Lv.4、Lv.5 的拔刀攻击分别增加 15、20 点基础攻击力，眩晕值按武器基值的 140%、200% 计算。",
+    "values": {
+        "getSkillBattoPowerStunadd": [
+            {"applies": "", "situation": "", "values": {"4": 0, "5": 0}},
+            {
+                "applies": "【大剑、单手剑、双刀、太刀、弓】",
+                "situation": "",
+                "values": {"4": 28, "5": 40},
+            },
+            {
+                "applies": "【大锤、狩猎笛、重弩、轻弩】",
+                "situation": "",
+                "values": {"4": 14, "5": 20},
+            },
+            {
+                "applies": "【长枪、铳枪、斩击斧、盾斧、操虫棍】",
+                "situation": "",
+                "values": {"4": 35, "5": 50},
+            },
+        ],
+        "getSkillBattoPowerAttackAdd": [
+            {"applies": "", "situation": "", "values": {"4": 15, "5": 20}}
+        ],
+    },
+    "evidence": "cHunterSkill.getSkillBattoPowerAttackAdd 取 PlayerSkillParam._BattoPowerData[20,21]。getSkillBattoPowerStunadd 取 [22,23] 乘 0.01，再乘各武器对应的 [6..19]，无对应武器时乘 0。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillBattoPowerStunadd": {

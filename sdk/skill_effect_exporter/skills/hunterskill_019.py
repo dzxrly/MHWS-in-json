@@ -4,6 +4,60 @@ from ..config import HUNTER_SKILL
 
 SKILL_ID = "HunterSkill_019"
 
+OVER_LIMIT = {
+    "levels": [4],
+    "note": "Lv.4 的最佳距离范围与 Lv.3 相同。在最佳距离命中时，弓的攻击力增加 10 点，弩炮按弹种增加 5 或 10 点。",
+    "values": {
+        "getSkillBallisticBeginWideRate_Gun": [
+            {"applies": "【重弩、轻弩】贯穿弹", "situation": "", "values": {"4": 0.5}},
+            {
+                "applies": "【重弩、轻弩】通常弹、散弹、火炎弹、水冷弹、电击弹、冰结弹、灭龙弹",
+                "situation": "",
+                "values": {"4": 0},
+            },
+            {"applies": "【重弩】COMP_WATER", "situation": "", "values": {"4": 0}},
+        ],
+        "getSkillBallisticEndWideRate_Gun": [
+            {"applies": "【轻弩】贯穿弹", "situation": "", "values": {"4": 1.25}},
+            {"applies": "【重弩、轻弩】散弹", "situation": "", "values": {"4": 1.35}},
+            {
+                "applies": "【重弩、轻弩】通常弹、火炎弹、水冷弹、电击弹、冰结弹、灭龙弹",
+                "situation": "",
+                "values": {"4": 1.25},
+            },
+            {"applies": "【重弩】COMP_WATER", "situation": "", "values": {"4": 1.25}},
+            {"applies": "【重弩】贯穿弹", "situation": "", "values": {"4": 1.2}},
+        ],
+        "getSkillBallisticBeginWideRate_Bow": [
+            {
+                "applies": "【弓】攀登射击、刚射/飞燕射击（箭矢）、刚连射、迅雷闪击、龙之箭（不含龙之箭·刹那）、龙之千矢、GOSHA_RAPID_ADDITIONAL",
+                "situation": "",
+                "values": {"4": 0.75},
+            },
+            {"applies": "【弓】通常射击", "situation": "", "values": {"4": 0.65}},
+        ],
+        "getSkillBallisticEndWideRate_Bow": [
+            {
+                "applies": "【弓】刚射/飞燕射击（箭矢）、刚连射、迅雷闪击、GOSHA_RAPID_ADDITIONAL",
+                "situation": "",
+                "values": {"4": 1.15},
+            },
+            {
+                "applies": "【弓】通常射击、攀登射击、龙之箭（不含龙之箭·刹那）、龙之千矢",
+                "situation": "",
+                "values": {"4": 1.25},
+            },
+        ],
+        "getOnHitAttackPowerAdd：PlayerSkillParam._Ballistic_Wp12AttackAdd、PlayerSkillParam._Ballistic_Wp13AttackAdd": [
+            {"applies": "", "situation": "", "values": {"4": "5 / 10"}}
+        ],
+        "getOnHitAttackPowerAdd：PlayerSkillParam._Ballistic_Wp11AttackAdd": [
+            {"applies": "【弓】", "situation": "", "values": {"4": 10}}
+        ],
+    },
+    "evidence": "cHunterSkill.getSkillBallisticBeginWideRate_Gun、getSkillBallisticEndWideRate_Gun 及对应 _Bow 方法在 Lv.4 读取 _Ballistic_Wp11/12/13Data 的起止倍率 [6,7]。JUST 命中时 cHunterWp11Handling.getOnHitAttackPowerAdd 取 _Ballistic_Wp11AttackAddLv4。cHunterWpGunHandling.getOnHitAttackPowerAdd 优先使用 getSkillBallisticWp12ShellAttackAdd、getSkillBallisticWp13ShellAttackAdd 从 PlayerSkillParam 或 PlayerSkillParam02 的 _Ballistic_Wp12/13ShellAttackAdd 取出的正值，否则取 _Ballistic_Wp12/13AttackAddLv4。弩炮合并行无统一值。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillBallisticBeginWideRate_Gun": {

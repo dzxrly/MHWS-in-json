@@ -2,6 +2,17 @@
 
 SKILL_ID = "HunterSkill_045"
 
+OVER_LIMIT = {
+    "levels": [2, 3],
+    "note": "仅确认轻弩特定速射的最后一发在 Lv.2、Lv.3 分别获得 1.07、1.10 倍的攻击力倍率。",
+    "values": {
+        "getSkillGunnerAmmo_Rapid_LightEnVariableLastShotRate": [
+            {"applies": "", "situation": "", "values": {"2": 1.07, "3": 1.1}}
+        ]
+    },
+    "evidence": "cHunterSkill.getSkillGunnerAmmo_Rapid_LightEnVariableLastShotRate 在 Lv.2/3 取 PlayerSkillParam._GunnerAmmo_Rapid_Lv2_LightEnVariableLastShotRate、_GunnerAmmo_Rapid_Lv3_LightEnVariableLastShotRate。普通速射倍率取自 SkillData，另行处理。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillGunnerAmmo_Rapid_Rate": {

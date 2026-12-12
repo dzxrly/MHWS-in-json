@@ -9,7 +9,7 @@ import { usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
 import { dataPath, documentTitle, interpolate, messages, useLocale } from "../../i18n";
 import SkillEffect from "./SkillEffect.vue";
-import type { Skill } from "./types";
+import type { Skill, SkillLevelColumn } from "./types";
 
 interface SkillListItem {
   id: string;
@@ -54,7 +54,9 @@ function toFullState(loaded: { categories: string[]; skills: Skill[] }): SkillsS
       skill.id,
       skill.explain,
       skill.category,
-      ...skill.levels.map((l) => l.explain || l.overLimit),
+      skill.overLimitNote,
+      skill.overLimitNote ? copy.overLimit : "",
+      ...skill.levels.map((level) => level.explain),
       ...skill.effects.flatMap((e) => [
         e.name,
         e.code,
@@ -161,6 +163,21 @@ const current = computed<Skill | null>(() => {
   }
   return data.value.preloadCurrent;
 });
+const describedLevels = computed(() => current.value?.levels.filter((level) => level.explain.trim()) ?? []);
+const levelColumns = computed<SkillLevelColumn[]>(() => {
+  const skill = current.value;
+  if (!skill) return [];
+  const overLimitLevels = new Set(skill.levels.filter((level) => level.overLimit).map((level) => level.level));
+  return skill.levelColumns.map((level) => {
+    const from = level === skill.overLimitFrom;
+    return {
+      level,
+      label: interpolate(from ? copy.levelFromLabel : copy.levelLabel, { level }),
+      overLimit: from || overLimitLevels.has(level),
+    };
+  });
+});
+const overLimitColumns = computed(() => levelColumns.value.filter((column) => column.overLimit));
 const missingSkill = computed(() => Boolean(data.value && props.skillId && !current.value));
 const withEffects = computed(() => data.value?.items.filter((s) => s.effectCount > 0).length ?? 0);
 
@@ -183,18 +200,25 @@ useSeoMeta(() => {
     };
   }
   const hasEffects = skill.effects.length > 0;
-  const maxLevel = skill.levelColumns.length ? Math.max(...skill.levelColumns) : skill.levels.length;
   const effectNames = skill.effects.slice(0, 4).map((e) => e.name);
+  const fields = {
+    name: skill.name,
+    category: skill.category,
+    explanation: skill.probeNote || skill.explain || (hasEffects ? "" : copy.noEffectsSeo),
+    effects: effectNames.join(copy.effectSeparator),
+  };
+  const description = skill.probedLevels || (hasEffects && overLimitColumns.value.length)
+    ? interpolate(copy.skillSeoWithoutCap, fields)
+    : hasEffects
+      ? interpolate(copy.skillSeo, {
+          ...fields,
+          level: skill.levelColumns.length ? Math.max(...skill.levelColumns) : skill.levels.length,
+        })
+      : interpolate(copy.skillSeoWithoutEffects, fields);
   const titleName = skill.ja && skill.ja !== skill.name ? interpolate(copy.nameWithJa, { name: skill.name, ja: skill.ja }) : skill.name;
   return {
     title: documentTitle(locale, titleName, pageTitle),
-    description: interpolate(skill.probedLevels ? copy.probedSkillSeo : hasEffects ? copy.skillSeo : copy.skillSeoWithoutEffects, {
-      name: skill.name,
-      category: skill.category,
-      explanation: skill.probeNote || skill.explain || (hasEffects ? "" : copy.noEffectsSeo),
-      level: maxLevel,
-      effects: effectNames.join(copy.effectSeparator),
-    }),
+    description,
     indexable: hasEffects,
     ogType: "article",
     breadcrumbName: skill.name,
@@ -292,6 +316,18 @@ watch(
           <p class="kicker mono">{{ current.category }} · {{ current.id }}</p>
           <h1>{{ current.name }}<span v-if="current.ja && current.ja !== current.name" class="ja" lang="ja">{{ current.ja }}</span></h1>
           <p v-if="current.explain" class="explain">{{ formatDecimalText(current.explain) }}</p>
+          <section v-if="overLimitColumns.length" class="over-limit-summary">
+            <h2>{{ copy.overLimit }} · {{ overLimitColumns.map((column) => column.label).join(" / ") }}</h2>
+            <p v-if="current.overLimitNote">{{ formatDecimalText(current.overLimitNote) }}</p>
+            <p>{{ copy.overLimitUnlock }}</p>
+            <p v-if="current.overLimitFrom !== undefined">{{ copy.overLimitFromHint }}</p>
+            <dl v-if="!current.effects.length" class="over-limit-values">
+              <div v-for="column in overLimitColumns" :key="column.level">
+                <dt>{{ column.label }}</dt>
+                <dd>{{ copy.hiddenValue }}</dd>
+              </div>
+            </dl>
+          </section>
           <p v-if="current.probedLevels" class="aside-note">{{ current.probeNote }}</p>
           <p v-if="current.mappedSkill" class="aside-note">
             {{ copy.mapped }}<RouterLink class="mapped-skill" :to="{ name: 'skill_details', params: { skillId: current.mappedSkill.id } }">{{ interpolate(copy.nameWithJa, { name: current.mappedSkill.name, ja: current.mappedSkill.id }) }}</RouterLink>{{ copy.mappedNote }}
@@ -301,17 +337,21 @@ watch(
           </p>
           <p v-if="current.openSkills" class="aside-note">{{ copy.openSkills }}{{ current.openSkills }}</p>
           <p v-for="note in current.notes" :key="note" class="aside-note">{{ note }}</p>
-          <ul v-if="current.levels.some((l) => l.explain || l.overLimit)" class="levels">
-            <li v-for="level in current.levels" :key="level.level">
-              <b>{{ interpolate(copy.levelLabel, { level: level.level }) }}<template v-if="level.overLimit"> · {{ copy.overLimit }}</template></b><span>{{ formatDecimalText(level.explain) }}</span>
+          <ul v-if="describedLevels.length" class="levels">
+            <li v-for="level in describedLevels" :key="level.level">
+              <b>
+                {{ interpolate(copy.levelLabel, { level: level.level }) }}
+                <small v-if="level.overLimit" class="level-kind">{{ copy.overLimitColumn }}</small>
+              </b>
+              <span>{{ formatDecimalText(level.explain) }}</span>
             </li>
           </ul>
         </header>
         <div v-if="current.effects.length" class="effects">
-          <SkillEffect v-for="effect in current.effects" :key="effect.key" :effect="effect" :levels="current.levelColumns" />
+          <SkillEffect v-for="effect in current.effects" :key="effect.key" :effect="effect" :columns="levelColumns" />
         </div>
         <p v-else-if="current.mappedSkill" class="no-values">{{ copy.mappedValues }}</p>
-        <p v-else class="no-values">{{ copy.missingValues }}</p>
+        <p v-else-if="!overLimitColumns.length" class="no-values">{{ copy.missingValues }}</p>
       </div>
       <div v-else-if="missingSkill" class="skill-detail">
         <div class="surface skill-head">
@@ -420,6 +460,37 @@ watch(
   font-size: 15px;
   line-height: 1.8;
 }
+.over-limit-summary {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: var(--shape-l);
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.skill-head .over-limit-summary h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  letter-spacing: normal;
+}
+.over-limit-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+}
+.over-limit-values div {
+  display: flex;
+  gap: 8px;
+}
+.over-limit-values dt {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.over-limit-values dd {
+  margin: 0;
+}
 .aside-note {
   margin-top: 6px;
   color: var(--on-surface-variant);
@@ -451,6 +522,10 @@ watch(
   color: var(--primary);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+}
+.levels .level-kind {
+  display: block;
+  font-size: 11px;
 }
 .effects {
   display: grid;

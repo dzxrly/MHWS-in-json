@@ -203,12 +203,12 @@ PE 檔案的區段名稱可以隨 dump 改變。常量讀取按執行緒區域�
 python -B -m sdk.skill_effect_exporter extract -e <dump 出的 EXE> -i <il2cpp_dump.json>   # 全部技能，約 30 分鐘，寫入正式位置
 python -B -m sdk.skill_effect_exporter extract -s HunterSkill_019 -o .tmp/skill-effects/try.json   # 除錯單個技能
 python -B -m sdk.skill_effect_exporter extract --all-links -o .tmp/skill-effects/all   # 也求值技能模組跳過的函式（遊戲更新後核對）
-python -B -m sdk.skill_effect_exporter annotate                                    # 只把技能模組的數值含義與說明寫進 index.json，不重新求值
+python -B -m sdk.skill_effect_exporter annotate                                    # 只把技能模組的數值含義、說明與 OVER_LIMIT 寫進 index.json，不重新求值
 python -B -m sdk.skill_effect_exporter new-skill -s HunterSkill_250                # 為技能表新增的技能產生空模組
 python -m src.processed_data.skill_details                                         # 只重建 SkillDetails.xlsx
 ```
 
-- `SkillDetails.xlsx` 的「技能效果」表每列是一個技能等級（`Lv.X`）的一個效果，列出遊戲內的技能說明與等級說明，以及適用的武器、彈種或動作（「【武器】彈種」）。表中列出遊戲參數值及原生等級分支直接回傳的數值，優先採用技能自身的 `getSkill*` 取值函式，不採用組合多個來源的函式；只在未裝備技能或疊加餐點效果時出現的數值不列出。每個技能在 `sdk/skill_effect_exporter/skills/hunterskill_<編號>.py` 有獨立模組，寫明它每個顯示效果的數值含義（`MEANINGS`：名稱、作用於、計算、條件、單位、依據，以及數值所隨情形的名稱）和已核實的說明（`NOTES`）；`extract` 把它們寫進 `index.json`，修改模組後用 `annotate` 單獨更新。最後一欄保留函式名。數值隨情形（如連擊的命中次數）變化時按情形分列；只有程式碼中找不到區分條件時才保留「a / b」。 「未列出」收錄 OBT 原始技能表缺少的技能編號。有原生程式碼可追溯的技能以測試等級 Lv.1–5 取值，正式等級上限未知。缺少已核實的名稱時，保留技能編號、原生方法名或欄位名。
+- `SkillDetails.xlsx` 的「技能效果」表每列是一個技能等級（`Lv.X`）的一個效果，列出遊戲內的技能說明與等級說明，以及適用的武器、彈種或動作（「【武器】彈種」）。表中列出遊戲參數值及原生等級分支直接回傳的數值，優先採用技能自身的 `getSkill*` 取值函式，不採用組合多個來源的函式；只在未裝備技能或疊加餐點效果時出現的數值不列出。每個技能在 `sdk/skill_effect_exporter/skills/hunterskill_<編號>.py` 有獨立模組，寫明它每個顯示效果的數值含義（`MEANINGS`：名稱、作用於、計算、條件、單位、依據，以及數值所隨情形的名稱）、已核實的說明（`NOTES`）以及逐技能超限聲明（`OVER_LIMIT`）；`extract` 把它們寫進 `index.json`，修改模組後用 `annotate` 單獨更新。最後一欄保留函式名。數值隨情形（如連擊的命中次數）變化時按情形分列；只有程式碼中找不到區分條件時才保留「a / b」。 「未列出」收錄 OBT 原始技能表缺少的技能編號。有原生程式碼可追溯的技能以測試等級 Lv.1–5 取值，正式等級上限未知。缺少已核實的名稱時，保留技能編號、原生方法名或欄位名。`SkillDetails.xlsx` 與技能頁亦標出依原生程式碼確認的超限等級（僅有閾值時並未確定最高等級），目前 OBT 原表未提供解鎖設定；未取得的超限數值顯示「數值被隱藏」，不適用情形保留原空位，這與原表未收錄技能的測試等級為獨立概念。
 - 表格不列出的函式位址、參數、執行期條件、資料來源、EXE 常數和未模擬的呼叫保留在鏈路 JSON 中。
 
 - 相依套件與上面的虛擬環境相同（Capstone）。

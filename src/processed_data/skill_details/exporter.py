@@ -35,6 +35,7 @@ from .labels import (
 )
 
 OUTPUT_NAME = "SkillDetails.xlsx"
+HIDDEN_VALUE = "数值被隐藏"
 PROBE_NOTE = "OBT 原表未收录此技能。以下按探测等级 Lv.1–5 检查原生代码与参数表，正式等级上限未知。"
 LINKS_DIR = Path(__file__).resolve().parent / "data" / "skill_links"
 # Reviewed meaning of each shown effect, written by the SDK from its skill
@@ -721,10 +722,131 @@ def cell_value(values: set):
     )
 
 
+def over_limit_levels(info: dict) -> list[int]:
+    over = info["overLimit"]
+    return over["levels"] or [info["maxLevel"] + 1]
+
+
+def add_over_limit_values(*, skill_id: str, info: dict, effects: list[dict]) -> None:
+    """Attach reviewed values to the original Chinese rows before translation."""
+    levels = over_limit_levels(info=info)
+    targets = {}
+    for effect in effects:
+        for row in effect["rows"]:
+            key = (effect["key"], row["applies"], row["situation"])
+            targets.setdefault(key, []).append(row["values"])
+            for level in levels:
+                if level in row["values"] or level <= info["maxLevel"]:
+                    raise ValueError(f"{skill_id} 超限等级 Lv.{level} 与原等级重复")
+                row["values"][level] = {"value": HIDDEN_VALUE, "unsure": False}
+
+    for effect_key, entries in info["overLimit"]["values"].items():
+        for entry in entries:
+            key = (effect_key, entry["applies"], entry["situation"])
+            matches = targets.pop(key, [])
+            if len(matches) != 1:
+                raise ValueError(
+                    f"{skill_id} 超限效果 {key} 需要唯一匹配，找到 {len(matches)} 行，请检查重复声明或行名"
+                )
+            cells = matches[0]
+            for number, value in entry["values"].items():
+                level = int(number)
+                if level not in levels:
+                    raise ValueError(f"{skill_id} 超限效果 {key} 未声明等级 Lv.{level}")
+                # Explicit null means this grouping does not apply at this
+                # level. Only an absent value is hidden.
+                if value is None:
+                    del cells[level]
+                else:
+                    cells[level]["value"] = value
+
+
+def effect_tables(*, links: dict, chosen: dict) -> dict[str, list[dict]]:
+    """Per skill, its shown effects with one value table each.
+
+    Group by applicability and situation across all ordinary levels. These
+    are the rows addressed by the SDK's over-limit declarations. Keep numeric
+    values intact until the website converts its cells to display text."""
+    meanings = links["meanings"]
+    functions = links["functions"]
+    out: dict[str, list[dict]] = {}
+    for skill_id, entries in chosen.items():
+        effects = []
+        for link, effect, key in entries:
+            meaning = meanings.get(skill_id, {}).get(key, {})
+            dims, domains, points = effect_points(
+                link=link,
+                situations=meaning.get("情形"),
+                probed=bool(links["skills"][skill_id].get("probedLevels"))
+                and "written" not in link,
+            )
+            # Points with the same values at every level share one row, so a
+            # row reads across levels (the workbook groups each level alone).
+            by_series: dict[tuple, list[tuple]] = {}
+            for (point, situation), levels in points.items():
+                series = tuple(
+                    sorted(
+                        (level, frozenset(values)) for level, values in levels.items()
+                    )
+                )
+                by_series.setdefault((situation or "", series), []).append(point)
+            rows: dict[tuple, dict] = {}
+            for (situation, series), members in by_series.items():
+                for block in cartesian_blocks(points=members):
+                    for applies in applies_texts(
+                        dims=dims,
+                        domains=domains,
+                        block=block,
+                        effect_key=key,
+                    ):
+                        if (applies, situation) in rows:
+                            raise ValueError(
+                                f"{skill_id} {key} 的“{applies}”“{situation}”有多组数值"
+                            )
+                        rows[applies, situation] = {
+                            "applies": applies,
+                            "situation": situation,
+                            "values": {
+                                level: {
+                                    "value": cell_value(values=set(values)),
+                                    "unsure": len(values) > 1,
+                                }
+                                for level, values in series
+                            },
+                        }
+            effects.append(
+                {
+                    "name": meaning.get("效果") or effect,
+                    "key": key,
+                    "code": bare_method(function=functions[link["function"]]),
+                    "written": "written" in link,
+                    "meaning": {
+                        field: meaning.get(field, "")
+                        for field in (*MEANING_COLUMNS, "依据")
+                    },
+                    "rows": sorted(
+                        rows.values(),
+                        key=lambda r: (r["applies"], r["situation"]),
+                    ),
+                }
+            )
+        out[skill_id] = effects
+    for skill_id, info in links["skills"].items():
+        if info.get("overLimit"):
+            add_over_limit_values(
+                skill_id=skill_id,
+                info=info,
+                effects=out.get(skill_id, []),
+            )
+    return out
+
+
 def build_sheets(
     repository: SourceRepository,
     text_source: TextSource,
     links: dict,
+    *,
+    tables: dict | None = None,
 ) -> dict[str, list[dict]]:
     """技能效果: one row per skill level and effect; 技能: SkillCommonData x SkillData."""
     meanings = links["meanings"]
@@ -747,7 +869,12 @@ def build_sheets(
     for row in repository.table(SKILL_DATA):
         if row["skillId"] != "NONE":
             levels_of.setdefault(row["skillId"], []).append(row)
-    has_over_limit = any(
+    over_limits = {
+        skill_id: info["overLimit"]
+        for skill_id, info in links["skills"].items()
+        if info.get("overLimit")
+    }
+    has_over_limit = bool(over_limits) or any(
         row["isOverLimitLevel"] for rows in levels_of.values() for row in rows
     )
     level_explain = {
@@ -757,6 +884,11 @@ def build_sheets(
     }
     functions = links["functions"]
     chosen = effect_links(links)
+    if tables is None and over_limits:
+        tables = effect_tables(
+            links=links,
+            chosen={skill_id: chosen.get(skill_id, []) for skill_id in over_limits},
+        )
     effects = []
     order = [row["skillId"] for row in common_rows]
     unlisted = sorted(
@@ -767,6 +899,14 @@ def build_sheets(
     order += unlisted
     for skill_id in order:
         ja_name, zh_name, explain = names.get(skill_id, (skill_id, skill_id, ""))
+        info = links["skills"][skill_id]
+        skill_fields = {
+            "技能ID": skill_id,
+            "类别": info["category"] or "UNLISTED",
+            "日文名称": ja_name,
+            "简体中文名称": zh_name,
+            "技能说明": explain,
+        }
         rows = []
         for link, effect, key in chosen.get(skill_id, []):
             function = functions[link["function"]]
@@ -796,12 +936,7 @@ def build_sheets(
                     ):
                         rows.append(
                             {
-                                "技能ID": skill_id,
-                                "类别": links["skills"][skill_id]["category"]
-                                or "UNLISTED",
-                                "日文名称": ja_name,
-                                "简体中文名称": zh_name,
-                                "技能说明": explain,
+                                **skill_fields,
                                 "技能等级": level,
                                 "数值": cell_value(set(values)),
                                 "效果": meaning.get("效果") or effect,
@@ -833,6 +968,51 @@ def build_sheets(
                                 "代码名称": bare_method(function),
                             }
                         )
+        if over := over_limits.get(skill_id):
+            extra_levels = over_limit_levels(info=info)
+            for table in tables.get(skill_id, []):
+                meaning = table["meaning"]
+                for entry in table["rows"]:
+                    for level in extra_levels:
+                        if level not in entry["values"]:
+                            continue
+                        rows.append(
+                            {
+                                **skill_fields,
+                                "技能等级": level,
+                                "数值": entry["values"][level]["value"],
+                                "效果": table["name"],
+                                "适用": entry["applies"],
+                                "条件": "；".join(
+                                    part
+                                    for part in (entry["situation"], meaning["条件"])
+                                    if part
+                                ),
+                                "等级说明": "",
+                                **{
+                                    c: meaning[c]
+                                    for c in MEANING_COLUMNS
+                                    if c != "条件"
+                                },
+                                "备注": "；".join(
+                                    note
+                                    for note in (
+                                        (
+                                            "超限"
+                                            if over["levels"]
+                                            else f"超限，Lv.{level} 起，最高等级未知"
+                                        ),
+                                        (
+                                            "技能发动等处理写入的数值"
+                                            if table["written"]
+                                            else ""
+                                        ),
+                                    )
+                                    if note
+                                ),
+                                "代码名称": table["code"],
+                            }
+                        )
         rows.sort(key=lambda r: (r["技能等级"], r["效果"], r["适用"], r["条件"]))
         for row in rows:
             row["技能等级"] = level_text(row["技能等级"])
@@ -844,16 +1024,19 @@ def build_sheets(
     for row in common_rows:
         skill_id = row["skillId"]
         ja_name, zh_name, explain = names[skill_id]
+        overview_fields = {
+            "技能ID": skill_id,
+            "类别": row["skillCategory"],
+            "日文名称": ja_name,
+            "简体中文名称": zh_name,
+            "技能说明": explain,
+        }
         for data in sorted(levels_of.get(skill_id, []), key=lambda r: r["SkillLv"]) or [
             None
         ]:
             overview.append(
                 {
-                    "技能ID": skill_id,
-                    "类别": row["skillCategory"],
-                    "日文名称": ja_name,
-                    "简体中文名称": zh_name,
-                    "技能说明": explain,
+                    **overview_fields,
                     "技能等级": level_text(data["SkillLv"]) if data else "",
                     "日文等级名称": ja.get(data["skillName"]) if data else "",
                     "简体中文等级名称": zh.get(data["skillName"]) if data else "",
@@ -883,6 +1066,23 @@ def build_sheets(
                     "说明": "\n".join(notes.get(skill_id, [])),
                 }
             )
+
+        if over := over_limits.get(skill_id):
+            for level in over_limit_levels(info=links["skills"][skill_id]):
+                overview.append(
+                    {
+                        **overview_fields,
+                        "技能等级": level_text(level=level),
+                        "等级说明": "",
+                        "超限等级": "是" if over["levels"] else f"Lv.{level} 起",
+                        "超限说明": over["note"],
+                        "打开技能": "",
+                        "效果数值": (
+                            "见技能效果表" if skill_id in counted else HIDDEN_VALUE
+                        ),
+                        "说明": "",
+                    }
+                )
 
     referenced = {link["skill"] for link in links["links"]}
     for skill_id in unlisted:
@@ -916,6 +1116,13 @@ def build_sheets(
         )
 
     remarks = [{"项目": "读法", "内容": text} for text in READING_NOTES]
+    if over_limits:
+        remarks.append(
+            {
+                "项目": "超限等级",
+                "内容": "超限等级来自游戏原生代码的等级分支，OBT 未配置解锁条件。“Lv.N 起”仅表示从该等级开始超限，最高等级未知。“数值被隐藏”表示该等级的数值未能取得。",
+            }
+        )
     remarks += [{"项目": "求值条件", "内容": text} for text in links["assumptions"]]
     remarks += [
         {"项目": "通用说明", "内容": text} for text in links["notes"]["general"]
@@ -974,6 +1181,7 @@ def format_workbook(workbook) -> None:
                     "适用",
                     "条件",
                     "内容",
+                    "超限说明",
                     "日文等级名称",
                     "简体中文等级名称",
                 )

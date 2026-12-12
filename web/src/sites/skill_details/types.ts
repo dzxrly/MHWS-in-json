@@ -11,6 +11,12 @@ export interface Effect {
   }[];
 }
 
+export interface SkillLevelColumn {
+  level: number;
+  label: string;
+  overLimit: boolean;
+}
+
 export interface Skill {
   id: string;
   name: string;
@@ -20,6 +26,8 @@ export interface Skill {
   openSkills: string;
   notes: string[];
   levels: { level: number; overLimit?: boolean; explain: string }[];
+  overLimitNote?: string;
+  overLimitFrom?: number;
   probedLevels?: boolean;
   probeNote?: string;
   levelColumns: number[];

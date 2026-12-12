@@ -2,6 +2,13 @@
 
 SKILL_ID = "HunterSkill_090"
 
+OVER_LIMIT = {
+    "levels": [],
+    "note": "地质学超过 Lv.3 时有额外判定，具体采集效果尚未确认。",
+    "values": {},
+    "evidence": "cHunterSkill.isSkillGeologyHighLv 将 getSkillLevelCore 返回的地质学等级与该技能普通上限比较，仅在大于上限时返回真。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillGeology_AddBone": {

@@ -4,6 +4,13 @@ from ..config import GAME_VERSION
 
 SKILL_ID = "HunterSkill_063"
 
+OVER_LIMIT = {
+    "levels": [6, 7],
+    "note": "Lv.6、Lv.7 的基础持续时间分别为 135 秒、150 秒。",
+    "values": {},
+    "evidence": "cHunterSkill.beginSkillPowerAwake 在 Lv.6/7 取 PlayerSkillParam._PowerAwakeData[3,4] 作为时间基值，不计后续其他技能加成。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillPowerAwakeStaminaRate": {

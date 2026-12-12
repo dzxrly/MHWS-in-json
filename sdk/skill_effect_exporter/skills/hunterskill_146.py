@@ -2,6 +2,17 @@
 
 SKILL_ID = "HunterSkill_146"
 
+OVER_LIMIT = {
+    "levels": [6, 7],
+    "note": "Lv.6、Lv.7 的追加无属性伤害基值在上位分别为 500、600 点，在大师等级分别为 650、800 点。下位数值被隐藏。",
+    "values": {
+        "calcSkillAdditionalDamage→_HunterSkillParamInfo._StabbingIntervalTime：_StabbingData": [
+            {"applies": "", "situation": "", "values": {"6": 0.5, "7": 0.5}}
+        ]
+    },
+    "evidence": "cHunterSkill.getSkillStabbingAddDamage 按 EnvironmentManager.CurrentRank 选择 PlayerSkillParam._StabbingData，上位取 [12,13]，大师等级取 [14,15]。下位或无怪物上下文走 SkillData 槽 1。calcSkillAdditionalDamage 按 [5] 判定，写入 _StabbingIntervalTime 的 [6] 与等级无关。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillStabbingScarRate": {

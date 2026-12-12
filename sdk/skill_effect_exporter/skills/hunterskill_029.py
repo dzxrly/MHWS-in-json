@@ -4,6 +4,20 @@ from ..config import GAME_VERSION
 
 SKILL_ID = "HunterSkill_029"
 
+OVER_LIMIT = {
+    "levels": [4, 5],
+    "note": "Lv.4、Lv.5 的拔刀判定时间分别延长至 13、16，发动后的持续时间分别延长至 5、7。",
+    "values": {
+        "getSkillBattoWazaPreAttackTime": [
+            {"applies": "", "situation": "", "values": {"4": 13, "5": 16}}
+        ],
+        "getSkillBattoActiveTime": [
+            {"applies": "", "situation": "", "values": {"4": 5, "5": 7}}
+        ],
+    },
+    "evidence": "cHunterSkill.getSkillBattoWazaPreAttackTime 和 getSkillBattoActiveTime 分别取 PlayerSkillParam._BattoWazaData 的 [2,4] 和 [3,5]。getSkillBattoWazaCritiicalAdd 依赖 SkillData 槽 0。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillBattoWazaCritiicalAdd": {

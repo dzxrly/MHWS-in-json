@@ -2,6 +2,13 @@
 
 SKILL_ID = "HunterSkill_105"
 
+OVER_LIMIT = {
+    "levels": [],
+    "note": "饥饿耐性超过 Lv.3 时有额外判定，具体效果尚未确认。",
+    "values": {},
+    "evidence": "HunterCharacter.cHunterExtendBase.successItem 调用 cHunterSkill.getSkillLevelCore 读取饥饿耐性等级，超过该技能普通上限时另走分支。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillHungerResistanceTimeRate": {

@@ -2,6 +2,26 @@
 
 SKILL_ID = "HunterSkill_003"
 
+OVER_LIMIT = {
+    "levels": [4, 5],
+    "note": "会心攻击的属性伤害倍率随武器种类提高，Lv.4 为 1.20 或 1.28 倍，Lv.5 为 1.25 或 1.35 倍。",
+    "values": {
+        "getSkillElementCriticalRate": [
+            {
+                "applies": "【单手剑、双刀、太刀、长枪、铳枪、斩击斧、盾斧、操虫棍、弓、轻弩】",
+                "situation": "",
+                "values": {"4": 1.2, "5": 1.25},
+            },
+            {
+                "applies": "【大剑、大锤、狩猎笛、重弩】",
+                "situation": "",
+                "values": {"4": 1.28, "5": 1.35},
+            },
+        ]
+    },
+    "evidence": "cHunterSkill.getSkillElementCriticalRate 按武器读取 PlayerSkillParam._AttrPowerRateData，Lv.4/5 常规组取 [6,7]，大剑、大锤、狩猎笛、重弩取 [8,9]。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillElementCriticalRate": {

@@ -2,6 +2,78 @@
 
 SKILL_ID = "HunterSkill_114"
 
+OVER_LIMIT = {
+    "levels": [6, 7],
+    "note": "Lv.6、Lv.7 提高连续命中 5 次后的攻击力和属性值加成，具体数值随武器或联动攻击而异。命中不足 5 次时加成不变。",
+    "values": {
+        "calcContinuousAttackAddAttack": [
+            {
+                "applies": "",
+                "situation": "连续命中不足 5 次",
+                "values": {"6": 5, "7": 5},
+            },
+            {
+                "applies": "【单手剑、双刀、太刀、大锤、长枪、铳枪、斩击斧、盾斧、操虫棍】",
+                "situation": "连续命中 5 次及以上",
+                "values": {"6": 21, "7": 24},
+            },
+            {
+                "applies": "【大剑、狩猎笛】",
+                "situation": "按当前武器计算；连续命中 5 次及以上",
+                "values": {"6": 20, "7": 22},
+            },
+            {
+                "applies": "【大剑、狩猎笛】",
+                "situation": "按联动攻击计算（豪鬼专用动作、绘灵魔法、暗黑骑士专用攻击）；连续命中 5 次及以上",
+                "values": {"6": 21, "7": 24},
+            },
+            {
+                "applies": "【大剑、狩猎笛】",
+                "situation": "连续命中 5 次及以上",
+                "values": {"6": None, "7": None},
+            },
+            {
+                "applies": "【弓、重弩、轻弩】",
+                "situation": "按当前武器计算；连续命中 5 次及以上",
+                "values": {"6": 11, "7": 12},
+            },
+            {
+                "applies": "【弓、重弩、轻弩】",
+                "situation": "按联动攻击计算（豪鬼专用动作、绘灵魔法、暗黑骑士专用攻击）；连续命中 5 次及以上",
+                "values": {"6": 21, "7": 24},
+            },
+        ],
+        "calcContinuousAttackAddElem": [
+            {
+                "applies": "【单手剑、太刀、大锤、长枪、铳枪、斩击斧、盾斧、操虫棍】",
+                "situation": "连续命中 5 次及以上",
+                "values": {"6": 16, "7": 18},
+            },
+            {
+                "applies": "【双刀、弓】",
+                "situation": "连续命中 5 次及以上",
+                "values": {"6": 14, "7": 16},
+            },
+            {
+                "applies": "【双刀、弓】",
+                "situation": "连续命中不足 5 次",
+                "values": {"6": 3, "7": 3},
+            },
+            {
+                "applies": "【大剑、单手剑、太刀、大锤、狩猎笛、长枪、铳枪、斩击斧、盾斧、操虫棍】",
+                "situation": "连续命中不足 5 次",
+                "values": {"6": 5, "7": 5},
+            },
+            {
+                "applies": "【大剑、狩猎笛】",
+                "situation": "连续命中 5 次及以上",
+                "values": {"6": 24, "7": 28},
+            },
+        ],
+    },
+    "evidence": "cHunterSkill.calcContinuousAttackAddAttack 和 calcContinuousAttackAddElem 在 _HitCount < 5 时按 _ContinuousAttackWpXXData[1] 取攻击、[2] 取近战与弓的属性。达到 5 次后，Lv.6/7 的近战与弓取 [13,15] 和 [14,16]，重弩、轻弩与联动攻击分别取 _ContinuousAttackWp12/13Data[7,8]、_ContinuousAttackExEmote00Data[7,8]。大剑、狩猎笛在 Lv.5 同值合并，Lv.6/7 区分武器与联动。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "calcContinuousAttackAddAttack": {

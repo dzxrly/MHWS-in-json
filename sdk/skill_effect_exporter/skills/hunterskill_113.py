@@ -4,6 +4,17 @@ from ..config import GAME_VERSION
 
 SKILL_ID = "HunterSkill_113"
 
+OVER_LIMIT = {
+    "levels": [4, 5],
+    "note": "解除状态异常或属性异常后，Lv.4、Lv.5 的强化效果分别持续 45 秒、75 秒。",
+    "values": {
+        "getSkillDisasterActiveTime": [
+            {"applies": "", "situation": "", "values": {"4": 45, "5": 75}}
+        ]
+    },
+    "evidence": "cHunterSkill.getSkillDisasterActiveTime 在 Lv.4/5 分别读取 PlayerSkillParam._Disaster_MaxActiveTimeLv4 和 _Disaster_MaxActiveTimeLv5。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillDisasterAttrRate": {

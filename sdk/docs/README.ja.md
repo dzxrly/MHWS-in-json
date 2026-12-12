@@ -203,12 +203,12 @@ PE のセクション名はダンプごとに変わることがあります。�
 python -B -m sdk.skill_effect_exporter extract -e <dumped EXE> -i <il2cpp_dump.json>   # 全スキル。約 30 分で、リポジトリに収録する出力先に保存
 python -B -m sdk.skill_effect_exporter extract -s HunterSkill_019 -o .tmp/skill-effects/try.json   # 1 つのスキルを調査
 python -B -m sdk.skill_effect_exporter extract --all-links -o .tmp/skill-effects/all   # ゲーム更新後などに、スキルモジュールが除外する関数も評価
-python -B -m sdk.skill_effect_exporter annotate                                    # 評価せず、モジュールの効果の意味と注記を index.json に転記
+python -B -m sdk.skill_effect_exporter annotate                                    # 評価せず、モジュールの効果の意味・注記・OVER_LIMIT を index.json に転記
 python -B -m sdk.skill_effect_exporter new-skill -s HunterSkill_250                # スキルテーブルに追加されたスキルの空モジュールを作成
 python -m src.processed_data.skill_details                                         # SkillDetails.xlsx のみを再生成
 ```
 
-- `SkillDetails.xlsx` の「技能效果」シートは、スキルレベル（`Lv.X`）と効果の組み合わせごとに 1 行を設けます。ゲーム内のスキル説明、レベルごとの説明、適用対象の武器、弾種、アクション（「【武器】弾種」の形式）を載せます。ゲームのパラメーター値と検証用のレベルに応じてコードが直接返す値を掲載し、複数の出典を合算する関数よりも、そのスキル自身の `getSkill*` アクセサーを優先します。スキルがない場合にだけ現れる値や、食事効果を重ねた場合にだけ現れる値は除外します。スキルごとのモジュール `sdk/skill_effect_exporter/skills/hunterskill_<n>.py` には、表示対象の効果ごとに確認済みの意味（`MEANINGS`。名前、適用対象、計算方法、発動条件、単位、値を読み取ったコード、効果量を左右する状況の名前）と、検証済みの注記（`NOTES`）を保持します。それらは `extract` が `index.json` に転記します。モジュールの編集後に転記だけを行う場合は `annotate` を使います。アクセサー名そのものは最終列に載せます。連撃のヒット数のように状況によって変わる値は、状況ごとに行を分けます。コード上で値の違いを区別する根拠がない場合に限り、「a / b」形式が残ります。 「未掲載」にはOBTのスキル表にないスキルIDも含まれます。コード上で参照されるスキルは検証用のLv.1～5で評価しており、正式なレベル上限は不明です。名称が確認できない場合はスキルIDや元のメソッド名、フィールド名を表示します。
+- `SkillDetails.xlsx` の「技能效果」シートは、スキルレベル（`Lv.X`）と効果の組み合わせごとに 1 行を設けます。ゲーム内のスキル説明、レベルごとの説明、適用対象の武器、弾種、アクション（「【武器】弾種」の形式）を載せます。ゲームのパラメーター値と検証用のレベルに応じてコードが直接返す値を掲載し、複数の出典を合算する関数よりも、そのスキル自身の `getSkill*` アクセサーを優先します。スキルがない場合にだけ現れる値や、食事効果を重ねた場合にだけ現れる値は除外します。スキルごとのモジュール `sdk/skill_effect_exporter/skills/hunterskill_<n>.py` には、表示対象の効果ごとに確認済みの意味（`MEANINGS`。名前、適用対象、計算方法、発動条件、単位、値を読み取ったコード、効果量を左右する状況の名前）、検証済みの注記（`NOTES`）、スキルごとの上限突破宣言（`OVER_LIMIT`）を保持します。それらは `extract` が `index.json` に転記し、モジュールの編集後に転記だけを行う場合は `annotate` を使います。アクセサー名そのものは最終列に載せます。連撃のヒット数のように状況によって変わる値は、状況ごとに行を分けます。コード上で値の違いを区別する根拠がない場合に限り、「a / b」形式が残ります。 「未掲載」にはOBTのスキル表にないスキルIDも含まれます。コード上で参照されるスキルは検証用のLv.1～5で評価しており、正式なレベル上限は不明です。名称が確認できない場合はスキルIDや元のメソッド名、フィールド名を表示します。`SkillDetails.xlsx` とスキルページではネイティブコードから確認された上限突破レベルも示しています（しきい値のみ確認できる場合は上限レベル未確定）が、現在の OBT 元データには解放条件が設定されていません。未取得の上限突破値は「数値は非表示」と表示し、非該当の欄は空欄のまま残します。これは元データ未収録スキルに用いる検証用レベルとは別の概念です。
 - 対応関係の JSON には、Excel ブックで省略する関数アドレス、引数、実行時条件、データの出典、EXE の定数、エミュレーション対象外の関数も保持します。
 - セットアップで作った共通の仮想環境で、Capstone を使います。
 - 装備中の武器種（`HunterCharacter._HunterComp.Prepare.<WeaponBuilder>k__BackingField._EquippedWeaponType`）やボウガンの弾種（`app.WeaponGunDef.SHELL_TYPE` または `SHELL_PARAM_TYPE`）を読む関数は、取りうる値ごとに評価します。呼び出し先が戻り値や `out` 引数で値を返す場合も対象です。対応関係の JSON には引数名「武器」「弹种」「弹药参数类型」として記録します。対象の一覧は `sdk/skill_effect_exporter/config.py` の `DIMENSIONS` にあります。

@@ -4,17 +4,24 @@ import json
 from pathlib import Path
 
 from ... import notes
-from ...skills import annotations
+from ...skills import annotations, get_skill
 from .shards import INDEX_NAME
 
 
 def apply_annotations(document):
-    """Set document["meanings"] and document["notes"] from the skill modules;
+    """Refresh meanings, notes and reviewed OverLimit branches from the modules;
     returns (table or native skills without a module, modules of skills the document
     does not know)."""
     skills = document["skills"]
     catalog = [s for s, info in skills.items() if info["inSkillCommonData"]]
     meanings, skill_notes, missing, extra = annotations(catalog, skills)
+    # These branches are independent of the levels simulated from SkillData.
+    for skill_id, info in skills.items():
+        info.pop("overLimit", None)
+        if skill_id not in missing:
+            module = get_skill(skill_id=skill_id)
+            if hasattr(module, "OVER_LIMIT"):
+                info["overLimit"] = module.OVER_LIMIT
     document["meanings"] = meanings
     document["notes"] = dict(general=notes.GENERAL, skills=skill_notes)
     return missing, extra

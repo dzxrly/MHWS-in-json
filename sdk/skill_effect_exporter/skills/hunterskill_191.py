@@ -2,6 +2,17 @@
 
 SKILL_ID = "HunterSkill_191"
 
+OVER_LIMIT = {
+    "levels": [4, 5],
+    "note": "上位及大师等级的追加伤害有两项基值，Lv.4 为 330 和 120，Lv.5 为 400 和 140。",
+    "values": {
+        "beginRyuki→_RyukiInfo._Timer：_RyukilData": [
+            {"applies": "", "situation": "", "values": {"4": 120, "5": 120}}
+        ]
+    },
+    "evidence": "cHunterSkill.getSkillRyukiAddDamage 在有怪物上下文且非下位时，Lv.4/5 的两个输出基值分别取 PlayerSkillParam._RyukilData[8,9]、[10,11]。下位或无上下文取 SkillData 槽 2、3。beginRyuki 的时间取 [0]，getSkillRyukiAttackAdd 和 getSkillRyukiAccumulationAttackRate 取 SkillData 槽 0、1。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillRyukiAttackAdd": {

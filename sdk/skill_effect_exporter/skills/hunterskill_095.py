@@ -2,6 +2,17 @@
 
 SKILL_ID = "HunterSkill_095"
 
+OVER_LIMIT = {
+    "levels": [4, 5],
+    "note": "Lv.4、Lv.5 的炸弹威力分别提高至 1.4 倍、1.5 倍。",
+    "values": {
+        "getSkillBombMaster": [
+            {"applies": "", "situation": "", "values": {"4": 1.4, "5": 1.5}}
+        ]
+    },
+    "evidence": "cHunterSkill.getSkillBombMaster 在 Lv.4/5 取 PlayerSkillParam._BombMasterData[3,4]。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillBombMaster": {

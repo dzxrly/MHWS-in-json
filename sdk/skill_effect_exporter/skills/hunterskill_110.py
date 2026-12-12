@@ -2,6 +2,17 @@
 
 SKILL_ID = "HunterSkill_110"
 
+OVER_LIMIT = {
+    "levels": [4, 5],
+    "note": "被击飞后，Lv.4、Lv.5 的攻击力提升效果分别持续 50 秒、55 秒。",
+    "values": {
+        "getSkillCounterAttack_ActiveTime": [
+            {"applies": "", "situation": "", "values": {"4": 50, "5": 55}}
+        ]
+    },
+    "evidence": "cHunterSkill.getSkillCounterAttack_ActiveTime 在 Lv.4/5 分别读取 PlayerSkillParam._CounterAttack_MaxActiveTime_Lv4 和 _CounterAttack_MaxActiveTime_Lv5。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillCounterAttack_ActiveTime": {

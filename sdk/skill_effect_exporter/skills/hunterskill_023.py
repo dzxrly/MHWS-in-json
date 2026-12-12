@@ -2,6 +2,33 @@
 
 SKILL_ID = "HunterSkill_023"
 
+OVER_LIMIT = {
+    "levels": [4],
+    "note": "Lv.4 进一步延长部分武器的强化时间，暗黑剑的持续时间倍率仍为 1 倍。",
+    "values": {
+        "getSkillPowerProlongeTimeRate": [
+            {"applies": "【单手剑】", "situation": "", "values": {"4": 1.4}},
+            {"applies": "【双刀】", "situation": "", "values": {"4": 2}},
+            {
+                "applies": "【太刀、盾斧、操虫棍】",
+                "situation": "",
+                "values": {"4": 1.6},
+            },
+            {"applies": "【斩击斧】", "situation": "", "values": {"4": 2.4}},
+        ],
+        "getSkillPowerProlongeExEmote00TimeRate": [
+            {"applies": "", "situation": "", "values": {"4": 1.6}}
+        ],
+        "getSkillPowerProlongeDarkBladeTimeRate": [
+            {"applies": "", "situation": "", "values": {"4": 1}}
+        ],
+        "getSkillDarkBladeAttackUpTime": [
+            {"applies": "", "situation": "", "values": {"4": 30}}
+        ],
+    },
+    "evidence": "cHunterSkill.getSkillPowerProlongeTimeRate 在 Lv.4 读取 PlayerSkillParam._PowerProlongeWp01/02/03/08/09/10Data[3]。getSkillPowerProlongeExEmote00TimeRate 和 getSkillPowerProlongeDarkBladeTimeRate 分别取 _PowerProlongeExEmote00[3]、_PowerProlongeDarkBlade[3]，getSkillDarkBladeAttackUpTime 将后者乘以 _DarkBladeData[1]。",
+}
+
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
 MEANINGS = {
     "getSkillPowerProlongeTimeRate": {

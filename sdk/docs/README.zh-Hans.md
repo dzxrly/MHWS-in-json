@@ -203,12 +203,12 @@ PE 文件的节名可以随 dump 改变。常量读取按线程局部存储、�
 python -B -m sdk.skill_effect_exporter extract -e <dump 出的 EXE> -i <il2cpp_dump.json>   # 全部技能，约 30 分钟，写入正式位置
 python -B -m sdk.skill_effect_exporter extract -s HunterSkill_019 -o .tmp/skill-effects/try.json   # 调试单个技能
 python -B -m sdk.skill_effect_exporter extract --all-links -o .tmp/skill-effects/all   # 也求值技能模块跳过的函数（游戏更新后核对）
-python -B -m sdk.skill_effect_exporter annotate                                    # 只把技能模块的数值含义与说明写进 index.json，不重新求值
+python -B -m sdk.skill_effect_exporter annotate                                    # 只把技能模块的数值含义、说明与 OVER_LIMIT 写进 index.json，不重新求值
 python -B -m sdk.skill_effect_exporter new-skill -s HunterSkill_250                # 为技能表新增的技能生成空模块
 python -m src.processed_data.skill_details                                         # 只重建 SkillDetails.xlsx
 ```
 
-- `SkillDetails.xlsx` 的“技能效果”表每行是一个技能等级（`Lv.X`）的一个效果，列出游戏内的技能说明与等级说明，以及适用的武器、弹种或动作（“【武器】弹种”）。表中列出游戏参数值和原生等级分支直接返回的数值，优先采用技能自身的 `getSkill*` 取值函数，不采用组合多个来源的函数；只在未装备技能或叠加餐点效果时出现的数值不列出。每个技能在 `sdk/skill_effect_exporter/skills/hunterskill_<编号>.py` 有独立模块，写明它每个显示效果的数值含义（`MEANINGS`：名称、作用于、计算、条件、单位、依据，以及数值所随情形的名称）和已核实的说明（`NOTES`）；`extract` 把它们写进 `index.json`，修改模块后用 `annotate` 单独更新。最后一列保留函数名。数值随情形（如连击的命中次数）变化时按情形分行；只有代码中找不到区分条件时才保留“a / b”。 “未列出”收录 OBT 原表缺失的技能编号。有原生链路的技能按探测等级 Lv.1–5 取值，正式等级上限未知。缺少已核实名称时，保留技能编号、原生方法名或字段名。
+- `SkillDetails.xlsx` 的“技能效果”表每行是一个技能等级（`Lv.X`）的一个效果，列出游戏内的技能说明与等级说明，以及适用的武器、弹种或动作（“【武器】弹种”）。表中列出游戏参数值和原生等级分支直接返回的数值，优先采用技能自身的 `getSkill*` 取值函数，不采用组合多个来源的函数；只在未装备技能或叠加餐点效果时出现的数值不列出。每个技能在 `sdk/skill_effect_exporter/skills/hunterskill_<编号>.py` 有独立模块，写明它每个显示效果的数值含义（`MEANINGS`：名称、作用于、计算、条件、单位、依据，以及数值所随情形的名称）、已核实的说明（`NOTES`）以及逐技能超限声明（`OVER_LIMIT`）；`extract` 把它们写进 `index.json`，修改模块后用 `annotate` 单独更新。最后一列保留函数名。数值随情形（如连击的命中次数）变化时按情形分行；只有代码中找不到区分条件时才保留“a / b”。 “未列出”收录 OBT 原表缺失的技能编号。有原生链路的技能按探测等级 Lv.1–5 取值，正式等级上限未知。缺少已核实名称时，保留技能编号、原生方法名或字段名。`SkillDetails.xlsx` 与技能页另标出按原生代码确认的超限等级（仅有阈值时并未确定最高等级），当前 OBT 原表未提供解锁配置；未取得的超限数值显示“数值被隐藏”，不适用情形保留原空位，这与原表未收录技能的探测等级为独立概念。
 - 表格不列出的函数地址、参数、运行时条件、数据来源、EXE 常量和未模拟的调用保留在链路 JSON 中。
 
 - 依赖与上面的虚拟环境相同（Capstone）。

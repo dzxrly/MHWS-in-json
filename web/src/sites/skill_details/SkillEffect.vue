@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { formatDecimalText } from "../../composables/numbers";
-import { interpolate, messages, useLocale } from "../../i18n";
-import type { Effect } from "./types";
+import { messages, useLocale } from "../../i18n";
+import type { Effect, SkillLevelColumn } from "./types";
 
-const props = defineProps<{ effect: Effect; levels: number[] }>();
+const props = defineProps<{ effect: Effect; columns: SkillLevelColumn[] }>();
 const meaningFields = [["作用于", "affects"], ["计算", "operation"], ["条件", "conditions"]] as const;
 const copy = messages(useLocale()).skill_details;
 const highlighted = ref<number | null>(null);
@@ -16,10 +16,10 @@ const plain = computed(() => {
 });
 const rows = computed(() =>
   props.effect.rows.map((row) => {
-    const cells = props.levels.map((level) => {
+    const cells = props.columns.map(({ level, overLimit }) => {
       const value = row.values[level];
-      if (!value) return { level, text: "—", kind: "missing" };
-      return { level, text: formatDecimalText(value.text), kind: value.unsure ? "unsure" : "", unsure: value.unsure };
+      if (!value) return { level, overLimit, text: "—", kind: "missing" };
+      return { level, overLimit, text: formatDecimalText(value.text), kind: value.unsure ? "unsure" : "", unsure: value.unsure };
     });
     return { ...row, cells };
   }),
@@ -55,13 +55,16 @@ function highlight(level: number) {
           <tr>
             <th class="case" scope="col">{{ plain ? copy.applies : copy.appliesSituation }}</th>
             <th
-              v-for="level in levels"
-              :key="level"
+              v-for="column in columns"
+              :key="column.level"
               scope="col"
-              :class="{ hl: highlighted === level }"
+              :class="{ 'over-limit': column.overLimit, hl: highlighted === column.level }"
             >
               <button type="button" class="level-button text-button" :title="copy.highlight"
-                :aria-pressed="highlighted === level" @click="highlight(level)">{{ interpolate(copy.levelLabel, { level }) }}</button>
+                :aria-pressed="highlighted === column.level" @click="highlight(column.level)">
+                <span>{{ column.label }}</span>
+                <span v-if="column.overLimit" class="level-kind">{{ copy.overLimitColumn }}</span>
+              </button>
             </th>
           </tr>
         </thead>
@@ -75,7 +78,7 @@ function highlight(level: number) {
               v-for="cell in row.cells"
               :key="cell.level"
               class="v"
-              :class="[cell.kind, { hl: highlighted === cell.level }]"
+              :class="[cell.kind, { 'over-limit': cell.overLimit, hl: highlighted === cell.level }]"
               :title="cell.unsure ? copy.unsure : undefined"
             >
               {{ cell.text }}
@@ -174,6 +177,18 @@ function highlight(level: number) {
   color: inherit;
   font: inherit;
 }
+.values th.over-limit {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+.over-limit .level-button {
+  flex-direction: column;
+  gap: 0;
+  align-items: flex-end;
+}
+.level-kind {
+  font-size: 12px;
+}
 .values td.case {
   min-width: 120px;
   max-width: 420px;
@@ -196,8 +211,11 @@ function highlight(level: number) {
 .values td.v.missing {
   color: var(--outline-variant);
 }
-.values td.v.unsure {
+.values td.v.unsure:not(.over-limit.hl) {
   background: var(--unsure-soft);
+}
+.values td.v.over-limit:not(.unsure, .hl) {
+  background: color-mix(in srgb, var(--tertiary-container) 28%, var(--surface-lowest));
 }
 .values th.hl, .values td.hl {
   background: var(--primary-container);
