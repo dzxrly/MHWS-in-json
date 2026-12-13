@@ -4,6 +4,8 @@ The web app imports nothing from src or sdk and runs no Python. It reads the
 committed folder src/site_data/data:
 
   site.json                                  schema version and preview flag
+  bowgun_ammo/data.json                      shared ammo hit and shot parameters
+  <locale>/bowgun_ammo/index.json            localized ammo and action names
   enemy_battle_logic/index.json              shared model index
   enemy_battle_logic/<enemyId>/tree.json     shared decision tree
   enemy_battle_logic/<enemyId>/tables.json   behaviour table nodes (raw data)
@@ -29,7 +31,14 @@ from src.processed_data.enemy_battle_logic.definitions import (
     MODEL_DIR,
 )
 
-from . import enemy_battle_logic, missions, skill_details, weapon_actions
+from . import (
+    bowgun_ammo,
+    bowgun_text,
+    enemy_battle_logic,
+    missions,
+    skill_details,
+    weapon_actions,
+)
 from .locales import SITE_LANGUAGES
 
 DEFAULT_DIR = Path(__file__).with_name("data")
@@ -41,6 +50,7 @@ def output_names(data_dir=DEFAULT_DIR):
     """Release file set, for the published monster roster."""
     names = [
         SITE_NAME,
+        bowgun_ammo.OUTPUT_NAME,
         enemy_battle_logic.INDEX_NAME,
         *(
             name
@@ -58,6 +68,7 @@ def output_names(data_dir=DEFAULT_DIR):
             [
                 f"{locale}/{skill_details.OUTPUT_NAME}",
                 f"{locale}/{weapon_actions.OUTPUT_NAME}",
+                f"{locale}/{bowgun_text.OUTPUT_NAME}",
                 f"{locale}/{missions.INDEX_NAME}",
                 *(
                     f"{locale}/{missions.quest_file_name(quest_id=quest['id'])}"
@@ -102,10 +113,18 @@ def export_site_data(
         repository=repository,
         text_source=text_source,
     )
+    catalog = weapon_actions.load_catalog(repository=repository)
     weapon_actions.export_weapon_locales(
+        catalog=catalog,
         output_dir=output_dir,
         repository=repository,
         text_source=text_source,
+    )
+    bowgun_ammo.export_bowgun_ammo(
+        output_dir=output_dir,
+        repository=repository,
+        text_source=text_source,
+        catalog=catalog,
     )
     enemy_battle_logic.export_battle_data(
         output_dir=output_dir,

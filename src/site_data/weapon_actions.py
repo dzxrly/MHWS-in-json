@@ -306,14 +306,17 @@ def _display_frame(*, frame):
     return str(int(frame)) if int(frame) == frame else f"{frame:.3f}"
 
 
-def _action_sheets(*, repository):
+def load_catalog(*, repository):
     map_path = (
         os.environ.get(ACTION_MAP_ENV_VAR) or repository.root.parent / "ActionMap.json"
     )
-    catalog = load_action_value_catalog(
+    return load_action_value_catalog(
         natives_dir=repository.root,
         action_map_path=Path(map_path),
     )
+
+
+def _action_sheets(*, catalog):
     names = mapping_representatives(catalog=catalog)
     workbook = build_action_value_workbook(
         catalog=catalog,
@@ -483,8 +486,10 @@ def _write_locale(*, path, locale, sheets, modifiers, text_source):
     )
 
 
-def export_weapon_locales(*, output_dir, repository, text_source):
-    sheets, modifiers = _action_sheets(repository=repository)
+def export_weapon_locales(*, output_dir, repository, text_source, catalog=None):
+    if catalog is None:
+        catalog = load_catalog(repository=repository)
+    sheets, modifiers = _action_sheets(catalog=catalog)
     for locale in SITE_LANGUAGES:
         _write_locale(
             path=output_dir / locale / OUTPUT_NAME,
