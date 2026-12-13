@@ -316,7 +316,7 @@ class WeaponText:
         )
 
 
-def _workbook_conditions(*, cell):
+def decode_mapping_conditions(*, cell):
     if not cell:
         return ()
     # Decode before splitting so punctuation in string values remains intact.
@@ -335,14 +335,17 @@ def _workbook_conditions(*, cell):
         cell = cell[end + 2 :]
 
 
-def _action_sheets(*, repository):
+def load_catalog(*, repository):
     map_path = (
         os.environ.get(ACTION_MAP_ENV_VAR) or repository.root.parent / "ActionMap.json"
     )
-    catalog = load_action_value_catalog(
+    return load_action_value_catalog(
         natives_dir=repository.root,
         action_map_path=Path(map_path),
     )
+
+
+def _action_sheets(*, catalog):
     names = mapping_representatives(catalog=catalog)
     workbook = build_action_value_workbook(
         catalog=catalog,
@@ -376,7 +379,7 @@ def _action_sheets(*, repository):
                             "elementRate": row.get("_StatusAttrRate"),
                             "statusRate": row.get("_StatusConditionRate"),
                         },
-                        _workbook_conditions(cell=row["MappingCondition"]),
+                        decode_mapping_conditions(cell=row["MappingCondition"]),
                         fixed_element,
                         row["_AttrValue"] if fixed_element != "NONE" else None,
                         bow_variant,
@@ -471,8 +474,10 @@ def _write_locale(*, path, locale, sheets, text_source):
     )
 
 
-def export_weapon_locales(*, output_dir, repository, text_source):
-    sheets = _action_sheets(repository=repository)
+def export_weapon_locales(*, output_dir, repository, text_source, catalog=None):
+    if catalog is None:
+        catalog = load_catalog(repository=repository)
+    sheets = _action_sheets(catalog=catalog)
     for locale in SITE_LANGUAGES:
         _write_locale(
             path=output_dir / locale / OUTPUT_NAME,
