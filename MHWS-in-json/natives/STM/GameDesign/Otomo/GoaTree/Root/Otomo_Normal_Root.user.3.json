@@ -351,13 +351,20 @@
                               "_IsCheckStench": false,
                               "_IsCheckReserveAIState": false,
                               "_EnableCollectOtomoToolType": {
-                                "app.OtomoDef.USE_OTOMO_TOOL_TYPE": [
-                                  "[6] DRAG_AIR_SHIP",
-                                  "[9] SET_INSECT_HEAL",
-                                  "[10] STEAL_BOOMERANG"
-                                ],
-                                "_MaxElement": 15,
-                                "_WordCount": 1
+                                "ace.Bitset`1<app.OtomoDef.USE_OTOMO_TOOL_TYPE>": {
+                                  "_BitIndices": [
+                                    6,
+                                    9,
+                                    10
+                                  ],
+                                  "_MaxElement": 15,
+                                  "_WordCount": 1,
+                                  "_BitNames": [
+                                    "TRAP_PARALYZE",
+                                    "TRAP_FLASH",
+                                    "SET_INSECT_HEAL"
+                                  ]
+                                }
                               }
                             }
                           }
