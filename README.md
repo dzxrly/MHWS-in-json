@@ -30,6 +30,7 @@ Converts the bundled MHWS JSON data into Excel workbooks and release archives. T
 - **Monster Battle Logic**: Covers 34 large monsters, each variant with its own page. Features a decision tree filtered by distance, angle, and state (with search and SVG export), plus a raw flowchart and action name reference.
 - **Skill Effects**: Inspect each skill's effect values, calculations, and activation conditions by level, with category filters and keyword search. Each skill page includes applicable situations and code evidence.
 - **Weapon Motion Values**: Covers all 14 weapon types and ammo, with weapon switching and move search. Lists each hit's motion value, fixed element and value (“—” means no fixed element), fixed damage, stun, element, status, and part break multipliers, and hit conditions.
+- **Bowgun Ammo**: Compares default single-hit physical motion values and multipliers between Heavy Bowgun and Light Bowgun by ammo type (motion values are not actual damage dealt), with attack bonuses on hit listed separately. The distance chart lets you adjust Ballistics levels and hit distance, distinguishing the actual optimal range from reticle indicators.
 
 ## Run
 
