@@ -126,9 +126,13 @@ interface MonsterIdentity {
   enemyId: string;
   enemyName: string;
 }
+export type MonsterSummary = MonsterIdentity & (
+  | { logicStatus: "recovered_with_boundaries"; behaviorTables: number; actions: number }
+  | { logicStatus: "missing" }
+);
 export interface MonsterIndex {
   releaseReady: boolean;
-  monsters: (MonsterIdentity & { behaviorTables: number; actions: number })[];
+  monsters: MonsterSummary[];
 }
 export interface BattleTree extends MonsterIdentity {
   entry: string;

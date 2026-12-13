@@ -1,7 +1,8 @@
 import type { SiteDefinition } from "../../site_types";
 import type { MonsterIndex } from "./types";
 
-const ENEMY_ID = "EM\\d{4}_\\d{2}_\\d+";
+const EM_ID = "EM\\d{4}_\\d{2}_\\d+";
+const DUMMY_ID = "DUMMY_\\d{3}";
 
 export default {
   id: "enemy_battle_logic",
@@ -12,14 +13,14 @@ export default {
     // Pages of the former single-file site.
     { path: "index.html", redirect: (to) => ({ name: "monsters", params: { locale: to.params.locale } }) },
     {
-      path: `:file(${ENEMY_ID}\\.html)`,
+      path: `:file(${EM_ID}\\.html|${DUMMY_ID}\\.html)`,
       redirect: (to) => ({
         name: "monster",
         params: { locale: to.params.locale, enemyId: String(to.params.file).replace(/\.html$/, "") },
       }),
     },
     {
-      path: `:enemyId(${ENEMY_ID})`,
+      path: `:enemyId(${EM_ID}|${DUMMY_ID})`,
       name: "monster",
       component: () => import("./MonsterPage.vue"),
       props: true,

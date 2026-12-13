@@ -8,7 +8,7 @@ import { formatDecimalText } from "../../composables/numbers";
 import { useSeoMeta } from "../../composables/seo";
 import { dataPath, documentTitle, monsterTranslator, useLocale } from "../../i18n";
 import { createDecisionTree } from "./decision_tree";
-import { localizeBattleTree, localizeFlow } from "./localize";
+import { localizeBattleTree, localizeFlow, monsterDisplayName } from "./localize";
 import { createTechnicalGraph, type FlowDirection } from "./technical_graph";
 import type { BattleGraph, BattleTable, BattleText, BattleTree, FlowDiagram, FlowInspection, MonsterIndex } from "./types";
 import "./graph.css";
@@ -98,26 +98,36 @@ const summary = computed(() => monsterIndex.value?.monsters.find((m) => m.enemyI
 const staticActionNames = shallowRef<string[]>(
   getPreloadedSlice<string[]>(highlightsKey(props.enemyId), ssr) ?? [],
 );
-const displayName = computed(() => graph.value?.enemyName || summary.value?.enemyName || props.enemyId);
+const missingLogic = computed(() => summary.value?.logicStatus === "missing");
+const displayName = computed(() =>
+  graph.value?.enemyName || (summary.value ? monsterDisplayName(summary.value) : props.enemyId),
+);
 
 onServerPrefetch(async () => {
   const indexData = await loadJson<MonsterIndex>(indexPath, ssr);
   setPreloadedSlice(indexPath, indexData, ssr);
   monsterIndex.value = indexData;
-  if (!indexData.monsters.some((m) => m.enemyId === props.enemyId)) return;
+  if (!summary.value || missingLogic.value) return;
   const text = await loadJson<BattleText>(textPath(props.enemyId), ssr);
   staticActionNames.value = text.actions;
   setPreloadedSlice(highlightsKey(props.enemyId), text.actions, ssr);
 });
 
 useSeoMeta(() => {
-  const name = graph.value?.enemyName || summary.value?.enemyName;
-  if (name) {
-    const tablesCount = summary.value?.behaviorTables ?? graph.value?.coverage?.localTables ?? 0;
-    const actionsCount = summary.value?.actions ?? graph.value?.actionNameCatalog?.shellCatalog?.length ?? 0;
+  const monster = summary.value;
+  const name = displayName.value;
+  if (monster?.logicStatus === "missing") {
+    return {
+      title: documentTitle(locale, name),
+      description: t("missingLogic"),
+      breadcrumbName: name,
+      indexable: false,
+    };
+  }
+  if (monster) {
     return {
       title: documentTitle(locale, t("detailTitle", name, props.enemyId)),
-      description: t("detailDescription", name, props.enemyId, tablesCount, actionsCount),
+      description: t("detailDescription", name, props.enemyId, monster.behaviorTables, monster.actions),
       ogType: "article",
       breadcrumbName: name,
     };
@@ -137,7 +147,7 @@ function teardown() {
   tree = flow = null;
 }
 
-async function loadMonsterGraph(enemyId: string) {
+async function loadMonsterGraph(enemyId: string, isCurrent: () => boolean) {
   teardown();
   graph.value = diagram.value = null;
   battleText.value = null;
@@ -145,41 +155,38 @@ async function loadMonsterGraph(enemyId: string) {
   selected.value = false;
   flowInfo.value = null;
   for (const key of Object.keys(choices)) delete choices[key];
-  const preloaded = getPreloadedSlice<string[]>(highlightsKey(enemyId));
-  if (preloaded) staticActionNames.value = preloaded;
-  else staticActionNames.value = [];
-  if (!monsterIndex.value) {
-    loadJson<MonsterIndex>(indexPath).then(
-      (data) => {
-        monsterIndex.value = data;
-      },
-      () => {},
-    );
-  }
+  staticActionNames.value = getPreloadedSlice<string[]>(highlightsKey(enemyId)) ?? [];
   try {
+    const indexData = monsterIndex.value ?? await loadJson<MonsterIndex>(indexPath);
+    if (!isCurrent()) return;
+    monsterIndex.value = indexData;
+    if (!summary.value || missingLogic.value) return;
+
     const [tree, tables, text] = await Promise.all([
       loadJson<BattleTree>(`enemy_battle_logic/${enemyId}/tree.json`),
       loadJson<BattleTable[]>(`enemy_battle_logic/${enemyId}/tables.json`),
       loadJson<BattleText>(textPath(enemyId)),
     ]);
-    if (enemyId !== props.enemyId) return;
+    if (!isCurrent()) return;
     battleText.value = text;
     graph.value = { ...localizeBattleTree(tree, text), tables };
     staticActionNames.value = text.actions;
     mode.value = tree.playerView ? "tree" : "flow";
     await nextTick();
+    if (!isCurrent()) return;
     if (mode.value === "tree") startTree();
     else await startFlow();
   } catch (failure) {
-    error.value = failure instanceof Error ? failure : new Error(String(failure));
+    if (isCurrent()) error.value = failure instanceof Error ? failure : new Error(String(failure));
   }
 }
 
 onMounted(() => {
-  void loadMonsterGraph(props.enemyId);
-  watch(() => props.enemyId, (enemyId) => {
-    void loadMonsterGraph(enemyId);
-  });
+  watch(() => props.enemyId, (enemyId, _previousId, onCleanup) => {
+    let current = true;
+    onCleanup(() => { current = false; });
+    void loadMonsterGraph(enemyId, () => current);
+  }, { immediate: true });
 });
 onBeforeUnmount(teardown);
 
@@ -209,7 +216,7 @@ async function startFlow() {
   if (!diagram.value) {
     flowStatus.value = t("loadingFlow");
     const loaded = await loadJson<FlowDiagram>(`enemy_battle_logic/${enemyId}/flow.json`);
-    if (enemyId !== props.enemyId || flow) return;
+    if (data !== graph.value || flow) return;
     diagram.value = localizeFlow(loaded, text, locale, t);
   }
   const viewport = flowViewport.value, svg = flowSvg.value, scene = flowScene.value, mini = minimap.value;
@@ -233,10 +240,15 @@ async function startFlow() {
 }
 async function showMode(next: Mode) {
   mode.value = next;
+  const currentGraph = graph.value;
   await nextTick();
-  if (next === "flow" && !flow) startFlow().catch((failure: unknown) => {
-    flowStatus.value = failure instanceof Error ? failure.message : String(failure);
-  });
+  if (next === "flow" && !flow && currentGraph === graph.value) {
+    startFlow().catch((failure: unknown) => {
+      if (currentGraph === graph.value) {
+        flowStatus.value = failure instanceof Error ? failure.message : String(failure);
+      }
+    });
+  }
 }
 function choose(key: string, value: string) {
   choices[key] = value;
@@ -249,13 +261,14 @@ function toggleHint(key: string) {
 </script>
 
 <template>
-  <LoadState v-if="!summary && !graph" :error="error" :label="t('loading')" />
+  <p v-if="monsterIndex && !summary" class="empty-state">{{ t("missingDescription", enemyId) }}</p>
+  <LoadState v-else-if="!summary" :error="error" :label="t('loading')" />
   <div v-else class="monster">
     <div class="monster-bar">
       <RouterLink class="icon-button small" :to="{ name: 'monsters' }" :aria-label="t('back')"><Icon name="back" /></RouterLink>
       <div class="monster-title">
         <h1>{{ displayName }}</h1>
-        <span class="mono">{{ enemyId }}</span>
+        <span v-if="!missingLogic" class="mono">{{ enemyId }}</span>
       </div>
       <div v-if="graph && hasTree" class="button-group view-switch" role="group" :aria-label="t('view')">
         <button class="tonal-button" type="button" :aria-pressed="mode === 'tree'" @click="showMode('tree')">
@@ -267,7 +280,8 @@ function toggleHint(key: string) {
       </div>
     </div>
 
-    <LoadState v-if="!graph" :error="error" :label="t('loading')" />
+    <p v-if="missingLogic" class="empty-state">{{ t("missingLogic") }}</p>
+    <LoadState v-else-if="!graph || error" :error="error" :label="t('loading')" />
 
     <section v-if="graph && hasTree" v-show="mode === 'tree'" class="workspace-card surface">
       <div class="bar">
@@ -437,9 +451,9 @@ function toggleHint(key: string) {
       </div>
     </section>
 
-    <details :key="enemyId" class="about surface">
+    <details v-if="summary.logicStatus !== 'missing'" :key="enemyId" class="about surface">
       <summary>{{ t("actionReferences") }}</summary>
-      <p v-if="summary">
+      <p>
         {{ t("detailDescription", displayName, enemyId, summary.behaviorTables, summary.actions) }}
       </p>
       <p v-if="staticActionNames.length">

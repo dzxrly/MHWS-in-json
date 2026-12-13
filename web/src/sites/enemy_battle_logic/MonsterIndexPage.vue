@@ -7,6 +7,7 @@ import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDa
 import { pageHeader, usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
 import { dataPath, useLocale, monsterTranslator } from "../../i18n";
+import { monsterDisplayName } from "./localize";
 import type { MonsterIndex } from "./types";
 
 const locale = useLocale();
@@ -46,7 +47,12 @@ const shown = computed(() => {
   const text = query.value.trim().toLocaleLowerCase();
   const monsters = index.value?.monsters ?? [];
   return text
-    ? monsters.filter((m) => `${m.enemyName} ${m.enemyId}`.toLocaleLowerCase().includes(text))
+    ? monsters.filter((monster) => {
+      const name = monster.logicStatus === "missing"
+        ? monsterDisplayName(monster)
+        : `${monster.enemyName} ${monster.enemyId}`;
+      return name.toLocaleLowerCase().includes(text);
+    })
     : monsters;
 });
 </script>
@@ -77,18 +83,22 @@ const shown = computed(() => {
           </Teleport>
         </div>
         <span class="count-label" aria-live="polite">{{
-          query.trim() ? `${shown.length} / ${index.monsters.length}` : t("monsterCount", index.monsters.length)
+          query.trim() ? `${shown.length} / ${index.monsters.length}` : t("entryCount", index.monsters.length)
         }}</span>
       </div>
       <p v-if="!index.releaseReady" class="preview-note">{{ t("preview") }}</p>
+      <p v-if="index.monsters.some((monster) => monster.logicStatus === 'missing')" class="source-note">{{ t("musicInference") }}</p>
       <ul class="monster-grid">
         <li v-for="monster in shown" :key="monster.enemyId">
           <SiteCard class="monster-card" :to="{ name: 'monster', params: { enemyId: monster.enemyId } }">
-            <span class="monster-id mono">{{ monster.enemyId }}</span>
-            <span class="card-title">{{ monster.enemyName }}</span>
+            <span v-if="monster.logicStatus !== 'missing'" class="monster-id mono">{{ monster.enemyId }}</span>
+            <span class="card-title">{{ monsterDisplayName(monster) }}</span>
             <span class="monster-stats">
-              <span v-if="monster.behaviorTables">{{ t("tableCount", monster.behaviorTables) }}</span>
-              <span v-if="monster.actions">{{ t("actionCount", monster.actions) }}</span>
+              <span v-if="monster.logicStatus === 'missing'">{{ t("missingLogic") }}</span>
+              <template v-else>
+                <span v-if="monster.behaviorTables">{{ t("tableCount", monster.behaviorTables) }}</span>
+                <span v-if="monster.actions">{{ t("actionCount", monster.actions) }}</span>
+              </template>
               <span class="card-arrow" aria-hidden="true"><Icon name="arrow" /></span>
             </span>
           </SiteCard>
@@ -120,6 +130,10 @@ const shown = computed(() => {
   border-radius: var(--shape-l-plus);
   background: var(--error-container);
   color: var(--on-error-container);
+}
+.source-note {
+  margin-bottom: 16px;
+  color: var(--on-surface-variant);
 }
 .monster-grid {
   list-style: none;
@@ -153,7 +167,7 @@ const shown = computed(() => {
 }
 @media (max-width: 559px) {
   .monster-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
   .monster-card {

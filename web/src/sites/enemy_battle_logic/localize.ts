@@ -1,5 +1,10 @@
 import type { Locale, MonsterMessage, MonsterTranslator } from "../../i18n";
-import type { BattleText, BattleTree, FlowDiagram, FlowEdge, PlayerNode } from "./types";
+import type { BattleText, BattleTree, FlowDiagram, FlowEdge, MonsterSummary, PlayerNode } from "./types";
+
+export function monsterDisplayName(monster: MonsterSummary): string {
+  return monster.logicStatus === "missing" ? `${monster.enemyName} (${monster.enemyId})` : monster.enemyName;
+}
+
 const edgeMessages: Record<string, MonsterMessage> = {
   true: "yes", false: "no", next: "next", fallback: "emptyPool",
   call: "call", dispatch: "switchRequest",

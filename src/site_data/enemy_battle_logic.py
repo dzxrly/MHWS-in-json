@@ -14,6 +14,8 @@ The release download is one file with every monster's full graph instead
 (export_battle_release).
 """
 
+from collections import defaultdict
+from functools import cache
 import json
 from pathlib import Path
 import re
@@ -46,6 +48,41 @@ TREE_FIELDS = (
     "actionNameCatalog",
 )
 TABLE_FIELDS = ("tableGuid", "evidence", "nodes")
+MUSIC_TABLE = "STM/Sound/UserData/50_Music/SoundMusicEmDefineListData.user.3.json"
+
+
+@cache
+def _missing_monsters():
+    """Original enemy slot, music state name, and optional localized names."""
+    path = Path(__file__).with_name(name="enemy_battle_missing.tsv")
+    locales = ("zh-hans", "en", "ja", "zh-hant")
+    result = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        enemy_id, music_key, *names = line.split(sep="\t")
+        if enemy_id in result or (
+            names and (len(names) != len(locales) or not all(names))
+        ):
+            raise ValueError(f"Invalid index-only monster row: {enemy_id}")
+        if not names:
+            names = [f"EM{music_key.removeprefix('em_')}"] * len(locales)
+        result[enemy_id] = (music_key, dict(zip(locales, names, strict=True)))
+    return result
+
+
+def _wwise_state_id(*, music_key):
+    """Wwise uses 32-bit FNV-1 over the lowercase state name."""
+    value = 2166136261
+    for byte in music_key.lower().encode(encoding="ascii"):
+        value = ((value * 16777619) & 0xFFFFFFFF) ^ byte
+    return value
+
+
+def _missing_record(*, enemy_id, enemy_name):
+    return dict(
+        enemyId=enemy_id,
+        enemyName=enemy_name,
+        logicStatus="missing",
+    )
 
 
 def page_files(graph):
@@ -176,6 +213,33 @@ def export_battle_data(
                 )
             )
         records.append(record)
+    if not preview:
+        if repository is None:
+            raise ValueError("正式怪物行动索引需要游戏资源表校验音乐状态")
+        states_by_enemy = defaultdict(list)
+        for row in repository.table(relative_path=MUSIC_TABLE):
+            if row["IsUnique"] is True:
+                states_by_enemy[row["EmId"]].append(row["UniqueStateId"])
+        for enemy_id, (music_key, localized_names) in _missing_monsters().items():
+            state_id = _wwise_state_id(music_key=music_key)
+            if states_by_enemy[enemy_id] != [state_id]:
+                raise ValueError(
+                    f"怪物 {enemy_id} 的独有音乐状态与 {music_key} "
+                    f"({state_id}) 不一致：{states_by_enemy[enemy_id]}"
+                )
+            records.append(
+                _missing_record(
+                    enemy_id=enemy_id,
+                    enemy_name=localized_names["zh-hans"],
+                )
+            )
+            for locale, localized in localized_records.items():
+                localized.append(
+                    _missing_record(
+                        enemy_id=enemy_id,
+                        enemy_name=localized_names[locale],
+                    )
+                )
     index = dict(
         schemaVersion=1,
         releaseReady=not preview,
@@ -235,13 +299,27 @@ def validate_bundle(output_dir, *, require_release=True):
     if index.get("schemaVersion") != 1 or not index.get("monsters"):
         raise ValueError("怪物索引无效")
     expected = {INDEX_NAME}
-    seen = set()
+    missing_monsters = _missing_monsters() if require_release else {}
+    seen, missing_ids = set(), set()
     for item in index["monsters"]:
         enemy_id = item["enemyId"]
-        if enemy_id in seen or not re.fullmatch(r"EM\d{4}_\d{2}_\d+", enemy_id):
-            raise ValueError("怪物索引标识重复或无效")
+        if enemy_id in seen:
+            raise ValueError(f"怪物索引标识重复：{enemy_id}")
         seen.add(enemy_id)
-        expected.update(page_names(enemy_id))
+        if item.get("logicStatus") == "missing":
+            if enemy_id not in missing_monsters or item != _missing_record(
+                enemy_id=enemy_id,
+                enemy_name=missing_monsters[enemy_id][1]["zh-hans"],
+            ):
+                raise ValueError(f"无行动图的怪物索引无效：{enemy_id}")
+            missing_ids.add(enemy_id)
+            continue
+        if enemy_id in missing_monsters or not re.fullmatch(
+            pattern=r"EM\d{4}_\d{2}_\d+",
+            string=enemy_id,
+        ):
+            raise ValueError(f"行动图的怪物索引标识无效：{enemy_id}")
+        expected.update(page_names(enemy_id=enemy_id))
         tree = json.loads(
             (output_dir / BUNDLE_DIR / enemy_id / "tree.json").read_text(
                 encoding="utf-8"
@@ -261,6 +339,9 @@ def validate_bundle(output_dir, *, require_release=True):
     }
     if actual != expected:
         raise ValueError("行动图数据目录只允许索引与各怪物的三个 JSON")
-    if require_release and seen != set(EXPECTED_ENEMY_IDS):
-        raise ValueError("行动图发布必须包含当前版本的全部怪物")
+    if require_release and (
+        seen - missing_ids != set(EXPECTED_ENEMY_IDS)
+        or missing_ids != missing_monsters.keys()
+    ):
+        raise ValueError("怪物行动索引必须包含完整的行动图名单和无图名单")
     return index
