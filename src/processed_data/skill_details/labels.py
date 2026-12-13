@@ -1,5 +1,9 @@
 """Reviewed applicability labels for the skill effect sheet."""
 
+from functools import partial
+
+from src.shared.text.bowgun import bowgun_message, compressed_ammo_template
+
 WEAPONS = {
     "LONG_SWORD": "大剑",
     "SHORT_SWORD": "单手剑",
@@ -123,6 +127,48 @@ EFFECT_ENUMS = {
         ): "抵消之曲（动作实际移动是否使用此倍率待核实）",
     },
 }
+
+
+AMMO_MESSAGES = {
+    "通常弹": "Item_IT_38",
+    "贯穿弹": "Item_IT_39",
+    "散弹": "Item_IT_40",
+    "火炎弹": "Item_IT_43",
+    "水冷弹": "Item_IT_44",
+    "电击弹": "Item_IT_45",
+    "冰结弹": "Item_IT_46",
+    "灭龙弹": "Item_IT_47",
+}
+
+
+def ballistic_names(*, text_source, language_id):
+    """Resolve the range table's labels without falling back to another language."""
+
+    message = partial(
+        bowgun_message,
+        text_source=text_source,
+        language_id=language_id,
+    )
+    template = compressed_ammo_template(
+        text_source=text_source,
+        language_id=language_id,
+    )
+    names = {
+        WEAPONS["HEAVY_BOWGUN"]: message(key="RefEquipment_0001_012"),
+        WEAPONS["LIGHT_BOWGUN"]: message(key="RefEquipment_0001_013"),
+    }
+    for shell, label in ENUMS["弹种"].items():
+        if label in AMMO_MESSAGES:
+            names[label] = message(key=AMMO_MESSAGES[label])
+            names[f"COMP_{shell}"] = template.format(names[label])
+    return names
+
+
+def ballistic_applies(*, text, names):
+    weapons, ammo = text.removeprefix("【").split("】")
+    group = "、".join(names[weapon] for weapon in weapons.split("、"))
+    shells = "、".join(names[shell] for shell in ammo.split("、"))
+    return f"【{group}】{shells}"
 
 
 def enum_label(dimension: str, value: str, effect_key: str = "") -> str:

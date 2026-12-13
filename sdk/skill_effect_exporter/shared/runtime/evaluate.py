@@ -75,6 +75,8 @@ class Evaluator:
         self.param_roots = frozenset()  # set by extract: skill parameter file names
         self.decoded = {}  # instruction cache shared by every emulator
         self.cs = decoder()  # and their disassembler
+        # Top-level method and arguments -> reviewed leaf instructions.
+        self.leaf_instructions = {}
 
     def exit_distance(self, address):
         """Instructions from address to a return or tail jump of its function."""
@@ -123,6 +125,10 @@ class Evaluator:
         (narrow: one branch combination before the site, see Emulator.narrow).
         usage: call site -> name; those calls stay unknowns of that name."""
         emulator = self.emulator(scenario)
+        if cases := self.leaf_instructions.get(function["method"]):
+            emulator.leaf_instructions = cases.get(
+                tuple(value for _, value in args), ()
+            )
         emulator.negations = self.negations
         emulator.signature = self.signature
         emulator.skill_calls = self.skill_calls

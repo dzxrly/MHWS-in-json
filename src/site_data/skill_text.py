@@ -5,7 +5,12 @@ import json
 from pathlib import Path
 import re
 
-from src.processed_data.skill_details.labels import WEAPONS
+from config import ZH_HANS_LANGUAGE_ID
+from src.processed_data.skill_details.labels import (
+    AMMO_MESSAGES,
+    WEAPONS,
+    ballistic_names,
+)
 from src.shared.text.catalog import TextSource
 
 LANGUAGE_COLUMNS = {"en": 0, "ja": 1, "zh-hant": 2}
@@ -20,14 +25,7 @@ OFFICIAL_NAMES = {
         weapon: f"RefEquipment_0001_{index:03}"
         for index, weapon in enumerate(iterable=WEAPONS.values())
     },
-    "通常弹": "Item_IT_38",
-    "贯穿弹": "Item_IT_39",
-    "散弹": "Item_IT_40",
-    "火炎弹": "Item_IT_43",
-    "水冷弹": "Item_IT_44",
-    "电击弹": "Item_IT_45",
-    "冰结弹": "Item_IT_46",
-    "灭龙弹": "Item_IT_47",
+    **AMMO_MESSAGES,
     "攀登射击": "ActionGuideDataNameText_Wp11_1517435520",
     "刚射": "ActionGuideDataNameText_Wp11_713120064",
     "飞燕射击": "ActionGuideDataNameText_Wp11_m1212153600",
@@ -103,6 +101,15 @@ class SkillText:
         self.text_source = text_source
         self.column = LANGUAGE_COLUMNS[locale]
         self.list_separator = LIST_SEPARATORS[locale]
+        chinese = ballistic_names(
+            text_source=text_source,
+            language_id=ZH_HANS_LANGUAGE_ID,
+        )
+        localized = ballistic_names(
+            text_source=text_source,
+            language_id=language_id,
+        )
+        self.ballistics = {name: localized[key] for key, name in chinese.items()}
 
     def translation(self, *, text: str, file: str = "context") -> str:
         if not text or not CHINESE_TEXT.search(text):
@@ -162,10 +169,11 @@ class SkillText:
         if text.startswith("【"):
             group, _, text = text.removeprefix("【").partition("】")
             group = self.list_separator.join(
-                self.official(text=weapon) for weapon in group.split("、")
+                self.ballistics.get(weapon) or self.official(text=weapon)
+                for weapon in group.split("、")
             )
         labels = self.list_separator.join(
-            self.context(text=label)
+            self.ballistics.get(label) or self.context(text=label)
             for label in re.split(
                 pattern=r"、(?![^（]*）)",
                 string=text,

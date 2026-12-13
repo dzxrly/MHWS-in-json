@@ -31,6 +31,8 @@ from .labels import (
     EFFECT_DIMENSION_NAMES,
     ENUMS,
     WEAPON_CODES,
+    ballistic_applies,
+    ballistic_names,
     enum_label,
 )
 
@@ -662,6 +664,8 @@ def applies_texts(
             continue
         name = dimension_names.get(dimension, dimension)
         order = list(ENUMS.get(name, {}))
+        if name == "弹种":
+            order += [f"COMP_{shell}" for shell in order]
         labels = sorted(
             labels, key=lambda v: (order.index(v) if v in order else len(order), v)
         )
@@ -1013,6 +1017,17 @@ def build_sheets(
                                 "代码名称": table["code"],
                             }
                         )
+        if skill_id == "HunterSkill_019":
+            labels = ballistic_names(
+                text_source=text_source,
+                language_id=ZH_HANS_LANGUAGE_ID,
+            )
+            for row in rows:
+                if "COMP_" in row["适用"]:
+                    row["适用"] = ballistic_applies(
+                        text=row["适用"],
+                        names=labels,
+                    )
         rows.sort(key=lambda r: (r["技能等级"], r["效果"], r["适用"], r["条件"]))
         for row in rows:
             row["技能等级"] = level_text(row["技能等级"])

@@ -15,7 +15,17 @@ OVER_LIMIT = {
                 "situation": "",
                 "values": {"4": 0},
             },
-            {"applies": "【重弩】COMP_WATER", "situation": "", "values": {"4": 0}},
+            {
+                "applies": "【重弩】COMP_PENETRATE",
+                "situation": "",
+                "values": {"4": 0.5},
+            },
+            {
+                "applies": "【重弩】COMP_NORMAL、COMP_SHOT_GUN、COMP_FIRE、COMP_WATER、COMP_ELEC、COMP_ICE",
+                "situation": "",
+                "values": {"4": 0},
+            },
+            {"applies": "【重弩】COMP_DRAGON", "situation": "", "values": {"4": 1}},
         ],
         "getSkillBallisticEndWideRate_Gun": [
             {"applies": "【轻弩】贯穿弹", "situation": "", "values": {"4": 1.25}},
@@ -25,8 +35,22 @@ OVER_LIMIT = {
                 "situation": "",
                 "values": {"4": 1.25},
             },
-            {"applies": "【重弩】COMP_WATER", "situation": "", "values": {"4": 1.25}},
-            {"applies": "【重弩】贯穿弹", "situation": "", "values": {"4": 1.2}},
+            {
+                "applies": "【重弩】COMP_NORMAL、COMP_FIRE、COMP_WATER、COMP_ELEC、COMP_ICE",
+                "situation": "",
+                "values": {"4": 1.25},
+            },
+            {
+                "applies": "【重弩】贯穿弹、COMP_PENETRATE",
+                "situation": "",
+                "values": {"4": 1.2},
+            },
+            {
+                "applies": "【重弩】COMP_SHOT_GUN",
+                "situation": "",
+                "values": {"4": 1.35},
+            },
+            {"applies": "【重弩】COMP_DRAGON", "situation": "", "values": {"4": 1}},
         ],
         "getSkillBallisticBeginWideRate_Bow": [
             {
@@ -55,7 +79,7 @@ OVER_LIMIT = {
             {"applies": "【弓】", "situation": "", "values": {"4": 10}}
         ],
     },
-    "evidence": "cHunterSkill.getSkillBallisticBeginWideRate_Gun、getSkillBallisticEndWideRate_Gun 及对应 _Bow 方法在 Lv.4 读取 _Ballistic_Wp11/12/13Data 的起止倍率 [6,7]。JUST 命中时 cHunterWp11Handling.getOnHitAttackPowerAdd 取 _Ballistic_Wp11AttackAddLv4。cHunterWpGunHandling.getOnHitAttackPowerAdd 优先使用 getSkillBallisticWp12ShellAttackAdd、getSkillBallisticWp13ShellAttackAdd 从 PlayerSkillParam 或 PlayerSkillParam02 的 _Ballistic_Wp12/13ShellAttackAdd 取出的正值，否则取 _Ballistic_Wp12/13AttackAddLv4。弩炮合并行无统一值。",
+    "evidence": "cHunterSkill.getSkillBallisticBeginWideRate_Gun、getSkillBallisticEndWideRate_Gun 及对应 _Bow 方法在 Lv.4 读取 _Ballistic_Wp11/12/13Data 的起止倍率 [6,7]。重弩炮压缩弹经 WeaponGunDef.getFixedFromSHELL_TYPE 转为固定 ID，按 PlayerSkillParam02._Ballistic_Wp12Data 的 _ShellType 匹配。COMP_DRAGON 各级起止倍率均为 1。JUST 命中时 cHunterWp11Handling.getOnHitAttackPowerAdd 取 _Ballistic_Wp11AttackAddLv4。cHunterWpGunHandling.getOnHitAttackPowerAdd 优先使用 getSkillBallisticWp12ShellAttackAdd、getSkillBallisticWp13ShellAttackAdd 从 PlayerSkillParam 或 PlayerSkillParam02 的 _Ballistic_Wp12/13ShellAttackAdd 取出的正值，否则取 _Ballistic_Wp12/13AttackAddLv4。弩炮合并行无统一值。",
 }
 
 # Shown effect key (src effect_links) -> meaning; see config.MEANING_FIELDS.
@@ -116,6 +140,16 @@ NOTES = []
 
 def extract(context):
     """Links of the functions using this skill and of its accessors' callers."""
+    # The shell-to-fixed switch is a leaf with no unwind entry. Only accept
+    # jumps between decoded instructions before the next IL2CPP method.
+    _, start, _ = context.index.method(
+        type_name="app.WeaponGunDef",
+        stem="getFixedFromSHELL_TYPE",
+    )
+    end = min(address for address in context.index.catalog if address > start)
+    leaf = frozenset(
+        insn.address for insn in context.index.disasm(start=start) if insn.address < end
+    )
     shells = [
         (name, value)
         for name, value in context.world.layouts.enum_values(
@@ -123,6 +157,21 @@ def extract(context):
         ).items()
         if name != "MAX"
     ]
+    # The first argument selects Wp12 (true) or Wp13 (false). Only the
+    # compressed Wp12 cases use this reviewed mapping here.
+    compressed = {
+        (1, value): leaf for name, value in shells if name.startswith("COMP_")
+    }
+    for stem in (
+        "getSkillBallisticBeginWideRate_Gun",
+        "getSkillBallisticEndWideRate_Gun",
+    ):
+        method, _, _ = context.index.method(
+            type_name=HUNTER_SKILL,
+            stem=stem,
+        )
+        context.evaluator.leaf_instructions[method] = compressed
+
     # Gun range has two weapon cases and every real shell, including special shells past MAX.
     return context.extract_skill(
         skill_id=SKILL_ID,

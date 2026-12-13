@@ -23,6 +23,7 @@ from src.processed_data.skill_details.exporter import (
     load_links,
     over_limit_levels,
 )
+from src.processed_data.skill_details.labels import ballistic_applies, ballistic_names
 
 from .locales import SITE_LANGUAGES
 from .skill_text import SkillText
@@ -65,6 +66,20 @@ def build_site_data(
         links=links,
         tables=tables,
     )["技能"]
+    labels = ballistic_names(
+        text_source=text_source,
+        language_id=ZH_HANS_LANGUAGE_ID,
+    )
+    for effect in tables.get("HunterSkill_019", []):
+        if effect["key"] in (
+            "getSkillBallisticBeginWideRate_Gun",
+            "getSkillBallisticEndWideRate_Gun",
+        ):
+            for row in effect["rows"]:
+                row["applies"] = ballistic_applies(
+                    text=row["applies"],
+                    names=labels,
+                )
     skills: dict[str, dict] = {}
     for row in overview:
         skill = skills.setdefault(

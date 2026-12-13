@@ -452,6 +452,7 @@ class Emulator:
         # times per path (at any call depth), then take the side that still
         # reaches a site, or else the side nearer a return of its function.
         self.focus = None
+        self.leaf_instructions = frozenset()
         self.narrow = False
         # instruction -> instructions to a return or tail jump of its function
         self.exit_distance = lambda address: 0
@@ -1238,8 +1239,11 @@ class Emulator:
         return None
 
     def same_function(self, a, b):
-        """Both addresses lie in one function range of the exception directory."""
+        """A reviewed leaf has no unwind record in the exception directory."""
         import bisect
+
+        if a in self.leaf_instructions and b in self.leaf_instructions:
+            return True
 
         index = bisect.bisect_right(self.pe.starts, a) - 1
         if index < 0:
