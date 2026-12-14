@@ -99,10 +99,24 @@ class TextSource:
             file_count += 1
             with path.open("r", encoding="utf-8") as handle:
                 data = json.load(handle)
-            available = {index for index, value in enumerate(data.get("languages", [])) if value != -1}
-            supported = available if supported is None else supported & available
-            entries.extend((entry.get("guid"), entry.get("name"), entry.get("content")) for entry in data.get("entries", []))
-        return cls(entries, file_count, tuple(sorted(supported or set())) or (13,))
+            file_entries = data.get("entries")
+            languages = data.get("languages")
+            if not isinstance(file_entries, list) or not isinstance(languages, list):
+                raise ValueError(f"MSG entries and languages must be arrays: {path}")
+            if file_entries:
+                available = {
+                    index for index, value in enumerate(languages) if value != -1
+                }
+                supported = available if supported is None else supported & available
+                entries.extend(
+                    (entry.get("guid"), entry.get("name"), entry.get("content"))
+                    for entry in file_entries
+                )
+        return cls(
+            entries=entries,
+            file_count=file_count,
+            language_ids=tuple(sorted(supported or set())) or (13,),
+        )
 
     def build(self, lang_id: int) -> TextDB:
         if lang_id not in self._views:
