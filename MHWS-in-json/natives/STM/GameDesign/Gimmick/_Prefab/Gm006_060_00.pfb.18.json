@@ -69,16 +69,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "Gm006_060_00",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "Gm006_060_00",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": true,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -88,35 +83,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x4fededa7",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": 0.0,
           "y": 0.0,
-          "z": 0.0,
-          "w": 0.0
+          "z": 0.0
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
           "w": 1.0
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 0,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": false,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -126,7 +114,7 @@
       "classHash": "0x7c0c2e30",
       "crc": "0x81d1ec59",
       "fields": {
-        "v0": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
+        "Resource": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
       },
       "userdataPath": null
     },
@@ -136,7 +124,7 @@
       "classHash": "0x7c0c2e30",
       "crc": "0x81d1ec59",
       "fields": {
-        "v0": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
+        "Resource": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
       },
       "userdataPath": null
     },
@@ -146,7 +134,7 @@
       "classHash": "0x7c0c2e30",
       "crc": "0x81d1ec59",
       "fields": {
-        "v0": "GameDesign/Gimmick/Gm006/Gm006_060/Collision/Gm006_060_Sensor.rcol"
+        "Resource": "GameDesign/Gimmick/Gm006/Gm006_060/Collision/Gm006_060_Sensor.rcol"
       },
       "userdataPath": null
     },
@@ -156,7 +144,7 @@
       "classHash": "0x7c0c2e30",
       "crc": "0x81d1ec59",
       "fields": {
-        "v0": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
+        "Resource": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
       },
       "userdataPath": null
     },
@@ -166,50 +154,28 @@
       "classHash": "0x669fc998",
       "crc": "0x07a8aeb6",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "v1": 1,
         "v2": [
           ""
         ],
-        "v3": [
-          [
-            3,
-            0,
-            0,
-            0
-          ],
-          [
-            4,
-            0,
-            0,
-            0
-          ],
-          [
-            5,
-            0,
-            0,
-            0
-          ],
-          [
-            6,
-            0,
-            0,
-            0
-          ]
+        "RequestSetGroups": [
+          {
+            "refInstanceId": 3
+          },
+          {
+            "refInstanceId": 4
+          },
+          {
+            "refInstanceId": 5
+          },
+          {
+            "refInstanceId": 6
+          }
         ],
-        "v4": "",
-        "v5": [
-          4,
-          0,
-          0,
-          0
-        ],
-        "v6": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "BankResource": "",
+        "NumExecuteWorkers": 4,
+        "SkipIdsMask": 0
       },
       "userdataPath": null
     },
@@ -219,7 +185,7 @@
       "classHash": "0xeb5b7848",
       "crc": "0x62e15351",
       "fields": {
-        "v0": 1
+        "Enabled": true
       },
       "userdataPath": null
     },
@@ -229,7 +195,7 @@
       "classHash": "0xe617084e",
       "crc": "0xa55e794a",
       "fields": {
-        "v0": 1
+        "Enabled": true
       },
       "userdataPath": null
     },
@@ -239,7 +205,7 @@
       "classHash": "0xcde46068",
       "crc": "0xa042d2e4",
       "fields": {
-        "v0": 1
+        "Enabled": true
       },
       "userdataPath": null
     },
@@ -273,7 +239,7 @@
       "classHash": "0x551282e2",
       "crc": "0x9eacde80",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_MiniComponentHolder": {
           "refInstanceId": 11
         },
@@ -306,7 +272,7 @@
       "classHash": "0x1f6d61a9",
       "crc": "0x620b8efd",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_TriggerOnlyDrawSelf": false,
         "_UserDataList": []
       },
@@ -318,7 +284,7 @@
       "classHash": "0x9bf15ef4",
       "crc": "0xbcccc7b7",
       "fields": {
-        "v0": 1
+        "Enabled": true
       },
       "userdataPath": null
     },
@@ -339,7 +305,7 @@
       "classHash": "0x2609fe06",
       "crc": "0xf9681b0d",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "v1": false,
         "v2": false,
         "FilterParameterWLock": false,
@@ -373,7 +339,7 @@
       "classHash": "0x7b1c7e24",
       "crc": "0x958261b5",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_Settings": {
           "refInstanceId": 20
         }
@@ -386,312 +352,271 @@
       "classHash": "0xd5371785",
       "crc": "0x45a90a2f",
       "fields": {
-        "v0": [
-          255,
-          255,
-          127,
-          127,
-          255,
-          255,
-          127,
-          127,
-          255,
-          255,
-          127,
-          127,
-          0,
-          0,
-          0,
-          0,
-          255,
-          255,
-          127,
-          255,
-          255,
-          255,
-          127,
-          255,
-          255,
-          255,
-          127,
-          255,
-          0,
-          0,
-          0,
-          0
+        "BoundingAabb": "AABB(<3.4028235E+38, 3.4028235E+38, 3.4028235E+38> <-3.4028235E+38, -3.4028235E+38, -3.4028235E+38>)",
+        "UserData": {
+          "refInstanceId": 0
+        },
+        "Resource": "Art/Model/Item/it81/70/0000/collision/it8170_0000_0_t.mcol",
+        "PartEnableds": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
         ],
-        "v1": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v2": "Art/Model/Item/it81/70/0000/collision/it8170_0000_0_t.mcol",
-        "v3": [
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1,
-          1
-        ],
-        "v4": [
-          255,
-          255,
-          255,
-          255
-        ],
-        "v5": "[Pos: 0 0 0]"
+        "SelectedPartIndex": -1,
+        "TransformMatrix": "[Pos: 0 0 0]"
       },
       "userdataPath": null
     },
@@ -701,36 +626,11 @@
       "classHash": "0x0dd4a871",
       "crc": "0xfdca9c46",
       "fields": {
-        "v0": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v1": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v2": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v3": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v4": [
-          255,
-          255,
-          255,
-          255
-        ]
+        "Layer": 0,
+        "Group": 0,
+        "SubGroup": 0,
+        "IgnoreSubGroup": 0,
+        "MaskBits": 4294967295
       },
       "userdataPath": null
     },
@@ -748,30 +648,21 @@
       "classHash": "0x15d3b4ec",
       "crc": "0xd3ef349d",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "v1": 1,
-        "v2": [
-          22,
-          0,
-          0,
-          0
-        ],
-        "v3": [
-          23,
-          0,
-          0,
-          0
-        ],
-        "v4": [
-          24,
-          0,
-          0,
-          0
-        ],
-        "v5": "System/Collision/Filter/Terrain/Terrain_Default.cfil",
-        "v6": "",
-        "v7": "",
-        "v8": ""
+        "Shape": {
+          "refInstanceId": 22
+        },
+        "FilterInfo": {
+          "refInstanceId": 23
+        },
+        "UserData": {
+          "refInstanceId": 24
+        },
+        "CollisionFilterResource": "System/Collision/Filter/Terrain/Terrain_Default.cfil",
+        "CollisionMaterialResource": "",
+        "JointNameA": "",
+        "JointNameB": ""
       },
       "userdataPath": null
     },
@@ -781,19 +672,16 @@
       "classHash": "0x9ab154c4",
       "crc": "0x78e9a853",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "v1": 1,
         "v2": [
           ""
         ],
-        "v3": 0,
-        "v4": [
-          [
-            25,
-            0,
-            0,
-            0
-          ]
+        "Static": false,
+        "Colliders": [
+          {
+            "refInstanceId": 25
+          }
         ]
       },
       "userdataPath": null
@@ -804,7 +692,7 @@
       "classHash": "0x21fe3eb3",
       "crc": "0x2aae38aa",
       "fields": {
-        "v0": 1
+        "Enabled": true
       },
       "userdataPath": null
     }
@@ -813,104 +701,8 @@
     "nativeDataInference": false,
     "interpretedFields": [
       {
-        "instanceId": 1,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 1,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 7,
         "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 8,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 9,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 10,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 14,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 16,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v0",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -921,36 +713,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 19,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 21,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "Mat4"
-      },
-      {
-        "instanceId": 25,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 25,
         "field": "v1",
         "schemaType": "Data",
@@ -958,25 +720,7 @@
       },
       {
         "instanceId": 26,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 26,
         "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 26,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 27,
-        "field": "v0",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

@@ -47,16 +47,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "CageLight_Master_PointLight",
-        "v1": "",
-        "v2": 1,
-        "v3": 0,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "CageLight_Master_PointLight",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": false,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -66,35 +61,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x4fededa7",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": 0.0,
           "y": 0.0,
-          "z": 0.0,
-          "w": 0.0
+          "z": 0.0
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
           "w": 1.0
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 0,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": false,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -104,7 +92,7 @@
       "classHash": "0xb4370344",
       "crc": "0xc32b06f7",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "v1": [
           0,
           0,
@@ -245,12 +233,7 @@
           0,
           0
         ],
-        "v26": [
-          0,
-          0,
-          128,
-          63
-        ],
+        "Radius": 1.0,
         "v27": [
           10,
           215,
@@ -263,7 +246,7 @@
           0,
           65
         ],
-        "v29": 1,
+        "UseCustomAttenuation": true,
         "v30": "Linear",
         "v31": [
           0,
@@ -1390,7 +1373,7 @@
       "classHash": "0x3c58b4ff",
       "crc": "0xa3e463e4",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_LightActionUpdator": {
           "refInstanceId": 4
         },
@@ -1428,9 +1411,9 @@
       "classHash": "0xf53d7bfb",
       "crc": "0xa283d368",
       "fields": {
-        "v0_Enabled": true,
-        "v1_UpdateMode": 1,
-        "v2_UpdateTiming": 1,
+        "Enabled": true,
+        "UpdateMode": 1,
+        "UpdateTiming": 1,
         "v3": "00000000-0000-0000-0000-000000000000",
         "v4": "",
         "v5": "",
@@ -1458,7 +1441,7 @@
       "classHash": "0x336c499a",
       "crc": "0xab8d2c03",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_Condition": 0,
         "_IntensityZoneName": "",
         "_InverseBlendRate": false,
@@ -1472,7 +1455,7 @@
       "classHash": "0x36be6da7",
       "crc": "0xc39c7943",
       "fields": {
-        "v0": 0,
+        "Enabled": false,
         "_IsOptModeOnly": false,
         "_LightEnable": false,
         "_ShadowEnable": false,
@@ -1501,66 +1484,6 @@
     "nativeDataInference": false,
     "interpretedFields": [
       {
-        "instanceId": 1,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 1,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 3,
         "field": "v3",
         "schemaType": "Data",
@@ -1575,12 +1498,6 @@
       {
         "instanceId": 3,
         "field": "v23",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v29",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -1627,12 +1544,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 25,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 26,
         "field": "v3",
         "schemaType": "Data",
@@ -1659,18 +1570,6 @@
       {
         "instanceId": 26,
         "field": "v10",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 27,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 28,
-        "field": "v0",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

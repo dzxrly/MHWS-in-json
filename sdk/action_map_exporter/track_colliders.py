@@ -144,31 +144,34 @@ def _collider_groups(
     collider: dict[str, object],
     instances: dict[int, dict[str, object]],
 ) -> list[str]:
-    # RequestSetCollider fields are unnamed in the RSZ template; the group list
-    # is the field whose elements are instance references to RequestSetGroup.
-    group_lists = []
-    for value in collider.get("fields", {}).values():
-        if not isinstance(value, list) or not value:
-            continue
-        references = [
-            item[0]
-            for item in value
-            if isinstance(item, list) and item and isinstance(item[0], int)
-        ]
-        if len(references) == len(value) and all(
-            instances.get(ref, {}).get("class") == _REQUEST_SET_GROUP
-            for ref in references
-        ):
-            group_lists.append(references)
-    if len(group_lists) != 1:
+    collider_id = collider.get("id")
+    fields = collider.get("fields")
+    groups = fields.get("RequestSetGroups") if isinstance(fields, dict) else None
+    if not isinstance(groups, list) or not groups:
         raise ValueError(
-            f"RequestSetCollider 应只有一个 RequestSetGroup 列表，实际 {len(group_lists)}"
+            f"RequestSetCollider {collider_id} 的 fields.RequestSetGroups 应为非空列表"
         )
+
     output = []
-    for reference in group_lists[0]:
-        path = next(iter(instances[reference].get("fields", {}).values()), "")
-        if not isinstance(path, str):
-            raise ValueError(f"RequestSetGroup {reference} 缺少 RCOL 路径")
+    for index, group in enumerate(groups):
+        reference = group.get("refInstanceId") if isinstance(group, dict) else None
+        source = f"RequestSetCollider {collider_id} 的 RequestSetGroups[{index}]"
+        if type(reference) is not int:
+            raise ValueError(f"{source} 缺少整数 refInstanceId")
+        instance = instances.get(reference)
+        if instance is None:
+            raise ValueError(f"{source} 引用的实例 {reference} 不存在")
+        if instance.get("class") != _REQUEST_SET_GROUP:
+            raise ValueError(
+                f"{source} 引用的实例 {reference} 应为 {_REQUEST_SET_GROUP}，"
+                f"实际为 {instance.get('class')!r}"
+            )
+        group_fields = instance.get("fields")
+        path = group_fields.get("Resource") if isinstance(group_fields, dict) else None
+        if not isinstance(path, str) or not path.strip():
+            raise ValueError(
+                f"{source} 引用的 RequestSetGroup {reference} 缺少非空的 fields.Resource 路径"
+            )
         output.append(path)
     return output
 

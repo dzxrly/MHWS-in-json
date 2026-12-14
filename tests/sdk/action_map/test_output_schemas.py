@@ -145,14 +145,14 @@ class ActionMapSchemaTests(unittest.TestCase):
                                 "id": 3,
                                 "class": "via.physics.RequestSetCollider.RequestSetGroup",
                                 "fields": {
-                                    "v0": "GameDesign/Player/ActionData/Wp10/Collision/"
+                                    "Resource": "GameDesign/Player/ActionData/Wp10/Collision/"
                                     "Collider/Wp10_Insect_Attack.rcol"
                                 },
                             },
                             {
                                 "id": 4,
                                 "class": "via.physics.RequestSetCollider",
-                                "fields": {"v3": [[3, 0, 0, 0]]},
+                                "fields": {"RequestSetGroups": [{"refInstanceId": 3}]},
                             },
                         ],
                     }
