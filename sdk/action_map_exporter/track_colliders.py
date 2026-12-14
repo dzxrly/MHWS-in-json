@@ -134,7 +134,11 @@ def _weapon_collider_groups(
             group
             for component in components
             if component.get("class") == _REQUEST_SET_COLLIDER
-            for group in _collider_groups(component, instances)
+            for group in _collider_groups(
+                collider=component,
+                instances=instances,
+                path=path,
+            )
         ]
         output.append((wp_type, groups))
     return output
@@ -151,39 +155,49 @@ def _player_collider_groups(document: dict[str, object], path: Path) -> list[str
         raise ValueError(
             f"Player.pfb 应只有一个 RequestSetCollider，实际 {len(colliders)}: {path}"
         )
-    return _collider_groups(colliders[0], instances)
+    return _collider_groups(
+        collider=colliders[0],
+        instances=instances,
+        path=path,
+    )
 
 
 def _collider_groups(
+    *,
     collider: dict[str, object],
     instances: dict[int, dict[str, object]],
+    path: Path,
 ) -> list[str]:
-    # RequestSetCollider fields are unnamed in the RSZ template; the group list
-    # is the field whose elements are instance references to RequestSetGroup.
-    group_lists = []
-    for value in collider.get("fields", {}).values():
-        if not isinstance(value, list) or not value:
-            continue
-        references = [
-            item[0]
-            for item in value
-            if isinstance(item, list) and item and isinstance(item[0], int)
-        ]
-        if len(references) == len(value) and all(
-            instances.get(ref, {}).get("class") == _REQUEST_SET_GROUP
-            for ref in references
-        ):
-            group_lists.append(references)
-    if len(group_lists) != 1:
-        raise ValueError(
-            f"RequestSetCollider 应只有一个 RequestSetGroup 列表，实际 {len(group_lists)}"
+    source = f"{path}: RequestSetCollider {collider.get('id')}.fields.RequestSetGroups"
+    fields = collider.get("fields")
+    groups = fields.get("RequestSetGroups") if isinstance(fields, dict) else None
+    if not isinstance(groups, list) or not groups:
+        raise ValueError(f"{source} 必须是非空数组")
+
+    # Player collision routes use the group position, not the instance table order.
+    output: list[str] = []
+    for index, item in enumerate(groups):
+        reference = item.get("refInstanceId") if isinstance(item, dict) else None
+        entry = f"{source}[{index}]"
+        if type(reference) is not int:
+            raise ValueError(f"{entry} 缺少整数 refInstanceId")
+        group = instances.get(reference)
+        if group is None:
+            raise ValueError(f"{entry} 引用的实例 {reference} 不存在")
+        if group.get("class") != _REQUEST_SET_GROUP:
+            raise ValueError(
+                f"{entry} 引用的实例 {reference} 类型应为 {_REQUEST_SET_GROUP}，"
+                f"实际为 {group.get('class')!r}"
+            )
+        group_fields = group.get("fields")
+        resource = (
+            group_fields.get("Resource") if isinstance(group_fields, dict) else None
         )
-    output = []
-    for reference in group_lists[0]:
-        path = next(iter(instances[reference].get("fields", {}).values()), "")
-        if not isinstance(path, str):
-            raise ValueError(f"RequestSetGroup {reference} 缺少 RCOL 路径")
-        output.append(path)
+        if not isinstance(resource, str) or not resource.strip():
+            raise ValueError(
+                f"{entry} 引用的实例 {reference} 缺少有效的 fields.Resource 路径"
+            )
+        output.append(resource)
     return output
 
 

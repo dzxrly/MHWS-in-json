@@ -133,7 +133,7 @@ class ActionMapSchemaTests(unittest.TestCase):
             prefab_dir.mkdir(parents=True)
             (prefab_dir / "it1003_0000_0.pfb.18.json").write_text(
                 json.dumps(
-                    {
+                    obj={
                         "_format": "mhws_pfb_v1",
                         "gameObjects": [
                             {"instanceId": 1, "componentInstanceIds": [2, 4]}
@@ -145,17 +145,19 @@ class ActionMapSchemaTests(unittest.TestCase):
                                 "id": 3,
                                 "class": "via.physics.RequestSetCollider.RequestSetGroup",
                                 "fields": {
-                                    "v0": "GameDesign/Player/ActionData/Wp10/Collision/"
+                                    "Resource": "GameDesign/Player/ActionData/Wp10/Collision/"
                                     "Collider/Wp10_Insect_Attack.rcol"
                                 },
                             },
                             {
                                 "id": 4,
                                 "class": "via.physics.RequestSetCollider",
-                                "fields": {"v3": [[3, 0, 0, 0]]},
+                                "fields": {
+                                    "RequestSetGroups": [{"refInstanceId": 3}],
+                                },
                             },
                         ],
-                    }
+                    },
                 ),
                 encoding="utf-8",
             )

@@ -207,16 +207,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "Gm400_000_00",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "Gm400_000_00",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": true,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -226,35 +221,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x6a8f5ada",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": 0.0,
           "y": 0.0,
-          "z": 0.0,
-          "w": 0.0
+          "z": 0.0
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
           "w": 1.0
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 0,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": false,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -281,29 +269,14 @@
           63
         ],
         "v6": 0,
-        "v7": "00000000-0000-0000-0000-000000000000",
-        "v8": [
-          0,
-          0,
-          128,
-          62
-        ],
-        "v9": [
-          2,
-          0,
-          0,
-          0
-        ],
-        "v10": [
-          30,
-          0,
-          0,
-          0
-        ],
-        "v11": 2,
-        "v12": 2,
-        "v13": 2,
-        "v14": 2,
+        "SharedSkeletonGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "BVHRebuildFactor": 0.25,
+        "BVHCacheStrategy": 2,
+        "BVHCacheProtectFrame": 30,
+        "PreferOpaque": 2,
+        "PreferAlphaMask": 2,
+        "PreferShadowCast": 2,
+        "EnableRebraiding": 2,
         "v15": 0,
         "v16": [
           1,
@@ -732,7 +705,7 @@
       "classHash": "0x7c0c2e30",
       "crc": "0x81d1ec59",
       "fields": {
-        "v0": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
+        "Resource": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
       },
       "userdataPath": null
     },
@@ -742,7 +715,7 @@
       "classHash": "0x7c0c2e30",
       "crc": "0x81d1ec59",
       "fields": {
-        "v0": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
+        "Resource": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
       },
       "userdataPath": null
     },
@@ -752,7 +725,7 @@
       "classHash": "0x7c0c2e30",
       "crc": "0x81d1ec59",
       "fields": {
-        "v0": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
+        "Resource": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
       },
       "userdataPath": null
     },
@@ -762,7 +735,7 @@
       "classHash": "0x7c0c2e30",
       "crc": "0x81d1ec59",
       "fields": {
-        "v0": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
+        "Resource": "GameDesign/Gimmick/Common/Collision/GmDummyCol.rcol"
       },
       "userdataPath": null
     },
@@ -772,50 +745,28 @@
       "classHash": "0x669fc998",
       "crc": "0x07a8aeb6",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "v1": 1,
         "v2": [
           ""
         ],
-        "v3": [
-          [
-            4,
-            0,
-            0,
-            0
-          ],
-          [
-            5,
-            0,
-            0,
-            0
-          ],
-          [
-            6,
-            0,
-            0,
-            0
-          ],
-          [
-            7,
-            0,
-            0,
-            0
-          ]
+        "RequestSetGroups": [
+          {
+            "refInstanceId": 4
+          },
+          {
+            "refInstanceId": 5
+          },
+          {
+            "refInstanceId": 6
+          },
+          {
+            "refInstanceId": 7
+          }
         ],
-        "v4": "",
-        "v5": [
-          4,
-          0,
-          0,
-          0
-        ],
-        "v6": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "BankResource": "",
+        "NumExecuteWorkers": 4,
+        "SkipIdsMask": 0
       },
       "userdataPath": null
     },
@@ -825,7 +776,7 @@
       "classHash": "0xeb5b7848",
       "crc": "0x97c63684",
       "fields": {
-        "v0": 1
+        "Enabled": true
       },
       "userdataPath": null
     },
@@ -835,7 +786,7 @@
       "classHash": "0xe617084e",
       "crc": "0xa55e794a",
       "fields": {
-        "v0": 1
+        "Enabled": true
       },
       "userdataPath": null
     },
@@ -845,7 +796,7 @@
       "classHash": "0xcde46068",
       "crc": "0xa042d2e4",
       "fields": {
-        "v0": 1
+        "Enabled": true
       },
       "userdataPath": null
     },
@@ -871,7 +822,7 @@
       "classHash": "0x551282e2",
       "crc": "0x9eacde80",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_MiniComponentHolder": {
           "refInstanceId": 12
         },
@@ -904,7 +855,7 @@
       "classHash": "0x1f6d61a9",
       "crc": "0x8b0ad0c3",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_TriggerOnlyDrawSelf": false,
         "_UserDataList": []
       },
@@ -916,7 +867,7 @@
       "classHash": "0x9bf15ef4",
       "crc": "0xbcccc7b7",
       "fields": {
-        "v0": 1
+        "Enabled": true
       },
       "userdataPath": null
     },
@@ -937,7 +888,7 @@
       "classHash": "0x2609fe06",
       "crc": "0xf9681b0d",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "v1": false,
         "v2": false,
         "FilterParameterWLock": false,
@@ -963,7 +914,7 @@
       "classHash": "0xa693d847",
       "crc": "0xfef6d2a7",
       "fields": {
-        "v0_Enabled": true,
+        "Enabled": true,
         "v1": false,
         "v2": true,
         "v3": false
@@ -976,7 +927,7 @@
       "classHash": "0xbc86cc1f",
       "crc": "0xb368f36b",
       "fields": {
-        "v0_Enabled": false,
+        "Enabled": false,
         "_PartsEnableNum": 0,
         "_AlphaFade": 0,
         "_VisibleOverall": true,
@@ -1051,7 +1002,7 @@
       "classHash": "0x7b1c7e24",
       "crc": "0x958261b5",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_Settings": {
           "refInstanceId": 22
         }
@@ -1072,7 +1023,7 @@
       "classHash": "0x984fa703",
       "crc": "0x8f58822a",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_Settings": {
           "refInstanceId": 24
         }
@@ -1085,7 +1036,7 @@
       "classHash": "0x1c4112cc",
       "crc": "0x75c09ba0",
       "fields": {
-        "v0": 1
+        "Enabled": true
       },
       "userdataPath": null
     },
@@ -1095,16 +1046,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "Gm400_000_Visual",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "Gm400_000_Visual",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": true,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -1114,35 +1060,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x6a8f5ada",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": 0.0,
           "y": 0.0,
-          "z": 0.0,
-          "w": 0.0
+          "z": 0.0
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
           "w": 1.0
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 0,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": false,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -1152,16 +1091,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "Table",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "Table",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": true,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -1171,35 +1105,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x6a8f5ada",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": 0.0,
           "y": 0.0,
-          "z": 0.0,
-          "w": 0.0
+          "z": 0.0
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
           "w": 1.0
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 0,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": false,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -1226,29 +1153,14 @@
           63
         ],
         "v6": 0,
-        "v7": "00000000-0000-0000-0000-000000000000",
-        "v8": [
-          0,
-          0,
-          128,
-          62
-        ],
-        "v9": [
-          2,
-          0,
-          0,
-          0
-        ],
-        "v10": [
-          30,
-          0,
-          0,
-          0
-        ],
-        "v11": 2,
-        "v12": 2,
-        "v13": 2,
-        "v14": 2,
+        "SharedSkeletonGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "BVHRebuildFactor": 0.25,
+        "BVHCacheStrategy": 2,
+        "BVHCacheProtectFrame": 30,
+        "PreferOpaque": 2,
+        "PreferAlphaMask": 2,
+        "PreferShadowCast": 2,
+        "EnableRebraiding": 2,
         "v15": 0,
         "v16": [
           1,
@@ -1677,7 +1589,7 @@
       "classHash": "0xbc86cc1f",
       "crc": "0xb368f36b",
       "fields": {
-        "v0_Enabled": true,
+        "Enabled": true,
         "_PartsEnableNum": 0,
         "_AlphaFade": 0,
         "_VisibleOverall": true,
@@ -1744,16 +1656,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "Board",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "Board",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": true,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -1763,35 +1670,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x6a8f5ada",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": -0.6000000238418579,
           "y": 0.0,
-          "z": 0.20999999344348907,
-          "w": 0.0
+          "z": 0.20999999344348907
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.0,
           "y": 0.4461978077888489,
           "z": 0.0,
           "w": 0.8949344158172607
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 0,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": false,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -1818,29 +1718,14 @@
           63
         ],
         "v6": 0,
-        "v7": "00000000-0000-0000-0000-000000000000",
-        "v8": [
-          0,
-          0,
-          128,
-          62
-        ],
-        "v9": [
-          2,
-          0,
-          0,
-          0
-        ],
-        "v10": [
-          30,
-          0,
-          0,
-          0
-        ],
-        "v11": 2,
-        "v12": 2,
-        "v13": 2,
-        "v14": 2,
+        "SharedSkeletonGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "BVHRebuildFactor": 0.25,
+        "BVHCacheStrategy": 2,
+        "BVHCacheProtectFrame": 30,
+        "PreferOpaque": 2,
+        "PreferAlphaMask": 2,
+        "PreferShadowCast": 2,
+        "EnableRebraiding": 2,
         "v15": 0,
         "v16": [
           1,
@@ -2269,7 +2154,7 @@
       "classHash": "0xbc86cc1f",
       "crc": "0xb368f36b",
       "fields": {
-        "v0_Enabled": true,
+        "Enabled": true,
         "_PartsEnableNum": 0,
         "_AlphaFade": 0,
         "_VisibleOverall": true,
@@ -2336,16 +2221,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "Props_01",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "Props_01",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": true,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -2355,35 +2235,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x6a8f5ada",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": 0.10454370081424713,
           "y": 0.05999999865889549,
-          "z": 0.05699998140335083,
-          "w": 0.0
+          "z": 0.05699998140335083
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.7660444974899292,
           "y": 0.642787516117096,
           "z": -5.783475032217211e-08,
           "w": -4.8529109619721567e-08
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 0,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": false,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -2410,29 +2283,14 @@
           63
         ],
         "v6": 0,
-        "v7": "00000000-0000-0000-0000-000000000000",
-        "v8": [
-          0,
-          0,
-          128,
-          62
-        ],
-        "v9": [
-          2,
-          0,
-          0,
-          0
-        ],
-        "v10": [
-          30,
-          0,
-          0,
-          0
-        ],
-        "v11": 2,
-        "v12": 2,
-        "v13": 2,
-        "v14": 2,
+        "SharedSkeletonGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "BVHRebuildFactor": 0.25,
+        "BVHCacheStrategy": 2,
+        "BVHCacheProtectFrame": 30,
+        "PreferOpaque": 2,
+        "PreferAlphaMask": 2,
+        "PreferShadowCast": 2,
+        "EnableRebraiding": 2,
         "v15": 0,
         "v16": [
           1,
@@ -2861,7 +2719,7 @@
       "classHash": "0xbc86cc1f",
       "crc": "0xb368f36b",
       "fields": {
-        "v0_Enabled": true,
+        "Enabled": true,
         "_PartsEnableNum": 0,
         "_AlphaFade": 0,
         "_VisibleOverall": true,
@@ -2938,7 +2796,7 @@
       "classHash": "0x87e00e77",
       "crc": "0xf1e6a267",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_Identifier": 0,
         "_AccessoryType": {
           "refInstanceId": 41
@@ -2954,7 +2812,7 @@
       "classHash": "0xce514949",
       "crc": "0xaae78597",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_WholeCtrlType": 0,
         "_HeightCtrlType": 2
       },
@@ -2966,16 +2824,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "Props_00",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "Props_00",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": true,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -2985,35 +2838,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x6a8f5ada",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": -0.019742069765925407,
           "y": 0.05999999865889549,
-          "z": -0.01009089034050703,
-          "w": 0.0
+          "z": -0.01009089034050703
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.005587094929069281,
           "y": 0.9710236191749573,
           "z": -0.022811520844697952,
           "w": 0.2378271073102951
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 0,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": false,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -3040,29 +2886,14 @@
           63
         ],
         "v6": 0,
-        "v7": "00000000-0000-0000-0000-000000000000",
-        "v8": [
-          0,
-          0,
-          128,
-          62
-        ],
-        "v9": [
-          2,
-          0,
-          0,
-          0
-        ],
-        "v10": [
-          30,
-          0,
-          0,
-          0
-        ],
-        "v11": 2,
-        "v12": 2,
-        "v13": 2,
-        "v14": 2,
+        "SharedSkeletonGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "BVHRebuildFactor": 0.25,
+        "BVHCacheStrategy": 2,
+        "BVHCacheProtectFrame": 30,
+        "PreferOpaque": 2,
+        "PreferAlphaMask": 2,
+        "PreferShadowCast": 2,
+        "EnableRebraiding": 2,
         "v15": 0,
         "v16": [
           1,
@@ -3491,7 +3322,7 @@
       "classHash": "0xbc86cc1f",
       "crc": "0xb368f36b",
       "fields": {
-        "v0_Enabled": true,
+        "Enabled": true,
         "_PartsEnableNum": 0,
         "_AlphaFade": 0,
         "_VisibleOverall": true,
@@ -3568,7 +3399,7 @@
       "classHash": "0x87e00e77",
       "crc": "0xf1e6a267",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_Identifier": 0,
         "_AccessoryType": {
           "refInstanceId": 48
@@ -3584,7 +3415,7 @@
       "classHash": "0xce514949",
       "crc": "0xaae78597",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_WholeCtrlType": 0,
         "_HeightCtrlType": 2
       },
@@ -3596,16 +3427,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "Props",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "Props",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": true,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -3615,35 +3441,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x6a8f5ada",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": -0.10712440311908722,
           "y": 0.07000000029802322,
-          "z": 0.09080088138580322,
-          "w": 0.0
+          "z": 0.09080088138580322
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.02767851948738098,
           "y": 0.2755230963230133,
           "z": -0.007936686277389526,
           "w": 0.9608631134033203
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 0,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": false,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -3670,29 +3489,14 @@
           63
         ],
         "v6": 0,
-        "v7": "00000000-0000-0000-0000-000000000000",
-        "v8": [
-          0,
-          0,
-          128,
-          62
-        ],
-        "v9": [
-          2,
-          0,
-          0,
-          0
-        ],
-        "v10": [
-          30,
-          0,
-          0,
-          0
-        ],
-        "v11": 2,
-        "v12": 2,
-        "v13": 2,
-        "v14": 2,
+        "SharedSkeletonGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "BVHRebuildFactor": 0.25,
+        "BVHCacheStrategy": 2,
+        "BVHCacheProtectFrame": 30,
+        "PreferOpaque": 2,
+        "PreferAlphaMask": 2,
+        "PreferShadowCast": 2,
+        "EnableRebraiding": 2,
         "v15": 0,
         "v16": [
           1,
@@ -4121,7 +3925,7 @@
       "classHash": "0xbc86cc1f",
       "crc": "0xb368f36b",
       "fields": {
-        "v0_Enabled": true,
+        "Enabled": true,
         "_PartsEnableNum": 0,
         "_AlphaFade": 0,
         "_VisibleOverall": true,
@@ -4188,7 +3992,7 @@
       "classHash": "0xce514949",
       "crc": "0xaae78597",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_WholeCtrlType": 0,
         "_HeightCtrlType": 2
       },
@@ -4200,16 +4004,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "NpcTerrainPoint_Gimmick",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "NpcTerrainPoint_Gimmick",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": true,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -4219,35 +4018,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x6a8f5ada",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": 0.05000000074505806,
           "y": 0.0,
-          "z": 0.699999988079071,
-          "w": 0.0
+          "z": 0.699999988079071
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.0,
           "y": 0.9990482330322266,
           "z": 0.0,
           "w": 0.043619219213724136
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 0,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": false,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -4267,7 +4059,7 @@
       "classHash": "0x0405d469",
       "crc": "0x3e3216c4",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_PointType": {
           "refInstanceId": 58
         },
@@ -4286,60 +4078,6 @@
     "nativeDataInference": false,
     "interpretedFields": [
       {
-        "instanceId": 1,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 1,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 3,
         "field": "v1",
         "schemaType": "Data",
@@ -4354,36 +4092,6 @@
       {
         "instanceId": 3,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 3,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v13",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v14",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -4701,49 +4409,7 @@
       },
       {
         "instanceId": 8,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 8,
         "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 9,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 10,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 11,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 14,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 16,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v0",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -4754,138 +4420,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 19,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 23,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 25,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 26,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 27,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 27,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 28,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 28,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 28,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 28,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 28,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 28,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 28,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 29,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 29,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 30,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 30,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 30,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 30,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 30,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 30,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 30,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 31,
         "field": "v1",
         "schemaType": "Data",
@@ -4900,36 +4434,6 @@
       {
         "instanceId": 31,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 31,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 31,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 31,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 31,
-        "field": "v13",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 31,
-        "field": "v14",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -5246,60 +4750,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 33,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 33,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 34,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 34,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 34,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 34,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 34,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 34,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 34,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 35,
         "field": "v1",
         "schemaType": "Data",
@@ -5314,36 +4764,6 @@
       {
         "instanceId": 35,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 35,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v13",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v14",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -5660,60 +5080,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 37,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 37,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 38,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 38,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 38,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 38,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 38,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 38,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 38,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 39,
         "field": "v1",
         "schemaType": "Data",
@@ -5728,36 +5094,6 @@
       {
         "instanceId": 39,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 39,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 39,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 39,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 39,
-        "field": "v13",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 39,
-        "field": "v14",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -6074,72 +5410,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 42,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 43,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 44,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 44,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 45,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 45,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 45,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 45,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 45,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 45,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 45,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 46,
         "field": "v1",
         "schemaType": "Data",
@@ -6154,36 +5424,6 @@
       {
         "instanceId": 46,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 46,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 46,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 46,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 46,
-        "field": "v13",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 46,
-        "field": "v14",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -6500,72 +5740,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 49,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 51,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 51,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 52,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 52,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 52,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 52,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 52,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 52,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 52,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 53,
         "field": "v1",
         "schemaType": "Data",
@@ -6580,36 +5754,6 @@
       {
         "instanceId": 53,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 53,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 53,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 53,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 53,
-        "field": "v13",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 53,
-        "field": "v14",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -6922,72 +6066,6 @@
       {
         "instanceId": 53,
         "field": "v85",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 55,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 56,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 56,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 57,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 57,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 57,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 57,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 57,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 57,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 57,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 59,
-        "field": "v0",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

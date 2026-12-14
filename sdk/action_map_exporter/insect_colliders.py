@@ -97,7 +97,11 @@ def _insect_rcols(natives_directory: Path) -> dict[tuple[str, str], list[str]]:
             for component in components:
                 if component.get("class") != "via.physics.RequestSetCollider":
                     continue
-                for rcol in _collider_groups(component, instances):
+                for rcol in _collider_groups(
+                    collider=component,
+                    instances=instances,
+                    path=path,
+                ):
                     output.setdefault((canonical_rcol_path(rcol), rcol), []).append(
                         path.relative_to(natives_directory).as_posix()
                     )

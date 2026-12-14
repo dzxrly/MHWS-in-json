@@ -35,7 +35,7 @@ def _pfb(instances, game_objects):
 
 def _weapon_prefab(wp_type, is_sub, rcol):
     return _pfb(
-        [
+        instances=[
             {"id": 1, "class": "via.GameObject", "fields": {}},
             {
                 "id": 2,
@@ -45,20 +45,15 @@ def _weapon_prefab(wp_type, is_sub, rcol):
             {
                 "id": 3,
                 "class": "via.physics.RequestSetCollider.RequestSetGroup",
-                "fields": {"v0": f"GameDesign/Player/ActionData/{rcol}"},
+                "fields": {"Resource": f"GameDesign/Player/ActionData/{rcol}"},
             },
             {
                 "id": 4,
                 "class": "via.physics.RequestSetCollider",
-                "fields": {
-                    "v0": 1,
-                    "v2": [""],
-                    "v3": [[3, 0, 0, 0]],
-                    "v5": [4, 0, 0, 0],
-                },
+                "fields": {"RequestSetGroups": [{"refInstanceId": 3}]},
             },
         ],
-        [{"instanceId": 1, "componentInstanceIds": [2, 4]}],
+        game_objects=[{"instanceId": 1, "componentInstanceIds": [2, 4]}],
     )
 
 
@@ -161,7 +156,14 @@ class TrackColliderRoutingTests(unittest.TestCase):
                 (1, True, "Wp06/Collision/Collider/Wp06_SubAttack.rcol"),
             ):
                 (weapon_dir / f"it0600_0000_{side}.pfb.18.json").write_text(
-                    json.dumps(_weapon_prefab(6, is_sub, rcol)), encoding="utf-8"
+                    json.dumps(
+                        obj=_weapon_prefab(
+                            wp_type=6,
+                            is_sub=is_sub,
+                            rcol=rcol,
+                        ),
+                    ),
+                    encoding="utf-8",
                 )
             names = [
                 "PlBody",
@@ -175,17 +177,29 @@ class TrackColliderRoutingTests(unittest.TestCase):
                 {
                     "id": 10 + index,
                     "class": "via.physics.RequestSetCollider.RequestSetGroup",
-                    "fields": {"v0": f"GameDesign/Player/ActionData/X/{name}.rcol"},
+                    "fields": {
+                        "Resource": f"GameDesign/Player/ActionData/X/{name}.rcol"
+                    },
                 }
                 for index, name in enumerate(names)
             ]
             collider = {
                 "id": 2,
                 "class": "via.physics.RequestSetCollider",
-                "fields": {"v3": [[group["id"], 0, 0, 0] for group in groups]},
+                "fields": {
+                    "RequestSetGroups": [
+                        {"refInstanceId": group["id"]} for group in groups
+                    ],
+                },
             }
             (player_dir / "Player.pfb.18.json").write_text(
-                json.dumps(_pfb([collider, *groups], [])), encoding="utf-8"
+                json.dumps(
+                    obj=_pfb(
+                        instances=[collider, *groups[::-1]],
+                        game_objects=[],
+                    ),
+                ),
+                encoding="utf-8",
             )
 
             catalog = TrackColliderCatalog.load(natives)

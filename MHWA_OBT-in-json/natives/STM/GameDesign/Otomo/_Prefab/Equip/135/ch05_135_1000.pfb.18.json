@@ -64,16 +64,11 @@
       "classHash": "0xc902a417",
       "crc": "0xf24c1ee2",
       "fields": {
-        "v0": "ch05_135_1000",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0,
-          128,
-          191
-        ]
+        "Name": "ch05_135_1000",
+        "Tag": "",
+        "UpdateSelf": true,
+        "DrawSelf": true,
+        "TimeScale": -1.0
       },
       "userdataPath": null
     },
@@ -83,35 +78,28 @@
       "classHash": "0xdfac3046",
       "crc": "0x6a8f5ada",
       "fields": {
-        "v0": {
+        "LocalPosition": {
           "x": 0.0,
           "y": 0.0,
-          "z": 0.0,
-          "w": 0.0
+          "z": 0.0
         },
-        "v1": {
+        "LocalRotation": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
           "w": 1.0
         },
-        "v2": {
+        "LocalScale": {
           "x": 1.0,
           "y": 1.0,
-          "z": 1.0,
-          "w": 0.0
+          "z": 1.0
         },
-        "v3": "",
-        "v4": 1,
-        "v5": 0,
-        "v6": 0,
-        "v7": 0,
-        "v8": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "ParentJoint": "",
+        "SameJointsConstraint": true,
+        "AbsoluteScaling": false,
+        "JointSegmentScale": false,
+        "JointFastLockScene": false,
+        "FrameSkip": 0
       },
       "userdataPath": null
     },
@@ -138,29 +126,14 @@
           63
         ],
         "v6": 0,
-        "v7": "00000000-0000-0000-0000-000000000000",
-        "v8": [
-          0,
-          0,
-          128,
-          62
-        ],
-        "v9": [
-          2,
-          0,
-          0,
-          0
-        ],
-        "v10": [
-          30,
-          0,
-          0,
-          0
-        ],
-        "v11": 2,
-        "v12": 2,
-        "v13": 2,
-        "v14": 2,
+        "SharedSkeletonGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "BVHRebuildFactor": 0.25,
+        "BVHCacheStrategy": 2,
+        "BVHCacheProtectFrame": 30,
+        "PreferOpaque": 2,
+        "PreferAlphaMask": 2,
+        "PreferShadowCast": 2,
+        "EnableRebraiding": 2,
         "v15": 0,
         "v16": [
           1,
@@ -605,7 +578,7 @@
       "classHash": "0x1f6d61a9",
       "crc": "0x8b0ad0c3",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_TriggerOnlyDrawSelf": false,
         "_UserDataList": [
           {
@@ -624,7 +597,7 @@
       "classHash": "0xbc86cc1f",
       "crc": "0xb368f36b",
       "fields": {
-        "v0_Enabled": true,
+        "Enabled": true,
         "_PartsEnableNum": 0,
         "_AlphaFade": 0,
         "_VisibleOverall": true,
@@ -702,7 +675,7 @@
       "classHash": "0x2609fe06",
       "crc": "0xf9681b0d",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "v1": false,
         "v2": false,
         "FilterParameterWLock": false,
@@ -736,7 +709,7 @@
       "classHash": "0x365ca5ab",
       "crc": "0xb5078152",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_OtomoEquipPartsEnableData": {
           "refInstanceId": 10
         }
@@ -769,7 +742,7 @@
       "classHash": "0x23f9647a",
       "crc": "0x471d1661",
       "fields": {
-        "v0": 1,
+        "Enabled": true,
         "_RegionNameHash": {
           "refInstanceId": 12
         },
@@ -795,9 +768,9 @@
       "classHash": "0xeff0c408",
       "crc": "0xc62210eb",
       "fields": {
-        "v0_Enabled": true,
-        "v1_UpdateMode": 0,
-        "v2_UpdateTiming": 1,
+        "Enabled": true,
+        "UpdateMode": 0,
+        "UpdateTiming": 1,
         "v3": []
       },
       "userdataPath": null
@@ -834,13 +807,8 @@
           0,
           0
         ],
-        "v3": 0,
-        "v4": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "RequestMipLevel": 0,
+        "Strategy": 0
       },
       "userdataPath": null
     },
@@ -850,7 +818,7 @@
       "classHash": "0xf9b54376",
       "crc": "0x277b2181",
       "fields": {
-        "v0_Enabled": true
+        "Enabled": true
       },
       "userdataPath": null
     },
@@ -860,14 +828,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Ear",
-        "v1_MyJointName": "R_Ear",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Ear",
+        "MyJointName": "R_Ear",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -882,14 +850,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "C_ForHead_LOD0",
-        "v1_MyJointName": "C_ForHead_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "C_ForHead_LOD0",
+        "MyJointName": "C_ForHead_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -904,14 +872,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "C_BetweenTheEyebrow_Top_LOD0",
-        "v1_MyJointName": "C_BetweenTheEyebrow_Top_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "C_BetweenTheEyebrow_Top_LOD0",
+        "MyJointName": "C_BetweenTheEyebrow_Top_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -926,14 +894,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "C_BetweenTheEyebrow_Mid_LOD0",
-        "v1_MyJointName": "C_BetweenTheEyebrow_Mid_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "C_BetweenTheEyebrow_Mid_LOD0",
+        "MyJointName": "C_BetweenTheEyebrow_Mid_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -948,14 +916,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_BetweenTheEyebrow_Mid_LOD1",
-        "v1_MyJointName": "R_BetweenTheEyebrow_Mid_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_BetweenTheEyebrow_Mid_LOD1",
+        "MyJointName": "R_BetweenTheEyebrow_Mid_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -970,14 +938,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Eye_Master_LOD0",
-        "v1_MyJointName": "R_Eye_Master_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Eye_Master_LOD0",
+        "MyJointName": "R_Eye_Master_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -992,14 +960,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "",
-        "v1_MyJointName": "",
-        "v2_LocalPositionOffset": {
+        "JointName": "",
+        "MyJointName": "",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1014,14 +982,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_EyeLid_inCor_LOD0",
-        "v1_MyJointName": "R_EyeLid_inCor_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_EyeLid_inCor_LOD0",
+        "MyJointName": "R_EyeLid_inCor_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1036,14 +1004,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_EyeLid_outCor_LOD0",
-        "v1_MyJointName": "R_EyeLid_outCor_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_EyeLid_outCor_LOD0",
+        "MyJointName": "R_EyeLid_outCor_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1058,14 +1026,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_UpEyeLid_01_LOD1",
-        "v1_MyJointName": "R_UpEyeLid_01_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_UpEyeLid_01_LOD1",
+        "MyJointName": "R_UpEyeLid_01_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1080,14 +1048,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_UpEyeLid_02_LOD1",
-        "v1_MyJointName": "R_UpEyeLid_02_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_UpEyeLid_02_LOD1",
+        "MyJointName": "R_UpEyeLid_02_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1102,14 +1070,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_UpEyeLid_03_LOD1",
-        "v1_MyJointName": "R_UpEyeLid_03_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_UpEyeLid_03_LOD1",
+        "MyJointName": "R_UpEyeLid_03_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1124,14 +1092,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_LoEyeLid_01_LOD1",
-        "v1_MyJointName": "R_LoEyeLid_01_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_LoEyeLid_01_LOD1",
+        "MyJointName": "R_LoEyeLid_01_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1146,14 +1114,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_LoEyeLid_02_LOD1",
-        "v1_MyJointName": "R_LoEyeLid_02_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_LoEyeLid_02_LOD1",
+        "MyJointName": "R_LoEyeLid_02_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1168,14 +1136,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_LoEyeLid_03_LOD1",
-        "v1_MyJointName": "R_LoEyeLid_03_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_LoEyeLid_03_LOD1",
+        "MyJointName": "R_LoEyeLid_03_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1190,14 +1158,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_EyeBrow_00_LOD0",
-        "v1_MyJointName": "R_EyeBrow_00_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_EyeBrow_00_LOD0",
+        "MyJointName": "R_EyeBrow_00_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1212,14 +1180,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_EyeBrow_00_00_LOD1",
-        "v1_MyJointName": "R_EyeBrow_00_00_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_EyeBrow_00_00_LOD1",
+        "MyJointName": "R_EyeBrow_00_00_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1234,14 +1202,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_EyeBrow_00_01_LOD1",
-        "v1_MyJointName": "R_EyeBrow_00_01_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_EyeBrow_00_01_LOD1",
+        "MyJointName": "R_EyeBrow_00_01_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1256,14 +1224,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_EyeBrow_01_LOD0",
-        "v1_MyJointName": "R_EyeBrow_01_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_EyeBrow_01_LOD0",
+        "MyJointName": "R_EyeBrow_01_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1278,14 +1246,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_EyeBrow_01_LOD1",
-        "v1_MyJointName": "R_EyeBrow_01_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_EyeBrow_01_LOD1",
+        "MyJointName": "R_EyeBrow_01_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1300,14 +1268,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_EyeBrow_02_LOD0",
-        "v1_MyJointName": "R_EyeBrow_02_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_EyeBrow_02_LOD0",
+        "MyJointName": "R_EyeBrow_02_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1322,14 +1290,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_ForHead_LOD0",
-        "v1_MyJointName": "R_ForHead_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_ForHead_LOD0",
+        "MyJointName": "R_ForHead_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1344,14 +1312,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_01_LOD0",
-        "v1_MyJointName": "R_Cheek_01_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_01_LOD0",
+        "MyJointName": "R_Cheek_01_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1366,14 +1334,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_02_LOD0",
-        "v1_MyJointName": "R_Cheek_02_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_02_LOD0",
+        "MyJointName": "R_Cheek_02_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1388,14 +1356,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_02_01_LOD1",
-        "v1_MyJointName": "R_Cheek_02_01_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_02_01_LOD1",
+        "MyJointName": "R_Cheek_02_01_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1410,14 +1378,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_00_LOD0",
-        "v1_MyJointName": "R_Cheek_00_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_00_LOD0",
+        "MyJointName": "R_Cheek_00_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1432,14 +1400,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_00_00_LOD1",
-        "v1_MyJointName": "R_Cheek_00_00_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_00_00_LOD1",
+        "MyJointName": "R_Cheek_00_00_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1454,14 +1422,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_00_01_LOD1",
-        "v1_MyJointName": "R_Cheek_00_01_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_00_01_LOD1",
+        "MyJointName": "R_Cheek_00_01_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1476,14 +1444,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_03_LOD0",
-        "v1_MyJointName": "R_Cheek_03_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_03_LOD0",
+        "MyJointName": "R_Cheek_03_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1498,14 +1466,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_03_LOD1",
-        "v1_MyJointName": "R_Cheek_03_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_03_LOD1",
+        "MyJointName": "R_Cheek_03_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1520,14 +1488,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_04_LOD0",
-        "v1_MyJointName": "R_Cheek_04_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_04_LOD0",
+        "MyJointName": "R_Cheek_04_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1542,14 +1510,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_05_LOD0",
-        "v1_MyJointName": "R_Cheek_05_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_05_LOD0",
+        "MyJointName": "R_Cheek_05_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1564,14 +1532,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_06_LOD0",
-        "v1_MyJointName": "R_Cheek_06_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_06_LOD0",
+        "MyJointName": "R_Cheek_06_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1586,14 +1554,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_06_LOD1",
-        "v1_MyJointName": "R_Cheek_06_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_06_LOD1",
+        "MyJointName": "R_Cheek_06_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1608,14 +1576,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Cheek_07_LOD0",
-        "v1_MyJointName": "R_Cheek_07_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Cheek_07_LOD0",
+        "MyJointName": "R_Cheek_07_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1630,14 +1598,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Lip_Cor_LOD0",
-        "v1_MyJointName": "R_Lip_Cor_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Lip_Cor_LOD0",
+        "MyJointName": "R_Lip_Cor_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1652,14 +1620,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Lip_Cor_LOD1",
-        "v1_MyJointName": "R_Lip_Cor_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Lip_Cor_LOD1",
+        "MyJointName": "R_Lip_Cor_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1674,14 +1642,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Muzzle_01_LOD0",
-        "v1_MyJointName": "R_Muzzle_01_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Muzzle_01_LOD0",
+        "MyJointName": "R_Muzzle_01_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1696,14 +1664,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Muzzle_01_00_LOD1",
-        "v1_MyJointName": "R_Muzzle_01_00_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Muzzle_01_00_LOD1",
+        "MyJointName": "R_Muzzle_01_00_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1718,14 +1686,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Muzzle_02_LOD0",
-        "v1_MyJointName": "R_Muzzle_02_LOD0",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Muzzle_02_LOD0",
+        "MyJointName": "R_Muzzle_02_LOD0",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1740,14 +1708,14 @@
       "classHash": "0x2566b80f",
       "crc": "0x04cc7276",
       "fields": {
-        "v0_JointName": "R_Muzzle_02_00_LOD1",
-        "v1_MyJointName": "R_Muzzle_02_00_LOD1",
-        "v2_LocalPositionOffset": {
+        "JointName": "R_Muzzle_02_00_LOD1",
+        "MyJointName": "R_Muzzle_02_00_LOD1",
+        "LocalPositionOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0
         },
-        "v3_LocalRotationOffset": {
+        "LocalRotationOffset": {
           "x": 0.0,
           "y": 0.0,
           "z": 0.0,
@@ -1762,9 +1730,9 @@
       "classHash": "0xf8adbf70",
       "crc": "0x4481b6dd",
       "fields": {
-        "v0_Enabled": true,
-        "v1_UpdateMode": 0,
-        "v2_UpdateTiming": 1,
+        "Enabled": true,
+        "UpdateMode": 0,
+        "UpdateTiming": 1,
         "v3": "00000000-0000-0000-0000-000000000000",
         "v4": "",
         "v5": [
@@ -2027,60 +1995,6 @@
     "nativeDataInference": false,
     "interpretedFields": [
       {
-        "instanceId": 1,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 1,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 2,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 2,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 3,
         "field": "v1",
         "schemaType": "Data",
@@ -2095,36 +2009,6 @@
       {
         "instanceId": 3,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 3,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v13",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v14",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -2441,38 +2325,8 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 6,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 8,
         "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 9,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 11,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 14,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v3",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
