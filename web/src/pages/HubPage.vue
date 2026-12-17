@@ -10,7 +10,7 @@ import { SITE_ORIGIN } from "../seo/config";
 import { sites } from "../sites";
 
 const RELEASES = "https://github.com/dzxrly/MHWS-in-json/releases/latest";
-const ASCENDANCE_SITE_ORIGIN = "https://mhwa-obt.eggtargaryen.com";
+const ASCENDANCE_SITE_ORIGIN = "https://mhwa-info.eggtargaryen.com";
 const ssr = useSsrDataContext();
 const router = useRouter();
 const locale = useLocale();

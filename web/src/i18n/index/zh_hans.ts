@@ -17,7 +17,7 @@ export default {
     downloadDescription: "各语言数据库表格、整理数据与源 JSON。",
     ascendanceBanner: {
       prompt: "需要《怪物猎人荒野：凌越》的数据库吗？",
-      action: "前往 mhwa-obt.eggtargaryen.com",
+      action: "前往 mhwa-info.eggtargaryen.com",
     },
     preview: "这是研究预览。怪物行动逻辑仅包含部分怪物。",
     notFound: {
