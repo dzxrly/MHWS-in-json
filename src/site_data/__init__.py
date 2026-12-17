@@ -6,6 +6,8 @@ committed folder src/site_data/data:
   site.json                                  schema version and preview flag
   bowgun_ammo/data.json                      shared ammo hits and shot parameters
   <locale>/bowgun_ammo/index.json            localized ammo and action names
+  equipment_builder/data.json               equipment, slots and skill thresholds
+  <locale>/equipment_builder/index.json      localized equipment and skill names
   enemy_battle_logic/index.json              shared model index
   enemy_battle_logic/<enemyId>/tree.json     shared decision tree
   enemy_battle_logic/<enemyId>/tables.json   behaviour table nodes (raw data)
@@ -35,6 +37,7 @@ from . import (
     bowgun_ammo,
     bowgun_text,
     enemy_battle_logic,
+    equipment_builder,
     missions,
     skill_details,
     weapon_actions,
@@ -51,6 +54,7 @@ def output_names(data_dir=DEFAULT_DIR):
     names = [
         SITE_NAME,
         bowgun_ammo.OUTPUT_NAME,
+        equipment_builder.OUTPUT_NAME,
         enemy_battle_logic.INDEX_NAME,
         *(
             name
@@ -69,6 +73,7 @@ def output_names(data_dir=DEFAULT_DIR):
                 f"{locale}/{skill_details.OUTPUT_NAME}",
                 f"{locale}/{weapon_actions.OUTPUT_NAME}",
                 f"{locale}/{bowgun_text.OUTPUT_NAME}",
+                f"{locale}/{equipment_builder.INDEX_NAME}",
                 f"{locale}/{missions.INDEX_NAME}",
                 *(
                     f"{locale}/{missions.quest_file_name(quest_id=quest['id'])}"
@@ -103,6 +108,11 @@ def export_site_data(
             raise ValueError(f"输出目录不是网站数据目录，拒绝覆盖：{output_dir}")
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    equipment_builder.export_equipment_builder(
+        output_dir=output_dir,
+        repository=repository,
+        text_source=text_source,
+    )
     skill_details.export_skill_locales(
         output_dir=output_dir,
         repository=repository,
