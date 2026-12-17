@@ -3,6 +3,8 @@ import type { MessageCatalog } from "../index.ts";
 export default {
   common: {
     localeName: "English",
+    searchOptions: "Search options",
+    noMatchingOptions: "No matching options",
     gameTitle: "Monster Hunter Wilds: Ascendance",
     languageSelection: "Choose language",
     skipToContent: "Skip to content",

@@ -1,226 +1,78 @@
-<script setup lang="ts" generic="T extends string | number">
-import { computed, nextTick, ref, shallowRef, useId, watch } from "vue";
+<script setup lang="ts" generic="T extends string | number | null">
+import { nextTick, ref, useId } from "vue";
+import { messages, useLocale } from "../i18n";
+import SiteSearch from "./SiteSearch.vue";
+import { useSelectOptions, type SelectOption } from "./useSelectOptions";
+import { useSelectPopup } from "./useSelectPopup";
 
-type Option = {
-  label: string;
-  value: T;
-  group?: string;
-  disabled?: boolean;
-};
-
+defineOptions({ inheritAttrs: false });
 const props = defineProps<{
-  options: readonly Option[];
+  options: readonly SelectOption<T>[];
   label: string;
   menuAnchor?: HTMLElement | null;
   disabled?: boolean;
+  searchable?: boolean;
   id?: string;
 }>();
 const model = defineModel<T>({ required: true });
-defineOptions({ inheritAttrs: false });
 
-const trigger = ref<HTMLButtonElement>();
-const popup = ref<HTMLDivElement>();
-const open = ref(false);
-const activeValue = shallowRef<T>();
+const copy = messages(useLocale()).common;
 const generatedId = `site-select-${useId()}`;
 const listId = `${generatedId}-list`;
-const optionId = (index: number) => `${listId}-${index}`;
+const searchField = ref<InstanceType<typeof SiteSearch>>();
+const choices = useSelectOptions<T>(props, model, listId);
+const { query, selected, disabled, groups, active, current, navigate } = choices;
+const { open, show, close, trigger, popup, list } = useSelectPopup(props, choices);
 
-const selectedIndex = computed(() => props.options.findIndex((option) => option.value === model.value));
-const enabled = computed(() => props.options.flatMap((option, index) => option.disabled ? [] : [index]));
-const disabled = computed(() => props.disabled || enabled.value.length === 0);
-const initialIndex = computed(() => enabled.value.includes(selectedIndex.value) ? selectedIndex.value : enabled.value[0]);
-const activeIndex = computed(() => {
-  const index = enabled.value.find((index) => props.options[index].value === activeValue.value);
-  return index ?? initialIndex.value;
-});
-const groups = computed(() => {
-  const result: { label?: string; start: number; options: (Option & { index: number })[] }[] = [];
-  props.options.forEach((option, index) => {
-    const group = result.at(-1);
-    if (group && group.label === option.group) {
-      group.options.push({ ...option, index });
-    } else {
-      result.push({ label: option.group, start: index, options: [{ ...option, index }] });
-    }
-  });
-  return result;
-});
-
-let search = "";
-let lastKeyTime = 0;
-
-function highlight(index: number) {
-  activeValue.value = props.options[index]?.value;
-}
-
-function show(index = initialIndex.value) {
-  if (disabled.value) return;
-  trigger.value?.focus({ preventScroll: true });
-  highlight(index);
-  open.value = true;
-}
-
-function choose(index: number) {
-  if (!open.value || !enabled.value.includes(index)) return;
-  open.value = false;
-  model.value = props.options[index].value;
+function choose(option: SelectOption<T> | undefined, restoreFocus = false) {
+  if (!open.value || !option || option.disabled) return;
+  close(restoreFocus);
+  if (option.value !== model.value) model.value = option.value;
 }
 
 function onKeydown(event: KeyboardEvent) {
-  const { key } = event;
   if (event.isComposing || event.ctrlKey || event.metaKey || disabled.value) return;
+  const { key } = event;
+  const input = searchField.value?.input;
+  const editing = event.target === input;
+  if (event.keyCode === 229) {
+    if (!editing) input?.focus({ preventScroll: true });
+    return;
+  }
   if (key === "Tab") {
-    open.value = false;
-    return;
-  }
-  if (key === "Escape") {
-    if (open.value) {
-      open.value = false;
+    // The teleported input is outside the trigger's native tab order.
+    if (input && !editing && !event.shiftKey) {
       event.preventDefault();
-      event.stopPropagation();
+      input.focus({ preventScroll: true });
+    } else if (editing && event.shiftKey) {
+      event.preventDefault();
+      trigger.value?.focus({ preventScroll: true });
+    } else if (open.value) {
+      close(editing);
     }
     return;
   }
-
-  const indices = enabled.value;
-  switch (key) {
-    case "Enter":
-    case " ":
-      event.preventDefault();
-      if (open.value) choose(activeIndex.value);
-      else show();
-      return;
-    case "ArrowDown":
-    case "ArrowUp": {
-      event.preventDefault();
-      const step = key === "ArrowDown" ? 1 : -1;
-      if (!open.value) {
-        const edge = step > 0 ? indices[0] : indices[indices.length - 1];
-        show(indices.includes(selectedIndex.value) ? selectedIndex.value : edge);
-      } else {
-        const position = indices.indexOf(activeIndex.value) + step;
-        highlight(indices[Math.max(0, Math.min(position, indices.length - 1))]);
-      }
-      return;
-    }
-    case "Home":
-    case "End": {
-      event.preventDefault();
-      const edge = key === "Home" ? indices[0] : indices[indices.length - 1];
-      if (open.value) highlight(edge);
-      else show(edge);
-      return;
-    }
+  if (key === "Escape" && open.value) {
+    event.preventDefault();
+    event.stopPropagation();
+    close(true);
+    return;
   }
 
-  if (key.length !== 1 || event.altKey) return;
-  const letter = key.toLocaleLowerCase();
-  const previousSearch = event.timeStamp - lastKeyTime < 500 ? search : "";
-  lastKeyTime = event.timeStamp;
-  search = previousSearch + letter;
-  const cycling = previousSearch.length > 0 && [...previousSearch].every((char) => char === letter);
-  const prefix = cycling ? letter : search;
-  const currentIndex = open.value ? activeIndex.value : selectedIndex.value;
-  const first = prefix.length > 1 ? 0 : indices.indexOf(currentIndex) + 1;
-  const ordered = [...indices.slice(first), ...indices.slice(0, first)];
-  const match = ordered.find((index) => props.options[index].label.trimStart().toLocaleLowerCase().startsWith(prefix));
-  if (match === undefined) return;
-  event.preventDefault();
-  if (open.value) highlight(match);
-  else show(match);
+  if (editing && key !== "Enter" && key !== "ArrowDown" && key !== "ArrowUp") return;
+  if (key === "Enter" || key === " ") {
+    event.preventDefault();
+    if (open.value) choose(current.value, true);
+    else show();
+  } else if (props.searchable && key.length === 1 && !event.altKey) {
+    event.preventDefault();
+    query.value += key;
+    show();
+    nextTick(() => searchField.value?.input?.focus({ preventScroll: true }));
+  } else if (navigate(event, open.value)) {
+    show();
+  }
 }
-
-function positionPopup() {
-  const anchor = trigger.value;
-  const menu = popup.value;
-  if (!anchor || !menu) return;
-  const rect = anchor.getBoundingClientRect();
-  const viewport = window.visualViewport;
-  const left = viewport?.offsetLeft ?? 0;
-  const top = viewport?.offsetTop ?? 0;
-  const width = viewport?.width ?? document.documentElement.clientWidth;
-  const height = viewport?.height ?? document.documentElement.clientHeight;
-  if (!rect.width || !rect.height || rect.bottom <= top || rect.top >= top + height ||
-    rect.right <= left || rect.left >= left + width) {
-    open.value = false;
-    return;
-  }
-
-  const gutter = 8;
-  const gap = 6;
-  // Paired filters share the width and trailing edge of their toolbar group.
-  const horizontal = props.menuAnchor?.getBoundingClientRect() ?? rect;
-  const menuWidth = Math.min(Math.max(horizontal.width, 176), width - gutter * 2);
-  const menuLeft = props.menuAnchor ? horizontal.right - menuWidth : horizontal.left;
-  menu.style.width = `${menuWidth}px`;
-  menu.style.left = `${Math.max(left + gutter, Math.min(menuLeft, left + width - gutter - menuWidth))}px`;
-
-  const below = top + height - rect.bottom - gutter - gap;
-  const above = rect.top - top - gutter - gap;
-  const opensUp = below < menu.scrollHeight && above > below;
-  menu.dataset.placement = opensUp ? "above" : "below";
-  menu.style.maxHeight = `${Math.max(0, opensUp ? above : below)}px`;
-  menu.style.top = `${opensUp ? rect.top - gap - menu.offsetHeight : rect.bottom + gap}px`;
-}
-
-watch(open, (isOpen, _, onCleanup) => {
-  const anchor = trigger.value;
-  if (!isOpen || !anchor) {
-    search = "";
-    return;
-  }
-  positionPopup();
-
-  const outside = (event: PointerEvent) => {
-    const path = event.composedPath();
-    if (!path.includes(anchor) && popup.value && !path.includes(popup.value)) open.value = false;
-  };
-  const onScroll = (event: Event) => {
-    if (event.target !== popup.value) positionPopup();
-  };
-  const viewport = window.visualViewport;
-  const observer = new ResizeObserver(positionPopup);
-  observer.observe(anchor);
-  if (props.menuAnchor) observer.observe(props.menuAnchor);
-  document.addEventListener("pointerdown", outside, true);
-  const afterMotion = (event: AnimationEvent) => {
-    if (event.target instanceof Element && event.target.contains(anchor)) positionPopup();
-  };
-  document.addEventListener("animationend", afterMotion);
-  window.addEventListener("scroll", onScroll, true);
-  window.addEventListener("resize", positionPopup);
-  viewport?.addEventListener("resize", positionPopup);
-  viewport?.addEventListener("scroll", positionPopup);
-  onCleanup(() => {
-    observer.disconnect();
-    document.removeEventListener("animationend", afterMotion);
-    document.removeEventListener("pointerdown", outside, true);
-    window.removeEventListener("scroll", onScroll, true);
-    window.removeEventListener("resize", positionPopup);
-    viewport?.removeEventListener("resize", positionPopup);
-    viewport?.removeEventListener("scroll", positionPopup);
-  });
-}, { flush: "post" });
-
-watch([open, activeIndex], async ([isOpen]) => {
-  if (!isOpen) return;
-  await nextTick();
-  const menu = popup.value;
-  const item = document.getElementById(optionId(activeIndex.value));
-  if (!menu || !item) return;
-  const top = item.offsetTop;
-  const bottom = top + item.offsetHeight;
-  if (top < menu.scrollTop) menu.scrollTop = top;
-  else if (bottom > menu.scrollTop + menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
-}, { flush: "post" });
-
-watch(disabled, (isDisabled) => {
-  if (isDisabled) open.value = false;
-});
-watch(() => props.options, () => {
-  if (open.value) positionPopup();
-}, { flush: "post" });
 </script>
 
 <template>
@@ -235,70 +87,89 @@ watch(() => props.options, () => {
     :aria-label="label"
     :aria-expanded="open"
     :aria-controls="open ? listId : undefined"
-    :aria-activedescendant="open ? optionId(activeIndex) : undefined"
-    @click="open ? (open = false) : show()"
+    :aria-activedescendant="active?.id"
+    @click="open ? close() : show()"
     @keydown="onKeydown"
-    @blur="open = false"
   >
-    <span class="site-select-caption">{{ options[selectedIndex]?.label ?? label }}</span>
+    <span class="site-select-caption">{{ selected?.label ?? label }}</span>
     <svg class="site-select-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="m6 9 6 6 6-6" />
     </svg>
   </button>
   <Teleport v-if="open" to="body">
     <div
-      :id="listId"
       ref="popup"
-      class="site-select-list"
+      class="site-select-popup"
       :class="{ 'align-end': menuAnchor }"
-      role="listbox"
-      :aria-label="label"
-      @mousedown.prevent
     >
+      <SiteSearch
+        v-if="searchable"
+        ref="searchField"
+        v-model="query"
+        small
+        class="site-select-search"
+        :label="copy.searchOptions"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="true"
+        :aria-controls="listId"
+        :aria-activedescendant="active?.id"
+        autocomplete="off"
+        @keydown="onKeydown"
+      />
       <div
-        v-for="group in groups"
-        :key="group.start"
-        class="site-select-group"
-        :role="group.label ? 'group' : 'presentation'"
-        :aria-label="group.label"
+        :id="listId"
+        ref="list"
+        class="site-select-list"
+        role="listbox"
+        :aria-label="label"
+        @mousedown.prevent
       >
-        <div v-if="group.label" class="site-select-group-title" aria-hidden="true">{{ group.label }}</div>
         <div
-          v-for="option in group.options"
-          :id="optionId(option.index)"
-          :key="option.value"
-          class="site-select-option"
-          role="option"
-          :aria-selected="option.index === selectedIndex"
-          :aria-disabled="option.disabled || undefined"
-          :data-active="option.index === activeIndex || undefined"
-          @click="choose(option.index)"
+          v-for="group in groups"
+          :key="group.options[0].id"
+          class="site-select-group"
+          :role="group.label ? 'group' : 'presentation'"
+          :aria-label="group.label"
         >
-          <svg v-if="option.index === selectedIndex" class="site-select-check" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="m5 12 4 4L19 6" />
-          </svg>
-          <span>{{ option.label }}</span>
+          <div v-if="group.label" class="site-select-group-title" aria-hidden="true">{{ group.label }}</div>
+          <div
+            v-for="option in group.options"
+            :id="option.id"
+            :key="option.id"
+            class="site-select-option"
+            role="option"
+            :aria-selected="option.value === model"
+            :aria-disabled="option.disabled || undefined"
+            :data-active="option === active || undefined"
+            @click="choose(option)"
+          >
+            <svg v-if="option.value === model" class="site-select-check" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m5 12 4 4L19 6" />
+            </svg>
+            <span>{{ option.label }}</span>
+          </div>
         </div>
       </div>
+      <div v-if="!groups.length" class="site-select-empty" role="status">{{ copy.noMatchingOptions }}</div>
     </div>
   </Teleport>
 </template>
 
 <style scoped>
 .site-select {
-  --select-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: var(--select-height);
+  min-height: var(--control-height, 40px);
   min-width: 0;
   max-width: 100%;
   padding: 0 12px;
   appearance: none;
   border: 0;
-  border-radius: calc(var(--select-height) / 2);
-  background: color-mix(in srgb, var(--primary-container) 72%, transparent);
+  border-radius: calc(var(--control-height, 40px) / 2);
+  background: var(--select-fill, color-mix(in srgb, var(--primary-container) 72%, transparent));
   color: var(--on-primary-container);
   font-size: 14px;
   font-weight: 600;
@@ -310,11 +181,11 @@ watch(() => props.options, () => {
 .site-select:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-  background: var(--primary-container);
+  background: var(--select-active-fill, var(--primary-container));
 }
 .site-select[aria-expanded="true"] {
   border-radius: var(--shape-l);
-  background: var(--primary-container);
+  background: var(--select-active-fill, var(--primary-container));
 }
 .site-select:not(:disabled):active {
   border-radius: var(--shape-m);
@@ -342,13 +213,11 @@ watch(() => props.options, () => {
 .site-select[aria-expanded="true"] .site-select-chevron {
   transform: rotate(180deg);
 }
-.site-select-list {
+.site-select-popup {
   position: fixed;
   z-index: 60;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-user-select: none;
-  user-select: none;
+  display: flex;
+  flex-direction: column;
   padding: 4px;
   border-radius: var(--shape-l-plus);
   background: var(--secondary-container);
@@ -358,9 +227,29 @@ watch(() => props.options, () => {
   transform-origin: var(--menu-origin-x, left) top;
   animation: site-select-open var(--dur-effects) var(--emphasized-decelerate) both;
 }
-.site-select-list.align-end { --menu-origin-x: right; }
-.site-select-list[data-placement="above"] {
+.site-select-popup.align-end { --menu-origin-x: right; }
+.site-select-popup[data-placement="above"] {
   transform-origin: var(--menu-origin-x, left) bottom;
+}
+.site-select-search {
+  flex: none;
+  margin: 4px;
+}
+@media (pointer: coarse) {
+  .site-select-search :deep(input) {
+    font-size: 16px;
+  }
+}
+.site-select-list {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.site-select-empty {
+  padding: 12px;
+  text-align: center;
 }
 @keyframes site-select-open {
   from { opacity: 0; transform: scale(0.97); }
@@ -399,12 +288,12 @@ watch(() => props.options, () => {
 }
 .site-select-option[aria-selected="true"] {
   border-radius: 22px;
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
   font-weight: 650;
 }
-:where(html:has(.site-select[aria-expanded="true"]:focus-visible)) .site-select-option[data-active] {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
+.site-select-option[data-active][aria-selected="false"] {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
 }
 .site-select-option[aria-disabled="true"] {
   opacity: 0.4;
@@ -412,10 +301,27 @@ watch(() => props.options, () => {
 }
 @media (hover: hover) {
   .site-select:not(:disabled):hover {
-    background: var(--primary-container);
+    background: var(--select-active-fill, var(--primary-container));
   }
-  .site-select-option:not([aria-disabled="true"]):not([aria-selected="true"]):hover {
+  .site-select-option[aria-selected="false"]:not([aria-disabled="true"], [data-active]):hover {
     background: color-mix(in srgb, currentColor calc(var(--state-hover) * 100%), transparent);
+  }
+}
+@media (forced-colors: active) {
+  .site-select-option[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .site-select-option[data-active][aria-selected="false"] {
+    forced-color-adjust: none;
+    background: CanvasText;
+    color: Canvas;
+  }
+  .site-select-option[aria-disabled="true"] {
+    opacity: 1;
+    background: Canvas;
+    color: GrayText;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -424,7 +330,7 @@ watch(() => props.options, () => {
   .site-select-option {
     transition: none;
   }
-  .site-select-list {
+  .site-select-popup {
     animation: none;
   }
 }

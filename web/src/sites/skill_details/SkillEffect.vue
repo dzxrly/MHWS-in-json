@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { SiteButton } from "../../components";
 import { formatDecimalText } from "../../composables/numbers";
 import { messages, useLocale } from "../../i18n";
 import type { Effect, SkillLevelColumn } from "./types";
@@ -60,11 +61,11 @@ function highlight(level: number) {
               scope="col"
               :class="{ 'over-limit': column.overLimit, hl: highlighted === column.level }"
             >
-              <button type="button" class="level-button text-button" :title="copy.highlight"
+              <SiteButton variant="text" class="level-button" :title="copy.highlight"
                 :aria-pressed="highlighted === column.level" @click="highlight(column.level)">
                 <span>{{ column.label }}</span>
                 <span v-if="column.overLimit" class="level-kind">{{ copy.overLimitColumn }}</span>
-              </button>
+              </SiteButton>
             </th>
           </tr>
         </thead>

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onServerPrefetch, ref, shallowRef, watch } from "vue";
 import { useRouter } from "vue-router";
-import Icon from "../../components/Icon.vue";
-import LoadState from "../../components/LoadState.vue";
+import { LoadState, SiteChip, SiteSearch, SiteSwitch } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { formatDecimalText } from "../../composables/numbers";
 import { usePageHeader } from "../../composables/page_header";
@@ -274,23 +273,19 @@ watch(
     <div v-else class="skills-layout">
       <aside class="skill-nav surface">
         <div class="filters">
-          <label class="search-field small">
-            <Icon name="search" />
-            <input v-model="query" type="search" :placeholder="copy.search" :aria-label="copy.search" autocomplete="off" />
-          </label>
+          <SiteSearch v-model="query" small :label="copy.search" autocomplete="off" />
           <div class="chips" role="group" :aria-label="copy.category">
-            <button
+            <SiteChip
               v-for="name in ['', ...data.categories]"
               :key="name"
-              class="chip small"
-              type="button"
-              :aria-pressed="category === name"
+              small
+              :pressed="category === name"
               @click="category = name"
             >
               {{ name || copy.all }}
-            </button>
+            </SiteChip>
           </div>
-          <label class="switch"><input v-model="showEmpty" type="checkbox" />{{ copy.showEmpty }}</label>
+          <SiteSwitch v-model="showEmpty">{{ copy.showEmpty }}</SiteSwitch>
           <output class="count-label" aria-live="polite">{{ interpolate(shown === total ? copy.total : copy.shown, { count: shown, total }) }}</output>
         </div>
         <nav ref="list" class="skill-list" :aria-label="copy.list">

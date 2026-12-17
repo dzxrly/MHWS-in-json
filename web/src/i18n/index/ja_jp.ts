@@ -3,6 +3,8 @@ import type { MessageCatalog } from "../index.ts";
 export default {
   common: {
     localeName: "日本語",
+    searchOptions: "選択肢を検索",
+    noMatchingOptions: "一致する選択肢がありません",
     gameTitle: "モンスターハンターワイルズ：アセンダンス",
     languageSelection: "言語を選択",
     skipToContent: "本文へ移動",

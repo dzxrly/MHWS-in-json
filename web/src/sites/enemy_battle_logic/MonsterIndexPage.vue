@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, ref } from "vue";
-import Icon from "../../components/Icon.vue";
-import LoadState from "../../components/LoadState.vue";
-import SiteCard from "../../components/SiteCard.vue";
+import { Icon, LoadState, SiteCard, SiteSearch } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { pageHeader, usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
@@ -22,8 +20,8 @@ const index = ref<MonsterIndex | null>(
 const error = ref<Error | null>(null);
 const query = ref("");
 const toolbar = ref<HTMLElement>();
-const searchInput = ref<HTMLInputElement>();
-usePageHeader(t("title"), toolbar, { tools: true, focusTarget: searchInput });
+const search = ref<InstanceType<typeof SiteSearch>>();
+usePageHeader(t("title"), toolbar, { tools: true, focusTarget: computed(() => search.value?.input) });
 useSeoMeta(() => index.value ? {
   description: t("indexSeo", index.value.monsters.length),
 } : {});
@@ -69,17 +67,7 @@ const shown = computed(() => {
       <div ref="toolbar" class="toolbar">
         <div class="search-slot">
           <Teleport to="#header-tools" :disabled="!pageHeader.condensed" defer>
-            <label class="search-field">
-              <Icon name="search" />
-              <input
-                ref="searchInput"
-                v-model="query"
-                type="search"
-                :placeholder="t('searchMonsters')"
-                :aria-label="t('searchMonsters')"
-                autocomplete="off"
-              />
-            </label>
+            <SiteSearch ref="search" v-model="query" :label="t('searchMonsters')" autocomplete="off" />
           </Teleport>
         </div>
         <span class="count-label" aria-live="polite">{{

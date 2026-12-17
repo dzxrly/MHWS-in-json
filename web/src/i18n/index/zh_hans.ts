@@ -1,6 +1,8 @@
 export default {
   common: {
     localeName: "简体中文",
+    searchOptions: "搜索选项",
+    noMatchingOptions: "没有匹配的选项",
     gameTitle: "怪物猎人荒野：凌越",
     languageSelection: "语言 / Language",
     skipToContent: "跳到正文",

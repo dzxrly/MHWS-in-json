@@ -2,6 +2,9 @@
 // Outlined 24 px icons drawn with one stroke, as on eggtargaryen.com's blog.
 defineProps({ name: { type: String, required: true } });
 const paths: Record<string, string> = {
+  equipment: "M8 3a4 4 0 0 0 8 0l5 3 1 5-4 1-1 5 1 3-6 1-6-1 1-3-1-5-4-1 1-5zM6 12 5 8m13 4 1-4M7 16l5 1 5-1",
+  bookmark: "M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z",
+  jewel: "M3 9l4-5h10l4 5-9 11zM3 9h18M12 20 8 9l4-5 4 5z",
   sun: "M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
   moon: "M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z",
   menu: "M4 6h16M4 12h16M4 18h16",
@@ -24,6 +27,7 @@ const paths: Record<string, string> = {
   unfold: "M12 3v6m-3-3 3 3 3-3M12 21v-6m-3 3 3-3 3 3M4 12h16",
   fold: "M12 9V3m-3 3 3-3 3 3M12 15v6m-3-3 3 3 3-3M4 12h16",
   download: "M12 4v11m0 0-4-4m4 4 4-4M5 20h14",
+  upload: "M12 15V4m0 0-4 4m4-4 4 4M5 20h14",
   panel: "M4 5h16v14H4zM15 5v14",
   flow: "M4 4h6v5H4zM14 15h6v5h-6zM7 9v4a2 2 0 0 0 2 2h5",
   tune: "M4 7h10M18 7h2M4 17h4M12 17h8M16 4v6M10 14v6",

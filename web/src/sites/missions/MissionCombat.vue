@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
-import SiteSelect from "../../components/SiteSelect.vue";
+import { SiteChip, SiteSelect } from "../../components";
 import { useLocale, translator } from "../../i18n";
 import type { CombatState, TargetCombat } from "./catalog";
 import { number, rate } from "./format";
@@ -64,8 +64,8 @@ function gradeName(value: number) {
     </div>
     <div class="rate-controls">
       <div class="button-group" role="group" :aria-label="t('monsterState')">
-        <button v-for="(_, key) in party.states" :key="key" class="chip" type="button"
-          :aria-pressed="state === key" @click="state = key">{{ t(stateText[key]) }}</button>
+        <SiteChip v-for="(_, key) in party.states" :key="key"
+          :pressed="state === key" @click="state = key">{{ t(stateText[key]) }}</SiteChip>
       </div>
       <div class="rate-field">
         <label :for="`${id}-players`">{{ t("partySize") }}</label>

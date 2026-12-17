@@ -3,6 +3,8 @@ import type { MessageCatalog } from "../index.ts";
 export default {
   common: {
     localeName: "繁體中文",
+    searchOptions: "搜尋選項",
+    noMatchingOptions: "沒有符合的選項",
     gameTitle: "Monster Hunter Wilds: Ascendance",
     languageSelection: "選擇語言",
     skipToContent: "跳至正文",
