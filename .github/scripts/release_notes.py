@@ -35,7 +35,7 @@ WEBSITE_SECTION: dict[str, str] | None = {
         "Monster battle logic and skill effect values, browsable online. "
         "Its data is in PROCESSED_DATA as enemy_battle_logic.json and skill_details.json."
     ),
-    "url": "https://mhwa-obt.eggtargaryen.com/",
+    "url": "https://mhwa-info.eggtargaryen.com/",
     "link_text": "Open the website",
 }
 

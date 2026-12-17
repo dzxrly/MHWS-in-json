@@ -86,7 +86,7 @@ jobs:
 
       - name: Build website
         env:
-          SITE_ORIGIN: https://mhwa-obt.eggtargaryen.com
+          SITE_ORIGIN: https://mhwa-info.eggtargaryen.com
         run: npm --prefix web run build
 
       - name: Deploy website to Cloudflare Pages

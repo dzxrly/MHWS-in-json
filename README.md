@@ -21,7 +21,7 @@ Converts the bundled JSON data from the Monster Hunter Wilds: Ascendance open be
 
 ## Website
 
-[Open the website](https://mhwa-obt.eggtargaryen.com/)
+[Open the website](https://mhwa-info.eggtargaryen.com/)
 
 - **Quest Information**: Filter or search quests by category, star level, and tempered form, sorted from highest to lowest star level in every list. Each quest page shows target HP rolls, combat multipliers by state and party size, and rewards. Master Rank quests display M★ levels.
 - **Monster Battle Logic** provides decision trees for 5 large monsters, with separate pages for variants. Filter by distance, angle, or state, search the tree, export it as SVG, or view the raw flowchart and action names. Entries inferred from battle music in the open beta retain their `DUMMY` or `EM` IDs and show when battle logic is unavailable. Unnamed entries also show the ID from the music key. Guardian names follow the base game's naming convention.
