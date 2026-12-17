@@ -2,8 +2,7 @@
 import { computed, onMounted, onServerPrefetch, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { UseLinkReturn } from "vue-router";
-import Icon from "../../components/Icon.vue";
-import LoadState from "../../components/LoadState.vue";
+import { Icon, LoadState } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";

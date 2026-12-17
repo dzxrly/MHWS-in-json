@@ -261,7 +261,7 @@ python -m sdk.enemy_logic_exporter verify --exe $exe --evidence "$work/continued
 python -m sdk.enemy_logic_exporter --work-dir $work analyze --exe $exe --ghidra $env:GHIDRA_INSTALL_DIR --output "$work/full-run/result" --cache-dir "$work/full-run/native"
 ```
 
-结果只包含离线 JSON、运行回执与相邻 ZIP：`inventory.json`、`monster-scopes.json`、`action-requests.json`、`run-result.json` 及 `semantic-graphs/`。大型原生缓存不打包。必须查看 `semanticRecovery`、`missingSemanticModels` 和 `releaseReady`，不能将完整批次退出成功写成全怪物语义恢复完成。历史研究绘图器保留在 `.agents/player-battle-trees/refactor/legacy-renderers`，不再由 SDK 调用。
+结果只包含离线 JSON、运行回执与相邻 ZIP：`inventory.json`、`monster-scopes.json`、`action-requests.json`、`run-result.json` 及 `semantic-graphs/`。大型原生缓存不打包。必须查看 `semanticRecovery`、`missingSemanticModels` 和 `releaseReady`，不能将完整批次退出成功写成全怪物语义恢复完成。SDK 已不再调用旧研究绘图器。
 
 3. **人工核实条件与状态机。** 阅读方法分支、状态编号和调用点，必要时对照反汇编。追踪 `_CommandArgArray` 字段偏移到资源参数索引、命令工厂类型、子表 GUID、动作 ID、参数变体、变量与计时器 GUID。参数数组顺序不能当作执行顺序。`table_<GUID>` 的编译状态与保存位置决定分支和继续执行的位置；动作请求与子表调用必须保存恢复位置。
 

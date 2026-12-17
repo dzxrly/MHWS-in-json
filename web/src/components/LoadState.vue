@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useLocale, messages, interpolate } from "../i18n";
+import SiteButton from "./SiteButton.vue";
 
 defineProps<{ error?: Error | null; label?: string }>();
 const copy = messages(useLocale()).common;
@@ -9,7 +10,7 @@ const copy = messages(useLocale()).common;
   <div class="state-panel" role="status">
     <template v-if="error">
       <p>{{ interpolate(copy.loadFailed, { error: error.message }) }}</p>
-      <button class="tonal-button" type="button" @click="$router.go(0)">{{ copy.reload }}</button>
+      <SiteButton @click="$router.go(0)">{{ copy.reload }}</SiteButton>
     </template>
     <template v-else>
       <div class="progress" aria-hidden="true" />

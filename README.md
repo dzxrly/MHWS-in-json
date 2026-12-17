@@ -31,6 +31,7 @@ Converts the bundled MHWS JSON data into Excel workbooks and release archives. T
 - **Skill Effects**: Inspect each skill's effect values, calculations, and activation conditions by level, with category filters and keyword search. Each skill page includes applicable situations and code evidence.
 - **Weapon Motion Values**: Covers all 14 weapon types and ammo, with weapon switching and move search. Lists each hit's motion value, fixed element and value (“—” means no fixed element), fixed damage, stun, element, status, and part break multipliers, and hit conditions.
 - **Bowgun Ammo**: Compares default single-hit physical motion values and multipliers between Heavy Bowgun and Light Bowgun by ammo type (motion values are not actual damage dealt), with attack bonuses on hit listed separately. The distance chart lets you adjust Ballistics levels and hit distance, distinguishing the actual optimal range from reticle indicators.
+- **Auto Equipment Builder** finds sets that meet your minimum skill levels and lets you filter long weapon and skill lists by keyword. By default it searches the full talisman pool, assumes unlimited decorations, and returns up to 200 sets, with an adjustable result limit. You can adjust your decoration stock, add crafted talismans and pool-validated custom random talismans to My Talismans, and build using only the talismans checked in your list. Your browser saves your settings locally.
 
 ## Run
 
@@ -62,7 +63,7 @@ web/                         # Vue + TypeScript website built with Vite
 tests/
 ```
 
-After a data change, regenerate the static JSON with `python -m src.site_data`. The exporter resolves localized game text and writes each language's module data to `src/site_data/data/<locale>/<module>/`, served at `/data/<locale>/<module>/`. The larger monster graph files are shared across languages under `enemy_battle_logic/<enemyId>/` in the same data directory. The test suite compares the committed JSON to a fresh export. Run `npm --prefix web ci` followed by `npm --prefix web run build` to type-check and build the website independently with Node.js 22.12 or later.
+After a data change, regenerate the static JSON with `python -m src.site_data`. The exporter resolves localized game text and writes each language's module data to `src/site_data/data/<locale>/<module>/`, served at `/data/<locale>/<module>/`. The larger monster graph files are shared across languages under `enemy_battle_logic/<enemyId>/` in the same data directory. Shared rules for the equipment builder go to `equipment_builder/data.json` and localized names to `<locale>/equipment_builder/index.json` in the same data directory. The test suite compares the committed JSON to a fresh export. Run `npm --prefix web ci` followed by `npm --prefix web run build` to type-check and build the website independently with Node.js 22.12 or later.
 
 The build writes prerendered pages in multiple languages, `sitemap.xml` and `robots.txt` to `web/dist/`. Localized pages include canonical links and links to their language equivalents. For a different hosting domain, set `SITE_ORIGIN` to its origin, such as `https://example.com`, before building. Set `MHWS_SITE_PREVIEW=1` to generate crawler restrictions for a preview deployment. Research preview exports enable those restrictions automatically.
 

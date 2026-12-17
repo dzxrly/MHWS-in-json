@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, ref, shallowRef } from "vue";
 import { useRouter } from "vue-router";
-import Icon from "../../components/Icon.vue";
-import LoadState from "../../components/LoadState.vue";
+import { Icon, LoadState, SiteButton, SiteSearch } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { formatNumber } from "../../composables/numbers";
 import { usePageHeader } from "../../composables/page_header";
@@ -196,9 +195,7 @@ function format(column: (typeof columns)[number], row: Hit) {
       </component>
       <header class="table-bar">
         <div class="table-title"><h2>{{ sheet.name }}</h2><output class="count-label">{{ interpolate(count === 1 ? copy.singleHit : copy.count, { hits: formatCount.format(count) }) }}</output></div>
-        <label class="search-field small">
-          <Icon name="search" /><input v-model="query" type="search" :placeholder="copy.search" :aria-label="copy.search" />
-        </label>
+        <SiteSearch v-model="query" small :label="copy.search" />
       </header>
       <div v-if="count" class="table-scroll" role="region" tabindex="0" :aria-label="pageHeading">
         <table class="data-table">
@@ -225,7 +222,7 @@ function format(column: (typeof columns)[number], row: Hit) {
           </tbody>
         </table>
       </div>
-      <p v-else class="no-results">{{ copy.empty }} <button type="button" class="text-button" @click="query = ''">{{ copy.clear }}</button></p>
+      <p v-else class="no-results">{{ copy.empty }} <SiteButton variant="text" @click="query = ''">{{ copy.clear }}</SiteButton></p>
     </section>
   </div>
 </template>

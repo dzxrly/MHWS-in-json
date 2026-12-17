@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Icon from "../../components/Icon.vue";
+import { Icon } from "../../components";
 import type { MissionListTarget } from "./catalog";
 
 const props = defineProps<{ target: MissionListTarget }>();

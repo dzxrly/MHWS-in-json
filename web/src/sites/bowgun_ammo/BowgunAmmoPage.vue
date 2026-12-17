@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, ref, shallowRef } from "vue";
 import { useRouter } from "vue-router";
-import Icon from "../../components/Icon.vue";
-import LoadState from "../../components/LoadState.vue";
+import { Icon, LoadState, SiteSearch } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
@@ -116,9 +115,7 @@ function closePicker() {
           <strong>{{ selected.name }}</strong>
           <Icon name="chevronDown" class="chevron" />
         </summary>
-        <label class="search-field small">
-          <Icon name="search" /><input v-model="query" type="search" :placeholder="copy.search" :aria-label="copy.search" />
-        </label>
+        <SiteSearch v-model="query" small :label="copy.search" />
         <nav :aria-label="copy.pick">
           <div v-for="group in groups" :key="group.label" class="group">
             <h2>{{ group.label }}</h2>

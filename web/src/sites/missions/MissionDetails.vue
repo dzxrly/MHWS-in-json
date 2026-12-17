@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { SiteChip } from "../../components";
 import { LOCALES, useLocale, translator } from "../../i18n";
 import MonsterIcon from "./MonsterIcon.vue";
 import MissionCombat from "./MissionCombat.vue";
@@ -50,11 +51,11 @@ const rewardGroups = computed(() => {
     <section class="detail-content" aria-labelledby="mission-targets-heading">
       <h2 id="mission-targets-heading">{{ t("targetData") }}</h2>
       <div v-if="quest.targets.length > 1" class="detail-targets" role="group" :aria-label="t('pickTarget')">
-        <button v-for="(item, index) in quest.targets" :key="index" class="chip" type="button"
-          :aria-pressed="targetIndex === index" @click="targetIndex = index">
+        <SiteChip v-for="(item, index) in quest.targets" :key="index"
+          :pressed="targetIndex === index" @click="targetIndex = index">
           <MonsterIcon :target="item" />
           <span><small>{{ t("targetNumber", { i: index + 1 }) }}</small><b>{{ targetName(item, t) }}</b></span>
-        </button>
+        </SiteChip>
       </div>
       <ul v-if="quest.targets.length > 1" class="target-overview" :aria-label="t('allTargetStats')">
         <li v-for="(item, index) in targetSummaries" :key="index">

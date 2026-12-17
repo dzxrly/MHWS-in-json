@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import SiteHeader from "./components/SiteHeader.vue";
-import SiteFooter from "./components/SiteFooter.vue";
+import { SiteFooter, SiteHeader } from "./components";
 import { useControlRipple } from "./composables/ripple";
 import { DEFAULT_LOCALE, pathLocale, messages } from "./i18n";
 

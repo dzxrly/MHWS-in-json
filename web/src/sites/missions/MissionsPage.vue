@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, ref, shallowRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import Icon from "../../components/Icon.vue";
-import LoadState from "../../components/LoadState.vue";
-import SiteCard from "../../components/SiteCard.vue";
-import SiteSelect from "../../components/SiteSelect.vue";
+import { LoadState, SiteButton, SiteCard, SiteControlGroup, SiteSearch, SiteSelect } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
@@ -139,20 +136,20 @@ const filtered = computed(() => {
         </nav>
       </aside>
       <section class="mission-board" :aria-label="t('questList')">
-        <div class="mission-toolbar">
-          <label class="search-field small">
-            <Icon name="search" />
-            <input v-model="query" type="search" :placeholder="t('search')" :aria-label="t('search')" autocomplete="off" />
-          </label>
+        <SiteControlGroup>
+          <SiteSearch v-model="query" :label="t('search')" autocomplete="off" />
           <div ref="filters" class="mission-filters">
-            <SiteSelect v-model="difficulty" :label="t('rankAndStars')" :options="difficultyOptions" :menu-anchor="filters" />
-            <SiteSelect v-model="state" :label="t('targetForm')" :options="stateOptions" :menu-anchor="filters" />
+            <SiteControlGroup layout="equal">
+              <SiteSelect v-model="difficulty" :label="t('rankAndStars')" :options="difficultyOptions" :menu-anchor="filters" />
+              <SiteSelect v-model="state" :label="t('targetForm')" :options="stateOptions" :menu-anchor="filters" />
+            </SiteControlGroup>
           </div>
-        </div>
+        </SiteControlGroup>
         <div class="mission-section-heading">
           <h2>{{ categoryLabel }}</h2>
           <output aria-live="polite">{{ t(filtered.length === 1 ? "singleResult" : "resultCount", { count: filtered.length }) }}</output>
-          <button v-if="query || state || difficulty" class="text-button filter-reset" type="button" @click="router.replace({ query: { category: category || undefined } })">{{ t("clearFilters") }}</button>
+          <SiteButton v-if="query || state || difficulty" variant="text" class="filter-reset"
+            @click="router.replace({ query: { category: category || undefined } })">{{ t("clearFilters") }}</SiteButton>
         </div>
         <ul v-if="filtered.length" class="mission-cards">
           <li v-for="quest in filtered" :key="quest.id">
@@ -169,7 +166,7 @@ const filtered = computed(() => {
         </ul>
         <div v-else class="mission-empty">
           <p>{{ t("noResults") }}</p>
-          <button type="button" class="tonal-button" @click="router.replace({ query: {} })">{{ t("viewAll") }}</button>
+          <SiteButton @click="router.replace({ query: {} })">{{ t("viewAll") }}</SiteButton>
         </div>
       </section>
     </div>

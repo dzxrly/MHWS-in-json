@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import SiteSelect from "../../components/SiteSelect.vue";
+import { SiteChip, SiteSelect } from "../../components";
 import { formatNumber as fmt } from "../../composables/numbers";
 import { interpolate, messages, useLocale } from "../../i18n";
 import DistanceChart from "./DistanceChart.vue";
@@ -94,25 +94,25 @@ const cards = computed(() => {
       <div class="field" role="group" :aria-label="copy.level">
         <span>{{ copy.level }}</span>
         <div class="choices">
-          <button v-for="lv in ammo.levels" :key="lv" class="chip" :aria-pressed="level === lv" @click="level = lv">
+          <SiteChip v-for="lv in ammo.levels" :key="lv" :pressed="level === lv" @click="level = lv">
             Lv.{{ lv }}
-          </button>
+          </SiteChip>
         </div>
       </div>
       <div v-if="hits.length > 1" class="field" role="group" :aria-label="copy.stage">
         <span>{{ copy.stage }}</span>
         <div class="choices">
-          <button v-for="(row, i) in hits" :key="i" class="chip" :aria-pressed="hitIndex === i" @click="hitIndex = i">
+          <SiteChip v-for="(row, i) in hits" :key="i" :pressed="hitIndex === i" @click="hitIndex = i">
             {{ i + 1 }} · {{ copy.stages[row.stage] }}
-          </button>
+          </SiteChip>
         </div>
       </div>
       <div v-if="skillLevels.length && labels.ballistics" class="field" role="group" :aria-label="labels.ballistics">
         <span>{{ labels.ballistics }}</span>
         <div class="choices">
-          <button v-for="lv in skillLevels" :key="lv" class="chip" :aria-pressed="skill === lv" @click="skill = lv">
+          <SiteChip v-for="lv in skillLevels" :key="lv" :pressed="skill === lv" @click="skill = lv">
             Lv.{{ lv }}
-          </button>
+          </SiteChip>
         </div>
       </div>
       <p class="note">{{ copy.explain }}</p>
@@ -196,9 +196,9 @@ const cards = computed(() => {
           <tbody>
             <tr v-for="(row, i) in hits" :key="i" :class="{ active: hitIndex === i }">
               <th scope="row">
-                <button class="chip small" :aria-pressed="hitIndex === i" @click="hitIndex = i">
+                <SiteChip small :pressed="hitIndex === i" @click="hitIndex = i">
                   {{ i + 1 }} · {{ copy.stages[row.stage] }}
-                </button>
+                </SiteChip>
                 <span class="mono">{{ row.request }}</span>
               </th>
               <td v-for="key in rawColumns" :key="key">

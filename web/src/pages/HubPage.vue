@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onServerPrefetch, shallowRef } from "vue";
 import { useRouter } from "vue-router";
-import Icon from "../components/Icon.vue";
-import SiteCard from "../components/SiteCard.vue";
+import { Icon, SiteCard } from "../components";
 import { getPreloadedSlice, loadSiteInfo, setPreloadedSlice, useSsrDataContext, type SiteInfo } from "../composables/data";
 import { resolveSiteEntryPath, useSeoMeta } from "../composables/seo";
 import { LOCALES, localPath, messages, useLocale } from "../i18n";

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { SiteButton } from "../../components";
 import { formatDecimalText } from "../../composables/numbers";
 import { interpolate, messages, useLocale } from "../../i18n";
 import type { Effect } from "./types";
@@ -60,8 +61,8 @@ function highlight(level: number) {
               scope="col"
               :class="{ hl: highlighted === level }"
             >
-              <button type="button" class="level-button text-button" :title="copy.highlight"
-                :aria-pressed="highlighted === level" @click="highlight(level)">{{ interpolate(copy.levelLabel, { level }) }}</button>
+              <SiteButton variant="text" class="level-button" :title="copy.highlight"
+                :aria-pressed="highlighted === level" @click="highlight(level)">{{ interpolate(copy.levelLabel, { level }) }}</SiteButton>
             </th>
           </tr>
         </thead>

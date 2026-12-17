@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, onServerPrefetch, reactive, ref, shallowRef, watch } from "vue";
-import Icon from "../../components/Icon.vue";
-import LoadState from "../../components/LoadState.vue";
-import SiteSelect from "../../components/SiteSelect.vue";
+import { Icon, LoadState, SiteButton, SiteSearch, SiteSelect } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { formatDecimalText } from "../../composables/numbers";
 import { useSeoMeta } from "../../composables/seo";
@@ -258,12 +256,12 @@ function toggleHint(key: string) {
         <span class="mono">{{ enemyId }}</span>
       </div>
       <div v-if="graph && hasTree" class="button-group view-switch" role="group" :aria-label="t('view')">
-        <button class="tonal-button" type="button" :aria-pressed="mode === 'tree'" @click="showMode('tree')">
-          <Icon name="tree" /><span>{{ t("tree") }}</span>
-        </button>
-        <button class="tonal-button" type="button" :aria-pressed="mode === 'flow'" @click="showMode('flow')">
-          <Icon name="flow" /><span>{{ t("flow") }}</span>
-        </button>
+        <SiteButton icon="tree" :aria-pressed="mode === 'tree'" @click="showMode('tree')">
+          <span>{{ t("tree") }}</span>
+        </SiteButton>
+        <SiteButton icon="flow" :aria-pressed="mode === 'flow'" @click="showMode('flow')">
+          <span>{{ t("flow") }}</span>
+        </SiteButton>
       </div>
     </div>
 
@@ -272,25 +270,22 @@ function toggleHint(key: string) {
     <section v-if="graph && hasTree" v-show="mode === 'tree'" class="workspace-card surface">
       <div class="bar">
         <form class="bar-group search" role="search" @submit.prevent="tree?.search(query)">
-          <label class="search-field small">
-            <Icon name="search" />
-            <input v-model="query" type="search" :placeholder="t('searchActions')" :aria-label="t('searchActions')" />
-          </label>
-          <button class="tonal-button" type="submit">{{ t("find") }}</button>
+          <SiteSearch v-model="query" small :label="t('searchActions')" />
+          <SiteButton type="submit">{{ t("find") }}</SiteButton>
         </form>
         <div class="button-group">
-          <button class="tonal-button" type="button" :title="t('expandLevel')" @click="tree?.expandLevel()"><Icon name="unfold" /><span class="label">{{ t("expandLevel") }}</span></button>
-          <button class="tonal-button" type="button" :title="t('collapseAll')" @click="tree?.collapseAll()"><Icon name="fold" /><span class="label">{{ t("collapseAll") }}</span></button>
+          <SiteButton icon="unfold" :title="t('expandLevel')" @click="tree?.expandLevel()"><span class="label">{{ t("expandLevel") }}</span></SiteButton>
+          <SiteButton icon="fold" :title="t('collapseAll')" @click="tree?.collapseAll()"><span class="label">{{ t("collapseAll") }}</span></SiteButton>
         </div>
         <div class="bar-group">
-          <button class="icon-button small standard" type="button" :title="t('fit')" :aria-label="t('fit')" @click="tree?.fit()"><Icon name="fit" /></button>
-          <button class="icon-button small standard" type="button" :title="t('zoomOut')" :aria-label="t('zoomOut')" @click="tree?.zoom(1 / 1.2)"><Icon name="minus" /></button>
-          <button class="icon-button small standard" type="button" :title="t('zoomIn')" :aria-label="t('zoomIn')" @click="tree?.zoom(1.2)"><Icon name="plus" /></button>
+          <SiteButton variant="icon" icon="fit" class="small standard" :title="t('fit')" :aria-label="t('fit')" @click="tree?.fit()" />
+          <SiteButton variant="icon" icon="minus" class="small standard" :title="t('zoomOut')" :aria-label="t('zoomOut')" @click="tree?.zoom(1 / 1.2)" />
+          <SiteButton variant="icon" icon="plus" class="small standard" :title="t('zoomIn')" :aria-label="t('zoomIn')" @click="tree?.zoom(1.2)" />
         </div>
         <output class="bar-status" role="status">{{ treeStatus }}</output>
         <div class="bar-group end">
-          <button class="tonal-button" type="button" :title="t('details')" :aria-pressed="detailsOpen" @click="detailsOpen = !detailsOpen"><Icon name="panel" /><span class="label">{{ t("details") }}</span></button>
-          <button class="outlined-button" type="button" :title="t('svg')" @click="tree?.exportSvg()"><Icon name="download" /><span class="label">{{ t("svg") }}</span></button>
+          <SiteButton icon="panel" :title="t('details')" :aria-pressed="detailsOpen" @click="detailsOpen = !detailsOpen"><span class="label">{{ t("details") }}</span></SiteButton>
+          <SiteButton variant="outlined" icon="download" :title="t('svg')" @click="tree?.exportSvg()"><span class="label">{{ t("svg") }}</span></SiteButton>
         </div>
       </div>
       <details v-if="fields.length" class="scenario">
@@ -299,15 +294,15 @@ function toggleHint(key: string) {
           <div v-for="field in mainFields" :key="field.key" class="input-field">
             <div class="input-head">
               <label :for="`input-${field.key}`">{{ field.label }}</label>
-              <button
+              <SiteButton
                 v-if="field.hint"
-                class="input-help icon-button standard"
-                type="button"
+                variant="icon"
+                class="input-help standard"
                 :aria-label="t('help')"
                 :title="field.hint"
                 :aria-expanded="openHints.has(field.key)"
                 @click="toggleHint(field.key)"
-              >?</button>
+              >?</SiteButton>
             </div>
             <SiteSelect :id="`input-${field.key}`" :label="field.label" :options="field.options"
               :model-value="choices[field.key] ?? ''" @update:model-value="choose(field.key, $event)" />
@@ -320,15 +315,15 @@ function toggleHint(key: string) {
             <div v-for="field in extraFields" :key="field.key" class="input-field">
               <div class="input-head">
                 <label :for="`input-${field.key}`">{{ field.label }}</label>
-                <button
+                <SiteButton
                   v-if="field.hint"
-                  class="input-help icon-button standard"
-                  type="button"
+                  variant="icon"
+                  class="input-help standard"
                   :aria-label="t('help')"
                   :title="field.hint"
                   :aria-expanded="openHints.has(field.key)"
                   @click="toggleHint(field.key)"
-                >?</button>
+                >?</SiteButton>
               </div>
               <SiteSelect :id="`input-${field.key}`" :label="field.label" :options="field.options"
                 :model-value="choices[field.key] ?? ''" @update:model-value="choose(field.key, $event)" />
@@ -368,12 +363,12 @@ function toggleHint(key: string) {
     <section v-if="graph" v-show="mode === 'flow'" class="workspace-card surface">
       <div class="bar">
         <div class="bar-group">
-          <button class="tonal-button" type="button" :title="t('fit')" @click="flow?.fit()"><Icon name="fit" /><span class="label">{{ t("fit") }}</span></button>
-          <button class="tonal-button" type="button" :title="t('focusEntry')" @click="flow?.focusEntry()"><Icon name="target" /><span class="label">{{ t("focusEntry") }}</span></button>
+          <SiteButton icon="fit" :title="t('fit')" @click="flow?.fit()"><span class="label">{{ t("fit") }}</span></SiteButton>
+          <SiteButton icon="target" :title="t('focusEntry')" @click="flow?.focusEntry()"><span class="label">{{ t("focusEntry") }}</span></SiteButton>
         </div>
         <div class="bar-group">
-          <button class="icon-button small standard" type="button" :title="t('zoomOut')" :aria-label="t('zoomOut')" @click="flow?.zoom(1 / 1.3)"><Icon name="minus" /></button>
-          <button class="icon-button small standard" type="button" :title="t('zoomIn')" :aria-label="t('zoomIn')" @click="flow?.zoom(1.3)"><Icon name="plus" /></button>
+          <SiteButton variant="icon" icon="minus" class="small standard" :title="t('zoomOut')" :aria-label="t('zoomOut')" @click="flow?.zoom(1 / 1.3)" />
+          <SiteButton variant="icon" icon="plus" class="small standard" :title="t('zoomIn')" :aria-label="t('zoomIn')" @click="flow?.zoom(1.3)" />
           <output class="bar-status">{{ flowZoom }}%</output>
         </div>
         <div class="bar-field">
@@ -392,7 +387,7 @@ function toggleHint(key: string) {
             @update:model-value="flow?.setDirection($event)" />
         </div>
         <div class="bar-group end">
-          <button class="outlined-button" type="button" :title="t('svg')" @click="flow?.download()"><Icon name="download" /><span class="label">{{ t("svg") }}</span></button>
+          <SiteButton variant="outlined" icon="download" :title="t('svg')" @click="flow?.download()"><span class="label">{{ t("svg") }}</span></SiteButton>
         </div>
       </div>
       <div class="graph-body">
@@ -417,9 +412,9 @@ function toggleHint(key: string) {
             <small class="kicker">{{ flowInfo?.kicker ?? t("nodeDetails") }}</small>
             <h3>{{ flowInfo?.title ?? t("pickNode") }}</h3>
             <p class="note">{{ flowInfo?.summary ?? t("flowIntro") }}</p>
-            <button v-if="flowInfo?.call" class="tonal-button" type="button" @click="flow?.followCall(flowInfo.call.target)">
+            <SiteButton v-if="flowInfo?.call" @click="flow?.followCall(flowInfo.call.target)">
               {{ flowInfo.call.label }}
-            </button>
+            </SiteButton>
             <details v-if="flowInfo">
               <summary>{{ t("rawEvidence") }}</summary>
               <pre>{{ flowInfo.detail }}</pre>

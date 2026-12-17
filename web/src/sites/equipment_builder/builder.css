@@ -1,0 +1,186 @@
+.builder {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.builder .page-heading { flex-wrap: wrap; align-items: center; gap: 12px; }
+.builder h2 { font-size: 1.16rem; line-height: 1.4; }
+.builder h3 { font-size: .95rem; line-height: 1.5; }
+.builder small, .eb-caption { color: var(--on-surface-variant); font-size: .83rem; }
+.eb-caption { display: block; }
+.eb-row, .eb-tabs, .eb-actions, .eb-check, .eb-skill, .eb-levels, .eb-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.eb-row, .eb-tabs, .eb-levels { flex-wrap: wrap; }
+.eb-grow { flex: 1 1 0; min-width: 0; }
+.eb-inventory-filters { width: 20rem; }
+.eb-stack, .eb-field, .eb-fields label { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.eb-build .eb-stack > button { align-self: flex-start; }
+.eb-tabs { margin: 0 0 16px; gap: 4px; scroll-margin-top: 12px; }
+.eb-tabs .text-button { color: var(--on-surface-variant); padding: 10px 16px; }
+.eb-tabs .text-button[aria-pressed="true"] { color: var(--on-primary-container); background: var(--primary-container); }
+.eb-tabs .text-button span { font-size: .8rem; }
+.eb-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 29%, 348px);
+  align-items: start;
+  gap: 20px;
+}
+.eb-panel { padding: clamp(16px, 2vw, 26px); }
+.eb-panel h3 { margin-top: 4px; }
+.eb-summary {
+  min-width: 0;
+  position: sticky;
+  top: calc(var(--header-height) + 12px);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--header-height) - 28px);
+  background: var(--surface-lowest);
+  box-shadow: var(--shadow-hover);
+}
+.eb-summary-content { overflow: auto; padding: 16px 20px 8px; }
+.eb-actions { flex: none; padding: 14px 20px 20px; }
+.eb-actions .filled-button { min-height: 50px; font-size: 1rem; }
+.eb-actions .eb-mobile { display: none; }
+.eb-weapon {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--shape-l-plus);
+  text-align: start;
+  font-size: .88rem;
+}
+.eb-weapon .eb-row:first-child { font-weight: 650; }
+.eb-weapon .eb-row:first-child .icon:last-child { margin-inline-start: auto; }
+.eb-weapon .eb-row:not(:empty) + .eb-row:not(:empty) { margin: 8px 0 2px; }
+.eb-slot {
+  background: var(--surface-lowest);
+  color: var(--primary);
+  padding: 3px 10px;
+  border-radius: var(--shape-s);
+  font-weight: 700;
+  gap: 4px;
+}
+.eb-slot .icon, .eb-build header .icon { width: 17px; height: 17px; }
+.eb-targets, .eb-conditions { gap: 6px; font-size: .88rem; }
+.eb-conditions { border-top: 1px solid var(--divider); padding-top: 10px; }
+.eb-conditions button, .eb-name {
+  background: transparent;
+  border: none;
+  color: var(--on-surface);
+  text-align: start;
+  padding: 4px 0;
+}
+.eb-conditions button { color: var(--on-surface-variant); font-size: .86rem; }
+.eb-conditions button:hover, .eb-name:hover { color: var(--primary); text-decoration: underline; }
+.eb-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  column-gap: 12px;
+  row-gap: 3px;
+}
+.eb-skills h3 { grid-column: 1 / -1; margin-bottom: 4px; color: var(--primary); }
+.eb-skill {
+  padding: 4px 8px 4px 12px;
+  border-radius: var(--shape-m);
+  background: var(--surface-lowest);
+  transition: background-color var(--dur-effects) var(--effects);
+}
+.eb-skill.chosen { background: color-mix(in srgb, var(--primary-container) 58%, var(--surface-lowest)); }
+.eb-name { font-weight: 650; flex: 1 0 4.5em; min-height: 34px; line-height: 1.35; overflow-wrap: anywhere; }
+.eb-levels { gap: 3px; justify-content: flex-end; }
+.eb-levels button {
+  background: var(--surface-high);
+  border: 0;
+  border-radius: 5px;
+  padding: 4px 8px;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: .84rem;
+  font-weight: 650;
+  transition: border-radius var(--dur-spring-fast) var(--spring-fast), background-color var(--dur-effects) var(--effects);
+}
+.eb-levels button:first-of-type { border-start-start-radius: 18px; border-end-start-radius: 18px; }
+.eb-levels button:last-child { border-start-end-radius: 18px; border-end-end-radius: 18px; }
+.eb-levels button.reached { background: color-mix(in srgb, var(--primary) 23%, var(--surface-lowest)); }
+.eb-levels button:hover { box-shadow: inset 0 0 0 1px var(--primary); }
+.eb-levels button[aria-pressed="true"] { border-radius: 18px; color: var(--on-primary); background: var(--primary); }
+.eb-fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.eb-field, .eb-fields label { gap: 6px; font-size: .89rem; }
+.builder input[type="number"] {
+  width: 84px;
+  border: 1px solid var(--divider);
+  border-radius: var(--shape-m);
+  background: var(--surface-lowest);
+  padding: 6px 9px;
+  height: var(--control-height, 40px);
+  min-width: 0;
+  max-width: 100%;
+  font-size: .88rem;
+}
+.eb-check { cursor: pointer; font-size: .9rem; }
+.eb-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); flex: none; }
+.eb-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.eb-editor-heading { justify-content: space-between; }
+.eb-editor-heading h3 { margin: 0; }
+.eb-line { border-top: 1px solid var(--divider); padding-top: 12px; }
+.eb-inset, .eb-build { padding: 16px; background: var(--surface-lowest); border-radius: var(--shape-l-plus); }
+.eb-warning { background: var(--tertiary-container); color: var(--on-tertiary-container); padding: 12px 16px; border-radius: var(--shape-l); }
+.eb-error { color: var(--error); }
+.eb-build header { margin-bottom: 12px; gap: 8px 12px; font-weight: 600; color: var(--primary); }
+.eb-source, .eb-effect, .eb-gem {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: 5px 10px;
+  border-radius: var(--shape-m);
+  font-size: .82rem;
+}
+.eb-source.theory { color: var(--on-tertiary-container); background: var(--tertiary-container); }
+.eb-piece { display: grid; grid-template-columns: minmax(120px, 1fr) 1.6fr auto; gap: 10px; align-items: center; padding-top: 10px; border-top: 1px solid var(--divider); }
+.eb-piece strong { display: block; font-size: .92rem; }
+.eb-piece .text-button { padding: 6px 8px; font-size: .8rem; }
+.eb-gem, .eb-effect.inactive { background: var(--surface-high); color: var(--on-surface-variant); }
+.eb-build h3 { margin-bottom: 6px; }
+
+@media (max-width: 840px) {
+  .builder { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .eb-layout { display: block; }
+  .eb-tabs .text-button { padding: 8px 12px; }
+  .eb-summary { position: static; max-height: none; margin-top: 16px; }
+  .eb-summary-content { overflow: visible; padding: 16px; }
+  .eb-actions {
+    position: fixed;
+    z-index: 12;
+    inset: auto 0 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--surface-lowest);
+    border-radius: var(--shape-xl) var(--shape-xl) 0 0;
+    box-shadow: var(--shadow-menu);
+  }
+  .eb-actions .eb-mobile { display: inline-flex; }
+  .eb-actions button { padding-inline: 14px; min-height: 46px; white-space: normal; line-height: 1.3; }
+  .eb-name { min-height: 38px; }
+  .eb-levels button { min-width: 36px; min-height: 38px; }
+}
+@media (max-width: 580px) {
+  .builder .page-heading { margin: 0 0 14px; gap: 4px; }
+  .builder .page-heading h1 { font-size: 1.4rem; }
+  .eb-inventory-filters { width: 100%; }
+  .eb-tabs .text-button { padding: 6px 10px; font-size: .83rem; }
+  .eb-tabs { gap: 2px; margin-bottom: 10px; }
+  .eb-tabs .icon { display: none; }
+  .eb-panel { padding: 14px; border-radius: var(--shape-l-plus); }
+  .eb-panel .chip.small { padding: 5px 9px; }
+  .eb-skills { grid-template-columns: 1fr; }
+  .eb-piece { grid-template-columns: 1fr auto; }
+  .eb-piece .eb-row { grid-area: 2 / 1 / 3 / -1; }
+  .eb-piece .text-button { grid-area: 1 / 2; }
+  .eb-inset, .eb-build { padding: 12px; }
+  .eb-build header { gap: 6px; }
+  .builder input[type="number"] { width: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eb-skill, .eb-levels button { transition: none; }
+}

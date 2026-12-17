@@ -296,8 +296,8 @@ summary,
   gap: 8px;
 }
 .icon-button {
-  width: 48px;
-  height: 48px;
+  width: var(--control-height, 48px);
+  height: var(--control-height, 48px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -315,8 +315,8 @@ summary,
   border-radius: var(--shape-l);
 }
 .icon-button.small {
-  width: 40px;
-  height: 40px;
+  width: var(--control-height, 40px);
+  height: var(--control-height, 40px);
   border-radius: 20px;
 }
 .icon-button.small .icon {
@@ -473,7 +473,8 @@ summary,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: var(--control-height, 40px);
+  height: var(--control-height, auto);
   padding: 8px 24px;
   border-radius: 20px;
   border: none;
@@ -599,12 +600,12 @@ summary,
   outline: 2px solid var(--primary);
   outline-offset: 0;
 }
-.search-field.small input {
-  height: 40px;
+:is(.search-field.small, .site-control-group > .search-field) input {
+  height: var(--control-height, 40px);
   font-size: 14px;
   padding-left: 42px;
 }
-.search-field.small .icon {
+:is(.search-field.small, .site-control-group > .search-field) .icon {
   left: 14px;
   width: 18px;
   height: 18px;

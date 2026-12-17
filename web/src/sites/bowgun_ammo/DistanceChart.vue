@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import Icon from "../../components/Icon.vue";
+import { SiteButton, SiteChip, SiteSwitch } from "../../components";
 import { formatNumber as fmt } from "../../composables/numbers";
 import { messages, useLocale } from "../../i18n";
 import { atDistance, skillRange } from "./range";
@@ -168,18 +168,18 @@ function download() {
   <section class="surface chart">
     <header>
       <h2>{{ copy.chart }}</h2>
-      <button class="text-button" @click="download"><Icon name="download" />{{ copy.export }}</button>
+      <SiteButton variant="text" icon="download" @click="download">{{ copy.export }}</SiteButton>
     </header>
     <div class="tools">
       <div v-if="skillName" class="choices" role="group" :aria-label="copy.chart">
-        <button class="chip" :aria-pressed="!focus" @click="compare = 'current'">
+        <SiteChip :pressed="!focus" @click="compare = 'current'">
           {{ ranges.length > 1 ? copy.compare : copy.currentLevel }}
-        </button>
-        <button v-for="gun in ranges" :key="gun.key" class="chip" :aria-pressed="focus?.key === gun.key" @click="compare = gun.key">
+        </SiteChip>
+        <SiteChip v-for="gun in ranges" :key="gun.key" :pressed="focus?.key === gun.key" @click="compare = gun.key">
           {{ gun.name }} · Lv.0–{{ gun.range.skill.length - 1 }}
-        </button>
+        </SiteChip>
       </div>
-      <label class="switch"><input v-model="aim" type="checkbox" />{{ copy.aim }}</label>
+      <SiteSwitch v-model="aim">{{ copy.aim }}</SiteSwitch>
     </div>
     <div class="control">
       <label for="ammo-distance">{{ copy.distance }}</label>
