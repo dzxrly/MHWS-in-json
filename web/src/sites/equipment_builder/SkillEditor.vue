@@ -4,12 +4,13 @@ import { SiteButton, SiteControlGroup, SiteSelect } from "../../components";
 import { useCatalog } from "./catalog";
 import type { Grant } from "./types";
 
-const props = defineProps<{ levels: ReadonlyMap<string, number[]> }>();
+const props = defineProps<{ levels: ReadonlyMap<string, number[]>; limit?: number }>();
 const grants = defineModel<Grant[]>({ required: true });
 const { c, name, level } = useCatalog();
 const ids = computed(() => [...props.levels.keys()]);
 const used = computed(() => new Set(grants.value.map(g => g.id)));
-const nextSkill = computed(() => ids.value.find(id => !used.value.has(id)));
+const nextSkill = computed(() => props.limit !== undefined && grants.value.length >= props.limit
+  ? undefined : ids.value.find(id => !used.value.has(id)));
 
 function skillOptions(current: string) {
   return ids.value.map(value => ({ value, label: name(value), disabled: value !== current && used.value.has(value) }));

@@ -1,5 +1,5 @@
 import { engines, modes, parts, plain, slotTypes, type Catalog } from "./catalog";
-import { charmKey, validateCharm } from "./solver/amulets";
+import { charmKey, validStoredCharm } from "./solver/amulets";
 import type { Build, Grant, Piece, Query, Slot } from "./types";
 
 export { charmKey };
@@ -93,8 +93,6 @@ export function readProfile(cat: Catalog, raw: string): Profile {
       ((!w.series && !w.group) || (actual?.artian && cat.data.artian.some(([s, g]) =>
         (!w.series || w.series === s) && (!w.group || w.group === g))));
   };
-  const validRandom = (p: Piece) => cat.patterns.has(p.id) && p.rare === cat.patterns.get(p.id)!.rare &&
-    p.defense == null && slots(p.slots) && grants(p.skills) && validateCharm(cat.data, p) === "ok";
   const validUpgrade = (v: boolean) => v === false || (v === true && cat.upgrades);
   const resistances = (list: number[]) => Array.isArray(list) && list.length === 5 && list.every(v => integer(v, -999));
   const validFavorite = ({ weapon, build: b, upgrade, targets }: Favorite) => {
@@ -106,9 +104,9 @@ export function readProfile(cat: Catalog, raw: string): Profile {
       if (b.charm !== null) return false;
     } else if (!b.charm) return false;
     else if (b.source === "fixed") {
-      if (!cat.charms.has(b.charm.id)) return false;
+      if (!cat.charms.has(b.charm.id) || b.charm.offPool !== undefined) return false;
       b.charm = cat.charms.get(b.charm.id)!;
-    } else if (!["theory", "owned"].includes(b.source) || !validRandom(b.charm)) return false;
+    } else if (!["theory", "owned"].includes(b.source) || !validStoredCharm(cat.data, b.charm, b.source === "owned")) return false;
     const layout = [currentWeapon(cat, weapon).slots, ...b.armor.map(id => armorSlots(cat, id, upgrade)), b.charm?.slots];
     const used = new Set<string>();
     return Array.isArray(b.placements) && b.placements.every(p => {
@@ -124,7 +122,7 @@ export function readProfile(cat: Catalog, raw: string): Profile {
   const savedMode: string = q.mode;
   if (savedMode === "locked") q.mode = "owned";
   if (typeof q.selected === "string") q.selected = q.selected ? [q.selected] : [];
-  if (!Array.isArray(q.selected) || !Array.isArray(q.owned) || !q.owned.every(validRandom)) {
+  if (!Array.isArray(q.selected) || !Array.isArray(q.owned) || !q.owned.every(p => validStoredCharm(cat.data, p, true))) {
     throw new Error(cat.c.invalid);
   }
   const legacy = q.ownedFixed === undefined;

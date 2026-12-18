@@ -3,7 +3,7 @@ import { SiteButton, SiteControlGroup, SiteSelect } from "../../components";
 import { slotTypes, useCatalog } from "./catalog";
 import type { Slot } from "./types";
 
-defineProps<{ weaponOnly?: boolean; heading?: string }>();
+defineProps<{ weaponOnly?: boolean; heading?: string; limit?: number }>();
 const slots = defineModel<Slot[]>({ required: true });
 const { c, slotLevels } = useCatalog();
 const types = slotTypes.map(value => ({ value, label: c[value] }));
@@ -14,7 +14,8 @@ const levels = slotLevels.map(value => ({ value, label: "Lv." + value }));
   <div class="eb-editor">
     <SiteControlGroup class="eb-editor-heading">
       <h3>{{ heading ?? c.slots }}</h3>
-      <SiteButton variant="text" icon="plus" @click="slots.push({ type: weaponOnly ? 'weapon' : 'armor', level: weaponOnly ? 3 : 1 })">
+      <SiteButton variant="text" icon="plus" :disabled="limit !== undefined && slots.length >= limit"
+        @click="slots.push({ type: weaponOnly ? 'weapon' : 'armor', level: weaponOnly ? 3 : 1 })">
         {{ c.addSlot }}
       </SiteButton>
     </SiteControlGroup>

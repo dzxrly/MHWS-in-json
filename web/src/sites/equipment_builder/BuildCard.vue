@@ -57,6 +57,7 @@ function decorations(piece: number) {
       <div v-for="(piece, i) in pieces" :key="i" class="eb-piece">
         <div>
           <small>{{ piece.label }}{{ i === 0 ? ' · ' + cat.labels.weaponTypes[item.weapon.type] : '' }}</small>
+          <small v-if="piece.offPool" class="eb-error"> · {{ c.offPool }}</small>
           <strong>{{ name(piece.id) }}</strong>
           <span v-if="i === 0 || i === 6" class="eb-caption">{{ skillText(piece.skills) }}</span>
         </div>

@@ -16,7 +16,7 @@ const rows = computed(() => props.pieces.map(piece => {
   const type = fixed ? c.sources.fixed : c.randomCharm;
   const title = name(piece.id);
   const description = [skillText(piece.skills), slotsText(piece.slots)].filter(Boolean).join(" / ");
-  return { key, piece, fixed, title, type, description, text: [title, description, type].join(" ") };
+  return { key, piece, fixed, title, type, description, text: [title, description, type, piece.offPool && c.offPool].filter(Boolean).join(" ") };
 }));
 const filtered = computed(() => {
   const matches = searchMatcher(query.value);
@@ -49,6 +49,7 @@ function selectAll(on: boolean) {
         <input v-if="selectable" v-model="selected" type="checkbox" :value="row.key" :disabled="excluded.includes(row.key)" />
         <span>
           <strong>{{ row.title }}</strong> <small>{{ row.type }} · R{{ row.piece.rare }}</small>
+          <small v-if="row.piece.offPool" class="eb-error"> · {{ c.offPool }}</small>
           <small v-if="excluded.includes(row.key)" class="eb-error"> · {{ c.excluded }}</small>
           <span class="eb-caption">{{ row.description }}</span>
         </span>

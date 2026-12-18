@@ -20,6 +20,7 @@ export interface Piece {
   slots: Slot[];
   skills: Grant[];
   defense?: number;
+  offPool?: true;
 }
 
 export interface Weapon extends Piece {
