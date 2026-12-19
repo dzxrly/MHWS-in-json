@@ -205,7 +205,7 @@ def _prepare_site_data(
             kind = _enum_symbol(value=clear["_TargetType"])
             for j, wrapped in enumerate(clear["_TargetInfoArray"]):
                 target = wrapped["app.user_data.QuestData.cClearCondition.cTargetInfo"]
-                fixed_id = target["_TargetIDValue"] & 0xFFFFFFFF
+                fixed_id = target["_TargetIDValue"]
                 enemy = None
                 item = None
                 if kind == "ITEM":

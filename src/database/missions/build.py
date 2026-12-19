@@ -131,10 +131,9 @@ def load_mission_catalog(
     for enemy_id, value in enums["app.EnemyDef.ID_Fixed"].items():
         if not enemy_id.startswith("EM"):
             continue
-        unsigned = int(value) & 0xFFFFFFFF
-        if unsigned in fixed_enemy_ids and fixed_enemy_ids[unsigned] != enemy_id:
-            raise ValueError(f"Duplicate fixed enemy ID {unsigned}: {enemy_id}")
-        fixed_enemy_ids[unsigned] = enemy_id
+        if value in fixed_enemy_ids:
+            raise ValueError(f"Duplicate fixed enemy ID {value}: {enemy_id}")
+        fixed_enemy_ids[value] = enemy_id
 
     enemy_path = natives_dir / "STM/GameDesign/Common/Enemy/EnemyData.user.3.json"
     enemy_name_guids: dict[str, str] = {}
@@ -162,8 +161,7 @@ def load_mission_catalog(
         numeric_attribute = re.match(r"^\[(-?\d+)\]", quest["_QuestAttribute"])
         if (
             numeric_attribute
-            and int(numeric_attribute.group(1)) & 0xFFFFFFFF
-            != quest_attributes[attribute]
+            and int(numeric_attribute.group(1)) != quest_attributes[attribute]
         ):
             raise ValueError(
                 f"Quest attribute enum mismatch for {mission_id} in {source}"
@@ -320,7 +318,7 @@ def build_mission_workbook_data(
                     )
                     legendary = _enum_symbol(target["_LegendaryID"])
                     if target_type.startswith("EM_"):
-                        fixed_id = int(target["_TargetIDValue"]) & 0xFFFFFFFF
+                        fixed_id = target["_TargetIDValue"]
                         enemy_id = catalog.fixed_enemy_ids.get(fixed_id)
                         if not enemy_id:
                             raise ValueError(
