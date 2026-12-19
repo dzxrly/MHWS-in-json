@@ -97,7 +97,7 @@ skill_pool.json
 
 `enemy_battle_logic.json` と `skill_details.json` には、それぞれモンスターの行動ロジックとスキル効果の加工済みデータ一式を収録しています。多言語サイト用の JSON は `python -m src.site_data` で別途生成します。
 
-`MHWA_OBT-in-json_<バージョン>.zip` には、入力 JSON を Excel ブックとは別に収録しています。
+`MHWA_OBT-in-json_<バージョン>.zip` には、入力 JSON を Excel ブックとは別に収録しています。`Enums_Internal.json` の `_Fixed` ID は負の値になる場合があるため、元の値のままリソース表と照合してください。
 
 ## 抽出ツール
 

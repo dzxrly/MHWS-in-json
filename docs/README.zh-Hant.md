@@ -97,7 +97,7 @@ skill_pool.json
 
 `enemy_battle_logic.json` 和 `skill_details.json` 分別包含魔物行動邏輯和技能效果的完整後處理資料。多語言網站 JSON 由 `python -m src.site_data` 另外產生。
 
-`MHWA_OBT-in-json_<版本>.zip` 包含來源 JSON，與活頁簿分開打包。
+`MHWA_OBT-in-json_<版本>.zip` 包含來源 JSON，與活頁簿分開打包。`Enums_Internal.json` 中的 `_Fixed` ID 可能為負，依原值與資源表比對即可。
 
 ## 專案工具
 
