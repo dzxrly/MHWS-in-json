@@ -196,7 +196,7 @@ def load_mission_difficulty(
                     "app.user_data.QuestData.cClearCondition.cTargetInfo",
                     quest_source,
                 )
-                fixed_id = int(target["_TargetIDValue"]) & 0xFFFFFFFF
+                fixed_id = target["_TargetIDValue"]
                 enemy_id = fixed_enemy_ids.get(fixed_id)
                 if enemy_id is None:
                     raise ValueError(

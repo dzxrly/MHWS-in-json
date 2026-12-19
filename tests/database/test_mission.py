@@ -45,7 +45,7 @@ def _quest(target_type="EM_BOSS_HUNTING"):
                             "_TargetIDValue": fixed_id,
                         }
                     }
-                    for fixed_id in (7, 9)
+                    for fixed_id in (-535078400, 9)
                 ],
             }
         },
@@ -80,7 +80,7 @@ def _quest(target_type="EM_BOSS_HUNTING"):
 def _catalog(quest, stream_text=None, missions_without_quest_data=()):
     return MissionCatalog(
         (QuestRecord(Path("fixture_QuestData.user.3.json"), quest, stream_text),),
-        {7: "EM_A", 9: "EM_B"},
+        {-535078400: "EM_A", 9: "EM_B"},
         {"EM_A": "monster-guid", "EM_B": "missing-guid", "EM_C": "monster-c-guid"},
         missions_without_quest_data,
     )
