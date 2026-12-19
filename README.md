@@ -101,7 +101,7 @@ skill_pool.json
 
 `enemy_battle_logic.json` and `skill_details.json` contain the full processed monster battle logic and skill-effect data, respectively. The multilingual website JSON is generated separately with `python -m src.site_data`.
 
-`MHWS-in-json_<version>.zip` contains the source JSON, packaged separately from the workbooks.
+`MHWS-in-json_<version>.zip` contains the source JSON, packaged separately from the workbooks. `_Fixed` IDs in `Enums_Internal.json` can be negative, so use their original values when matching records in the resource tables.
 
 ## Project tools
 

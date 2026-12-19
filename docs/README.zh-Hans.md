@@ -101,7 +101,7 @@ skill_pool.json
 
 `enemy_battle_logic.json` 和 `skill_details.json` 分别包含怪物行动逻辑和技能效果的完整加工数据。多语言网站 JSON 由 `python -m src.site_data` 单独生成。
 
-`MHWS-in-json_<版本>.zip` 包含源 JSON，与工作簿分开打包。
+`MHWS-in-json_<版本>.zip` 包含源 JSON，与工作簿分开打包。`Enums_Internal.json` 中的 `_Fixed` ID 可能为负，按原值与资源表匹配即可。
 
 ## 项目工具
 
