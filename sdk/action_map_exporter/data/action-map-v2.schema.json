@@ -117,6 +117,55 @@
             "actionJapaneseName": {"type": "string"},
             "evidence": {"type": "array", "items": {"$ref": "#/$defs/motionEvidence"}},
             "shellEvidence": {"type": "array", "items": {"$ref": "#/$defs/resourceEvidence"}}
+          },
+          "if": {"properties": {"resolutionMethods": {"contains": {"const": "native_shell_path"}}}},
+          "then": {
+            "required": ["shellEvidence"],
+            "if": {
+              "properties": {
+                "shellEvidence": {
+                  "contains": {
+                    "required": ["nativePath"],
+                    "properties": {
+                      "nativePath": {"properties": {"confidence": {"const": "derived"}}}
+                    }
+                  }
+                }
+              }
+            },
+            "then": {"properties": {"confidence": {"const": "derived"}}},
+            "else": {"properties": {"confidence": {"const": "proven"}}},
+            "properties": {
+              "conditions": {"contains": {"$ref": "#/$defs/shellPath"}, "uniqueItems": true},
+              "shellEvidence": {
+                "contains": {"required": ["nativePath"]},
+                "items": {
+                  "oneOf": [
+                    {"$ref": "#/$defs/nativeShellEvidence"},
+                    {
+                      "required": ["nameResolution"],
+                      "properties": {"nameResolution": {"const": "shell_rcol_action_name_hash"}},
+                      "not": {"anyOf": [{"required": ["nativePath"]}, {"required": ["conditions"]}]}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "conditions": {"items": {"not": {"$ref": "#/$defs/shellPath"}}},
+              "shellEvidence": {
+                "items": {
+                  "not": {
+                    "anyOf": [
+                      {"required": ["nativePath"]},
+                      {"required": ["nameResolution"], "properties": {"nameResolution": {"const": "native_shell_path"}}}
+                    ]
+                  }
+                }
+              }
+            }
           }
         }
       ]
@@ -173,9 +222,128 @@
         "triggerFrame": {"type": "number"}
       }
     },
+    "nativeShellEvidence": {
+      "type": "object",
+      "required": [
+        "sourceScope", "shellListPath", "entryIndex", "fixedId", "fixedName",
+        "prefabPath", "prefabTraversal", "prefabArchivePaths", "rcolResourcePath",
+        "collisionId", "nameResolution", "nativePath", "conditions"
+      ],
+      "properties": {
+        "sourceScope": {"$ref": "#/$defs/scope"},
+        "shellListPath": {"type": "string", "minLength": 1},
+        "entryIndex": {"type": "integer", "minimum": 0},
+        "fixedId": {"type": "integer"},
+        "fixedName": {"type": "string"},
+        "prefabPath": {"type": "string", "minLength": 1},
+        "prefabTraversal": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "prefabArchivePaths": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "rcolResourcePath": {"type": "string", "minLength": 1},
+        "collisionId": {"type": "integer", "minimum": 0},
+        "nameResolution": {"const": "native_shell_path"},
+        "nativePath": {
+          "type": "object",
+          "required": ["actionClass", "confidence", "evidence"],
+          "properties": {
+            "actionClass": {"type": "string", "pattern": "^app[.][^ ]+$"},
+            "confidence": {"enum": ["proven", "derived"]},
+            "evidence": {"type": "object", "minProperties": 1}
+          },
+          "additionalProperties": false
+        },
+        "conditions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/shellPath"}}
+      }
+    },
+    "shellGate": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "fullBurstParry": {"const": true},
+        "weaponAttribute": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"enum": ["NONE", "FIRE", "WATER", "ICE", "ELEC", "DRAGON", "POISON", "PARALYSE", "SLEEP", "BLAST"]}
+        }
+      }
+    },
+    "shellPath": {
+      "description": "Each shell_path is an alternative. All fields of one path apply together.",
+      "type": "object",
+      "required": ["kind", "trigger"],
+      "additionalProperties": false,
+      "if": {"required": ["rate"]},
+      "then": {
+        "required": ["shellType", "chargeLevel"],
+        "properties": {
+          "shellType": {"const": "TSUGIYA_BLAST"},
+          "trigger": {"enum": ["homing_hit", "involve_break"]}
+        }
+      },
+      "properties": {
+        "kind": {"const": "shell_path"},
+        "trigger": {
+          "enum": [
+            "direct", "shoot", "ryuugeki", "charge_shot", "full_burst", "attack_hit_post",
+            "delay_shoot", "enemy_hit", "obj_hit", "ground_hit", "terrain_hit", "wall_hit",
+            "ceiling_hit", "lifespan", "homing_hit",
+            "involve_break", "force_delete", "early_blast", "scar_break", "custom"
+          ]
+        },
+        "mode": {"enum": ["SWORD", "AXE", "BASIC_SHOOT", "CHARGE_SHOOT", "RS_SHOOT"]},
+        "phase": {
+          "enum": [
+            "initial", "follow_up", "burst", "parry", "after_parry",
+            "parent", "child", "blast", "ground_blast", "wall_blast", "ceiling_blast",
+            "scar_trigger", "scar_hit", "discharge_stand", "discharge_const"
+          ]
+        },
+        "shellType": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+        "chargeLevel": {"type": "integer", "minimum": 1, "maximum": 4},
+        "lifetimeSeconds": {"type": "number", "minimum": 0},
+        "rate": {"type": "number", "minimum": 0},
+        "requires": {
+          "oneOf": [
+            {"$ref": "#/$defs/shellGate"},
+            {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "melee_hit", "sword_awake_active", "sword_add_const_shell_count_zero",
+                  "sword_add_const_shell_below_limit", "motion_phase_first", "motion_phase_second",
+                  "discharge_max", "discharge_normal", "tsugiya_armed", "tsugiya_homing",
+                  "boost_active", "full_special", "short_special", "riding_finish",
+                  "battle_riding_finish", "raw_scar_and_weak_point_limits", "raw_scar_only",
+                  "weak_point_only", "parent_hit_enemy", "parent_hit_object", "parent_hit_ground",
+                  "parent_hit_terrain", "parent_hit_wall", "parent_hit_ceiling"
+                ]
+              }
+            }
+          ]
+        },
+        "excluded": {
+          "oneOf": [
+            {"$ref": "#/$defs/shellGate"},
+            {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "shell_hit", "enemy_die_hit", "disable_sword_add_hit",
+                  "already_created_boost_slash_shell", "already_created_switch_follow_shell",
+                  "tsugiya_armed", "tsugiya_homing", "boost_active"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
     "condition": {
       "type": "object",
       "allOf": [
+        {
+          "if": {"required": ["kind"], "properties": {"kind": {"const": "shell_path"}}},
+          "then": {"$ref": "#/$defs/shellPath"}
+        },
         {
           "if": {"required": ["kind"], "properties": {"kind": {"const": "motion_selection"}}},
           "then": {

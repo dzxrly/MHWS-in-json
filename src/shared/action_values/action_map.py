@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .motion_paths import validate_motion_paths
+from .shell_paths import validate_shell_paths
 
 ACTION_MAP_FORMAT = "mhws_static_action_request_set_map_v2"
 ACTION_MAP_SCOPES = {
@@ -275,6 +276,11 @@ def _conditions(
             raise ValueError(f"{location} repeats the motion_paths condition")
         validate_motion_paths(paths=condition.get("paths"), where=f"{location}.paths")
         motion_paths_seen = True
+    validate_shell_paths(
+        relation=value,
+        conditions=result,
+        where=where,
+    )
     return tuple(dict(condition) for condition in result)
 
 

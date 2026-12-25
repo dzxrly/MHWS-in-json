@@ -6,10 +6,12 @@ import unittest
 from unittest.mock import patch
 
 
+from sdk.action_map_exporter.builder import _merge_action_relations
 from sdk.action_map_exporter.models import (
     ActionSeed,
     PfbResourceDocument,
     RequestSetIdentity,
+    ShellCollisionReference,
     ShellEntryRecord,
 )
 from sdk.action_map_exporter.pfb import PfbResourceCatalog
@@ -129,6 +131,222 @@ class ShellResolutionTests(unittest.TestCase):
             {item.request_set.target_key for item in result.resolved},
             {self.target.target_key},
         )
+
+    def test_native_paths_keep_conditions_and_exact_collider_per_class(self) -> None:
+        entry = replace(
+            self.entry,
+            collision_ids=(0, 1),
+            collision_references=(
+                ShellCollisionReference(
+                    collision_id=0,
+                    role="primary",
+                    source_field="_AttackCollisionID",
+                    source_path=self.entry.shell_list_path,
+                ),
+                ShellCollisionReference(
+                    collision_id=1,
+                    role="sub_collision",
+                    source_field="_SubCollisionIDList",
+                    source_path="param.user",
+                ),
+            ),
+        )
+        other = replace(
+            self.action,
+            class_name="app.Other",
+        )
+        unguided = replace(
+            self.action,
+            class_name="app.Child",
+            guide_id=-1,
+            guided=False,
+            japanese_name="",
+        )
+        paths = [
+            dict(
+                action=action,
+                entry=entry,
+                evidence={"call": mode},
+                conditions=[
+                    {
+                        "kind": "shell_path",
+                        "trigger": "shoot",
+                        "mode": mode,
+                        "phase": phase,
+                    }
+                ],
+            )
+            for action, mode, phase in (
+                (self.action, "BASIC_SHOOT", "initial"),
+                (other, "CHARGE_SHOOT", "follow_up"),
+            )
+        ]
+        paths[1]["confidence"] = "derived"
+        direct = {
+            **paths[0],
+            "conditions": [{"kind": "shell_path", "trigger": "direct"}],
+            "evidence": {"call": "createShell"},
+        }
+        pending = {"entry": entry, "reason": "emitter branch not resolved"}
+        child_target = replace(
+            self.target,
+            request_set_id=1,
+            key_hash=0,
+        )
+        result = build_shell_relations(
+            shells=ShellCatalog(
+                entries=[entry],
+                ammo_names=self.shells.ammo_names,
+                core_ammo_types={},
+            ),
+            prefabs=self.prefabs,
+            request_sets=RequestSetCatalog(records=[self.target, child_target]),
+            ammo_item_map=self.ammo,
+            actions=[self.action, other, unguided],
+            native_paths=[
+                *paths,
+                paths[0],
+                direct,
+                {**direct, "action": unguided, "collision_id": 1},
+                pending,
+                pending,
+            ],
+        )
+        primary, child = result.relations
+        self.assertEqual(
+            first=primary["requestSetId"],
+            second=0,
+        )
+        self.assertIn(
+            member="shell_rcol_action_name_hash",
+            container=primary["resolutionMethods"],
+        )
+        self.assertIn(
+            member="native_shell_path",
+            container=primary["resolutionMethods"],
+        )
+        self.assertCountEqual(
+            first=primary["conditions"],
+            second=[path["conditions"][0] for path in paths],
+        )
+        self.assertEqual(
+            first=primary["confidence"],
+            second="derived",
+        )
+        # Neither the exact hash nor a separate proof of this collision
+        # establishes the inferred condition of the second action class.
+        (exact,) = build_shell_relations(
+            shells=self.shells,
+            prefabs=self.prefabs,
+            request_sets=RequestSetCatalog(records=[self.target]),
+            ammo_item_map=self.ammo,
+            actions=[self.action],
+        ).relations
+        for relations in ([primary, exact], [exact, primary]):
+            (merged,) = _merge_action_relations(relations=relations)
+            self.assertEqual(
+                first=merged["confidence"],
+                second="derived",
+            )
+        # Both prefab references are retained for each of the two paths.
+        native = [item for item in primary["shellEvidence"] if "nativePath" in item]
+        self.assertEqual(
+            first=len(native),
+            second=4,
+        )
+        expected = {path["action"].class_name: path for path in paths}
+        for item in native:
+            path = expected[item["nativePath"]["actionClass"]]
+            self.assertEqual(
+                first=item["nativePath"]["confidence"],
+                second=path.get("confidence", "proven"),
+            )
+            self.assertEqual(
+                first=item["conditions"],
+                second=path["conditions"],
+            )
+            self.assertEqual(
+                first=item["nativePath"]["evidence"],
+                second=path["evidence"],
+            )
+        self.assertEqual(
+            first=child["actionIdentity"],
+            second="class:Wp02:app.Child",
+        )
+        self.assertEqual(
+            first=child["conditions"],
+            second=direct["conditions"],
+        )
+        self.assertEqual(
+            first=child["requestSetId"],
+            second=1,
+        )
+        self.assertEqual(
+            first=child["shellEvidence"][0]["collisionReferences"][0]["role"],
+            second="sub_collision",
+        )
+        self.assertEqual(
+            first=[item.reason for item in result.unresolved],
+            second=[pending["reason"]],
+        )
+
+    def test_native_paths_cannot_borrow_a_target_or_missing_proof(self) -> None:
+        path = dict(
+            action=self.action,
+            entry=self.entry,
+            conditions=[{"kind": "shell_path", "trigger": "direct"}],
+            evidence={"call": "shoot"},
+        )
+        off_path = replace(
+            self.target,
+            rcol="Wp02/Other.rcol.38.json",
+        )
+        for target, change, error in (
+            (off_path, {}, "requestSet"),
+            (self.target, {"conditions": []}, "shell_path"),
+            (
+                self.target,
+                {"conditions": [{"kind": "shell_path", "mode": "SWORD"}]},
+                "shell_path",
+            ),
+            (self.target, {"evidence": {}}, "原生证据"),
+        ):
+            with self.subTest(error=error), self.assertRaisesRegex(
+                expected_exception=ValueError,
+                expected_regex=error,
+            ):
+                build_shell_relations(
+                    shells=self.shells,
+                    prefabs=self.prefabs,
+                    request_sets=RequestSetCatalog(records=[target]),
+                    ammo_item_map=self.ammo,
+                    actions=[self.action],
+                    native_paths=[{**path, **change}],
+                )
+
+    def test_proven_shell_does_not_promote_a_name_candidate(self) -> None:
+        (proven,) = build_shell_relations(
+            shells=self.shells,
+            prefabs=self.prefabs,
+            request_sets=RequestSetCatalog(records=[self.target]),
+            ammo_item_map=self.ammo,
+            actions=[self.action],
+        ).relations
+        candidate = {
+            **proven,
+            "source": "static_action_name_hash",
+            "confidence": "derived",
+            "resolutionMethods": ["action_name_hash_candidate"],
+            "conditions": [
+                {"kind": "action_name_hash_candidates", "candidateGuideIds": [1, 2]}
+            ],
+            "shellEvidence": [],
+        }
+        for relations in ([candidate, proven], [proven, candidate]):
+            self.assertEqual(
+                first=_merge_action_relations(relations=relations),
+                second=[proven],
+            )
 
     def test_unmatched_shell_produces_resources_without_pseudo_actions(self) -> None:
         requests = RequestSetCatalog([self.target])
