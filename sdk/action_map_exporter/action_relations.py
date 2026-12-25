@@ -18,6 +18,7 @@ from .models import (
     UnresolvedNameHash,
 )
 from .motion_conditions import motion_path, dark_wave_paths
+from .motion_native import MotionProof
 from .request_sets import RequestSetCatalog, canonical_rcol_path
 from .track_colliders import TrackColliderCatalog, TrackColliderRoute
 from .utils import murmur3_utf16
@@ -174,6 +175,7 @@ def build_action_relations(
     guides: list[ActionGuide] | None = None,
     track_colliders: TrackColliderCatalog | None = None,
     resource_relations: list[dict] | None = None,
+    motion_proof: MotionProof | None = None,
 ) -> ActionRelationResult:
     dark_wave = None
     if resource_relations is not None:
@@ -375,6 +377,7 @@ def build_action_relations(
                             **event.track_data,
                         }
                         path = motion_path(
+                            motion_proof=motion_proof,
                             action=action,
                             target=context.target,
                             event=event,
@@ -387,6 +390,7 @@ def build_action_relations(
             if dark_wave is not None:
                 for hit in context.hits:
                     for path, proof in dark_wave_paths(
+                        motion_proof=motion_proof,
                         action=action,
                         hit=hit,
                     ):

@@ -173,10 +173,10 @@ def build_shell_relations(
     )
     actions_by_hash: dict[tuple[str, int], dict[str, ActionSeed]] = defaultdict(dict)
     for action in actions:
-        action_hash = get_action_name_hash(action)
+        action_hash = get_action_name_hash(action=action)
         if action_hash is not None:
             actions_by_hash[action.scope, action_hash].setdefault(
-                action_identity(action), action
+                action_identity(action=action), action
             )
 
     builders: dict[tuple[object, ...], _ShellRelationBuilder] = {}

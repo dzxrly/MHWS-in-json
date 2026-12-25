@@ -2,86 +2,28 @@
 
 from .models import ActionSeed, MotionTarget, MotlistRequestSetEvent, MotionSetHit
 from .motion_catalogs import FILTER_FIELDS
-from .pe import PeImage
-
-# The four constructors set cChargeAttackBase's enable byte at +0x108.
-# The unenhanced cSpiritVerticalSlash also uses 20/248 but lacks this write.
-_DARK_WAVE = {
-    "app.Wp00Action.cVerticalSlash": (20, 213, 0x1493905D9),
-    "app.Wp00Action.cStrongVerticalSlash": (20, 237, 0x1497B90E9),
-    "app.Wp00Action.cSpiritVerticalSlash2": (20, 248, 0x14C1FB21F),
-    "app.Wp00Action.cSpiritVerticalSlashLv4": (520, 75, 0x14C1FB5E9),
-}
-
-_BRANCHES = {
-    ("app.Wp03Action.cMikiriSlash", 20, 290): ("red", ("0x14b6212e8", "0x14b6214fb")),
-    ("app.Wp05Action.cMStart1", 20, 267): (
-        "horn_neutral",
-        ("0x145ef9926", "0x145efa6a1", "0x145efa777", "0x145efa20d"),
-    ),
-    ("app.Wp05Action.cWpSlidingSpOn", 20, 267): (
-        "horn_sliding",
-        (
-            "0x14801b086",
-            "0x14801ae51",
-            "0x145ef9926",
-            "0x145efa6a1",
-            "0x145efa777",
-            "0x145efa20d",
-        ),
-    ),
-    ("app.Wp05Action.cJumpM_StartLand", 20, 354): (
-        "horn_landing",
-        ("0x14be55456", "0x145ef9dcb", "0x145efa3f7", "0x145efa20d"),
-    ),
-}
+from .motion_native import MotionProof
 
 
-def verify_motion_rules(*, image: PeImage) -> None:
-    """Reject drift at OBT instruction sites outside the existing collider receipts."""
-    for address, encoded in (
-        # Sequence selection, then Player.pfb attack group.
-        (0x140403443, "0fb740400fa3f80f82ea000000"),
-        (0x140403474, "4c8928"),
-        (0x14040354C, "e80f3c740e"),
-        (0x140F50588, "c780a400000001000000"),
-        # isWearActiveMantle(4), filter registration, charge and enhancement.
-        (0x1402DF350, "41b804000000e845e63105"),
-        (0x1402DF4FC, "e88fbc1f05"),
-        (0x140BBDC3E, "e8ad050000"),
-        (0x140BBDC66, "e825d59104"),
-        (0x14C1FB08C, "e8ff002ef9"),
-        # Enable, charge >= 3, checkSkillActive, _ShootTrg and createShell(1).
-        (0x1493905D7, "b001888608010000"),
-        (0x1497B90E7, "b001888608010000"),
-        (0x14C1FB1EB, "b301"),
-        (0x14C1FB21F, "889e08010000"),
-        (0x14C1FB5E7, "b001888608010000"),
-        (0x145F70F3C, "80be0801000000740d83bbc4010000030f8db6010000"),
-        (0x145F71133, "41b8f1000000e852bf57ff84c00f840cfeffffc6860a01000001"),
-        (0x140BBDC82, "80be0a010000000f8582010000"),
-        (0x140BBDE27, "803800c600000f845cfeffff"),
-        (0x140BBE1BE, "41b8010000004989d9e8c40feaff"),
-    ):
-        expected = bytes.fromhex(encoded)
-        if (
-            image.read_function_bytes(
-                virtual_address=address,
-                requested_length=len(expected),
-            )
-            != expected
-        ):
-            raise ValueError(f"OBT 动画或碰撞规则指令变化: {address:#x}")
-
-
-def _filters(*, path: dict, track: dict, scope: str, proof: dict) -> None:
+def _filters(
+    *,
+    path: dict,
+    track: dict,
+    scope: str,
+    proof: dict,
+    motion_proof: MotionProof | None,
+) -> None:
     if not track:
         return
     positive, p1, p2, negative, n1, n2 = (track[name] for name in FILTER_FIELDS)
+    if motion_proof is None:
+        if any((positive, p1, p2, negative, n1, n2)):
+            raise ValueError("动画过滤条件缺少本次原生验证结果")
+        return
     # WpCommon_MotSeqFilter.Active_ASkill005 is shared by every weapon.
     if (positive ^ negative) & 0x200000:
         path["mantle"] = bool(positive & 0x200000)
-        proof["mantleAddresses"] = ["0x1402df316", "0x1402df356", "0x1402df4fc"]
+        proof["mantleAddresses"] = list(motion_proof.mantle)
         positive &= ~0x200000
         negative &= ~0x200000
     if scope == "Wp00":
@@ -93,10 +35,10 @@ def _filters(*, path: dict, track: dict, scope: str, proof: dict) -> None:
             path["excludeChargeMask"] = negative & 0x1F
             negative &= ~0x1F
         if "chargeLevel" in path or "excludeChargeMask" in path:
-            proof["chargeFilterAddresses"] = ["0x140bbdc3e", "0x140bbdc66"]
+            proof["chargeFilterAddresses"] = list(motion_proof.charge)
         if (positive ^ negative) & 0x200:
             path["enhanced"] = bool(positive & 0x200)
-            proof["reinforcedFlagAddress"] = "0x14c1fb08c"
+            proof["reinforcedFlagAddress"] = motion_proof.enhanced
             positive &= ~0x200
             negative &= ~0x200
     if any((positive, p1, p2, negative, n1, n2)):
@@ -109,6 +51,7 @@ def motion_path(
     target: MotionTarget,
     event: MotlistRequestSetEvent,
     proof: dict,
+    motion_proof: MotionProof | None,
 ) -> dict:
     path = {
         "bankId": target.bank_id,
@@ -121,20 +64,20 @@ def motion_path(
         track=event.track_data,
         scope=action.scope,
         proof=proof,
+        motion_proof=motion_proof,
     )
-    branch = _BRANCHES.get((action.class_name, target.bank_id, target.motion_id))
-    if (
-        action.scope == "Wp05"
-        and (target.bank_id, target.motion_id) == (20, 267)
-        and not branch
-    ):
-        branch = _BRANCHES[("app.Wp05Action.cMStart1", 20, 267)]
+    branch = (
+        motion_proof.branches.get((action.class_name, target.motion_set_id))
+        if motion_proof is not None
+        else None
+    )
     if branch:
+        name, addresses = branch
         path.update(
-            branch=branch[0],
+            branch=name,
             actionClass=action.class_name,
         )
-        proof["branchAddresses"] = list(branch[1])
+        proof["branchAddresses"] = list(addresses)
     if action.scope == "Wp00":
         if path.get("mantle"):
             path["stage"] = "additional"
@@ -158,16 +101,23 @@ def motion_path(
     return path
 
 
-def dark_wave_paths(*, action: ActionSeed, hit: MotionSetHit):
-    rule = _DARK_WAVE.get(action.class_name)
+def dark_wave_paths(
+    *,
+    action: ActionSeed,
+    hit: MotionSetHit,
+    motion_proof: MotionProof | None,
+):
     target = hit.target
     if (
-        not rule
-        or action.scope != "Wp00"
+        action.scope != "Wp00"
         or hit.action_class != action.class_name
-        or (target.bank_id, target.motion_id) != rule[:2]
         or not hit.method_name.startswith(".ctor")
     ):
+        return
+    if motion_proof is None:
+        raise ValueError("DARK_WAVE 缺少本次原生验证结果")
+    addresses = motion_proof.dark_wave.get((action.class_name, target.motion_set_id))
+    if addresses is None:
         return
     if not target.shoot_triggers:
         raise ValueError(
@@ -180,17 +130,8 @@ def dark_wave_paths(*, action: ActionSeed, hit: MotionSetHit):
             "startFrame": frame,
             "endFrame": None,
             "propertyPath": "_ShootTrg",
-            "shellEnableAddress": hex(rule[2]),
-            "chargeCheckAddress": "0x145f70f45",
-            "skillCheckAddress": "0x145f71139",
-            "shootTriggerAddress": "0x140bbde27",
-            "shellIndexAddress": "0x140bbe1be",
-            "createShellAddress": "0x140bbe1c7",
+            **addresses,
         }
-        if target.motion_id == 248:
-            proof["baseUpdateAddress"] = "0x14c1fb108"
-        elif target.bank_id == 520:
-            proof["baseUpdateAddress"] = "0x141051c6b"
         path = {
             "bankId": target.bank_id,
             "motionId": target.motion_id,
@@ -207,5 +148,6 @@ def dark_wave_paths(*, action: ActionSeed, hit: MotionSetHit):
             track=trigger,
             scope=action.scope,
             proof=proof,
+            motion_proof=motion_proof,
         )
         yield path, proof

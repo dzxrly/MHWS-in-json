@@ -10,7 +10,7 @@ from typing import Any
 from iced_x86 import Code, FlowControl, Instruction, Mnemonic, OpKind, Register
 
 from .il2cpp_methods import Il2CppMethodCatalog
-from .models import ActionSeed, Il2CppMethod, ShellEntryRecord
+from .models import ActionSeed, Il2CppMethod
 from .motion_catalogs import MotionTargetCatalog
 from .motion_fields import ConstructorMotionScanner
 from .motion_playback import _play, _this, refine_playback, set_motion_address
@@ -125,93 +125,132 @@ def scan_wp08(
     if not wp08_actions:
         return []
 
-    mode_values = find_enum_values(records, MODE_ENUM)
-    mode_names = find_enum_names(records, MODE_ENUM)
+    mode_values = find_enum_values(
+        records=records,
+        enum_type=MODE_ENUM,
+    )
+    mode_names = find_enum_names(
+        records=records,
+        enum_type=MODE_ENUM,
+    )
     sword_mode = mode_values["SWORD"]
     axe_mode = mode_values["AXE"]
-    flag_names = find_enum_names(records, CONTINUE_FLAG_ENUM)
+    flag_names = find_enum_names(
+        records=records,
+        enum_type=CONTINUE_FLAG_ENUM,
+    )
 
     weapon_flag_off = find_field_offset(
-        records,
-        HUNTER_TYPE,
-        "_HunterWeaponFlag",
+        records=records,
+        type_name=HUNTER_TYPE,
+        field_name="_HunterWeaponFlag",
         expected_type=FLAG_GROUP_TYPE,
     )
     mode_off = find_field_offset(
-        records, HANDLING_TYPE, "_Mode", expected_type=MODE_ENUM
+        records=records,
+        type_name=HANDLING_TYPE,
+        field_name="_Mode",
+        expected_type=MODE_ENUM,
     )
     awake_timer_off = find_field_offset(
-        records, HANDLING_TYPE, "_SwordAwakeTimer", expected_type="System.Single"
+        records=records,
+        type_name=HANDLING_TYPE,
+        field_name="_SwordAwakeTimer",
+        expected_type="System.Single",
     )
     const_num_off = find_field_offset(
-        records, HANDLING_TYPE, "_SwordAddConstShellNum", expected_type="System.Int32"
+        records=records,
+        type_name=HANDLING_TYPE,
+        field_name="_SwordAddConstShellNum",
+        expected_type="System.Int32",
     )
     disable_add_off = find_field_offset(
-        records,
-        HANDLING_TYPE,
-        "_IsDisableSwordAddHit",
+        records=records,
+        type_name=HANDLING_TYPE,
+        field_name="_IsDisableSwordAddHit",
         expected_type="System.Boolean",
         required=False,
     )
     boost_created_off = find_field_offset(
-        records,
-        HANDLING_TYPE,
-        "_IsBoostSlashAddShellCreated",
+        records=records,
+        type_name=HANDLING_TYPE,
+        field_name="_IsBoostSlashAddShellCreated",
         expected_type="System.Boolean",
         required=False,
     )
     switch_follow_created_off = find_field_offset(
-        records,
-        HANDLING_TYPE,
-        "_IsSwitchFollowSlashAddShellCreated",
+        records=records,
+        type_name=HANDLING_TYPE,
+        field_name="_IsSwitchFollowSlashAddShellCreated",
         expected_type="System.Boolean",
         required=False,
     )
 
     do_on_hit_va = find_method_va(
-        records, HANDLING_TYPE, "doOnHit_AttackPost", returns="System.Void"
+        records=records,
+        type_name=HANDLING_TYPE,
+        method_name="doOnHit_AttackPost",
+        returns="System.Void",
     )
     delay_shell_vas = {
-        va for _, va in find_method_vas(records, HANDLING_TYPE, "createDelayHitShell")
+        va
+        for _, va in find_method_vas(
+            records=records,
+            type_name=HANDLING_TYPE,
+            method_name="createDelayHitShell",
+        )
     }
     if not delay_shell_vas:
         raise ValueError(f"{HANDLING_TYPE}.createDelayHitShell 未定位")
     flag_check_vas = {
         va
         for _, va in find_method_vas(
-            records, FLAG_GROUP_TYPE, "check", returns="System.Boolean"
+            records=records,
+            type_name=FLAG_GROUP_TYPE,
+            method_name="check",
+            returns="System.Boolean",
         )
     }
-    flag_on_vas = {va for _, va in find_method_vas(records, FLAG_GROUP_TYPE, "on")}
+    flag_on_vas = {
+        va
+        for _, va in find_method_vas(
+            records=records,
+            type_name=FLAG_GROUP_TYPE,
+            method_name="on",
+        )
+    }
     if not flag_check_vas or not flag_on_vas:
         raise ValueError(f"{FLAG_GROUP_TYPE}.check/on 未定位")
 
     die_check_vas = {
         va
         for _, va in find_method_vas(
-            records, HANDLING_TYPE, "isAttackHitEnemyDie", returns="System.Boolean"
+            records=records,
+            type_name=HANDLING_TYPE,
+            method_name="isAttackHitEnemyDie",
+            returns="System.Boolean",
         )
     }
     change_mode_va = find_method_va(
-        records,
-        HANDLING_TYPE,
-        "changeMode",
+        records=records,
+        type_name=HANDLING_TYPE,
+        method_name="changeMode",
         params=[MODE_ENUM],
         returns="System.Void",
         required=False,
     )
     early_blast_va = find_method_va(
-        records,
-        HANDLING_TYPE,
-        "beginBoostSlashShellBlast",
+        records=records,
+        type_name=HANDLING_TYPE,
+        method_name="beginBoostSlashShellBlast",
         params=[],
         returns="System.Void",
         required=False,
     )
     create_shell_va = find_method_va(
-        records,
-        "app.Weapon",
-        "createShell",
+        records=records,
+        type_name="app.Weapon",
+        method_name="createShell",
         params=[
             "System.Int32",
             "app.cShellShootingInfo",
@@ -227,7 +266,10 @@ def scan_wp08(
     assert create_shell_va is not None
 
     delay_branches = _analyze_do_on_hit_attack_post(
-        code=code_cache.decode(do_on_hit_va, max_bytes=16384),
+        code=code_cache.decode(
+            address=do_on_hit_va,
+            max_bytes=16384,
+        ),
         delay_shell_vas=delay_shell_vas,
         flag_check_vas=flag_check_vas,
         die_check_vas=die_check_vas,
@@ -264,7 +306,11 @@ def scan_wp08(
 
     for action in wp08_actions:
         cls_name = action.class_name
-        action_methods = resolve_action_methods(methods, cls_name, _WP08_NAMESPACES)
+        action_methods = resolve_action_methods(
+            methods=methods,
+            action_class=cls_name,
+            allowed_prefixes=_WP08_NAMESPACES,
+        )
 
         is_axe_off = _verify_is_axe_field(
             image=image,
@@ -280,10 +326,13 @@ def scan_wp08(
         if is_axe_off is not None:
             guarded_actions.append(action)
         for m in action_methods:
-            code = code_cache.decode(m.function_address, max_bytes=8192)
+            code = code_cache.decode(
+                address=m.function_address,
+                max_bytes=8192,
+            )
             if not code:
                 continue
-            stem = method_stem(m.method_name)
+            stem = method_stem(name=m.method_name)
 
             # Record direct changeMode(SWORD/AXE) calls or inlined [handling + _Mode] = imm stores.
             # A later switch in doUpdate does not establish the mode on entry.
@@ -366,12 +415,15 @@ def scan_wp08(
     # 1) Bind flag-gated doOnHit_AttackPost branches -> const -> lifespan/early_blast children.
     flag_gated_branches = [b for b in delay_branches if b.required_flags]
     for branch in flag_gated_branches:
-        const_entry = graph.entry_by_index("Wp08", branch.shell_index)
+        const_entry = graph.entry_by_index(
+            source_scope="Wp08",
+            entry_index=branch.shell_index,
+        )
         if const_entry is None:
             raise ValueError(
                 f"Wp08 doOnHit_AttackPost 引用了不存在的弹体下标 {branch.shell_index}"
             )
-        const_info = graph.main_param_info(const_entry)
+        const_info = graph.main_param_info(entry=const_entry)
 
         # Find all Wp08 actions that set ALL required_flags of this branch.
         matching_actions: list[tuple[ActionSeed, list[_FlagEmissionSite]]] = []
@@ -401,8 +453,8 @@ def scan_wp08(
                 for link in const_info.child_links:
                     if link.trigger_kind == "lifespan":
                         child = graph.resolve_child_hash(
-                            "Wp08",
-                            link.child_hash,
+                            source_scope="Wp08",
+                            child_hash=link.child_hash,
                             origin=f"Wp08[{const_entry.entry_index}]{const_entry.fixed_name}",
                         )
                         output.append(
@@ -470,12 +522,12 @@ def scan_wp08(
             # Expand lifespan & custom children of the const carrier.
             for link in const_info.child_links:
                 child = graph.resolve_child_hash(
-                    "Wp08",
-                    link.child_hash,
+                    source_scope="Wp08",
+                    child_hash=link.child_hash,
                     origin=f"Wp08[{const_entry.entry_index}]{const_entry.fixed_name}",
                 )
                 called_blast_indices.add(child.entry_index)
-                if not graph.has_unique_attack_request_set(child):
+                if not graph.has_unique_attack_request_set(entry=child):
                     continue
                 if link.trigger_kind == "lifespan":
                     cond = make_shell_condition(
@@ -564,13 +616,16 @@ def scan_wp08(
     for cls_name, sites in direct_blast_sites.items():
         action = actions_by_class[cls_name]
         for site in sites:
-            entry = graph.entry_by_index("Wp08", site.shell_index)
+            entry = graph.entry_by_index(
+                source_scope="Wp08",
+                entry_index=site.shell_index,
+            )
             if entry is None:
                 raise ValueError(
                     f"Wp08 {site.helper_name} 引用了不存在的弹体下标 {site.shell_index}"
                 )
             called_blast_indices.add(entry.entry_index)
-            if not graph.has_unique_attack_request_set(entry):
+            if not graph.has_unique_attack_request_set(entry=entry):
                 continue
             cond = make_shell_condition(
                 trigger="shoot",
@@ -602,25 +657,25 @@ def scan_wp08(
             )
 
     # 3) Diagnostics for uncalled *_CONST -> attacking blast chains.
-    for entry in graph.scope_entries("Wp08"):
+    for entry in graph.scope_entries(source_scope="Wp08"):
         if entry.entry_index in called_const_indices:
             continue
-        if graph.has_unique_attack_request_set(entry):
+        if graph.has_unique_attack_request_set(entry=entry):
             continue
-        info = graph.main_param_info(entry)
+        info = graph.main_param_info(entry=entry)
         if not info.child_links:
             continue
         for link in info.child_links:
             if link.trigger_kind != "lifespan":
                 continue
             child = graph.resolve_child_hash(
-                "Wp08",
-                link.child_hash,
+                source_scope="Wp08",
+                child_hash=link.child_hash,
                 origin=f"Wp08[{entry.entry_index}]{entry.fixed_name}",
             )
             if child.entry_index in called_blast_indices:
                 continue
-            if not graph.has_unique_attack_request_set(child):
+            if not graph.has_unique_attack_request_set(entry=child):
                 continue
             output.append(
                 dict(
@@ -662,17 +717,37 @@ def _analyze_do_on_hit_attack_post(
     if not code:
         return []
     by_ip = {ins.ip: idx for idx, ins in enumerate(code)}
-    call_indices = [
-        idx
-        for idx, ins in enumerate(code)
-        if ins.is_call_near and ins.near_branch_target in delay_shell_vas
-    ]
-    if not call_indices:
+    # Cleanup blocks merge unrelated predicates after the final emission.
+    # Traverse only instructions that can still reach a createDelayHitShell call.
+    predecessors: dict[int, list[int]] = defaultdict(list)
+    pending = []
+    for i, ins in enumerate(code):
+        if ins.is_call_near and ins.near_branch_target in delay_shell_vas:
+            pending.append(i)
+        if ins.flow_control in (
+            FlowControl.CONDITIONAL_BRANCH,
+            FlowControl.UNCONDITIONAL_BRANCH,
+        ):
+            target = by_ip.get(ins.near_branch_target)
+            if target is not None:
+                predecessors[target].append(i)
+        if ins.flow_control not in (
+            FlowControl.RETURN,
+            FlowControl.UNCONDITIONAL_BRANCH,
+            FlowControl.INDIRECT_BRANCH,
+        ):
+            predecessors[i + 1].append(i)
+    if not pending:
         raise ValueError(
             f"{HANDLING_TYPE}.doOnHit_AttackPost 未调用 createDelayHitShell"
         )
+    reachable: set[int] = set()
+    while pending:
+        i = pending.pop()
+        if i not in reachable:
+            reachable.add(i)
+            pending.extend(predecessors[i])
 
-    # Build CFG predecessors + per-instruction semantic tags via forward worklist.
     # Each state is a compact symbolic predicate snapshot along a path from entry.
     # Handling pointer is RDX at entry (IL2CPP/RE Engine x64: RCX=context, RDX=this, R8=hitInfo, R9=isShell).
     # Track which registers hold: "HANDLING", "IS_SHELL", ("FLAG", flag_id), ("DIE_HIT",),
@@ -684,40 +759,56 @@ def _analyze_do_on_hit_attack_post(
         last_cmp: Any
 
     def get_reg(state: _State, reg: int) -> Any:
-        fr = full_reg(reg)
+        fr = full_reg(reg=reg)
         for k, v in state.regs:
             if k == fr:
                 return v
         return None
 
     def set_reg(state: _State, reg: int, val: Any) -> _State:
-        fr = full_reg(reg)
+        fr = full_reg(reg=reg)
         if fr == Register.NONE:
             return state
         items = [(k, v) for k, v in state.regs if k != fr]
         if val is not None:
             items.append((fr, val))
         items.sort(key=lambda pair: pair[0])
-        return _State(tuple(items), state.preds, state.last_cmp)
+        return _State(
+            regs=tuple(items),
+            preds=state.preds,
+            last_cmp=state.last_cmp,
+        )
 
     def clear_volatile(state: _State, ret_val: Any = None) -> _State:
         items = [(k, v) for k, v in state.regs if k not in _VOLATILE_REGS]
         if ret_val is not None:
             items.append((Register.RAX, ret_val))
         items.sort(key=lambda pair: pair[0])
-        return _State(tuple(items), state.preds, None)
+        return _State(
+            regs=tuple(items),
+            preds=state.preds,
+            last_cmp=None,
+        )
 
     def add_pred(state: _State, key: str, val: Any) -> _State:
         pair = (key, val)
         if pair in state.preds:
             return state
-        return _State(state.regs, (*state.preds, pair), state.last_cmp)
+        return _State(
+            regs=state.regs,
+            preds=(*state.preds, pair),
+            last_cmp=state.last_cmp,
+        )
 
     init_regs = (
         (Register.RDX, ("HANDLING",)),
         (Register.R9, ("IS_SHELL",)),
     )
-    start_state = _State(init_regs, (), None)
+    start_state = _State(
+        regs=init_regs,
+        preds=(),
+        last_cmp=None,
+    )
     worklist: list[tuple[int, _State]] = [(0, start_state)]
     seen_at_ip: dict[int, set[tuple[tuple[str, Any], ...]]] = defaultdict(set)
     raw_hits: dict[tuple[int, int], list[tuple[tuple[str, Any], ...]]] = defaultdict(
@@ -725,20 +816,25 @@ def _analyze_do_on_hit_attack_post(
     )
 
     steps = 0
-    max_steps = 80_000
-    while worklist and steps < max_steps:
+    while worklist:
         idx, st = worklist.pop()
-        if idx < 0 or idx >= len(code):
+        if idx not in reachable:
             continue
         # Bound path explosion by predicate signature at each join point.
         ip_seen = seen_at_ip[idx]
         if st.preds in ip_seen:
             continue
         if len(ip_seen) >= 48:
-            continue
+            raise ValueError(
+                f"{HANDLING_TYPE}.doOnHit_AttackPost 在 {code[idx].ip:#x} 超过 48 个分支状态"
+            )
         ip_seen.add(st.preds)
 
-        while 0 <= idx < len(code) and steps < max_steps:
+        while idx in reachable:
+            if steps >= 80_000:
+                raise ValueError(
+                    f"{HANDLING_TYPE}.doOnHit_AttackPost 路径分析超过 80000 步，停在 {code[idx].ip:#x}"
+                )
             steps += 1
             ins = code[idx]
 
@@ -746,25 +842,49 @@ def _analyze_do_on_hit_attack_post(
             if ins.is_call_near:
                 target = ins.near_branch_target
                 if target in delay_shell_vas:
-                    arg = get_reg(st, Register.R8)
+                    arg = get_reg(
+                        state=st,
+                        reg=Register.R8,
+                    )
                     if isinstance(arg, tuple) and arg[0] == "CONST":
                         raw_hits[(ins.ip, arg[1])].append(st.preds)
-                    st = clear_volatile(st, None)
+                    st = clear_volatile(
+                        state=st,
+                        ret_val=None,
+                    )
                 elif target in flag_check_vas:
-                    arg = get_reg(st, Register.R8)
+                    arg = get_reg(
+                        state=st,
+                        reg=Register.R8,
+                    )
                     if isinstance(arg, tuple) and arg[0] == "CONST":
-                        st = clear_volatile(st, ("FLAG", arg[1]))
+                        st = clear_volatile(
+                            state=st,
+                            ret_val=("FLAG", arg[1]),
+                        )
                     else:
-                        st = clear_volatile(st, None)
+                        st = clear_volatile(
+                            state=st,
+                            ret_val=None,
+                        )
                 elif target in die_check_vas:
-                    st = clear_volatile(st, ("DIE_HIT",))
+                    st = clear_volatile(
+                        state=st,
+                        ret_val=("DIE_HIT",),
+                    )
                 else:
                     # Check if this is a motion phase / info getter (returns small int)
-                    st = clear_volatile(st, ("CALL_RET", target))
+                    st = clear_volatile(
+                        state=st,
+                        ret_val=("CALL_RET", target),
+                    )
                 idx += 1
                 continue
             if ins.flow_control == FlowControl.INDIRECT_CALL:
-                st = clear_volatile(st, ("INDIRECT_RET", ins.ip))
+                st = clear_volatile(
+                    state=st,
+                    ret_val=("INDIRECT_RET", ins.ip),
+                )
                 idx += 1
                 continue
             if ins.flow_control == FlowControl.RETURN:
@@ -778,16 +898,27 @@ def _analyze_do_on_hit_attack_post(
                 taken_ip = ins.near_branch_target
                 taken_idx = by_ip.get(taken_ip)
                 fall_idx = idx + 1 if idx + 1 < len(code) else None
-                taken_pred, fall_pred = _branch_predicates(ins.mnemonic, st.last_cmp)
+                taken_pred, fall_pred = _branch_predicates(
+                    mnemonic=ins.mnemonic,
+                    cmp_info=st.last_cmp,
+                )
                 if taken_idx is not None:
                     nst = st
                     if taken_pred is not None:
-                        nst = add_pred(nst, taken_pred[0], taken_pred[1])
+                        nst = add_pred(
+                            state=nst,
+                            key=taken_pred[0],
+                            val=taken_pred[1],
+                        )
                     worklist.append((taken_idx, nst))
                 if fall_idx is not None:
                     nst = st
                     if fall_pred is not None:
-                        nst = add_pred(nst, fall_pred[0], fall_pred[1])
+                        nst = add_pred(
+                            state=nst,
+                            key=fall_pred[0],
+                            val=fall_pred[1],
+                        )
                     worklist.append((fall_idx, nst))
                 break
             if ins.flow_control == FlowControl.INDIRECT_BRANCH:
@@ -797,11 +928,11 @@ def _analyze_do_on_hit_attack_post(
             m = ins.mnemonic
             if m in (Mnemonic.TEST, Mnemonic.CMP):
                 st = _State(
-                    st.regs,
-                    st.preds,
-                    _decode_cmp(
-                        ins,
-                        st,
+                    regs=st.regs,
+                    preds=st.preds,
+                    last_cmp=_decode_cmp(
+                        ins=ins,
+                        state=st,
                         get_reg=get_reg,
                         mode_off=mode_off,
                         const_num_off=const_num_off,
@@ -822,7 +953,10 @@ def _analyze_do_on_hit_attack_post(
                 cmp_tag = None
                 for op_i in (0, 1):
                     if ins.op_kind(op_i) == OpKind.MEMORY:
-                        base_val = get_reg(st, ins.memory_base)
+                        base_val = get_reg(
+                            state=st,
+                            reg=ins.memory_base,
+                        )
                         if (
                             base_val == ("HANDLING",)
                             and ins.memory_displacement == awake_timer_off
@@ -833,11 +967,18 @@ def _analyze_do_on_hit_attack_post(
                     # Also handle xmm register loaded earlier from [handling + awake_timer_off]
                     for op_i in (0, 1):
                         if ins.op_kind(op_i) == OpKind.REGISTER:
-                            rv = get_reg(st, ins.op_register(op_i))
+                            rv = get_reg(
+                                state=st,
+                                reg=ins.op_register(op_i),
+                            )
                             if rv == ("AWAKE_TIMER",):
                                 cmp_tag = ("AWAKE_TIMER_CMP", op_i)
                                 break
-                st = _State(st.regs, st.preds, cmp_tag)
+                st = _State(
+                    regs=st.regs,
+                    preds=st.preds,
+                    last_cmp=cmp_tag,
+                )
                 idx += 1
                 continue
 
@@ -846,10 +987,18 @@ def _analyze_do_on_hit_attack_post(
                 if (
                     ins.op_kind(0) == OpKind.REGISTER
                     and ins.op_kind(1) == OpKind.MEMORY
-                    and get_reg(st, ins.memory_base) == ("HANDLING",)
+                    and get_reg(
+                        state=st,
+                        reg=ins.memory_base,
+                    )
+                    == ("HANDLING",)
                     and ins.memory_displacement == awake_timer_off
                 ):
-                    st = set_reg(st, ins.op0_register, ("AWAKE_TIMER",))
+                    st = set_reg(
+                        state=st,
+                        reg=ins.op0_register,
+                        val=("AWAKE_TIMER",),
+                    )
                     idx += 1
                     continue
 
@@ -858,33 +1007,60 @@ def _analyze_do_on_hit_attack_post(
                 and ins.op_kind(0) == OpKind.REGISTER
                 and ins.op_kind(1) == OpKind.REGISTER
             ):
-                if full_reg(ins.op0_register) == full_reg(ins.op1_register):
-                    st = set_reg(st, ins.op0_register, ("CONST", 0))
+                if full_reg(reg=ins.op0_register) == full_reg(reg=ins.op1_register):
+                    st = set_reg(
+                        state=st,
+                        reg=ins.op0_register,
+                        val=("CONST", 0),
+                    )
                     idx += 1
                     continue
 
             if m in (Mnemonic.MOV, Mnemonic.MOVZX, Mnemonic.MOVSX, Mnemonic.MOVSXD):
                 if ins.op_kind(0) == OpKind.REGISTER:
-                    imm = immediate_operand(ins, 1)
+                    imm = immediate_operand(
+                        insn=ins,
+                        operand=1,
+                    )
                     if imm is not None:
-                        st = set_reg(st, ins.op0_register, ("CONST", imm & 0xFFFFFFFF))
+                        st = set_reg(
+                            state=st,
+                            reg=ins.op0_register,
+                            val=("CONST", imm & 0xFFFFFFFF),
+                        )
                     elif ins.op_kind(1) == OpKind.REGISTER:
                         st = set_reg(
-                            st, ins.op0_register, get_reg(st, ins.op1_register)
+                            state=st,
+                            reg=ins.op0_register,
+                            val=get_reg(
+                                state=st,
+                                reg=ins.op1_register,
+                            ),
                         )
                     elif ins.op_kind(1) == OpKind.MEMORY:
                         mem_tag = _classify_handling_mem(
-                            ins,
-                            get_reg(st, ins.memory_base),
+                            ins=ins,
+                            base_val=get_reg(
+                                state=st,
+                                reg=ins.memory_base,
+                            ),
                             mode_off=mode_off,
                             const_num_off=const_num_off,
                             disable_add_off=disable_add_off,
                             boost_created_off=boost_created_off,
                             switch_follow_created_off=switch_follow_created_off,
                         )
-                        st = set_reg(st, ins.op0_register, mem_tag)
+                        st = set_reg(
+                            state=st,
+                            reg=ins.op0_register,
+                            val=mem_tag,
+                        )
                     else:
-                        st = set_reg(st, ins.op0_register, None)
+                        st = set_reg(
+                            state=st,
+                            reg=ins.op0_register,
+                            val=None,
+                        )
                     idx += 1
                     continue
 
@@ -905,8 +1081,14 @@ def _analyze_do_on_hit_attack_post(
                 and ins.op_kind(0) == OpKind.REGISTER
                 and ins.op_kind(1) == OpKind.REGISTER
             ):
-                dst_val = get_reg(st, ins.op0_register)
-                src_val = get_reg(st, ins.op1_register)
+                dst_val = get_reg(
+                    state=st,
+                    reg=ins.op0_register,
+                )
+                src_val = get_reg(
+                    state=st,
+                    reg=ins.op1_register,
+                )
                 if (
                     isinstance(dst_val, tuple)
                     and dst_val[0] == "CONST"
@@ -914,37 +1096,73 @@ def _analyze_do_on_hit_attack_post(
                     and src_val[0] == "CONST"
                     and dst_val != src_val
                 ):
-                    worklist.append((idx + 1, set_reg(st, ins.op0_register, src_val)))
+                    worklist.append(
+                        (
+                            idx + 1,
+                            set_reg(
+                                state=st,
+                                reg=ins.op0_register,
+                                val=src_val,
+                            ),
+                        )
+                    )
                     idx += 1
                     continue
                 if isinstance(src_val, tuple) and src_val[0] == "CONST":
-                    worklist.append((idx + 1, set_reg(st, ins.op0_register, src_val)))
+                    worklist.append(
+                        (
+                            idx + 1,
+                            set_reg(
+                                state=st,
+                                reg=ins.op0_register,
+                                val=src_val,
+                            ),
+                        )
+                    )
                 idx += 1
                 continue
 
             if m == Mnemonic.LEA and ins.op_kind(0) == OpKind.REGISTER:
-                base_val = get_reg(st, ins.memory_base)
+                base_val = get_reg(
+                    state=st,
+                    reg=ins.memory_base,
+                )
                 if (
                     isinstance(base_val, tuple)
                     and base_val[0] == "CONST"
                     and ins.memory_index == Register.NONE
                 ):
                     st = set_reg(
-                        st,
-                        ins.op0_register,
-                        ("CONST", (base_val[1] + ins.memory_displacement) & 0xFFFFFFFF),
+                        state=st,
+                        reg=ins.op0_register,
+                        val=(
+                            "CONST",
+                            (base_val[1] + ins.memory_displacement) & 0xFFFFFFFF,
+                        ),
                     )
                 else:
-                    st = set_reg(st, ins.op0_register, None)
+                    st = set_reg(
+                        state=st,
+                        reg=ins.op0_register,
+                        val=None,
+                    )
                 idx += 1
                 continue
 
             # Invalidate any written GP registers we didn't specifically model.
-            for reg in written_full_regs(ins):
+            for reg in written_full_regs(insn=ins):
                 if reg != Register.RSP:
-                    st = set_reg(st, reg, None)
+                    st = set_reg(
+                        state=st,
+                        reg=reg,
+                        val=None,
+                    )
             if ins.rflags_modified and m not in (Mnemonic.MOV, Mnemonic.LEA):
-                st = _State(st.regs, st.preds, None)
+                st = _State(
+                    regs=st.regs,
+                    preds=st.preds,
+                    last_cmp=None,
+                )
             idx += 1
 
     # Convert collected raw_hits into clean _DelayHitBranch records.
@@ -1047,8 +1265,8 @@ def _decode_cmp(
         lhs = get_reg(state, ins.op0_register)
     elif ins.op_kind(0) == OpKind.MEMORY:
         lhs = _classify_handling_mem(
-            ins,
-            get_reg(state, ins.memory_base),
+            ins=ins,
+            base_val=get_reg(state, ins.memory_base),
             mode_off=mode_off,
             const_num_off=const_num_off,
             disable_add_off=disable_add_off,
@@ -1058,15 +1276,21 @@ def _decode_cmp(
     if lhs is None:
         return None
     if m == Mnemonic.TEST:
-        if ins.op_kind(1) == OpKind.REGISTER and full_reg(ins.op0_register) == full_reg(
-            ins.op1_register
-        ):
+        if ins.op_kind(1) == OpKind.REGISTER and full_reg(
+            reg=ins.op0_register
+        ) == full_reg(reg=ins.op1_register):
             return ("CMP_IMM", lhs, 0)
-        imm = immediate_operand(ins, 1)
+        imm = immediate_operand(
+            insn=ins,
+            operand=1,
+        )
         if imm is not None:
             return ("CMP_IMM", lhs, 0)
         return None
-    imm = immediate_operand(ins, 1)
+    imm = immediate_operand(
+        insn=ins,
+        operand=1,
+    )
     if imm is not None:
         return ("CMP_IMM", lhs, imm)
     return ("CMP_VAR", lhs)
@@ -1160,13 +1384,19 @@ def _verify_early_blast_helper(
 ) -> bool:
     if early_blast_va is None:
         return False
-    code = code_cache.decode(early_blast_va, max_bytes=2048)
+    code = code_cache.decode(
+        address=early_blast_va,
+        max_bytes=2048,
+    )
     if not code:
         return False
     # Verify beginBoostSlashShellBlast loads _BoostSlashConstShell, updates the
     # shell's remaining-life timer (or invokes a blast call), and clears the handle.
     shell_field = find_field_offset(
-        records, HANDLING_TYPE, "_BoostSlashConstShell", required=False
+        records=records,
+        type_name=HANDLING_TYPE,
+        field_name="_BoostSlashConstShell",
+        required=False,
     )
     if shell_field is None:
         return False
@@ -1189,8 +1419,19 @@ def _verify_early_blast_helper(
             ins.mnemonic == Mnemonic.MOV
             and ins.op_kind(0) == OpKind.MEMORY
             and ins.memory_displacement != shell_field
-            and immediate_operand(ins, 1) is not None
-            and (immediate_operand(ins, 1) or 0) > 0
+            and immediate_operand(
+                insn=ins,
+                operand=1,
+            )
+            is not None
+            and (
+                immediate_operand(
+                    insn=ins,
+                    operand=1,
+                )
+                or 0
+            )
+            > 0
         )
         for ins in code
     )
@@ -1312,14 +1553,17 @@ def _extract_change_mode_calls(
                 prev = code[j]
                 if prev.flow_control != FlowControl.NEXT:
                     break
-                if Register.R8 not in written_full_regs(prev):
+                if Register.R8 not in written_full_regs(insn=prev):
                     continue
                 if prev.mnemonic == Mnemonic.XOR and full_reg(
-                    prev.op0_register
-                ) == full_reg(prev.op1_register):
+                    reg=prev.op0_register
+                ) == full_reg(reg=prev.op1_register):
                     results.append(0)
                 else:
-                    imm = immediate_operand(prev, 1)
+                    imm = immediate_operand(
+                        insn=prev,
+                        operand=1,
+                    )
                     if imm is not None:
                         results.append(imm & 0xFFFFFFFF)
                 break
@@ -1336,7 +1580,10 @@ def _extract_change_mode_calls(
             )
         ):
             # Inlined changeMode(mode): `mov dword ptr [handling + mode_off], imm`
-            imm = immediate_operand(ins, 1)
+            imm = immediate_operand(
+                insn=ins,
+                operand=1,
+            )
             if imm is not None and (imm & 0xFFFFFFFF) in valid_modes:
                 results.append(imm & 0xFFFFFFFF)
     return results
@@ -1368,7 +1615,7 @@ def _extract_flag_on_sites(
     found: dict[tuple[int, int, bool | None], _FlagEmissionSite] = {}
 
     def get_r(regs: tuple[tuple[int, Any], ...], r: int) -> Any:
-        fr = full_reg(r)
+        fr = full_reg(reg=r)
         for k, v in regs:
             if k == fr:
                 return v
@@ -1377,7 +1624,7 @@ def _extract_flag_on_sites(
     def set_r(
         regs: tuple[tuple[int, Any], ...], r: int, v: Any
     ) -> tuple[tuple[int, Any], ...]:
-        fr = full_reg(r)
+        fr = full_reg(reg=r)
         if fr == Register.NONE:
             return regs
         items = [(k, val) for k, val in regs if k != fr]
@@ -1387,9 +1634,12 @@ def _extract_flag_on_sites(
         return tuple(items)
 
     steps = 0
-    while worklist and steps < 30_000:
+    while worklist:
         idx, regs, axe_state, last_cmp = worklist.pop()
-        r8_val = get_r(regs, Register.R8)
+        r8_val = get_r(
+            regs=regs,
+            r=Register.R8,
+        )
         r8_const = (
             r8_val[1] if isinstance(r8_val, tuple) and r8_val[0] == "CONST" else None
         )
@@ -1398,14 +1648,24 @@ def _extract_flag_on_sites(
             continue
         visited.add(visit_key)
 
-        while 0 <= idx < len(code) and steps < 30_000:
+        while 0 <= idx < len(code):
+            if steps >= 30_000:
+                raise ValueError(
+                    f"{method.type_name}.{method.method_name} 标志写入分析超过 30000 步，停在 {code[idx].ip:#x}"
+                )
             steps += 1
             ins = code[idx]
 
             if ins.is_call_near:
                 if ins.near_branch_target in flag_on_vas:
-                    rdx_val = get_r(regs, Register.RDX)
-                    r8_v = get_r(regs, Register.R8)
+                    rdx_val = get_r(
+                        regs=regs,
+                        r=Register.RDX,
+                    )
+                    r8_v = get_r(
+                        regs=regs,
+                        r=Register.R8,
+                    )
                     if (
                         rdx_val == ("FLAG_GROUP",)
                         and isinstance(r8_v, tuple)
@@ -1463,19 +1723,36 @@ def _extract_flag_on_sites(
                 if (
                     ins.op_kind(0) == OpKind.MEMORY
                     and ins.memory_displacement == is_axe_off
-                    and get_r(regs, ins.memory_base) == ("THIS",)
-                    and immediate_operand(ins, 1) == 0
+                    and get_r(
+                        regs=regs,
+                        r=ins.memory_base,
+                    )
+                    == ("THIS",)
+                    and immediate_operand(
+                        insn=ins,
+                        operand=1,
+                    )
+                    == 0
                 ):
                     is_axe_cmp = True
                 elif (
                     ins.op_kind(0) == OpKind.REGISTER
-                    and get_r(regs, ins.op0_register) == ("IS_AXE",)
+                    and get_r(
+                        regs=regs,
+                        r=ins.op0_register,
+                    )
+                    == ("IS_AXE",)
                     and (
-                        immediate_operand(ins, 1) == 0
+                        immediate_operand(
+                            insn=ins,
+                            operand=1,
+                        )
+                        == 0
                         or (
                             m == Mnemonic.TEST
                             and ins.op_kind(1) == OpKind.REGISTER
-                            and full_reg(ins.op0_register) == full_reg(ins.op1_register)
+                            and full_reg(reg=ins.op0_register)
+                            == full_reg(reg=ins.op1_register)
                         )
                     )
                 ):
@@ -1488,44 +1765,82 @@ def _extract_flag_on_sites(
                 m == Mnemonic.XOR
                 and ins.op_kind(0) == OpKind.REGISTER
                 and ins.op_kind(1) == OpKind.REGISTER
-                and full_reg(ins.op0_register) == full_reg(ins.op1_register)
+                and full_reg(reg=ins.op0_register) == full_reg(reg=ins.op1_register)
             ):
-                regs = set_r(regs, ins.op0_register, ("CONST", 0))
+                regs = set_r(
+                    regs=regs,
+                    r=ins.op0_register,
+                    v=("CONST", 0),
+                )
                 last_cmp = None
                 idx += 1
                 continue
 
             if m in (Mnemonic.MOV, Mnemonic.MOVZX, Mnemonic.MOVSX, Mnemonic.MOVSXD):
                 if ins.op_kind(0) == OpKind.REGISTER:
-                    imm = immediate_operand(ins, 1)
+                    imm = immediate_operand(
+                        insn=ins,
+                        operand=1,
+                    )
                     if imm is not None:
                         regs = set_r(
-                            regs, ins.op0_register, ("CONST", imm & 0xFFFFFFFF)
+                            regs=regs,
+                            r=ins.op0_register,
+                            v=("CONST", imm & 0xFFFFFFFF),
                         )
                     elif ins.op_kind(1) == OpKind.REGISTER:
                         regs = set_r(
-                            regs, ins.op0_register, get_r(regs, ins.op1_register)
+                            regs=regs,
+                            r=ins.op0_register,
+                            v=get_r(
+                                regs=regs,
+                                r=ins.op1_register,
+                            ),
                         )
                     elif ins.op_kind(1) == OpKind.MEMORY:
                         disp = ins.memory_displacement
                         if disp == weapon_flag_off:
-                            regs = set_r(regs, ins.op0_register, ("FLAG_GROUP",))
+                            regs = set_r(
+                                regs=regs,
+                                r=ins.op0_register,
+                                v=("FLAG_GROUP",),
+                            )
                         elif (
                             is_axe_off is not None
                             and disp == is_axe_off
-                            and get_r(regs, ins.memory_base) == ("THIS",)
+                            and get_r(
+                                regs=regs,
+                                r=ins.memory_base,
+                            )
+                            == ("THIS",)
                         ):
-                            regs = set_r(regs, ins.op0_register, ("IS_AXE",))
+                            regs = set_r(
+                                regs=regs,
+                                r=ins.op0_register,
+                                v=("IS_AXE",),
+                            )
                         else:
-                            regs = set_r(regs, ins.op0_register, None)
+                            regs = set_r(
+                                regs=regs,
+                                r=ins.op0_register,
+                                v=None,
+                            )
                     else:
-                        regs = set_r(regs, ins.op0_register, None)
+                        regs = set_r(
+                            regs=regs,
+                            r=ins.op0_register,
+                            v=None,
+                        )
                     idx += 1
                     continue
 
-            for reg in written_full_regs(ins):
+            for reg in written_full_regs(insn=ins):
                 if reg != Register.RSP:
-                    regs = set_r(regs, reg, None)
+                    regs = set_r(
+                        regs=regs,
+                        r=reg,
+                        v=None,
+                    )
             if ins.rflags_modified and m not in (Mnemonic.MOV, Mnemonic.LEA):
                 last_cmp = None
             idx += 1
@@ -1758,15 +2073,19 @@ def _analyze_direct_blast_helpers(
 
     # shootBattleRideFinishBlast(float) -> single literal createShell(r8d)
     ride_va = find_method_va(
-        records,
-        HANDLING_TYPE,
-        "shootBattleRideFinishBlast",
+        records=records,
+        type_name=HANDLING_TYPE,
+        method_name="shootBattleRideFinishBlast",
         returns="System.Void",
         required=False,
     )
     if ride_va is not None:
         idxs = _extract_literal_create_shell_indices(
-            code_cache.decode(ride_va, max_bytes=2048), create_shell_va
+            code=code_cache.decode(
+                address=ride_va,
+                max_bytes=2048,
+            ),
+            create_shell_va=create_shell_va,
         )
         if len(idxs) == 1:
             helpers[ride_va] = (
@@ -1776,15 +2095,19 @@ def _analyze_direct_blast_helpers(
 
     # 2) shootDischargeAimBlast(float) -> single literal createShell(r8d)
     aim_va = find_method_va(
-        records,
-        HANDLING_TYPE,
-        "shootDischargeAimBlast",
+        records=records,
+        type_name=HANDLING_TYPE,
+        method_name="shootDischargeAimBlast",
         returns="System.Void",
         required=False,
     )
     if aim_va is not None:
         idxs = _extract_literal_create_shell_indices(
-            code_cache.decode(aim_va, max_bytes=2048), create_shell_va
+            code=code_cache.decode(
+                address=aim_va,
+                max_bytes=2048,
+            ),
+            create_shell_va=create_shell_va,
         )
         if len(idxs) == 1:
             helpers[aim_va] = (
@@ -1794,16 +2117,22 @@ def _analyze_direct_blast_helpers(
 
     # 3) shootDischargeBlast(bool isConst, bool isMax, float)
     blast_va = find_method_va(
-        records,
-        HANDLING_TYPE,
-        "shootDischargeBlast",
+        records=records,
+        type_name=HANDLING_TYPE,
+        method_name="shootDischargeBlast",
         params=["System.Boolean", "System.Boolean", "System.Single"],
         returns="System.Void",
         required=False,
     )
     if blast_va is not None:
-        code = code_cache.decode(blast_va, max_bytes=4096)
-        mapped = _eval_shoot_discharge_blast(code, create_shell_va)
+        code = code_cache.decode(
+            address=blast_va,
+            max_bytes=4096,
+        )
+        mapped = _eval_shoot_discharge_blast(
+            code=code,
+            create_shell_va=create_shell_va,
+        )
         if mapped:
             helpers[blast_va] = ("shootDischargeBlast", mapped)
 
@@ -1821,14 +2150,17 @@ def _extract_literal_create_shell_indices(
             prev = code[j]
             if prev.flow_control != FlowControl.NEXT:
                 break
-            if Register.R8 not in written_full_regs(prev):
+            if Register.R8 not in written_full_regs(insn=prev):
                 continue
             if prev.mnemonic == Mnemonic.XOR and full_reg(
-                prev.op0_register
-            ) == full_reg(prev.op1_register):
+                reg=prev.op0_register
+            ) == full_reg(reg=prev.op1_register):
                 indices.append(0)
             else:
-                imm = immediate_operand(prev, 1)
+                imm = immediate_operand(
+                    insn=prev,
+                    operand=1,
+                )
                 if imm is not None:
                     indices.append(imm & 0xFFFFFFFF)
             break
@@ -1851,7 +2183,12 @@ def _eval_shoot_discharge_blast(
             idx = 0
             seen = 0
             found_idx: int | None = None
-            while 0 <= idx < len(code) and seen < 400:
+            while 0 <= idx < len(code):
+                if seen >= 400:
+                    raise ValueError(
+                        f"{HANDLING_TYPE}.shootDischargeBlast 超过 400 步，停在 {code[idx].ip:#x} "
+                        f"(isConst={is_const}, isMax={is_max})"
+                    )
                 seen += 1
                 ins = code[idx]
                 if ins.is_call_near and ins.near_branch_target == create_shell_va:
@@ -1883,16 +2220,19 @@ def _eval_shoot_discharge_blast(
                     and ins.op_kind(0) == OpKind.REGISTER
                     and ins.op_kind(1) == OpKind.REGISTER
                 ):
-                    if full_reg(ins.op0_register) == full_reg(ins.op1_register):
-                        v = regs.get(full_reg(ins.op0_register))
+                    if full_reg(reg=ins.op0_register) == full_reg(reg=ins.op1_register):
+                        v = regs.get(full_reg(reg=ins.op0_register))
                         zf = (v == 0) if v is not None else None
                     else:
                         zf = None
                     idx += 1
                     continue
                 if m == Mnemonic.CMP and ins.op_kind(0) == OpKind.REGISTER:
-                    v = regs.get(full_reg(ins.op0_register))
-                    imm = immediate_operand(ins, 1)
+                    v = regs.get(full_reg(reg=ins.op0_register))
+                    imm = immediate_operand(
+                        insn=ins,
+                        operand=1,
+                    )
                     zf = (v == imm) if (v is not None and imm is not None) else None
                     idx += 1
                     continue
@@ -1901,8 +2241,8 @@ def _eval_shoot_discharge_blast(
                     and ins.op_kind(0) == OpKind.REGISTER
                     and ins.op_kind(1) == OpKind.REGISTER
                 ):
-                    if full_reg(ins.op0_register) == full_reg(ins.op1_register):
-                        regs[full_reg(ins.op0_register)] = 0
+                    if full_reg(reg=ins.op0_register) == full_reg(reg=ins.op1_register):
+                        regs[full_reg(reg=ins.op0_register)] = 0
                         zf = True
                         idx += 1
                         continue
@@ -1910,17 +2250,20 @@ def _eval_shoot_discharge_blast(
                     m in (Mnemonic.MOV, Mnemonic.MOVZX)
                     and ins.op_kind(0) == OpKind.REGISTER
                 ):
-                    imm = immediate_operand(ins, 1)
+                    imm = immediate_operand(
+                        insn=ins,
+                        operand=1,
+                    )
                     if imm is not None:
-                        regs[full_reg(ins.op0_register)] = imm & 0xFFFFFFFF
+                        regs[full_reg(reg=ins.op0_register)] = imm & 0xFFFFFFFF
                     elif ins.op_kind(1) == OpKind.REGISTER:
-                        sv = regs.get(full_reg(ins.op1_register))
+                        sv = regs.get(full_reg(reg=ins.op1_register))
                         if sv is not None:
-                            regs[full_reg(ins.op0_register)] = sv
+                            regs[full_reg(reg=ins.op0_register)] = sv
                         else:
-                            regs.pop(full_reg(ins.op0_register), None)
+                            regs.pop(full_reg(reg=ins.op0_register), None)
                     else:
-                        regs.pop(full_reg(ins.op0_register), None)
+                        regs.pop(full_reg(reg=ins.op0_register), None)
                     idx += 1
                     continue
                 if (
@@ -1931,9 +2274,9 @@ def _eval_shoot_discharge_blast(
                     if zf is not None:
                         do_move = zf if m == Mnemonic.CMOVE else (not zf)
                         if do_move:
-                            sv = regs.get(full_reg(ins.op1_register))
+                            sv = regs.get(full_reg(reg=ins.op1_register))
                             if sv is not None:
-                                regs[full_reg(ins.op0_register)] = sv
+                                regs[full_reg(reg=ins.op0_register)] = sv
                     idx += 1
                     continue
                 if ins.is_call_near or ins.flow_control == FlowControl.INDIRECT_CALL:
@@ -1942,7 +2285,7 @@ def _eval_shoot_discharge_blast(
                     zf = None
                     idx += 1
                     continue
-                for r in written_full_regs(ins):
+                for r in written_full_regs(insn=ins):
                     regs.pop(r, None)
                 if ins.rflags_modified:
                     zf = None

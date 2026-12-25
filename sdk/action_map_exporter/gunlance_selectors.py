@@ -254,8 +254,11 @@ def _index(*, code, start, value, create, mode):
         ):
             if equal == (i.mnemonic == Mnemonic.CMOVE):
                 if src not in state:
+                    start_index = next(
+                        j for j, ins in enumerate(code) if ins.ip == start
+                    )
                     state[src] = _constant(
-                        prior=code[: code.index(body[start])],
+                        prior=code[:start_index],
                         register=src,
                     )
                 state[dst] = state[src]

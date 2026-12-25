@@ -14,7 +14,7 @@ from .shell_requests import ShellRequestResolution
 from .shell_trigger_common import NativeCodeCache, ShellGraph
 from .shell_trigger_wp08 import EXTRA_TYPES_WP08, scan_wp08
 from .shell_trigger_wp11 import EXTRA_TYPES_WP11, scan_wp11
-from .shell_trigger_wp13 import EXTRA_TYPES_WP13, scan_wp13
+from .shell_trigger_wp13 import EXTRA_TYPES_WP13, ShootPipeline, scan_wp13
 from .shells import ShellCatalog
 from .track_colliders import TrackColliderCatalog
 
@@ -24,6 +24,8 @@ EXTRA_TYPES: set[str] = EXTRA_TYPES_WP08 | EXTRA_TYPES_WP11 | EXTRA_TYPES_WP13
 def scan(
     *,
     image: PeImage,
+    code_cache: NativeCodeCache,
+    pipeline: ShootPipeline,
     methods: Il2CppMethodCatalog,
     records: dict[str, dict[str, Any]],
     actions: list[ActionSeed],
@@ -35,29 +37,29 @@ def scan(
     natives_directory: Path,
 ) -> list[dict[str, Any]]:
     """Trace native Wp08, Wp11, and Wp13 shell emissions and child-shell chains."""
-    code_cache = NativeCodeCache(
-        image=image,
-        function_addresses=methods.function_addresses,
-    )
     graph = ShellGraph(
         shells=shells,
         natives_directory=natives_directory,
         resolution=resolution,
     )
 
+    paths = scan_wp08(
+        image=image,
+        code_cache=code_cache,
+        methods=methods,
+        records=records,
+        actions=actions,
+        graph=graph,
+        motion_targets=motion_targets,
+        track_colliders=track_colliders,
+        request_sets=request_sets,
+    )
+    if not any(action.scope in ("Wp11", "Wp13") for action in actions):
+        return paths
     return [
-        *scan_wp08(
-            image=image,
-            code_cache=code_cache,
-            methods=methods,
-            records=records,
-            actions=actions,
-            graph=graph,
-            motion_targets=motion_targets,
-            track_colliders=track_colliders,
-            request_sets=request_sets,
-        ),
+        *paths,
         *scan_wp11(
+            vtable_bias=pipeline.vtable_bias,
             image=image,
             code_cache=code_cache,
             methods=methods,
@@ -66,6 +68,7 @@ def scan(
             graph=graph,
         ),
         *scan_wp13(
+            pipeline=pipeline,
             image=image,
             code_cache=code_cache,
             methods=methods,

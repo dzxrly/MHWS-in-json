@@ -21,8 +21,8 @@ from .external_collisions import (
     handling_owner,
     scan_external_collisions,
 )
-from .motion_branches import refine_motion_hits
-from .motion_conditions import verify_motion_rules
+from .motion_branches import EXTRA_TYPES as BRANCH_TYPES, refine_motion_hits
+from .motion_native import EXTRA_TYPES as MOTION_TYPES, verify_motion_rules
 from .motion_fields import ConstructorMotionScanner
 from .motion_playback import EXTRA_TYPES, refine_playback, set_motion_address
 from .motion_catalogs import (
@@ -125,6 +125,8 @@ def build_action_map(
 
     from . import direct_shells, gunlance_shells, shell_triggers
     from .shared.native_validation import load_native_metadata, verify_native_rules
+    from .shell_trigger_common import NativeCodeCache
+    from .shell_trigger_wp13 import resolve_shoot_pipeline
 
     report("核对当前 EXE 与 IL2CPP 中的原生规则证据...")
     shell_types = (
@@ -134,10 +136,12 @@ def build_action_map(
     )
     metadata = load_native_metadata(
         il2cpp=settings.il2cpp_dump_path,
-        extra_types=EXTRA_TYPES | shell_types,
+        extra_types=EXTRA_TYPES | shell_types | BRANCH_TYPES | MOTION_TYPES,
     )
     verify_native_rules(
-        settings.executable_path, settings.il2cpp_dump_path, metadata=metadata
+        exe=settings.executable_path,
+        il2cpp=settings.il2cpp_dump_path,
+        metadata=metadata,
     )
 
     report("加载动作定义与 ActionGuide 名称...")
@@ -233,7 +237,21 @@ def build_action_map(
     external_sources = []
 
     with PeImage(settings.executable_path) as image:
-        verify_motion_rules(image=image)
+        code_cache = NativeCodeCache(
+            image=image,
+            function_addresses=methods.function_addresses,
+        )
+        pipeline = resolve_shoot_pipeline(
+            records=records,
+            code_cache=code_cache,
+        )
+        motion_proof = verify_motion_rules(
+            code_cache=code_cache,
+            vtable_bias=pipeline.vtable_bias,
+            methods=methods,
+            records=records,
+            play_target=play_target,
+        )
         initializer = next(
             (
                 method
@@ -261,6 +279,8 @@ def build_action_map(
         native_paths = [
             *gunlance_shells.scan(**shell_inputs),
             *shell_triggers.scan(
+                code_cache=code_cache,
+                pipeline=pipeline,
                 resolution=shell_resolution,
                 motion_targets=motion_targets,
                 track_colliders=track_colliders,
@@ -320,6 +340,8 @@ def build_action_map(
                 ),
             ]
             hits_by_action[action] = refine_motion_hits(
+                vtable_bias=pipeline.vtable_bias,
+                records=records,
                 play_target=play_target,
                 action=action,
                 hits=hits_by_action[action],
@@ -384,10 +406,11 @@ def build_action_map(
         resolution=shell_resolution,
     )
     action_result = build_action_relations(
-        actions,
-        hits_by_action,
-        request_sets,
-        methods.target_methods,
+        actions=actions,
+        hits_by_action=hits_by_action,
+        request_sets=request_sets,
+        methods_by_type=methods.target_methods,
+        motion_proof=motion_proof,
         guides=action_catalog.guides,
         track_colliders=track_colliders,
         resource_relations=resource_result.relations,

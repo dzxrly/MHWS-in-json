@@ -228,7 +228,7 @@ def load_native_metadata(il2cpp, *, extra_types=()):
     proof = json.loads(RULES_PATH.read_text(encoding="utf8"))
     return Il2CppMethodCatalog.load(
         path=Path(il2cpp),
-        record_types=_needed_types(proof).union(extra_types),
+        record_types=_needed_types(proof=proof).union(extra_types),
         strict_addresses=True,
     )
 

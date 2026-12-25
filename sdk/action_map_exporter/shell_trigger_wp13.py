@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 from iced_x86 import FlowControl, Instruction, Mnemonic, OpKind, Register
@@ -102,7 +103,21 @@ def _dispatch(*, code: list[Instruction], index: int) -> int | None:
     return None
 
 
-def _shoot_pipeline(*, records, code_cache, offset):
+@dataclass(frozen=True, slots=True)
+class ShootPipeline:
+    shoot: int
+    shell_type_offset: int
+    vtable_bias: int
+    proof: dict[str, str]
+
+
+def resolve_shoot_pipeline(*, records, code_cache) -> ShootPipeline:
+    offset = find_field_offset(
+        records=records,
+        type_name=GUN_HANDLING_TYPE,
+        field_name="_ActionShellType",
+        expected_type="System.Int32",
+    )
     shoot = find_method_va(
         records=records,
         type_name=GUN_HANDLING_TYPE,
@@ -204,10 +219,11 @@ def _shoot_pipeline(*, records, code_cache, offset):
             f"Wp13 shootShell 的 _ActionShellType → getShootShellIndex → Weapon.createShell 路径不唯一 ({len(matches)})"
         )
     bias, selector_call, create_call = matches[0]
-    return (
-        shoot,
-        bias,
-        {"selectorCall": hex(selector_call), "createShellCall": hex(create_call)},
+    return ShootPipeline(
+        shoot=shoot,
+        shell_type_offset=offset,
+        vtable_bias=bias,
+        proof={"selectorCall": hex(selector_call), "createShellCall": hex(create_call)},
     )
 
 
@@ -581,6 +597,7 @@ def scan_wp13(
     records: dict[str, dict[str, Any]],
     actions: list[ActionSeed],
     graph: ShellGraph,
+    pipeline: ShootPipeline,
 ) -> list[dict[str, Any]]:
     selected = [a for a in actions if a.scope == "Wp13"]
     if not selected:
@@ -592,22 +609,13 @@ def scan_wp13(
     special = {
         values[name]: name for name in _ALLOWED_AMMO_SHELL_TYPES if name in values
     }
-    offset = find_field_offset(
-        records=records,
-        type_name=GUN_HANDLING_TYPE,
-        field_name="_ActionShellType",
-        expected_type="System.Int32",
-    )
+    offset = pipeline.shell_type_offset
+    shoot = pipeline.shoot
     layer = find_field_offset(
         records=records,
         type_name=GUN_HANDLING_TYPE,
         field_name="_ActionShellTypeLayer",
         expected_type="app.AppActionDef.LAYER",
-    )
-    shoot, bias, proof = _shoot_pipeline(
-        records=records,
-        code_cache=code_cache,
-        offset=offset,
     )
     mapping, charges, selector = _selection(
         records=records,
@@ -696,7 +704,7 @@ def scan_wp13(
             code_cache=code_cache,
             records=records,
             emitters=emitters,
-            bias=bias,
+            bias=pipeline.vtable_bias,
         )
         if not calls and len(entered) > 1:
             continue
@@ -753,7 +761,7 @@ def scan_wp13(
                     "shellTypeValue": value,
                     "parentEntryIndex": index,
                     "parentFixedName": entry.fixed_name,
-                    **proof,
+                    **pipeline.proof,
                     **selector,
                 }
                 if len(calls) > 1:

@@ -153,7 +153,7 @@ class ShellCatalog:
             class_name="app.cShellminiParamPlGun",
             field_name="_ShellType",
         )
-        if enum_name(shell_type) in {"", "NONE"}:
+        if enum_name(value=shell_type) in {"", "NONE"}:
             return None
         folded = entry.fixed_name.casefold()
         matches = [

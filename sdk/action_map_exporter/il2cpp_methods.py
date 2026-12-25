@@ -155,7 +155,9 @@ class Il2CppMethodCatalog:
                                     isinstance(other, dict)
                                     and other.get("type") == "System.Single"
                                     and "Static" not in str(other.get("flags", ""))
-                                    and _parse_address(other.get("offset_from_base"))
+                                    and _parse_address(
+                                        value=other.get("offset_from_base")
+                                    )
                                     == offset - 4
                                     for other in obj["fields"].values()
                                 ),

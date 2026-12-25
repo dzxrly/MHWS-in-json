@@ -459,9 +459,9 @@ def scan(
         args=(_INT, "app.cShellShootingInfo", "System.Action`1<ace.ShellBase>"),
         returns="ace.ShellBase",
     )
-    (mode_type,) = signature("shootShell")
-    charge_args = signature("requestChargeShot")
-    burst_args = signature("setupFullBurst")
+    (mode_type,) = signature(name="shootShell")
+    charge_args = signature(name="requestChargeShot")
+    burst_args = signature(name="setupFullBurst")
     if (
         mode_type not in (_BOOL, SHOOT_MODE)
         or charge_args not in ((_INT,), (_INT, _BOOL))
@@ -496,21 +496,21 @@ def scan(
         name="updateFullBurst",
     )
     dispatcher = decode(
-        _target(
+        address=_target(
             records=records,
             name="doUpdate",
         )
     )
     deferred = _trigger(
         records=records,
-        setter=decode(charge),
+        setter=decode(address=charge),
         dispatcher=dispatcher,
         field="_IsTriggerChargeShot",
         update=child,
     )
     armed = _trigger(
         records=records,
-        setter=decode(setup),
+        setter=decode(address=setup),
         dispatcher=dispatcher,
         field="_IsTriggerFullBurst",
         update=burst,
@@ -529,7 +529,7 @@ def scan(
 
     @cache
     def loads(address):
-        code = decode(address)
+        code = decode(address=address)
         this = saved(
             code=code,
             source=R.RDX,
@@ -554,7 +554,7 @@ def scan(
         return list(
             selectors.resolve(
                 records=records,
-                code=decode(address),
+                code=decode(address=address),
                 start=start,
                 create=create,
                 mode=mode,
@@ -566,11 +566,11 @@ def scan(
         if target == shoot:
             start, mode, value, test = _shoot(
                 records=records,
-                code=decode(shoot),
+                code=decode(address=shoot),
                 caller=caller,
                 call=call,
                 mode_type=mode_type,
-                loads=loads(shoot),
+                loads=loads(address=shoot),
             )
             yield shoot, start, value, dict(
                 trigger="shoot",
@@ -582,7 +582,7 @@ def scan(
                 modeTest=hex(test),
             )
         elif target == fire:
-            (start,) = loads(fire)
+            (start,) = loads(address=fire)
             yield fire, start, None, dict(trigger="ryuugeki"), {}
         elif target == charge:
             for address, phase, gate in (
@@ -592,8 +592,8 @@ def scan(
                 groups, switch = selectors.attribute_paths(
                     image=image,
                     records=records,
-                    code=decode(address),
-                    loads=loads(address),
+                    code=decode(address=address),
+                    loads=loads(address=address),
                 )
                 for start, attributes in groups.items():
                     condition = dict(
@@ -606,8 +606,8 @@ def scan(
         else:
             for start, phase, flag in _bursts(
                 records=records,
-                code=decode(burst),
-                loads=loads(burst),
+                code=decode(address=burst),
+                loads=loads(address=burst),
                 create=create,
                 caller=caller,
                 call=call,
@@ -635,7 +635,7 @@ def scan(
         for method in [*own, *inherited]:
             if _stem(name=method.method_name) != "doUpdate":
                 continue
-            caller = decode(method.function_address)
+            caller = decode(address=method.function_address)
             for call, i in enumerate(caller):
                 if not i.is_call_near or i.near_branch_target not in requests:
                     continue

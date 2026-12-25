@@ -207,7 +207,7 @@ def full_reg(reg: int) -> int:
 def written_full_regs(insn: Instruction) -> set[int]:
     info = _INFO_FACTORY.info(instruction=insn)
     return {
-        full_reg(used.register)
+        full_reg(reg=used.register)
         for used in info.used_registers()
         if used.access in _WRITE_ACCESSES and used.register != Register.NONE
     }
@@ -262,11 +262,11 @@ def find_field_offset_in_lineage(
     *,
     expected_type: str | None = None,
 ) -> int | None:
-    for owner in methods.lineage(type_name):
+    for owner in methods.lineage(type_name=type_name):
         offset = find_field_offset(
-            records,
-            owner,
-            field_name,
+            records=records,
+            type_name=owner,
+            field_name=field_name,
             expected_type=expected_type,
             required=False,
         )
@@ -306,7 +306,11 @@ def find_enum_names(
     *,
     required: bool = True,
 ) -> dict[int, str]:
-    values = find_enum_values(records, enum_type, required=required)
+    values = find_enum_values(
+        records=records,
+        enum_type=enum_type,
+        required=required,
+    )
     names: dict[int, str] = {}
     for name, value in values.items():
         names.setdefault(value, name)
@@ -329,7 +333,7 @@ def find_method_vas(
     for full_name, detail in (type_record.get("methods") or {}).items():
         if not isinstance(detail, dict):
             continue
-        if method_stem(full_name) != method_name:
+        if method_stem(name=full_name) != method_name:
             continue
         if params is not None:
             actual_params = [p.get("type") for p in detail.get("params", [])]
@@ -360,9 +364,9 @@ def find_method_va(
     required: bool = True,
 ) -> int | None:
     matches = find_method_vas(
-        records,
-        type_name,
-        method_name,
+        records=records,
+        type_name=type_name,
+        method_name=method_name,
         params=params,
         returns=returns,
         impl_flags=impl_flags,
@@ -385,23 +389,23 @@ def resolve_action_methods(
     """Own methods plus non-overridden inherited methods in allowed namespaces."""
     own = list(methods.target_methods.get(action_class, ()))
     overridden = {
-        method_stem(m.method_name)
+        method_stem(name=m.method_name)
         for m in own
         if not m.method_name.startswith((".ctor", ".cctor"))
     }
     output = list(own)
-    for ancestor in methods.lineage(action_class)[1:]:
+    for ancestor in methods.lineage(type_name=action_class)[1:]:
         if not ancestor.startswith(allowed_prefixes):
             continue
         anc_methods = methods.target_methods.get(ancestor, ())
         for m in anc_methods:
             if m.method_name.startswith((".ctor", ".cctor")):
                 continue
-            stem = method_stem(m.method_name)
+            stem = method_stem(name=m.method_name)
             if stem not in overridden:
                 output.append(m)
         overridden |= {
-            method_stem(m.method_name)
+            method_stem(name=m.method_name)
             for m in anc_methods
             if not m.method_name.startswith((".ctor", ".cctor"))
         }
@@ -415,7 +419,7 @@ def resolve_ctor_chain(
 ) -> list[Il2CppMethod]:
     """Constructors from most-base allowed ancestor down to action_class."""
     chain: list[Il2CppMethod] = []
-    lineage = methods.lineage(action_class)
+    lineage = methods.lineage(type_name=action_class)
     for owner in reversed(lineage):
         if owner != action_class and not owner.startswith(allowed_prefixes):
             continue
@@ -552,7 +556,9 @@ class ShellGraph:
                 custom_idx: int | None = None
                 custom_name: str | None = None
                 if trigger_kind == "custom":
-                    custom_idx, custom_name = parse_enum_pair(body.get("_ShellIndex"))
+                    custom_idx, custom_name = parse_enum_pair(
+                        value=body.get("_ShellIndex")
+                    )
                 hashes = _extract_child_shell_hashes(
                     body=body,
                     origin=f"{entry.main_param_path} {mini_type}",
@@ -583,15 +589,18 @@ class ShellGraph:
                 if isinstance(common, dict):
                     for mini_type, body in common.items():
                         if isinstance(body, dict) and life_sec is None:
-                            visit_mini(mini_type, body)
+                            visit_mini(
+                                mini_type=mini_type,
+                                body=body,
+                            )
                 for key_name, value in node.items():
                     if key_name not in ("_ShellMiniParams", "_CommonParam"):
-                        walk(value)
+                        walk(node=value)
             elif isinstance(node, list):
                 for item in node:
-                    walk(item)
+                    walk(node=item)
 
-        walk(document)
+        walk(node=document)
         info = MainParamInfo(
             path=entry.main_param_path,
             life_sec=life_sec,
@@ -719,7 +728,7 @@ def _extract_child_shell_hashes(*, body: dict[str, Any], origin: str) -> list[in
         if isinstance(node, dict):
             for key, param in node.items():
                 if key != "ace.cChildShellGenerateParam":
-                    walk(param)
+                    walk(node=param)
                     continue
                 if not isinstance(param, dict) or "_ShellNameHash" not in param:
                     raise ValueError(f"{origin} 的 {key} 缺少 _ShellNameHash")
@@ -731,9 +740,9 @@ def _extract_child_shell_hashes(*, body: dict[str, Any], origin: str) -> list[in
                 hashes.append(value)
         elif isinstance(node, list):
             for item in node:
-                walk(item)
+                walk(node=item)
 
-    walk(body)
+    walk(node=body)
     if not hashes:
         raise ValueError(
             f"{origin} 缺少子弹体引用 ace.cChildShellGenerateParam._ShellNameHash"
