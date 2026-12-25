@@ -62,6 +62,7 @@ BOW_GUIDE_MESSAGES = {
 }
 # These symbols expose separate hit resources under the same guide action.
 BOW_VARIANTS = {
+    "NORMAL_TSUGIYA": ("NORMAL", "TSUGIYA"),
     "KYOKUSHA_CHILD": ("KYOKUSHA", "child_projectile"),
     "SPECIAL_HOMING_SHORT": ("SPECIAL_SHORT", "bow_homing"),
     "TSUGIYA_BLAST": ("TSUGIYA", "blast"),
@@ -109,8 +110,6 @@ class WeaponText:
             bow_name = self.bow_resource_name(binding=binding)
             if bow_name:
                 return bow_name
-            if binding.name_source.startswith("weapon_gun_static_item_table"):
-                return f"{self.label(key='bow_projectile')} · {binding.internal_name}"
         official = (
             ""
             if self.text.is_rejected(guid=binding.name_guid)
@@ -146,17 +145,7 @@ class WeaponText:
         return f"{label} · {binding.internal_name}" if binding.internal_name else label
 
     def bow_resource_name(self, binding):
-        # Bow normal arrows share the bowgun Normal Ammo GUID in ActionMap.
-        # The group still shares its original identity and all of its hits.
-        if binding.name_source == "weapon_gun_static_item_table":
-            return (
-                f"{self.label(key='bow_projectile')} · {self.bow_name(arrow='NORMAL')}"
-            )
         symbol = binding.fallback_name
-        if binding.name_source.startswith("weapon_gun_static_item_table+"):
-            symbol = binding.internal_name.removesuffix(
-                "_PENETRATE_BOTTLE"
-            ).removesuffix("_TSUGIYA_HOMING_SINGLE_HIT")
         if symbol == "NORMAL_ASKILL_005":
             return f"{self.label(key='additional_arrow')} (ASkill005)"
         if symbol == "EM_RIDE_FINISH":
@@ -191,8 +180,57 @@ class WeaponText:
             )
         return " · ".join(labels)
 
-    def condition(self, *, condition, scope):
+    def condition_labels(self, *, conditions, scope, group_name):
+        labels = []
+        selections = []
+        for condition in conditions:
+            label = self.condition(
+                condition=condition,
+                scope=scope,
+                group_name=group_name,
+            )
+            if condition["kind"] == "motion_selection":
+                if label not in selections:
+                    selections.append(label)
+                continue
+            labels.append(label)
+        if len(selections) == 1:
+            labels.insert(
+                0,
+                selections[0],
+            )
+        elif selections:
+            alternatives = self.label(key="motion_or").join(
+                f"({choice})" for choice in selections
+            )
+            labels.insert(
+                0,
+                f"({alternatives})" if labels else alternatives,
+            )
+        return labels
+
+    def condition(self, *, condition, scope, group_name=""):
         kind = condition["kind"]
+        if kind == "motion_selection":
+            parts = []
+            if directions := condition.get("directions"):
+                inputs = self.label(key="motion_or").join(
+                    self.label(key=f"motion_direction_{direction}")
+                    for direction in directions
+                )
+                parts.append(
+                    f"({inputs})"
+                    if len(directions) > 1 and "step" in condition
+                    else inputs
+                )
+            if mode := condition.get("weaponMode"):
+                parts.append(self.label(key=f"motion_mode_{mode}"))
+            if phase := condition.get("motionPhase"):
+                key = "motion_phase_2" if phase == "PHASE_2" else "motion_other_phase"
+                parts.append(self.label(key=key))
+            if step := condition.get("step"):
+                parts.append(self.label(key=f"motion_step_{step}"))
+            return self.label(key="motion_and").join(parts)
         if kind == "slash_direction":
             return self.label(key=f"slash_direction_{condition['direction']}")
         if kind == "motion_track":
@@ -253,7 +291,11 @@ class WeaponText:
                     key="charge_level" if scope == "Wp11" else "ammo_level",
                     level=condition["ammoLevel"],
                 )
-                return " · ".join([level, *labels])
+                if scope != "Wp11" or not group_name.endswith(f" · {level}"):
+                    labels.insert(
+                        0,
+                        level,
+                    )
             return " · ".join(labels)
         if kind in {
             "resource_family_membership",
@@ -295,7 +337,8 @@ class WeaponText:
             mode = self.label(
                 key="piercing" if condition["penetrate"] else "single_hit"
             )
-            return f"{self.label(key='bow_homing')} · {mode}"
+            homing = self.label(key="bow_homing")
+            return mode if group_name.endswith(f" · {homing}") else f"{homing} · {mode}"
         if kind == "bow_normal_askill005":
             level = condition["parentArrowLevel"]
             mode = (
@@ -362,12 +405,6 @@ def _action_sheets(*, catalog):
             rows = []
             for row in records:
                 fixed_element = normalize(value=row["_AttackAttrFixed._Value"])
-                bow_variant = None
-                if (
-                    scope == "Wp11"
-                    and row["MappingNameSource"] == "weapon_gun_static_item_table"
-                ):
-                    bow_variant = row["MappingInternalName"]
                 rows.append(
                     (
                         {
@@ -382,7 +419,6 @@ def _action_sheets(*, catalog):
                         decode_mapping_conditions(cell=row["MappingCondition"]),
                         fixed_element,
                         row["_AttrValue"] if fixed_element != "NONE" else None,
-                        bow_variant,
                     )
                 )
             binding = None if group.unmapped else names[(scope, group.identity)]
@@ -402,24 +438,13 @@ def _localized_sheets(*, sheets, text):
         localized_groups = []
         for binding, rows in groups:
             localized_rows = []
-            for numbers, conditions, element, attr, bow_variant in rows:
-                labels = [
-                    text.condition(
-                        condition=condition,
-                        scope=scope,
-                    )
-                    for condition in conditions
-                ]
-                if bow_variant == "NORMAL_HOMING":
-                    labels.insert(
-                        0,
-                        text.label(key="bow_homing"),
-                    )
-                elif bow_variant == "NORMAL_TSUGIYA":
-                    labels.insert(
-                        0,
-                        text.bow_name(arrow="TSUGIYA"),
-                    )
+            group_name = text.group_name(binding=binding)
+            for numbers, conditions, element, attr in rows:
+                labels = text.condition_labels(
+                    conditions=conditions,
+                    scope=scope,
+                    group_name=group_name,
+                )
                 localized_rows.append(
                     {
                         **numbers,
@@ -437,7 +462,7 @@ def _localized_sheets(*, sheets, text):
                 )
             localized_groups.append(
                 {
-                    "name": text.group_name(binding=binding),
+                    "name": group_name,
                     "internal": binding.internal_name if binding else None,
                     "rows": localized_rows,
                 }

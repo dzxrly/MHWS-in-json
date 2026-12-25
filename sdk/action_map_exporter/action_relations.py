@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 import json
 
+from .motion_playback import selection_conditions
 from .models import (
     ActionGuide,
     ActionSeed,
@@ -127,6 +128,9 @@ class _RelationBuilder:
                 ),
                 "shellEvidence": [],
             }
+        )
+        relation["conditions"].extend(
+            selection_conditions(evidence=self._evidence.values())
         )
         inherited = self._inherited_declaring_classes()
         if inherited:

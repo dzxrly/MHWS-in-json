@@ -153,6 +153,26 @@
       "type": "object",
       "allOf": [
         {
+          "if": {"required": ["kind"], "properties": {"kind": {"const": "motion_selection"}}},
+          "then": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {"const": "motion_selection"},
+              "directions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["NONE", "F", "B", "L", "R"]}},
+              "motionPhase": {"enum": ["PHASE_2", "!=PHASE_2"]},
+              "weaponMode": {"enum": ["AXE", "SWORD"]},
+              "step": {"type": "integer", "enum": [1, 2]}
+            },
+            "oneOf": [
+              {"required": ["directions"]},
+              {"required": ["motionPhase", "step"]},
+              {"required": ["weaponMode"]}
+            ],
+            "dependentRequired": {"motionPhase": ["step"]},
+            "not": {"required": ["weaponMode", "step"]}
+          }
+        },
+        {
           "if": {"required": ["kind"], "properties": {"kind": {"const": "slash_direction"}}},
           "then": {
             "required": ["direction"],
@@ -273,8 +293,8 @@
             "declaringType": {"type": "string", "minLength": 1},
             "fieldName": {"type": "string", "minLength": 1},
             "fieldOffset": {"type": "integer", "minimum": 0}, "fieldWidth": {"const": 4},
-            "writeOffset": {"type": "integer", "minimum": 0}, "writeWidth": {"enum": [4, 8]},
-            "laneByteOffset": {"enum": [0, 4]},
+            "writeOffset": {"type": "integer", "minimum": 0}, "writeWidth": {"enum": [4, 8, 16]},
+            "laneByteOffset": {"enum": [0, 4, 8, 12]},
             "loadInstructionAddress": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
             "initializerType": {"type": "string", "minLength": 1}
           }

@@ -130,13 +130,16 @@ class Il2CppMethodCatalog:
                     and "Static" not in str(field.get("flags", ""))
                     and (
                         _MOTION_FIELD.search(name)
-                        # Wp12/Wp13 share the packed store at 0x1404b14bd.
-                        # 0x147e4a352 and 0x147e4a411 read its two UInt32
-                        # fields for setMotion (0x14585f780).
                         or (
-                            type_name == "app.WpGunActions.cWpSlidingOn"
+                            name in {"_SlidingJumpStertMotID", "_SlidingJumpMotID"}
                             and field["type"] == "System.UInt32"
-                            and name in {"_SlidingJumpStertMotID", "_SlidingJumpMotID"}
+                            and type_name == "app.WpGunActions.cWpSlidingOn"
+                        )
+                        or (
+                            name.endswith("Mot")
+                            and field["type"] == "System.UInt32"
+                            and obj["fields"].get("_SlashDir", {}).get("type")
+                            == "ace.AceUtil.DIR4_FBLR"
                         )
                     )
                 ):

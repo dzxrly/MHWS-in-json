@@ -21,6 +21,7 @@ from .external_collisions import (
 )
 from .mikiri import MIKIRI_TYPES, add_mikiri_branch
 from .motion_fields import ConstructorMotionScanner
+from .motion_playback import EXTRA_TYPES, refine_playback
 from .motion_catalogs import (
     MOTLIST_FORMAT,
     MotbankCatalog,
@@ -121,6 +122,7 @@ def build_action_map(
             | DIRECTION_TYPES
             | FILTER_TYPES
             | TRACK_CONDITION_TYPES
+            | EXTRA_TYPES
         ),
     )
     verify_native_rules(
@@ -328,6 +330,14 @@ def build_action_map(
                         ],
                     )
                 )
+        refine_playback(
+            image=image,
+            methods=methods,
+            records=records,
+            actions=actions,
+            scanner=scanner,
+            hits_by_action=hits_by_action,
+        )
     report(
         f"弹种映射: {ammo_item_map.count}/{len(shells.core_ammo_types)}；"
         f"MotionSet 命中: {sum(len(items) for items in hits_by_action.values())}"
