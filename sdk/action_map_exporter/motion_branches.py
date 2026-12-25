@@ -180,6 +180,7 @@ def _field_playback(
             *hit.field_evidence,
             ("fieldReadAddress", hex(read.ip)),
             ("playAddress", hex(play)),
+            ("setMotionTarget", hex(play_target)),
         ),
     )
 

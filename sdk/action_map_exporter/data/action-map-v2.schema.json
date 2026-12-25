@@ -433,6 +433,10 @@
         "fieldWrite": {
           "type": "object",
           "required": ["declaringType", "fieldName", "fieldOffset", "fieldWidth", "writeOffset", "writeWidth", "laneByteOffset", "loadInstructionAddress", "initializerType"],
+          "dependentRequired": {
+            "playAddress": ["setMotionTarget"],
+            "setMotionTarget": ["playAddress"]
+          },
           "properties": {
             "declaringType": {"type": "string", "minLength": 1},
             "fieldName": {"type": "string", "minLength": 1},
@@ -441,6 +445,7 @@
             "laneByteOffset": {"enum": [0, 4, 8, 12]},
             "fieldReadAddress": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
             "playAddress": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
+            "setMotionTarget": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
             "loadInstructionAddress": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
             "initializerType": {"type": "string", "minLength": 1}
           }

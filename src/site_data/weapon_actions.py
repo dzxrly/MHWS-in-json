@@ -211,7 +211,9 @@ class WeaponText:
             )
         return " · ".join(labels)
 
-    def condition_labels(self, *, conditions, scope, group_name, confidence):
+    def condition_labels(
+        self, *, conditions, scope, group_name, confidence, porter_shot
+    ):
         labels = []
         selections = []
         paths = []
@@ -236,6 +238,8 @@ class WeaponText:
                 self.shell_conditions(
                     paths=paths,
                     scope=scope,
+                    porter_shot=porter_shot
+                    and all(path.get("shellType") == "WEAK_POINT" for path in paths),
                 )
             )
         if len(selections) == 1:
@@ -253,7 +257,7 @@ class WeaponText:
             )
         return labels
 
-    def shell_conditions(self, *, paths, scope):
+    def shell_conditions(self, *, paths, scope, porter_shot):
         # An attribute switch can select the same shell for several elements.
         # Combine them within one phase only, preserving different follow-ups.
         attributes = {}
@@ -277,6 +281,7 @@ class WeaponText:
                 self.shell_requirements(
                     path=path,
                     scope=scope,
+                    porter_shot=porter_shot,
                 )
             )
             trigger = path["trigger"]
@@ -286,7 +291,10 @@ class WeaponText:
                 "EM_RIDE_TSUGIYA",
             ):
                 parts.append(self.label(key="shell_tracer_expiry"))
-            elif not (trigger == "shoot" and path.get("mode") in SHELLING_MODES):
+            elif "rate" not in path and not (
+                trigger == "shoot"
+                and (porter_shot or path.get("mode") in SHELLING_MODES)
+            ):
                 parts.append(self.label(key=f"shell_{trigger}"))
             if phase := path.get("phase"):
                 role = self.label(key=f"shell_phase_{phase}")
@@ -295,20 +303,31 @@ class WeaponText:
                 ):
                     parts.append(role)
             levels = groups.setdefault(
-                (tuple(parts), "chargeLevel" in path, "rate" in path),
+                (
+                    tuple(parts),
+                    "chargeLevel" in path,
+                    trigger if "rate" in path else None,
+                ),
                 [],
             )
             if "chargeLevel" in path:
                 levels.append((path["chargeLevel"], path.get("rate")))
+        # Only triggers with the same requirements and exact base rates share
+        # a tier list. Expiry and forced removal remain separate alternatives.
+        by_levels = {}
+        for (parts, _, rate_trigger), levels in groups.items():
+            triggers = by_levels.setdefault(
+                (parts, tuple(sorted(levels))),
+                [],
+            )
+            if rate_trigger:
+                triggers.append(self.label(key=f"shell_{rate_trigger}"))
         alternatives = []
-        for (parts, _, has_rate), levels in groups.items():
+        for (parts, levels), triggers in by_levels.items():
             tiers = []
-            for level, rate in sorted(
-                levels,
-                key=lambda item: item[0],
-            ):
+            for level, rate in levels:
                 tier = self.label(
-                    key="charge_level",
+                    key="projectile_level" if porter_shot else "charge_level",
                     level=level,
                 )
                 if rate is not None:
@@ -316,7 +335,9 @@ class WeaponText:
                 tiers.append(tier)
             if tiers:
                 summary = " / ".join(tiers)
-                if has_rate:
+                if triggers:
+                    either = self.label(key="motion_or").join(triggers)
+                    parts = (*parts, f"({either})" if len(triggers) > 1 else either)
                     summary = self.label(
                         key="shell_base_rates",
                         tiers=summary,
@@ -340,10 +361,12 @@ class WeaponText:
         either = self.label(key="motion_or").join(choices)
         return " · ".join([*shared, f"({either})"]) if shared else either
 
-    def shell_requirements(self, *, path, scope):
+    def shell_requirements(self, *, path, scope, porter_shot):
         shell = path.get("shellType")
         if shell:
-            if scope == "Wp07":
+            if porter_shot:
+                yield self.label(key="shell_porter_focus_shot")
+            elif scope == "Wp07":
                 yield self.game_name(key=SHELLING_MESSAGES[shell])
             elif shell == "NORMAL":
                 yield self.label(key="shell_normal_arrow")
@@ -594,12 +617,28 @@ def _localized_sheets(*, sheets, modifiers, text):
         for binding, rows in groups:
             localized_rows = []
             group_name = text.group_name(binding=binding)
+            # The mounted shot and the regular Focus Blast share hit records.
+            # Identify the firing action once for its initial and subsequent hits.
+            porter_shot = (
+                scope == "Ammo"
+                and binding is not None
+                and binding.kind == "Action"
+                and binding.internal_name == "WP13_PORTER_RIDE_AIM_IDLE"
+                and any(
+                    condition["kind"] == "shell_path"
+                    and condition["trigger"] == "shoot"
+                    and condition.get("shellType") == "WEAK_POINT"
+                    for _, conditions, *_ in rows
+                    for condition in conditions
+                )
+            )
             for numbers, conditions, element, attr, confidence in rows:
                 labels = text.condition_labels(
                     conditions=conditions,
                     scope=scope,
                     group_name=group_name,
                     confidence=confidence,
+                    porter_shot=porter_shot,
                 )
                 localized_rows.append(
                     {
