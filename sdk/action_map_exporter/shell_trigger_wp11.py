@@ -2054,6 +2054,10 @@ class _BowNative:
 
             # The two validated gun virtual calls locate slot zero for this
             # build. The receiver must own both the vtable and the arrow field.
+            # iced_x86 compares instructions without their IPs. Identical
+            # register moves can occur on different paths through doUpdate.
+            by_ip = {ins.ip: i for i, ins in enumerate(update)}
+
             def dispatch_load(*, index: int) -> Instruction | None:
                 target = update[index]
                 if target.flow_control != FlowControl.INDIRECT_CALL:
@@ -2068,7 +2072,7 @@ class _BowNative:
                     )
                     if target.mnemonic != _M.MOV or target.op1_kind != OpKind.MEMORY:
                         return None
-                    before = update.index(target)
+                    before = by_ip[target.ip]
                 elif target.op0_kind != OpKind.MEMORY:
                     return None
                 if (
@@ -2114,9 +2118,7 @@ class _BowNative:
                     (table.memory_base, arrow_off),
                 ):
                     return None
-                first = min(
-                    update.index(table), update.index(arrow), update.index(receiver)
-                )
+                first = min(by_ip[table.ip], by_ip[arrow.ip], by_ip[receiver.ip])
                 if any(
                     table.memory_base in written_full_regs(insn=ins)
                     for ins in update[first:index]
@@ -2154,7 +2156,7 @@ class _BowNative:
             and _op(
                 _src(
                     code=code,
-                    before=code.index(load),
+                    before=next(i for i, ins in enumerate(code) if ins.ip == load.ip),
                     reg=load.memory_base,
                 ),
                 _M.MOV,
@@ -2588,7 +2590,9 @@ class _BowNative:
             and _op(
                 _src(
                     code=attach,
-                    before=attach.index(table_load),
+                    before=next(
+                        i for i, ins in enumerate(attach) if ins.ip == table_load.ip
+                    ),
                     reg=array,
                 ),
                 _M.MOV,
