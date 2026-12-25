@@ -137,20 +137,20 @@ Unfair 資格使用已核實的玩家動作屬性、兩次導航查詢、原始�
 
 怪物 SDK 的每次命令在參數解析成功後，將本次日誌寫入 `<work-dir>/logs/<命令>-<UTC時間>-<程序編號>-<執行標識>.jsonl`，終端印出絕對路徑。預設工作目錄為 `.tmp/enemy-logic-exporter`；`--work-dir` 放在子命令前，也可用 `MHWS_SDK_WORK_DIR` 設定。提取日誌記錄目前資料表／原生方法、人工策略的宣告與匹配狀態、請求和實際啟用能力及未知摘要；例外保留 traceback 和原有失敗含義。既有未知可繼續存在於成功匯出的模型中。日誌無法建立或寫入時僅印出警告，不改變原命令的執行結果；此時日誌可能缺失或不完整。
 
-各怪物模組保留已審核的 `LOCAL_HISTORY_TABLES` / `FORMULA_HISTORY_TABLES` UUID 策略。更新遇到問題時，將本次日誌及目前輸入路徑交給 LLM，沿資源匯入閉包、中繼資料方法身分與原生指令反查，步驟見 [table UUID 與更新反查指南](../enemy_logic_exporter/AGENTS.md#table-uuid-人工策略运行日志与更新反查)（簡體中文）。日誌與研究原型留在 `.tmp`，不進入正式模型資料。
+各怪物模組保留已審核的 `LOCAL_HISTORY_TABLES` / `FORMULA_HISTORY_TABLES` UUID 策略。更新遇到問題時，按本次日誌定位具體失敗項，並沿資源匯入閉包、中繼資料方法身分與原生指令反查；常規更新在本機完成，LLM 不作為前置。步驟見 [table UUID 與更新反查指南](../enemy_logic_exporter/AGENTS.md#table-uuid-人工策略运行日志与更新反查)（簡體中文）。日誌與研究原型留在 `.tmp`，不進入正式模型資料。
 
 ### 遊戲更新後
 
-需要新的 dump 出的 EXE、對應的 IL2CPP dump、重新匯出的資源，以及 Ghidra。
+需要新的 dump 出的 EXE、對應的 IL2CPP dump、重新匯出的資源，以及 Ghidra。常規更新在本機完成，LLM 不作為前置。
 
-證據遷移器只有在完整函式的規範化程式碼、長度及被呼叫方身分唯一匹配後，才更新標準方法列及其已有的 `nativeBytes`、`bytes`，並保留原證據列長度。`nativeBytesRefreshed`、`bytesRefreshed` 分別統計兩欄位的擬重新整理數量，報告模式也計數；`applied` 表示是否指定了 `--apply`。輔助指令片段、常數位址、型別槽和 Python 字面方法範圍列在 `unsupportedDependencies` 中，`coverage` 給出涵蓋範圍與數量；這些依賴不會被自動重新定位。`review` 為空只涉及標準方法列，不代表全部配方證明已遷移。新增配方後，應趁對應舊 EXE 仍可讀取時重新整理目前 profile 的證據摘要；新版本遷移無法補造缺失的舊摘要。
+日常更新先執行 `check-env`，用 `resolve-symbols` 將新 profile 寫到暫存路徑，再執行不帶 `--apply` 的 `migrate-evidence` 預覽，把僅發生位址移動且完整函式規範化程式碼、長度與被呼叫方身分均未變的標準證據與真正需要複核的項分開。證據遷移器只有在上述條件唯一匹配後，才更新標準方法列及其已有的 `nativeBytes`、`bytes`，並保留原證據列長度。`nativeBytesRefreshed`、`bytesRefreshed` 分別統計兩欄位的擬重新整理數量，報告模式也計數；`applied` 表示是否指定了 `--apply`。輔助指令片段、常數位址、型別槽和 Python 字面方法範圍列在 `unsupportedDependencies` 中，`coverage` 給出涵蓋範圍與數量；這些依賴不會被自動重新定位。`review` 為空只涉及標準方法列，不代表全部配方證明已遷移。請先複核未自動遷移的值與變化——正式提取會核對欄位、列舉、型別與常數，不能盲目使用 `--apply` 或覆蓋本地基線。新增配方後，應趁對應舊 EXE 仍可讀取時重新整理目前 profile 的證據摘要；新版本遷移無法補造缺失的舊摘要。
 
 ```powershell
 python -B -m sdk.enemy_logic_exporter check-env
-python -B -m sdk.enemy_logic_exporter resolve-symbols -o .tmp/enemy-logic-exporter/new-profile.json   # 報告移動、變化的符號
-python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json           # 先看報告
-python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json --apply   # 遷移程式碼未變的證據
-Copy-Item .tmp/enemy-logic-exporter/new-profile.json sdk/enemy_logic_exporter/data/profile.json
+python -B -m sdk.enemy_logic_exporter resolve-symbols -o .tmp/enemy-logic-exporter/new-profile.json   # 報告移動、變化的符號（輸出到暫存路徑）
+python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json           # 先預覽，區分未變標準證據與待複核項
+python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json --apply   # 複核報告後再遷移程式碼未變的證據
+Copy-Item .tmp/enemy-logic-exporter/new-profile.json sdk/enemy_logic_exporter/data/profile.json                       # 複核完成後再覆蓋基線
 python -B -m sdk.enemy_logic_exporter analyze -o .tmp/enemy-logic-exporter/full-run/result --cache-dir .tmp/enemy-logic-exporter/full-run/native
 python -B -m sdk.enemy_logic_exporter requests --index .tmp/enemy-logic-exporter/full-run/native/index.json --inventory .tmp/enemy-logic-exporter/full-run/result/inventory.json -o .tmp/enemy-logic-exporter/full-run/result/action-requests.json
 python -B -m sdk.enemy_logic_exporter recover --index .tmp/enemy-logic-exporter/full-run/native/index.json --helpers .tmp/enemy-logic-exporter/per-monster/helpers/index.json --inventory .tmp/enemy-logic-exporter/full-run/result/inventory.json --requests .tmp/enemy-logic-exporter/full-run/result/action-requests.json
@@ -163,7 +163,13 @@ python -B -m sdk.enemy_logic_exporter new-monster --enemy <新魔物ID>         
 
 PE 檔案的區段名稱可以隨 dump 改變。常量讀取按執行緒區域儲存、載入設定和延遲匯入目錄共同所屬的區段定位，其他可寫執行階段資料仍保持未知。沒有展開資訊的短函式用有界控制流程恢復結束位置；遇到未閉合的間接跳躍或解碼失敗時保留保守範圍。摘要方案 3 始終保留顯式證據範圍；升級方案必須用舊 EXE、舊中繼資料和舊證據原件重新計算舊證明。
 
-之後按「修改程式碼後重新提取」跑一遍。`migrate-evidence` 列出的待複核項和 `resolve-symbols` 報告的 `changed` 項必須逐條核對原生程式碼。詳細的核對順序見 [SDK 維護說明](../enemy_logic_exporter/AGENTS.md)（簡體中文）。
+之後按「修改程式碼後重新提取」跑一遍。`migrate-evidence` 列出的待複核項、`unsupportedDependencies` 以及 `resolve-symbols` 報告的 `changed`、`review` 項必須逐條核對原生程式碼。重建後、執行 `publish` 前，可執行新增的可選命令對比上一版已發布模型（或上版完整玩家模型目錄），找出具體魔物及未知類別、玩家樹及動作變化（原 `census` 用法保持相容）：
+
+```powershell
+python -B -m sdk.enemy_logic_exporter census --models <本次完整 player-view 模型目錄> --baseline src/processed_data/enemy_battle_logic/models
+```
+
+同一後台身分下無法逐條比對時僅比較計數，不要只看總數。遊戲語意發生變化時，仍需依據核實後的證據更新相應規則，未知邏輯不會自動破解。詳細的核對順序見 [SDK 維護說明](../enemy_logic_exporter/AGENTS.md)（簡體中文）。
 
 ### 命令一覽
 
@@ -172,11 +178,11 @@ PE 檔案的區段名稱可以隨 dump 改變。常量讀取按執行緒區域�
 | `check-env` | 檢查相依套件、遊戲檔案、研究快取和 Ghidra 設定 | — |
 | `extract` / `extract-all` | 提取一隻或全部魔物的完整研究模型 | EXE、dump、資源、研究快取 |
 | `player-view` | 為完整模型產生玩家視圖（網頁使用的條件與輸入） | 完整模型 |
-| `census` | 統計含未知部分的條件，按命令和原因分組 | 完整模型 |
+| `census` | 統計含未知部分的條件，按命令和原因分組；可選 `--baseline` 對比上一版已發布或完整 `player-view` 模型 | 完整模型（可選基線模型） |
 | `uncertainty` | 統計玩家戰鬥樹中無法判定的條件 | 帶玩家視圖的完整模型 |
 | `publish` | 刪除研究欄位、共享重複值，寫入 `src/processed_data/enemy_battle_logic/models` | 帶玩家視圖的完整模型 |
 | `resolve-symbols` | 按目前 EXE 重新產生符號位址 profile（預設寫入 `data/profile.json`） | EXE、dump |
-| `migrate-evidence` | 遷移程式碼未變的標準方法證據並重新整理位元組，報告待複核項及未涵蓋依賴 | EXE、dump、新 profile |
+| `migrate-evidence` | 預設僅預覽（加 `--apply` 才寫入）：遷移程式碼未變的標準方法證據並重新整理位元組，報告待複核項及未涵蓋依賴 | EXE、dump、新 profile |
 | `scheduler-slots` | 恢復 AI 狀態與中斷請求的行為表槽 | EXE、dump |
 | `roster` / `new-monster` | 更新大型魔物名單；為新魔物產生入口模組 | 資源 |
 | `analyze` | 全量資源與原生證據分析，產生研究快取 | EXE、dump、資源、Ghidra |
