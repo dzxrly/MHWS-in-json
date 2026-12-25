@@ -23,18 +23,18 @@ class ResourceFamilyTests(unittest.TestCase):
     def setUp(self):
         self.entries = [
             ShellEntryRecord(
-                "Wp12",
-                "shells.json",
-                i,
-                "Ammo",
-                i,
-                name,
-                i,
-                name,
-                f"GameDesign/{name}.pfb",
-                f"GameDesign/{name}.user",
-                ids,
-                tuple(
+                source_scope="Wp12",
+                shell_list_path="shells.json",
+                entry_index=i,
+                target_scope="Ammo",
+                fixed_id=i,
+                fixed_name=name,
+                shell_name_hash=i,
+                ammo_type_name=name,
+                prefab_path=f"GameDesign/{name}.pfb",
+                main_param_path=f"GameDesign/{name}.user",
+                collision_ids=ids,
+                collision_references=tuple(
                     ShellCollisionReference(
                         rid,
                         "primary" if j == 0 else "additional_collision",

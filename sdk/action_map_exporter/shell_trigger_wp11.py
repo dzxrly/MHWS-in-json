@@ -9,7 +9,6 @@ import struct
 from typing import Any
 
 from iced_x86 import (
-    Code,
     FlowControl,
     Instruction,
     MemorySize,
@@ -160,14 +159,24 @@ def scan_wp11(
     records: dict[str, dict[str, Any]],
     actions: list[ActionSeed],
     graph: ShellGraph,
+    vtable_bias: int,
 ) -> list[dict[str, Any]]:
     wp11_actions = [action for action in actions if action.scope == "Wp11"]
     if not wp11_actions:
         return []
 
-    arrow_values = find_enum_values(records, ARROW_TYPE_ENUM)
-    arrow_names = find_enum_names(records, ARROW_TYPE_ENUM)
-    charge_values = find_enum_values(records, CHARGE_LV_ENUM)
+    arrow_values = find_enum_values(
+        records=records,
+        enum_type=ARROW_TYPE_ENUM,
+    )
+    arrow_names = find_enum_names(
+        records=records,
+        enum_type=ARROW_TYPE_ENUM,
+    )
+    charge_values = find_enum_values(
+        records=records,
+        enum_type=CHARGE_LV_ENUM,
+    )
     charge_levels = sorted(
         val
         for name, val in charge_values.items()
@@ -183,24 +192,27 @@ def scan_wp11(
         raise ValueError(f"{CHARGE_LV_ENUM} 蓄力等级缺失或顺序变化 {charge_values}")
 
     charge_lv_off = find_field_offset(
-        records,
-        HANDLING_TYPE,
-        "<ChargeLv>k__BackingField",
+        records=records,
+        type_name=HANDLING_TYPE,
+        field_name="<ChargeLv>k__BackingField",
         expected_type=CHARGE_LV_ENUM,
     )
     tsugiya_setting_off = find_field_offset(
-        records, HANDLING_TYPE, "IsTsugiyaSetting", expected_type="System.Boolean"
+        records=records,
+        type_name=HANDLING_TYPE,
+        field_name="IsTsugiyaSetting",
+        expected_type="System.Boolean",
     )
     hunter_off = find_field_offset(
-        records,
-        WEAPON_HANDLING_BASE,
-        "<Hunter>k__BackingField",
+        records=records,
+        type_name=WEAPON_HANDLING_BASE,
+        field_name="<Hunter>k__BackingField",
         expected_type=HUNTER_TYPE,
     )
     continue_flag_off = find_field_offset(
-        records,
-        HUNTER_TYPE,
-        "_HunterContinueFlag",
+        records=records,
+        type_name=HUNTER_TYPE,
+        field_name="_HunterContinueFlag",
         expected_type=FLAG_GROUP_TYPE,
     )
     assert charge_lv_off is not None
@@ -209,9 +221,9 @@ def scan_wp11(
     assert continue_flag_off is not None
 
     selector_va = find_method_va(
-        records,
-        HANDLING_TYPE,
-        "getShootShellIndex",
+        records=records,
+        type_name=HANDLING_TYPE,
+        method_name="getShootShellIndex",
         params=[ARROW_TYPE_ENUM, "System.Boolean"],
         returns="System.Int32",
     )
@@ -235,7 +247,7 @@ def scan_wp11(
         for full_name, detail in (
             records.get(HANDLING_TYPE, {}).get("methods") or {}
         ).items()
-        if method_stem(full_name) == "shootShell" and detail.get("function")
+        if method_stem(name=full_name) == "shootShell" and detail.get("function")
     ]
     if len(shoot_shell_entries) != 1:
         raise ValueError(
@@ -262,25 +274,31 @@ def scan_wp11(
     )
 
     shot_base_shoot_va = find_method_va(
-        records, SHOT_BASE_TYPE, "shootShell", required=False
+        records=records,
+        type_name=SHOT_BASE_TYPE,
+        method_name="shootShell",
+        required=False,
     )
     shot_base_arrow_off = find_field_offset(
-        records,
-        SHOT_BASE_TYPE,
-        "_ArrowType",
+        records=records,
+        type_name=SHOT_BASE_TYPE,
+        field_name="_ArrowType",
         expected_type=ARROW_TYPE_ENUM,
         required=False,
     )
     sub_shot_arrow_off = find_field_offset(
-        records,
-        SUB_SHOT_TYPE,
-        "_ArrowType",
+        records=records,
+        type_name=SUB_SHOT_TYPE,
+        field_name="_ArrowType",
         expected_type=ARROW_TYPE_ENUM,
         required=False,
     )
 
     # Execute the selector over the arrow and charge enums from this build.
-    selector_code = code_cache.decode(selector_va, max_bytes=4096)
+    selector_code = code_cache.decode(
+        address=selector_va,
+        max_bytes=4096,
+    )
     selector_table = _evaluate_wp11_selector(
         image=image,
         code=selector_code,
@@ -296,6 +314,7 @@ def scan_wp11(
     native = _BowNative(
         records=records,
         cache=code_cache,
+        vtable_bias=vtable_bias,
     )
     tsugiya_enum_val = arrow_values["TSUGIYA"]
     handling_cast = native.handling_cast()
@@ -312,15 +331,27 @@ def scan_wp11(
 
     for action in wp11_actions:
         cls_name = action.class_name
-        action_methods = resolve_action_methods(methods, cls_name, _WP11_NAMESPACES)
-        ctors = resolve_ctor_chain(methods, cls_name, _WP11_NAMESPACES)
+        action_methods = resolve_action_methods(
+            methods=methods,
+            action_class=cls_name,
+            allowed_prefixes=_WP11_NAMESPACES,
+        )
+        ctors = resolve_ctor_chain(
+            methods=methods,
+            action_class=cls_name,
+            allowed_prefixes=_WP11_NAMESPACES,
+        )
 
         # Find _ArrowType field offset in this action's lineage.
         arrow_off = find_field_offset_in_lineage(
-            records, methods, cls_name, "_ArrowType", expected_type=ARROW_TYPE_ENUM
+            records=records,
+            methods=methods,
+            type_name=cls_name,
+            field_name="_ArrowType",
+            expected_type=ARROW_TYPE_ENUM,
         )
         if arrow_off is None:
-            if SHOT_BASE_TYPE in methods.lineage(cls_name):
+            if SHOT_BASE_TYPE in methods.lineage(type_name=cls_name):
                 arrow_off = shot_base_arrow_off
             elif cls_name == SUB_SHOT_TYPE:
                 arrow_off = sub_shot_arrow_off
@@ -329,7 +360,10 @@ def scan_wp11(
         direct_sites: list[tuple[Il2CppMethod, Instruction]] = []
         base_sites: list[tuple[Il2CppMethod, Instruction]] = []
         for m in action_methods:
-            code = code_cache.decode(m.function_address, max_bytes=8192)
+            code = code_cache.decode(
+                address=m.function_address,
+                max_bytes=8192,
+            )
             for ins in code:
                 if not ins.is_call_near:
                     continue
@@ -360,7 +394,7 @@ def scan_wp11(
             methods_to_scan=[
                 m
                 for m in action_methods
-                if method_stem(m.method_name) in ("doEnter", "doUpdate")
+                if method_stem(name=m.method_name) in ("doEnter", "doUpdate")
             ],
             arrow_off=arrow_off,
             valid_values=set(arrow_names),
@@ -426,7 +460,10 @@ def scan_wp11(
             pair for pair in direct_sites if pair[0].type_name != SHOT_BASE_TYPE
         ]
         for m, call_ins in own_direct_sites:
-            code = code_cache.decode(m.function_address, max_bytes=8192)
+            code = code_cache.decode(
+                address=m.function_address,
+                max_bytes=8192,
+            )
             site_types, site_homing = _extract_direct_shoot_shell_args(
                 code=code,
                 call_ip=call_ins.ip,
@@ -507,14 +544,18 @@ def scan_wp11(
                     and outcome.is_homing not in spec.homing_modes
                 ):
                     continue
-                entry = graph.entry_by_index("Wp11", outcome.shell_index)
+                entry = graph.entry_by_index(
+                    source_scope="Wp11",
+                    entry_index=outcome.shell_index,
+                )
                 if entry is None:
                     raise ValueError(
                         f"Wp11 getShootShellIndex 返回不存在的弹体下标 {outcome.shell_index} "
                         f"(arrowType={spec.arrow_type_name})"
                     )
                 shell_type_token = _normalize_wp11_shell_type(
-                    spec.arrow_type_name, entry.fixed_name
+                    arrow_type_name=spec.arrow_type_name,
+                    fixed_name=entry.fixed_name,
                 )
                 if shell_type_token not in _ALLOWED_ARROW_SHELL_TYPES:
                     continue
@@ -562,7 +603,7 @@ def scan_wp11(
                 }
 
                 # Emit parent shell if it has a unique attack RequestSet.
-                if graph.has_unique_attack_request_set(entry):
+                if graph.has_unique_attack_request_set(entry=entry):
                     cond = make_shell_condition(
                         trigger="shoot",
                         phase="parent",
@@ -628,25 +669,25 @@ def _expand_wp11_children(
     output: list[dict[str, Any]],
     emitted_diagnostics: set[tuple[int, str]],
 ) -> None:
-    info = graph.main_param_info(parent_entry)
+    info = graph.main_param_info(entry=parent_entry)
     for link in info.child_links:
         child = graph.resolve_child_hash(
-            "Wp11",
-            link.child_hash,
+            source_scope="Wp11",
+            child_hash=link.child_hash,
             origin=f"Wp11[{parent_entry.entry_index}]{parent_entry.fixed_name}",
         )
-        child_info = graph.main_param_info(child)
+        child_info = graph.main_param_info(entry=child)
 
         # Attachment carriers have their own lifespan and custom child links.
         if (
             link.trigger_kind == "enemy_hit"
-            and not graph.has_unique_attack_request_set(child)
+            and not graph.has_unique_attack_request_set(entry=child)
             and child_info.child_links
         ):
 
             def arrow_kind(entry):
                 return parse_enum_pair(
-                    entry.mini_param(
+                    value=entry.mini_param(
                         class_name=ARROW_PARAM,
                         field_name="_ArrowType",
                     )
@@ -658,27 +699,28 @@ def _expand_wp11_children(
                     (child, "TSUGIYA_ATTACH"),
                 ):
                     _require(
-                        arrow_kind(node) == (arrow_values[expected], expected),
+                        condition=arrow_kind(entry=node)
+                        == (arrow_values[expected], expected),
                         source=node.main_param_path,
                     )
             attach_req = [*parent_requires, "parent_hit_enemy"]
             for grand in child_info.child_links:
                 blast = graph.resolve_child_hash(
-                    "Wp11",
-                    grand.child_hash,
+                    source_scope="Wp11",
+                    child_hash=grand.child_hash,
                     origin=f"Wp11[{child.entry_index}]{child.fixed_name}",
                 )
-                if not graph.has_unique_attack_request_set(blast):
+                if not graph.has_unique_attack_request_set(entry=blast):
                     continue
                 blast_type = (
                     "TSUGIYA_BLAST"
-                    if arrow_kind(blast)
+                    if arrow_kind(entry=blast)
                     == (arrow_values["TSUGIYA_BLAST"], "TSUGIYA_BLAST")
                     else parent_shell_type
                 )
                 if parent_shell_type == "TSUGIYA":
                     _require(
-                        blast_type == "TSUGIYA_BLAST"
+                        condition=blast_type == "TSUGIYA_BLAST"
                         and child_info.life_sec is not None,
                         source=blast.main_param_path,
                     )
@@ -799,7 +841,7 @@ def _expand_wp11_children(
 
         # Case 2: Direct child attack shell (e.g. KYOKUSHA_LV* -> lifespan -> KYOKUSHA_CHILD_LV*,
         # or OBT PARRY_SHOT_LV* -> ground_hit/wall_hit/ceiling_hit/lifespan -> PARRY_GROUND_HIT_LV*).
-        if not graph.has_unique_attack_request_set(child):
+        if not graph.has_unique_attack_request_set(entry=child):
             continue
         if link.trigger_kind == "custom":
             reason = (
@@ -823,7 +865,8 @@ def _expand_wp11_children(
             continue
 
         child_shell_type = _normalize_wp11_shell_type(
-            parent_shell_type, child.fixed_name
+            arrow_type_name=parent_shell_type,
+            fixed_name=child.fixed_name,
         )
         if "KYOKUSHA_CHILD" in child.fixed_name:
             child_shell_type = "KYOKUSHA_CHILD"
@@ -987,7 +1030,7 @@ def _evaluate_wp11_selector(
 
         def read_reg_val(reg: int) -> Any:
             nonlocal read_homing
-            fr = full_reg(reg)
+            fr = full_reg(reg=reg)
             if fr == Register.R9:
                 read_homing = True
             v = regs.get(fr)
@@ -1012,21 +1055,26 @@ def _evaluate_wp11_selector(
                 Register.R15L,
             ):
                 return v & 0xFF
-            if is_32bit_reg(reg):
+            if is_32bit_reg(reg=reg):
                 return v & 0xFFFFFFFF
             return v
 
         def write_reg_val(reg: int, val: Any) -> None:
-            fr = full_reg(reg)
+            fr = full_reg(reg=reg)
             if fr == Register.NONE:
                 return
-            if isinstance(val, int) and is_32bit_reg(reg):
+            if isinstance(val, int) and is_32bit_reg(reg=reg):
                 val = val & 0xFFFFFFFF
             regs[fr] = val
 
         idx = 0
         steps = 0
-        while 0 <= idx < len(code) and steps < 500:
+        while 0 <= idx < len(code):
+            if steps >= 500:
+                raise ValueError(
+                    f"{HANDLING_TYPE}.getShootShellIndex 超过 500 步，停在 {code[idx].ip:#x} "
+                    f"(arrowType={arrow_type}, homing={is_homing}, charge={charge_lv}, flag={flag_val})"
+                )
             steps += 1
             ins = code[idx]
             m = ins.mnemonic
@@ -1073,14 +1121,14 @@ def _evaluate_wp11_selector(
 
             if ins.flow_control == FlowControl.INDIRECT_BRANCH:
                 if ins.op_kind(0) == OpKind.REGISTER:
-                    target_ip = regs.get(full_reg(ins.op0_register))
+                    target_ip = regs.get(full_reg(reg=ins.op0_register))
                     if isinstance(target_ip, int) and target_ip in by_ip:
                         idx = by_ip[target_ip]
                         continue
                 break
 
             if ins.flow_control == FlowControl.CONDITIONAL_BRANCH:
-                c = cond_holds(m)
+                c = cond_holds(m=m)
                 if c is None:
                     break
                 if c:
@@ -1097,10 +1145,12 @@ def _evaluate_wp11_selector(
                 if m == Mnemonic.PUSH:
                     regs[Register.RSP] = regs.get(Register.RSP, 0) - 8
                     if ins.op_kind(0) == OpKind.REGISTER:
-                        stack[regs[Register.RSP]] = regs.get(full_reg(ins.op0_register))
+                        stack[regs[Register.RSP]] = regs.get(
+                            full_reg(reg=ins.op0_register)
+                        )
                 else:
                     if ins.op_kind(0) == OpKind.REGISTER:
-                        regs[full_reg(ins.op0_register)] = stack.get(
+                        regs[full_reg(reg=ins.op0_register)] = stack.get(
                             regs.get(Register.RSP, 0)
                         )
                     regs[Register.RSP] = regs.get(Register.RSP, 0) + 8
@@ -1110,9 +1160,12 @@ def _evaluate_wp11_selector(
             if (
                 m in (Mnemonic.SUB, Mnemonic.ADD)
                 and ins.op_kind(0) == OpKind.REGISTER
-                and full_reg(ins.op0_register) == Register.RSP
+                and full_reg(reg=ins.op0_register) == Register.RSP
             ):
-                imm = immediate_operand(ins, 1)
+                imm = immediate_operand(
+                    insn=ins,
+                    operand=1,
+                )
                 if imm is not None:
                     regs[Register.RSP] = (
                         regs.get(Register.RSP, 0) - imm
@@ -1125,15 +1178,18 @@ def _evaluate_wp11_selector(
             # LEA
             if m == Mnemonic.LEA and ins.op_kind(0) == OpKind.REGISTER:
                 if ins.is_ip_rel_memory_operand:
-                    write_reg_val(ins.op0_register, ins.ip_rel_memory_address)
+                    write_reg_val(
+                        reg=ins.op0_register,
+                        val=ins.ip_rel_memory_address,
+                    )
                 else:
                     base_v = (
-                        regs.get(full_reg(ins.memory_base), 0)
+                        regs.get(full_reg(reg=ins.memory_base), 0)
                         if ins.memory_base != Register.NONE
                         else 0
                     )
                     idx_v = (
-                        regs.get(full_reg(ins.memory_index), 0)
+                        regs.get(full_reg(reg=ins.memory_index), 0)
                         if ins.memory_index != Register.NONE
                         else 0
                     )
@@ -1142,71 +1198,102 @@ def _evaluate_wp11_selector(
                         if disp >= 0x8000000000000000:
                             disp -= 1 << 64
                         val = base_v + idx_v * ins.memory_index_scale + disp
-                        write_reg_val(ins.op0_register, val)
+                        write_reg_val(
+                            reg=ins.op0_register,
+                            val=val,
+                        )
                     else:
-                        regs.pop(full_reg(ins.op0_register), None)
+                        regs.pop(full_reg(reg=ins.op0_register), None)
                 idx += 1
                 continue
 
             # MOV / MOVZX / MOVSX / MOVSXD
             if m in (Mnemonic.MOV, Mnemonic.MOVZX, Mnemonic.MOVSX, Mnemonic.MOVSXD):
                 if ins.op_kind(0) == OpKind.REGISTER:
-                    imm = immediate_operand(ins, 1)
+                    imm = immediate_operand(
+                        insn=ins,
+                        operand=1,
+                    )
                     if imm is not None:
-                        write_reg_val(ins.op0_register, imm)
+                        write_reg_val(
+                            reg=ins.op0_register,
+                            val=imm,
+                        )
                     elif ins.op_kind(1) == OpKind.REGISTER:
-                        val = read_reg_val(ins.op1_register)
+                        val = read_reg_val(reg=ins.op1_register)
                         if isinstance(val, int) and m == Mnemonic.MOVSXD:
                             val = (
                                 val - 0x100000000
                                 if (val & 0x80000000)
                                 else (val & 0xFFFFFFFF)
                             )
-                        write_reg_val(ins.op0_register, val)
+                        write_reg_val(
+                            reg=ins.op0_register,
+                            val=val,
+                        )
                     elif ins.op_kind(1) == OpKind.MEMORY:
-                        base_r = full_reg(ins.memory_base)
+                        base_r = full_reg(reg=ins.memory_base)
                         base_v = regs.get(base_r)
                         disp = ins.memory_displacement
                         if base_v == HANDLING_SYM and disp == charge_lv_off:
                             read_charge = True
-                            write_reg_val(ins.op0_register, charge_lv)
+                            write_reg_val(
+                                reg=ins.op0_register,
+                                val=charge_lv,
+                            )
                         elif base_v == HANDLING_SYM and disp == hunter_off:
-                            write_reg_val(ins.op0_register, HUNTER_SYM)
+                            write_reg_val(
+                                reg=ins.op0_register,
+                                val=HUNTER_SYM,
+                            )
                         elif base_v == HUNTER_SYM and disp == continue_flag_off:
-                            write_reg_val(ins.op0_register, FLAG_GRP_SYM)
+                            write_reg_val(
+                                reg=ins.op0_register,
+                                val=FLAG_GRP_SYM,
+                            )
                         elif base_r == Register.RSP:
                             write_reg_val(
-                                ins.op0_register,
-                                stack.get(regs.get(Register.RSP, 0) + disp),
+                                reg=ins.op0_register,
+                                val=stack.get(regs.get(Register.RSP, 0) + disp),
                             )
                         elif (
                             isinstance(base_v, int)
                             and ins.memory_index != Register.NONE
                         ):
-                            idx_v = regs.get(full_reg(ins.memory_index))
+                            idx_v = regs.get(full_reg(reg=ins.memory_index))
                             if isinstance(idx_v, int):
                                 addr = base_v + idx_v * ins.memory_index_scale + disp
-                                raw = read_rdata_bytes(image, addr, 4)
+                                raw = read_rdata_bytes(
+                                    image=image,
+                                    address=addr,
+                                    size=4,
+                                )
                                 if len(raw) == 4:
                                     signed_off = struct.unpack("<i", raw)[0]
-                                    write_reg_val(ins.op0_register, signed_off)
+                                    write_reg_val(
+                                        reg=ins.op0_register,
+                                        val=signed_off,
+                                    )
                                 else:
-                                    regs.pop(full_reg(ins.op0_register), None)
+                                    regs.pop(full_reg(reg=ins.op0_register), None)
                             else:
-                                regs.pop(full_reg(ins.op0_register), None)
+                                regs.pop(full_reg(reg=ins.op0_register), None)
                         else:
-                            regs.pop(full_reg(ins.op0_register), None)
+                            regs.pop(full_reg(reg=ins.op0_register), None)
                     idx += 1
                     continue
                 if (
                     ins.op_kind(0) == OpKind.MEMORY
-                    and full_reg(ins.memory_base) == Register.RSP
+                    and full_reg(reg=ins.memory_base) == Register.RSP
                 ):
                     addr = regs.get(Register.RSP, 0) + ins.memory_displacement
                     if ins.op_kind(1) == OpKind.REGISTER:
-                        stack[addr] = read_reg_val(ins.op1_register)
+                        stack[addr] = read_reg_val(reg=ins.op1_register)
                     else:
-                        imm = immediate_operand(ins, 1)
+                        imm = immediate_operand(
+                            insn=ins,
+                            operand=1,
+                        )
                         if imm is not None:
                             stack[addr] = imm
                     idx += 1
@@ -1225,9 +1312,12 @@ def _evaluate_wp11_selector(
                 Mnemonic.CMOVL,
                 Mnemonic.CMOVLE,
             ):
-                if cond_holds(m):
+                if cond_holds(m=m):
                     if ins.op_kind(1) == OpKind.REGISTER:
-                        write_reg_val(ins.op0_register, read_reg_val(ins.op1_register))
+                        write_reg_val(
+                            reg=ins.op0_register,
+                            val=read_reg_val(reg=ins.op1_register),
+                        )
                 idx += 1
                 continue
 
@@ -1243,9 +1333,12 @@ def _evaluate_wp11_selector(
                 Mnemonic.SETL,
                 Mnemonic.SETLE,
             ):
-                c = cond_holds(m)
+                c = cond_holds(m=m)
                 if c is not None and ins.op_kind(0) == OpKind.REGISTER:
-                    write_reg_val(ins.op0_register, int(c))
+                    write_reg_val(
+                        reg=ins.op0_register,
+                        val=int(c),
+                    )
                 idx += 1
                 continue
 
@@ -1255,9 +1348,12 @@ def _evaluate_wp11_selector(
                 and ins.op_kind(0) == OpKind.REGISTER
                 and ins.op_kind(1) == OpKind.REGISTER
             ):
-                if full_reg(ins.op0_register) == full_reg(ins.op1_register):
-                    write_reg_val(ins.op0_register, 0)
-                    set_test(0)
+                if full_reg(reg=ins.op0_register) == full_reg(reg=ins.op1_register):
+                    write_reg_val(
+                        reg=ins.op0_register,
+                        val=0,
+                    )
+                    set_test(val=0)
                     idx += 1
                     continue
 
@@ -1270,53 +1366,75 @@ def _evaluate_wp11_selector(
                 Mnemonic.SHR,
             ):
                 if ins.op_kind(0) == OpKind.REGISTER:
-                    lhs = read_reg_val(ins.op0_register)
+                    lhs = read_reg_val(reg=ins.op0_register)
                     rhs = (
-                        read_reg_val(ins.op1_register)
+                        read_reg_val(reg=ins.op1_register)
                         if ins.op_kind(1) == OpKind.REGISTER
-                        else immediate_operand(ins, 1)
+                        else immediate_operand(
+                            insn=ins,
+                            operand=1,
+                        )
                     )
                     if isinstance(lhs, int) and isinstance(rhs, int):
-                        bits = 32 if is_32bit_reg(ins.op0_register) else 64
+                        bits = 32 if is_32bit_reg(reg=ins.op0_register) else 64
                         if m == Mnemonic.ADD:
                             res = lhs + rhs
                         elif m == Mnemonic.SUB:
-                            set_cmp(lhs, rhs, bits=bits)
+                            set_cmp(
+                                a=lhs,
+                                b=rhs,
+                                bits=bits,
+                            )
                             res = lhs - rhs
                         elif m == Mnemonic.OR:
                             res = lhs | rhs
-                            set_test(res, bits=bits)
+                            set_test(
+                                val=res,
+                                bits=bits,
+                            )
                         elif m == Mnemonic.AND:
                             res = lhs & rhs
-                            set_test(res, bits=bits)
+                            set_test(
+                                val=res,
+                                bits=bits,
+                            )
                         elif m == Mnemonic.SHL:
                             res = lhs << (rhs & 0x3F)
                         else:
                             res = (lhs & ((1 << bits) - 1)) >> (rhs & 0x3F)
-                        write_reg_val(ins.op0_register, res)
+                        write_reg_val(
+                            reg=ins.op0_register,
+                            val=res,
+                        )
                     else:
-                        regs.pop(full_reg(ins.op0_register), None)
+                        regs.pop(full_reg(reg=ins.op0_register), None)
                     idx += 1
                     continue
 
             if m in (Mnemonic.INC, Mnemonic.DEC) and ins.op_kind(0) == OpKind.REGISTER:
-                lhs = read_reg_val(ins.op0_register)
+                lhs = read_reg_val(reg=ins.op0_register)
                 if isinstance(lhs, int):
-                    bits = 32 if is_32bit_reg(ins.op0_register) else 64
+                    bits = 32 if is_32bit_reg(reg=ins.op0_register) else 64
                     res = lhs + 1 if m == Mnemonic.INC else lhs - 1
-                    set_test(res, bits=bits)
-                    write_reg_val(ins.op0_register, res)
+                    set_test(
+                        val=res,
+                        bits=bits,
+                    )
+                    write_reg_val(
+                        reg=ins.op0_register,
+                        val=res,
+                    )
                 idx += 1
                 continue
 
             if m == Mnemonic.CMP:
                 lhs = None
                 if ins.op_kind(0) == OpKind.REGISTER:
-                    lhs = read_reg_val(ins.op0_register)
-                    bits = 32 if is_32bit_reg(ins.op0_register) else 64
+                    lhs = read_reg_val(reg=ins.op0_register)
+                    bits = 32 if is_32bit_reg(reg=ins.op0_register) else 64
                 elif (
                     ins.op_kind(0) == OpKind.MEMORY
-                    and regs.get(full_reg(ins.memory_base)) == HANDLING_SYM
+                    and regs.get(full_reg(reg=ins.memory_base)) == HANDLING_SYM
                     and ins.memory_displacement == charge_lv_off
                 ):
                     read_charge = True
@@ -1325,29 +1443,42 @@ def _evaluate_wp11_selector(
                 else:
                     bits = 32
                 rhs = (
-                    read_reg_val(ins.op1_register)
+                    read_reg_val(reg=ins.op1_register)
                     if ins.op_kind(1) == OpKind.REGISTER
-                    else immediate_operand(ins, 1)
+                    else immediate_operand(
+                        insn=ins,
+                        operand=1,
+                    )
                 )
                 if isinstance(lhs, int) and isinstance(rhs, int):
-                    set_cmp(lhs, rhs, bits=bits)
+                    set_cmp(
+                        a=lhs,
+                        b=rhs,
+                        bits=bits,
+                    )
                 idx += 1
                 continue
 
             if m == Mnemonic.TEST:
                 lhs = (
-                    read_reg_val(ins.op0_register)
+                    read_reg_val(reg=ins.op0_register)
                     if ins.op_kind(0) == OpKind.REGISTER
                     else None
                 )
                 rhs = (
-                    read_reg_val(ins.op1_register)
+                    read_reg_val(reg=ins.op1_register)
                     if ins.op_kind(1) == OpKind.REGISTER
-                    else immediate_operand(ins, 1)
+                    else immediate_operand(
+                        insn=ins,
+                        operand=1,
+                    )
                 )
                 if isinstance(lhs, int) and isinstance(rhs, int):
-                    bits = 32 if is_32bit_reg(ins.op0_register) else 64
-                    set_test(lhs & rhs, bits=bits)
+                    bits = 32 if is_32bit_reg(reg=ins.op0_register) else 64
+                    set_test(
+                        val=lhs & rhs,
+                        bits=bits,
+                    )
                 idx += 1
                 continue
 
@@ -1366,7 +1497,12 @@ def _evaluate_wp11_selector(
         for homing in (0, 1):
             for lvl in charge_levels:
                 for fv in (0, 1):
-                    res, rc, rh, qf = run_once(arrow_val, homing, lvl, fv)
+                    res, rc, rh, qf = run_once(
+                        arrow_type=arrow_val,
+                        is_homing=homing,
+                        charge_lv=lvl,
+                        flag_val=fv,
+                    )
                     if res is not None:
                         samples.append((homing, lvl, fv, res, rc, rh, qf))
                         any_charge = any_charge or rc
@@ -1457,7 +1593,7 @@ def _op(ins: Instruction, mnemonic: int, *operands) -> bool:
     return True
 
 
-def _one(indices, *, source: str) -> int:
+def _one(indices, *, source: str):
     matches = list(indices)
     if len(matches) != 1:
         raise ValueError(f"Wp11 {source} 应唯一，实际命中 {len(matches)} 项")
@@ -1471,7 +1607,7 @@ def _require(condition: bool, *, source: str) -> None:
 
 def _call(code, *, target: int) -> int:
     return _one(
-        (
+        indices=(
             i
             for i, x in enumerate(code)
             if x.is_call_near and x.near_branch_target == target
@@ -1501,7 +1637,7 @@ def _frame(code) -> int:
 
 def _src(code, *, before: int, reg: int) -> Instruction:
     """Find one reaching definition, following predecessors around early returns."""
-    reg = full_reg(reg)
+    reg = full_reg(reg=reg)
     branches = defaultdict(list)
     for i, ins in enumerate(code):
         if ins.is_jcc_short_or_near or ins.is_jmp_short_or_near:
@@ -1529,7 +1665,7 @@ def _src(code, *, before: int, reg: int) -> Instruction:
                 and reg in _VOLATILE_REGS
             ):
                 raise ValueError(f"Wp11 寄存器跨调用失效 {ins.ip:#x}")
-            if reg in written_full_regs(ins):
+            if reg in written_full_regs(insn=ins):
                 sources.add(j)
             else:
                 pending.append(j)
@@ -1553,7 +1689,7 @@ def _src(code, *, before: int, reg: int) -> Instruction:
             return first
     return code[
         _one(
-            sources,
+            indices=sources,
             source=f"{code[before].ip:#x} 的寄存器取值",
         )
     ]
@@ -1571,7 +1707,7 @@ def _arg_load(code, *, call: int, slot: int) -> Instruction:
         ):
             if ins.mnemonic == _M.MOV and ins.op1_kind == OpKind.REGISTER:
                 return _src(
-                    code,
+                    code=code,
                     before=i,
                     reg=ins.op1_register,
                 )
@@ -1582,10 +1718,16 @@ def _arg_load(code, *, call: int, slot: int) -> Instruction:
 def _sequence(code, *pattern, source):
     """Locate a single contiguous data-flow sequence, without method offsets."""
     return _one(
-        (
+        indices=(
             n
             for n in range(len(code) - len(pattern) + 1)
-            if all(_op(code[n + j], *arguments) for j, arguments in enumerate(pattern))
+            if all(
+                _op(
+                    code[n + j],
+                    *arguments,
+                )
+                for j, arguments in enumerate(pattern)
+            )
         ),
         source=source,
     )
@@ -1595,6 +1737,7 @@ def _sequence(code, *pattern, source):
 class _BowNative:
     records: dict[str, dict[str, Any]]
     cache: NativeCodeCache
+    vtable_bias: int
 
     def field(self, owner, name, kind):
         return find_field_offset(
@@ -1614,7 +1757,7 @@ class _BowNative:
 
     def code(self, owner, name, **signature):
         return self.cache.decode(
-            self.address(
+            address=self.address(
                 owner=owner,
                 name=name,
                 **signature,
@@ -1629,14 +1772,14 @@ class _BowNative:
             name="doEnter",
         )
         reset = _call(
-            code,
+            code=code,
             target=self.address(
                 owner=HANDLING_TYPE,
                 name="resetCharge",
             ),
         )
         pos = _one(
-            (
+            indices=(
                 i
                 for i in range(
                     max(
@@ -1665,9 +1808,9 @@ class _BowNative:
             return None
         found = []
         for method in action_methods:
-            if method_stem(method.method_name) != "doEnter":
+            if method_stem(name=method.method_name) != "doEnter":
                 continue
-            code = self.cache.decode(method.function_address)
+            code = self.cache.decode(address=method.function_address)
             for i, ins in enumerate(code):
                 if (
                     _op(
@@ -1687,7 +1830,7 @@ class _BowNative:
         if not found:
             return None
         _require(
-            len(found) == 1,
+            condition=len(found) == 1,
             source="doEnter.IsTsugiyaSetting",
         )
         ((code, i),) = found
@@ -1702,7 +1845,7 @@ class _BowNative:
                 and code[j + 1].mnemonic in (_M.CMOVE, _M.CMOVNE)
                 and code[j + 1].op0_register == base
                 and not any(
-                    base in written_full_regs(y) and y.mnemonic != _M.XOR
+                    base in written_full_regs(insn=y) and y.mnemonic != _M.XOR
                     for y in code[j + 2 : pos]
                 )
                 for j, x in enumerate(code[:pos])
@@ -1711,7 +1854,7 @@ class _BowNative:
 
         branch = code[i + 1]
         _require(
-            check_handling(i)
+            condition=check_handling(pos=i)
             and branch.mnemonic in (_M.JE, _M.JNE)
             and branch.near_branch_target in by_ip,
             source=f"IsTsugiyaSetting {code[i].ip:#x}",
@@ -1738,7 +1881,7 @@ class _BowNative:
                 ):
                     continue
                 receiver = _src(
-                    code,
+                    code=code,
                     before=i,
                     reg=x.memory_base,
                 )
@@ -1752,7 +1895,7 @@ class _BowNative:
                 value = x
                 if x.op1_kind == OpKind.REGISTER:
                     value = _src(
-                        code,
+                        code=code,
                         before=j,
                         reg=x.op1_register,
                     )
@@ -1779,7 +1922,7 @@ class _BowNative:
             expected=normal,
         )
         clear = _one(
-            (
+            indices=(
                 j
                 for j, x in enumerate(code)
                 if j > set_at
@@ -1799,11 +1942,12 @@ class _BowNative:
                     (
                         x.memory_base == code[i].memory_base
                         and not any(
-                            x.memory_base in written_full_regs(y) for y in code[armed:j]
+                            x.memory_base in written_full_regs(insn=y)
+                            for y in code[armed:j]
                         )
                     )
                     or check_handling(
-                        j,
+                        pos=j,
                         begin=armed,
                     )
                 )
@@ -1811,7 +1955,7 @@ class _BowNative:
             source=f"清除 IsTsugiyaSetting {code[set_at].ip:#x}",
         )
         _require(
-            not any(
+            condition=not any(
                 x.flow_control != FlowControl.NEXT
                 and not (
                     x.mnemonic == _M.JE
@@ -1835,19 +1979,19 @@ class _BowNative:
         self, *, action_methods, shot, arrow_off, arrow_slot, shoot_shell_va
     ):
         sender = shot.method
-        code = self.cache.decode(sender.function_address)
+        code = self.cache.decode(address=sender.function_address)
         idx = _one(
-            (i for i, x in enumerate(code) if x.ip == shot.call_ip),
+            indices=(i for i, x in enumerate(code) if x.ip == shot.call_ip),
             source="发射点",
         )
         evidence = {}
-        if method_stem(sender.method_name) == "shootShell":
+        if method_stem(name=sender.method_name) == "shootShell":
             base = self.records[SHOT_BASE_TYPE]["methods"]
             slot = _one(
-                (
+                indices=(
                     m["vtable_index"]
                     for k, m in base.items()
-                    if method_stem(k) == "shootShell"
+                    if method_stem(name=k) == "shootShell"
                     and [p["type"] for p in m["params"]]
                     == ["via.vec3", "via.vec3", ARROW_TYPE_ENUM]
                 ),
@@ -1855,40 +1999,40 @@ class _BowNative:
             )
             override = self.records[sender.type_name]["methods"][sender.method_name]
             _require(
-                override["vtable_index"] == slot,
+                condition=override["vtable_index"] == slot,
                 source=f"{sender.type_name}.shootShell 虚函数槽",
             )
             load = _arg_load(
-                code,
+                code=code,
                 call=idx,
                 slot=arrow_slot,
             )
             _require(
-                _op(
+                condition=_op(
                     load,
                     _M.MOV,
                     None,
-                    (_R.RSP, _frame(code) + _STACK_ARG),
+                    (_R.RSP, _frame(code=code) + _STACK_ARG),
                 ),
                 source=sender.type_name,
             )
             if code[idx].near_branch_target != shoot_shell_va:
-                base_shot = self.cache.decode(code[idx].near_branch_target)
+                base_shot = self.cache.decode(address=code[idx].near_branch_target)
                 target = _call(
-                    base_shot,
+                    code=base_shot,
                     target=shoot_shell_va,
                 )
                 load = _arg_load(
-                    base_shot,
+                    code=base_shot,
                     call=target,
                     slot=arrow_slot,
                 )
                 _require(
-                    _op(
+                    condition=_op(
                         load,
                         _M.MOV,
                         None,
-                        (_R.RSP, _frame(base_shot) + _STACK_ARG),
+                        (_R.RSP, _frame(code=base_shot) + _STACK_ARG),
                     ),
                     source="cShotBase.shootShell 栈传参",
                 )
@@ -1898,48 +2042,110 @@ class _BowNative:
                 name="doUpdate",
             )
             _require(
-                any(
+                condition=any(
                     (x.is_call_near or x.is_jmp_short_or_near)
                     and x.near_branch_target == update[0].ip
                     for method in action_methods
-                    if method_stem(method.method_name) == "doUpdate"
-                    for x in self.cache.decode(method.function_address)
+                    if method_stem(name=method.method_name) == "doUpdate"
+                    for x in self.cache.decode(address=method.function_address)
                 ),
                 source=f"{sender.type_name} → cShotBase.doUpdate",
             )
 
-            # RE Engine x64 vtable has an eight-pointer header before slot zero.
-            def is_dispatch(j):
-                ins = update[j]
-                if ins.flow_control != FlowControl.INDIRECT_CALL:
-                    return False
-                if ins.op0_kind == OpKind.REGISTER:
-                    ins = _src(
-                        update,
-                        before=j,
-                        reg=ins.op0_register,
+            # The two validated gun virtual calls locate slot zero for this
+            # build. The receiver must own both the vtable and the arrow field.
+            def dispatch_load(*, index: int) -> Instruction | None:
+                target = update[index]
+                if target.flow_control != FlowControl.INDIRECT_CALL:
+                    return None
+                before = index
+                if target.op0_kind == OpKind.REGISTER:
+                    # Some builds load the method pointer before setting up args.
+                    target = _src(
+                        code=update,
+                        before=index,
+                        reg=target.op0_register,
                     )
-                return ins.memory_displacement == (8 + slot) * 8
+                    if target.mnemonic != _M.MOV or target.op1_kind != OpKind.MEMORY:
+                        return None
+                    before = update.index(target)
+                elif target.op0_kind != OpKind.MEMORY:
+                    return None
+                if (
+                    target.memory_index != _R.NONE
+                    or target.memory_base == _R.NONE
+                    or target.memory_displacement != self.vtable_bias + slot * 8
+                ):
+                    return None
+                table = _src(
+                    code=update,
+                    before=before,
+                    reg=target.memory_base,
+                )
+                receiver = _src(
+                    code=update,
+                    before=index,
+                    reg=_R.RDX,
+                )
+                if not (
+                    _op(
+                        table,
+                        _M.MOV,
+                        target.memory_base,
+                        (None, 0),
+                    )
+                    and _op(
+                        receiver,
+                        _M.MOV,
+                        _R.RDX,
+                        table.memory_base,
+                    )
+                ):
+                    return None
+                arrow = _arg_load(
+                    code=update,
+                    call=index,
+                    slot=_STACK_ARG,
+                )
+                if not _op(
+                    arrow,
+                    _M.MOV,
+                    None,
+                    (table.memory_base, arrow_off),
+                ):
+                    return None
+                first = min(
+                    update.index(table), update.index(arrow), update.index(receiver)
+                )
+                if any(
+                    table.memory_base in written_full_regs(insn=ins)
+                    for ins in update[first:index]
+                ):
+                    return None
+                return arrow
 
             code = update
-            idx = _one(
-                (j for j in range(len(code)) if is_dispatch(j)),
+            idx, load = _one(
+                indices=(
+                    (j, arrow)
+                    for j in range(len(update))
+                    if (arrow := dispatch_load(index=j)) is not None
+                ),
                 source="cShotBase.doUpdate → shootShell",
             )
             evidence["virtualCall"] = hex(code[idx].ip)
-            arrow_slot = _STACK_ARG
         else:
             _require(
-                method_stem(sender.method_name) == "doUpdate",
+                condition=method_stem(name=sender.method_name) == "doUpdate",
                 source=sender.method_name,
             )
-        load = _arg_load(
-            code,
-            call=idx,
-            slot=arrow_slot,
-        )
+            load = _arg_load(
+                code=code,
+                call=idx,
+                slot=arrow_slot,
+            )
         _require(
-            _op(
+            condition=_op(
                 load,
                 _M.MOV,
                 None,
@@ -1947,7 +2153,7 @@ class _BowNative:
             )
             and _op(
                 _src(
-                    code,
+                    code=code,
                     before=code.index(load),
                     reg=load.memory_base,
                 ),
@@ -1974,11 +2180,11 @@ class _BowNative:
             returns="System.Void",
         )
         call = _call(
-            delete,
+            code=delete,
             target=create,
         )
         ctor = _call(
-            delete,
+            code=delete,
             target=self.address(
                 owner="app.cShellShootingInfo",
                 name=".ctor",
@@ -1986,7 +2192,7 @@ class _BowNative:
             ),
         )
         _require(
-            ctor < call
+            condition=ctor < call
             and _op(
                 delete[ctor - 3],
                 _M.MOV,
@@ -2007,7 +2213,7 @@ class _BowNative:
             )
             and _op(
                 _src(
-                    delete,
+                    code=delete,
                     before=call,
                     reg=_R.RDI,
                 ),
@@ -2022,7 +2228,7 @@ class _BowNative:
                 _R.RBX,
             )
             and _src(
-                delete,
+                code=delete,
                 before=call - 2,
                 reg=_R.RBX,
             ).ip
@@ -2057,10 +2263,10 @@ class _BowNative:
             enum_type=CUSTOM_INDEX,
         )
         _require(
-            index in names and names[index] != "MAX",
+            condition=index in names and names[index] != "MAX",
             source="自定义子弹体索引",
         )
-        code = self.cache.decode(create)
+        code = self.cache.decode(address=create)
         offset = self.field(
             owner=CUSTOM_PARAM,
             name="_ShellIndex",
@@ -2073,7 +2279,7 @@ class _BowNative:
             source="_ShellIndex",
         )
         child = _call(
-            code,
+            code=code,
             target=self.address(
                 owner=CHILD_COMP,
                 name="createChildShell",
@@ -2083,7 +2289,7 @@ class _BowNative:
         branch = compare + 2
         if code[branch].is_jmp_short_or_near:
             branch = _one(
-                (
+                indices=(
                     i
                     for i, x in enumerate(code)
                     if x.ip == code[branch].near_branch_target
@@ -2092,9 +2298,9 @@ class _BowNative:
             )
         param = code[compare].memory_base
         _require(
-            _op(
+            condition=_op(
                 _src(
-                    code,
+                    code=code,
                     before=compare,
                     reg=_R.RBP,
                 ),
@@ -2132,9 +2338,9 @@ class _BowNative:
     def charge_transfer(
         self, *, shoot_shell_va, selector_va, tsugiya, component, marked, value, attack
     ):
-        shoot = self.cache.decode(shoot_shell_va)
+        shoot = self.cache.decode(address=shoot_shell_va)
         selector = _call(
-            shoot,
+            code=shoot,
             target=selector_va,
         )
         setup = self.code(
@@ -2142,7 +2348,7 @@ class _BowNative:
             name="setupShellArrow",
         )
         call = _call(
-            shoot,
+            code=shoot,
             target=setup[0].ip,
         )
         slot = _STACK_ARG + 8
@@ -2153,7 +2359,7 @@ class _BowNative:
             source="shootShell → setupShellArrow 装设条件",
         )
         _require(
-            selector < flag < call
+            condition=selector < flag < call
             and immediate_operand(
                 insn=shoot[flag],
                 operand=1,
@@ -2173,13 +2379,13 @@ class _BowNative:
             )
             and _op(
                 _src(
-                    shoot,
+                    code=shoot,
                     before=selector,
                     reg=_R.RBX,
                 ),
                 _M.MOV,
                 _R.EBX,
-                (_R.RSP, _frame(shoot) + _STACK_ARG),
+                (_R.RSP, _frame(code=shoot) + _STACK_ARG),
             ),
             source="shootShell → getShootShellIndex / setupShellArrow 箭种",
         )
@@ -2201,7 +2407,7 @@ class _BowNative:
             source="装设蓄力等级",
         )
         branch = _one(
-            (
+            indices=(
                 i
                 for i, b in enumerate(setup)
                 if (
@@ -2221,15 +2427,15 @@ class _BowNative:
             source="装设等级条件",
         )
         _require(
-            _op(
+            condition=_op(
                 _src(
-                    setup,
+                    code=setup,
                     before=branch - 1,
                     reg=_R.R12,
                 ),
                 _M.MOV,
                 _R.R12L,
-                (_R.RSP, _frame(setup) + slot),
+                (_R.RSP, _frame(code=setup) + slot),
             )
             and _op(
                 setup[write + 5],
@@ -2317,7 +2523,7 @@ class _BowNative:
             )
             casts.append(code[pos + 8].ip_rel_memory_address)
         _require(
-            casts[0] == casts[1]
+            condition=casts[0] == casts[1]
             and any(
                 x.is_ip_rel_memory_operand and x.ip_rel_memory_address == casts[0]
                 for x in transfer[:copy]
@@ -2355,17 +2561,17 @@ class _BowNative:
         # The Single[] payload follows the four-word RE Engine x64 array
         # header. Native code folds the one-based level adjustment into disp.
         table_load = _src(
-            attach,
+            code=attach,
             before=pos,
             reg=array,
         )
         _require(
-            read < pos
+            condition=read < pos
             and access.memory_index_scale == 4
             and access.memory_displacement + 4 == 4 * 8
             and _op(
                 _src(
-                    attach,
+                    code=attach,
                     before=pos,
                     reg=access.memory_index,
                 ),
@@ -2381,7 +2587,7 @@ class _BowNative:
             )
             and _op(
                 _src(
-                    attach,
+                    code=attach,
                     before=attach.index(table_load),
                     reg=array,
                 ),
@@ -2404,7 +2610,7 @@ class _BowNative:
             returns="System.Single",
         )
         _require(
-            immediate_operand(
+            condition=immediate_operand(
                 insn=attach[read + 3],
                 operand=1,
             )
@@ -2452,9 +2658,9 @@ class _BowNative:
                 16,
             )
 
-        limit = timer_field("_Limit")
-        elapsed = timer_field("_Timer")
-        timeout = timer_field("_IsTimeOut")
+        limit = timer_field(name="_Limit")
+        elapsed = timer_field(name="_Timer")
+        timeout = timer_field(name="_IsTimeOut")
         broken = self.field(
             owner=TSUGIYA_ATTACH_COMP,
             name="_IsBreak",
@@ -2495,7 +2701,7 @@ class _BowNative:
             (_M.VXORPD, _R.XMM1, _R.XMM1, _R.XMM1),
             (_M.VUCOMISS, _R.XMM0, _R.XMM1),
             (_M.SETAE, (_R.RAX, timeout)),
-            (_M.VMOVSS, _R.XMM0, (_R.RSP, _frame(code) + _STACK_ARG)),
+            (_M.VMOVSS, _R.XMM0, (_R.RSP, _frame(code=code) + _STACK_ARG)),
             (_M.VMOVSS, (_R.RBX, modifier), _R.XMM0),
             (_M.MOV, (_R.RBX, broken), None),
             (_M.JMP, None),
@@ -2525,9 +2731,9 @@ class _BowNative:
             source="命中加算和破坏倍率 → 子弹体",
         )
         _require(
-            _op(
+            condition=_op(
                 _src(
-                    code,
+                    code=code,
                     before=gate,
                     reg=_R.RAX,
                 ),
@@ -2615,7 +2821,7 @@ class _BowNative:
                 None,
             )
             _require(
-                get is not None,
+                condition=get is not None,
                 source=f"getTsugiyaHitParam → {ins.ip:#x}",
             )
             owner = code[get - 3].memory_base
@@ -2623,7 +2829,7 @@ class _BowNative:
             rate = _R.XMM6 if involve else _R.XMM0
             args = i - 5 if involve else i - 4
             _require(
-                _op(
+                condition=_op(
                     code[get - 3],
                     _M.MOV,
                     _R.RDX,
@@ -2657,7 +2863,7 @@ class _BowNative:
             )
             if involve:
                 _require(
-                    _op(
+                    condition=_op(
                         code[get + 1],
                         _M.MOV,
                         _R.RBP,
@@ -2684,7 +2890,7 @@ class _BowNative:
                 )
             else:
                 _require(
-                    get + 4 == args
+                    condition=get + 4 == args
                     and _op(
                         code[get + 1],
                         _M.VMOVSS,
@@ -2707,7 +2913,7 @@ class _BowNative:
                 )
             hits.append(hex(ins.ip))
         _require(
-            bool(hits),
+            condition=bool(hits),
             source=f"{code[0].ip:#x} → forcedHomingHit",
         )
         return hits
@@ -2765,7 +2971,7 @@ class _BowNative:
             and detail.get("function")
         }
         call = _one(
-            (
+            indices=(
                 x.near_branch_target
                 for x in involve
                 if x.is_call_near and x.near_branch_target in helpers
@@ -2806,7 +3012,7 @@ class _BowNative:
                     for key in ("_HitAddTimer", "_HitAddAtkRate", "_BreakRate")
                 }
         _require(
-            bool(fields),
+            condition=bool(fields),
             source="getTsugiyaHitParam 参数表",
         )
         attack = self.field(
@@ -2852,7 +3058,7 @@ class _BowNative:
                 "updateInvolveBreakTsugiya": hex(involve[0].ip),
                 "helper": hex(call),
                 "hitCalls": self.hit_callers(
-                    code=self.cache.decode(call),
+                    code=self.cache.decode(address=call),
                     forced=forced[0].ip,
                     params=params[0].ip,
                     involve=True,
@@ -2899,7 +3105,10 @@ def _extract_arrow_type_stores(
         return set()
     found: set[int] = set()
     for m in methods_to_scan:
-        code = code_cache.decode(m.function_address, max_bytes=4096)
+        code = code_cache.decode(
+            address=m.function_address,
+            max_bytes=4096,
+        )
         const_regs: dict[int, int] = {}
         for ins in code:
             if ins.flow_control in (FlowControl.CALL, FlowControl.INDIRECT_CALL):
@@ -2913,34 +3122,40 @@ def _extract_arrow_type_stores(
                     const_regs.pop(vr, None)
                 continue
             if ins.mnemonic == Mnemonic.MOV and ins.op_kind(0) == OpKind.REGISTER:
-                imm = immediate_operand(ins, 1)
+                imm = immediate_operand(
+                    insn=ins,
+                    operand=1,
+                )
                 if imm is not None:
-                    const_regs[full_reg(ins.op0_register)] = imm
+                    const_regs[full_reg(reg=ins.op0_register)] = imm
                 elif (
                     ins.op_kind(1) == OpKind.REGISTER
-                    and full_reg(ins.op1_register) in const_regs
+                    and full_reg(reg=ins.op1_register) in const_regs
                 ):
-                    const_regs[full_reg(ins.op0_register)] = const_regs[
-                        full_reg(ins.op1_register)
+                    const_regs[full_reg(reg=ins.op0_register)] = const_regs[
+                        full_reg(reg=ins.op1_register)
                     ]
                 else:
-                    const_regs.pop(full_reg(ins.op0_register), None)
+                    const_regs.pop(full_reg(reg=ins.op0_register), None)
                 continue
             if (
                 ins.mnemonic == Mnemonic.XOR
                 and ins.op_kind(0) == OpKind.REGISTER
                 and ins.op_kind(1) == OpKind.REGISTER
-                and full_reg(ins.op0_register) == full_reg(ins.op1_register)
+                and full_reg(reg=ins.op0_register) == full_reg(reg=ins.op1_register)
             ):
-                const_regs[full_reg(ins.op0_register)] = 0
+                const_regs[full_reg(reg=ins.op0_register)] = 0
                 continue
             if ins.mnemonic == Mnemonic.MOV and ins.op_kind(0) == OpKind.MEMORY:
                 disp = ins.memory_displacement
                 val: int | None = None
                 if ins.op_kind(1) == OpKind.REGISTER:
-                    val = const_regs.get(full_reg(ins.op1_register))
+                    val = const_regs.get(full_reg(reg=ins.op1_register))
                 else:
-                    val = immediate_operand(ins, 1)
+                    val = immediate_operand(
+                        insn=ins,
+                        operand=1,
+                    )
                 if val is None:
                     continue
                 # 32-bit or low-32 of 64-bit write at [reg + arrow_off]
@@ -2957,7 +3172,7 @@ def _extract_arrow_type_stores(
                     if hi in valid_values:
                         found.add(hi)
             else:
-                for r in written_full_regs(ins):
+                for r in written_full_regs(insn=ins):
                     const_regs.pop(r, None)
     return found
 
@@ -2991,40 +3206,54 @@ def _extract_direct_shoot_shell_args(
             and ins.op_kind(0) == OpKind.REGISTER
             and ins.op_kind(1) == OpKind.REGISTER
         ):
-            if full_reg(ins.op0_register) == full_reg(ins.op1_register):
-                reg_vals[full_reg(ins.op0_register)] = ("CONST", 0)
+            if full_reg(reg=ins.op0_register) == full_reg(reg=ins.op1_register):
+                reg_vals[full_reg(reg=ins.op0_register)] = ("CONST", 0)
                 continue
         if (
             ins.mnemonic in (Mnemonic.MOV, Mnemonic.MOVZX)
             and ins.op_kind(0) == OpKind.REGISTER
         ):
-            imm = immediate_operand(ins, 1)
+            imm = immediate_operand(
+                insn=ins,
+                operand=1,
+            )
             if imm is not None:
-                reg_vals[full_reg(ins.op0_register)] = ("CONST", imm & 0xFFFFFFFF)
+                reg_vals[full_reg(reg=ins.op0_register)] = ("CONST", imm & 0xFFFFFFFF)
             elif ins.op_kind(1) == OpKind.REGISTER:
-                reg_vals[full_reg(ins.op0_register)] = reg_vals.get(
-                    full_reg(ins.op1_register)
+                reg_vals[full_reg(reg=ins.op0_register)] = reg_vals.get(
+                    full_reg(reg=ins.op1_register)
                 )
             elif (
                 ins.op_kind(1) == OpKind.MEMORY
                 and arrow_off is not None
                 and ins.memory_displacement == arrow_off
             ):
-                reg_vals[full_reg(ins.op0_register)] = ("FIELD_ARROW",)
+                reg_vals[full_reg(reg=ins.op0_register)] = ("FIELD_ARROW",)
             else:
-                reg_vals.pop(full_reg(ins.op0_register), None)
+                reg_vals.pop(full_reg(reg=ins.op0_register), None)
             continue
         if (
             ins.mnemonic == Mnemonic.MOV
             and ins.op_kind(0) == OpKind.MEMORY
-            and full_reg(ins.memory_base) == Register.RSP
+            and full_reg(reg=ins.memory_base) == Register.RSP
         ):
             disp = ins.memory_displacement
             src = (
-                ("CONST", immediate_operand(ins, 1) & 0xFFFFFFFF)
-                if immediate_operand(ins, 1) is not None
+                (
+                    "CONST",
+                    immediate_operand(
+                        insn=ins,
+                        operand=1,
+                    )
+                    & 0xFFFFFFFF,
+                )
+                if immediate_operand(
+                    insn=ins,
+                    operand=1,
+                )
+                is not None
                 else (
-                    reg_vals.get(full_reg(ins.op1_register))
+                    reg_vals.get(full_reg(reg=ins.op1_register))
                     if ins.op_kind(1) == OpKind.REGISTER
                     else None
                 )
@@ -3042,7 +3271,7 @@ def _extract_direct_shoot_shell_args(
                 if isinstance(src, tuple) and src[0] == "CONST" and src[1] in (0, 1):
                     homing_vals.add(bool(src[1]))
             continue
-        for r in written_full_regs(ins):
+        for r in written_full_regs(insn=ins):
             reg_vals.pop(r, None)
 
     return arrow_vals, tuple(sorted(homing_vals))

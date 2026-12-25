@@ -14,7 +14,7 @@ from .shell_requests import ShellRequestResolution
 from .shell_trigger_common import NativeCodeCache, ShellGraph
 from .shell_trigger_wp08 import EXTRA_TYPES_WP08, scan_wp08
 from .shell_trigger_wp11 import EXTRA_TYPES_WP11, scan_wp11
-from .shell_trigger_wp13 import EXTRA_TYPES_WP13, scan_wp13
+from .shell_trigger_wp13 import EXTRA_TYPES_WP13, resolve_shoot_pipeline, scan_wp13
 from .shells import ShellCatalog
 from .track_colliders import TrackColliderCatalog
 
@@ -45,19 +45,27 @@ def scan(
         resolution=resolution,
     )
 
+    paths = scan_wp08(
+        image=image,
+        code_cache=code_cache,
+        methods=methods,
+        records=records,
+        actions=actions,
+        graph=graph,
+        motion_targets=motion_targets,
+        track_colliders=track_colliders,
+        request_sets=request_sets,
+    )
+    if not any(action.scope in ("Wp11", "Wp13") for action in actions):
+        return paths
+    pipeline = resolve_shoot_pipeline(
+        records=records,
+        code_cache=code_cache,
+    )
     return [
-        *scan_wp08(
-            image=image,
-            code_cache=code_cache,
-            methods=methods,
-            records=records,
-            actions=actions,
-            graph=graph,
-            motion_targets=motion_targets,
-            track_colliders=track_colliders,
-            request_sets=request_sets,
-        ),
+        *paths,
         *scan_wp11(
+            vtable_bias=pipeline.vtable_bias,
             image=image,
             code_cache=code_cache,
             methods=methods,
@@ -66,6 +74,7 @@ def scan(
             graph=graph,
         ),
         *scan_wp13(
+            pipeline=pipeline,
             image=image,
             code_cache=code_cache,
             methods=methods,

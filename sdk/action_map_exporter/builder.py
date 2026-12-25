@@ -408,11 +408,11 @@ def build_action_map(
         track_colliders=track_colliders,
     )
     shell_result = build_shell_relations(
-        shells,
-        prefabs,
-        request_sets,
-        ammo_item_map,
-        actions,
+        shells=shells,
+        prefabs=prefabs,
+        request_sets=request_sets,
+        ammo_item_map=ammo_item_map,
+        actions=actions,
         resolution=shell_resolution,
         native_paths=native_paths,
     )
@@ -548,7 +548,7 @@ def build_action_map(
             for item in action_result.unresolved_names
         ],
         "unresolvedShellEntries": [
-            unresolved_shell_to_dict(item) for item in unresolved_shells
+            unresolved_shell_to_dict(item=item) for item in unresolved_shells
         ],
         "missingShellPrefabs": list(prefabs.missing_prefabs),
         "ammoItemMapEvidence": [
@@ -643,9 +643,13 @@ def _merge_action_relations(
 
         # Ambiguous names remain in unresolvedNames. A separate proof of
         # this exact binding does not resolve the other candidate guides.
-        if current["confidence"] == "proven" and _only_name_candidate(relation):
+        if current["confidence"] == "proven" and _only_name_candidate(
+            relation=relation
+        ):
             continue
-        if relation["confidence"] == "proven" and _only_name_candidate(current):
+        if relation["confidence"] == "proven" and _only_name_candidate(
+            relation=current
+        ):
             merged[key] = dict(relation)
             continue
 

@@ -202,7 +202,10 @@ def _play(*, body, value, setter, start=None):
             continue
         if indirect and str(i) == "mov r8d,[rax]":
             indirect = False
-        elif _writes(instruction=i, register=Register.RAX if indirect else Register.R8):
+        elif _writes(
+            instruction=i,
+            register=Register.RAX if indirect else Register.R8,
+        ):
             continue
         pending.append((i.next_ip, indirect))
     return None
@@ -224,7 +227,10 @@ class _Playback:
         self.scanner = scanner
         self.setter = set_motion_address(records=records)
         self.bodies = {}
-        self.dirs = _enum(records=records, owner=_DIRECTION)
+        self.dirs = _enum(
+            records=records,
+            owner=_DIRECTION,
+        )
         if self.dirs != dict(NONE=-1, F=0, B=1, L=2, R=3, MAX=4):
             raise ValueError(f"{_DIRECTION} 方向枚举变化")
 

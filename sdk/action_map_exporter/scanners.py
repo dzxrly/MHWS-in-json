@@ -267,7 +267,10 @@ class MotionSetScanner:
             address=address,
             maximum=self.max_function_bytes,
         )
-        code = self.image.read_function_bytes(address, length)
+        code = self.image.read_function_bytes(
+            virtual_address=address,
+            requested_length=length,
+        )
         body = {inst.ip: inst for inst in Decoder(64, code, ip=address)}
         pending = [(address, frozenset({Register.RDX}))]
         seen = set()

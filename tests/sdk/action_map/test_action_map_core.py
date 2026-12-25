@@ -320,11 +320,11 @@ class ResourceRelationTests(unittest.TestCase):
         )
 
         result = build_shell_relations(
-            ShellCatalog([entry], AmmoNameCatalog([]), {}),
-            PfbResourceCatalog([prefab]),
-            RequestSetCatalog([request_set]),
-            AmmoItemMapCatalog({}, []),
-            [action],
+            shells=ShellCatalog([entry], AmmoNameCatalog([]), {}),
+            prefabs=PfbResourceCatalog([prefab]),
+            request_sets=RequestSetCatalog([request_set]),
+            ammo_item_map=AmmoItemMapCatalog({}, []),
+            actions=[action],
         )
 
         action_relation = next(
