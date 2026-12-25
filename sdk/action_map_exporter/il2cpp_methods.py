@@ -18,6 +18,7 @@ class MotionField:
     declaring_type: str
     name: str
     offset: int
+    preceded_by_float: bool = False
 
 
 class Il2CppMethodCatalog:
@@ -128,11 +129,38 @@ class Il2CppMethodCatalog:
                     isinstance(field, dict)
                     and field.get("type") in {"System.UInt32", "System.Int32"}
                     and "Static" not in str(field.get("flags", ""))
-                    and _MOTION_FIELD.search(name)
+                    and (
+                        _MOTION_FIELD.search(name)
+                        or (
+                            name in {"_SlidingJumpStertMotID", "_SlidingJumpMotID"}
+                            and field["type"] == "System.UInt32"
+                            and type_name == "app.WpGunActions.cWpSlidingOn"
+                        )
+                        or (
+                            name.endswith("Mot")
+                            and field["type"] == "System.UInt32"
+                            and obj["fields"].get("_SlashDir", {}).get("type")
+                            == "ace.AceUtil.DIR4_FBLR"
+                        )
+                    )
                 ):
                     offset = _parse_address(field.get("offset_from_base"))
                     if offset:
-                        found_fields.append(MotionField(type_name, name, offset))
+                        found_fields.append(
+                            MotionField(
+                                declaring_type=type_name,
+                                name=name,
+                                offset=offset,
+                                preceded_by_float=any(
+                                    isinstance(other, dict)
+                                    and other.get("type") == "System.Single"
+                                    and "Static" not in str(other.get("flags", ""))
+                                    and _parse_address(other.get("offset_from_base"))
+                                    == offset - 4
+                                    for other in obj["fields"].values()
+                                ),
+                            )
+                        )
             if found_fields:
                 fields[type_name] = tuple(found_fields)
             methods = obj.get("methods", {})

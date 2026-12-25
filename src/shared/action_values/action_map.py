@@ -232,6 +232,27 @@ def _confidence(value: dict[str, Any], where: str) -> str:
     return result
 
 
+def _valid_motion_selection(*, condition: dict[str, Any]) -> bool:
+    fields = condition.keys() - {"kind"}
+    if fields == {"weaponMode"}:
+        return condition["weaponMode"] in ("AXE", "SWORD")
+    if "step" in fields and (
+        type(condition["step"]) is not int or condition["step"] not in (1, 2)
+    ):
+        return False
+    if fields == {"motionPhase", "step"}:
+        return condition["motionPhase"] in ("PHASE_2", "!=PHASE_2")
+    if fields not in ({"directions"}, {"directions", "step"}):
+        return False
+    directions = condition["directions"]
+    return (
+        isinstance(directions, list)
+        and bool(directions)
+        and all(direction in ("NONE", "F", "B", "L", "R") for direction in directions)
+        and len(set(directions)) == len(directions)
+    )
+
+
 def _conditions(
     value: dict[str, Any],
     where: str,
@@ -243,9 +264,13 @@ def _conditions(
         raise ValueError(f"{where}.conditions must be an object array")
     motion_paths_seen = False
     for index, condition in enumerate(result):
+        location = f"{where}.conditions[{index}]"
+        if condition.get("kind") == "motion_selection" and not _valid_motion_selection(
+            condition=condition
+        ):
+            raise ValueError(f"{location} invalid motion_selection: {condition}")
         if condition.get("kind") != "motion_paths":
             continue
-        location = f"{where}.conditions[{index}]"
         if motion_paths_seen:
             raise ValueError(f"{location} repeats the motion_paths condition")
         validate_motion_paths(paths=condition.get("paths"), where=f"{location}.paths")

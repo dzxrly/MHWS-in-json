@@ -282,6 +282,27 @@ class ConstructorMotionScanner:
                     for offset, value in values.items()
                 }
             )
+        elif (
+            instruction.flow_control == FlowControl.UNCONDITIONAL_BRANCH
+            and state.aliases.get(Register.RDX) == 0
+            and not (_ARGUMENTS - {Register.RDX}) & state.aliases.keys()
+            and any(value and value.write_size == 16 for value in state.values.values())
+        ):
+            # A vector initializer can end with a shared setup helper instead of
+            # "call; ret". Keep only members untouched on every exit. Never
+            # treat stores in a non-constructor as initializers themselves.
+            helper = Il2CppMethod(
+                type_name=method.type_name,
+                method_name="",
+                function_address=instruction.near_branch_target,
+            )
+            touched = self._analyze(
+                layout_type=layout_type,
+                method=helper,
+                fields=fields,
+                stack=stack,
+            )
+            state.values.update(dict.fromkeys(touched))
         elif any(reg in state.aliases for reg in _ARGUMENTS):
             # An unmodelled call that receives this (or an interior pointer)
             # may overwrite any member. Do not retain stale initializations.
@@ -387,8 +408,18 @@ class ConstructorMotionScanner:
         elif (
             instruction.mnemonic != Mnemonic.MOV
             or size not in (4, 8)
-            # A packed scalar could be a pointer. Require both typed lanes.
-            or any(offset + lane not in fields for lane in range(0, size, 4))
+            # Never split a pointer or unknown neighbour. The high lane
+            # can follow a declared Single, which is not itself a MotionSet.
+            or (
+                size == 8
+                and (
+                    offset + 4 not in fields
+                    or (
+                        offset not in fields
+                        and not fields[offset + 4].preceded_by_float
+                    )
+                )
+            )
         ):
             return
         for lane in range(0, size, 4):

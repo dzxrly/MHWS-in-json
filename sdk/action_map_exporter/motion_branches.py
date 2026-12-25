@@ -21,8 +21,6 @@ from .motion_fields import _WRITES
 from .pe import PeImage
 from .scanners import _code_name, _function_length, _INSTRUCTION_INFO
 
-# The shared playback helper takes the MotionSet in R8D in this dump.
-_PLAY = 0x14060C170
 _MIKIRI = "app.Wp03Action.cMikiriSlash"
 _M_START = "app.Wp05Action.cMStartBase"
 _M_FIRST = "app.Wp05Action.cMStart1"
@@ -92,7 +90,9 @@ def _check(*, body: dict[int, Instruction], sites: dict[int, str]) -> None:
             )
 
 
-def _play_address(*, body: dict[int, Instruction], read: Instruction) -> int:
+def _play_address(
+    *, body: dict[int, Instruction], read: Instruction, play_target: int
+) -> int:
     # Follow the shared play block, including the backwards jump in cWpFlyOn
     # and the conditional, non-sentinel paths of cBounceAttackBase.
     start = body[0].ip
@@ -108,7 +108,7 @@ def _play_address(*, body: dict[int, Instruction], read: Instruction) -> int:
             continue
         flow = inst.flow_control
         if flow == FlowControl.CALL:
-            if not indirect and inst.near_branch_target == _PLAY:
+            if not indirect and inst.near_branch_target == play_target:
                 return inst.ip
             continue
         if flow in {FlowControl.CONDITIONAL_BRANCH, FlowControl.UNCONDITIONAL_BRANCH}:
@@ -131,7 +131,7 @@ def _play_address(*, body: dict[int, Instruction], read: Instruction) -> int:
 
 
 def _field_playback(
-    *, hit: MotionSetHit, methods: Il2CppMethodCatalog, image: PeImage
+    *, hit: MotionSetHit, play_target: int, methods: Il2CppMethodCatalog, image: PeImage
 ) -> MotionSetHit:
     field = dict(hit.field_evidence)
     owner = field["declaringType"]
@@ -172,6 +172,7 @@ def _field_playback(
     play = _play_address(
         body=body,
         read=read,
+        play_target=play_target,
     )
     return replace(
         hit,
@@ -184,7 +185,7 @@ def _field_playback(
 
 
 def _mikiri(
-    *, methods: Il2CppMethodCatalog, image: PeImage
+    *, methods: Il2CppMethodCatalog, image: PeImage, play_target: int
 ) -> tuple[Il2CppMethod, Instruction, int]:
     method = _method(
         methods=methods,
@@ -212,7 +213,7 @@ def _mikiri(
             0x178: "add eax,140E2h",
             0x188: "mov [rdi+0F8h],eax",
             0x37E: "mov r8d,[rdi+0F8h]",
-            0x38B: f"call {_PLAY:016X}h",
+            0x38B: f"call {play_target:016X}h",
         },
     )
     add = body[0x178]
@@ -222,6 +223,7 @@ def _mikiri(
 def _music_start(
     *,
     action: ActionSeed,
+    play_target: int,
     methods: Il2CppMethodCatalog,
     image: PeImage,
     hits: list[MotionSetHit],
@@ -249,7 +251,7 @@ def _music_start(
             0x112: f"jne near ptr {base.function_address + 0x737:016X}h",
             0x4F0: "mov eax,[rdi+10Ch]",
             0x540: "mov r8d,[rdi+10Ch]",
-            0x54D: f"call {_PLAY:016X}h",
+            0x54D: f"call {play_target:016X}h",
             0x737: "mov dword ptr [rdi+10Ch],14162h",
             0x74B: f"jmp near ptr {base.function_address + 0x4F0:016X}h",
             0x9E1: "cmp dword ptr [rax+264h],1",
@@ -437,6 +439,7 @@ def _music_start(
 def refine_motion_hits(
     *,
     action: ActionSeed,
+    play_target: int,
     hits: list[MotionSetHit],
     methods: Il2CppMethodCatalog,
     targets: MotionTargetCatalog,
@@ -446,6 +449,7 @@ def refine_motion_hits(
         (
             _field_playback(
                 hit=hit,
+                play_target=play_target,
                 methods=methods,
                 image=image,
             )
@@ -456,11 +460,13 @@ def refine_motion_hits(
     ]
     if action.class_name == _MIKIRI:
         branch = _mikiri(
+            play_target=play_target,
             methods=methods,
             image=image,
         )
     elif _M_START in (lineage := methods.lineage(type_name=action.class_name)):
         branch = _music_start(
+            play_target=play_target,
             action=action,
             methods=methods,
             image=image,

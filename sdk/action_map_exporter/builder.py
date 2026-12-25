@@ -21,6 +21,7 @@ from .external_collisions import (
 from .motion_branches import refine_motion_hits
 from .motion_conditions import verify_motion_rules
 from .motion_fields import ConstructorMotionScanner
+from .motion_playback import EXTRA_TYPES, refine_playback, set_motion_address
 from .motion_catalogs import (
     MOTLIST_FORMAT,
     MotbankCatalog,
@@ -106,7 +107,10 @@ def build_action_map(
     from .shared.native_validation import load_native_metadata, verify_native_rules
 
     report("核对当前 EXE 与 IL2CPP 中的原生规则证据...")
-    metadata = load_native_metadata(settings.il2cpp_dump_path)
+    metadata = load_native_metadata(
+        il2cpp=settings.il2cpp_dump_path,
+        extra_types=EXTRA_TYPES,
+    )
     verify_native_rules(
         settings.executable_path, settings.il2cpp_dump_path, metadata=metadata
     )
@@ -178,7 +182,9 @@ def build_action_map(
         }
     )
     methods = metadata.select(target_types)
+    records = metadata.records
     del metadata
+    play_target = set_motion_address(records=records)
     classes_in_dump = sum(
         bool(methods.target_methods.get(type_name)) for type_name in action_type_names
     )
@@ -260,6 +266,7 @@ def build_action_map(
                 ),
             ]
             hits_by_action[action] = refine_motion_hits(
+                play_target=play_target,
                 action=action,
                 hits=hits_by_action[action],
                 methods=methods,
@@ -292,6 +299,14 @@ def build_action_map(
                         ],
                     )
                 )
+        refine_playback(
+            image=image,
+            methods=methods,
+            records=records,
+            actions=actions,
+            scanner=scanner,
+            hits_by_action=hits_by_action,
+        )
     report(
         f"弹种映射: {ammo_item_map.count}/{len(shells.core_ammo_types)}；"
         f"MotionSet 命中: {sum(len(items) for items in hits_by_action.values())}"

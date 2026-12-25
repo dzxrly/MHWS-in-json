@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 import json
 
+from .motion_playback import selection_conditions, PlaybackHit
 from .models import (
     ActionGuide,
     ActionSeed,
@@ -134,6 +135,9 @@ class _RelationBuilder:
                 ),
                 "shellEvidence": self.shell_evidence,
             }
+        )
+        relation["conditions"].extend(
+            selection_conditions(evidence=self._evidence.values())
         )
         inherited = self._inherited_declaring_classes()
         if inherited:
@@ -344,6 +348,9 @@ def build_action_relations(
                     if hit.motion_group:
                         builder.add_resolution("motion_group_set")
                         evidence["motionGroup"] = dict(hit.motion_group)
+                    if isinstance(hit, PlaybackHit):
+                        builder.add_resolution("conditional_motion_set")
+                        evidence["motionBranch"] = dict(hit.variant_evidence)
                     if hit.field_evidence:
                         builder.add_resolution("constructor_motion_field")
                         evidence["fieldWrite"] = dict(hit.field_evidence)
