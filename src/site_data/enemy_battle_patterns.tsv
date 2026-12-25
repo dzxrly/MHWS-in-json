@@ -47,11 +47,21 @@
 调用 (.+)	Call {0}	{0} を呼び出す	呼叫 {0}
 请求动作：(.+)	Request action: {0}	アクション要求：{0}	要求動作：{0}
 ([^\u3400-\u9fff]+?)；参数变体：([^\u3400-\u9fff]+?)	{0} · Parameter variant: {1}	{0} · パラメーター違い：{1}	{0} · 參數變體：{1}
+目标高度 − 自身高度 > (-?\d+(?:\.\d+)?) × 倍率 \+ 偏移	Target height − own height > {0} × multiplier + offset	対象の高さ − 自身の高さ > {0} × 倍率 + オフセット	目標高度 − 自身高度 > {0} × 倍率 + 偏移
+自身高度 − 目标高度 > (-?\d+(?:\.\d+)?) × 倍率 \+ 偏移	Own height − target height > {0} × multiplier + offset	自身の高さ − 対象の高さ > {0} × 倍率 + オフセット	自身高度 − 目標高度 > {0} × 倍率 + 偏移
+\|目标高度 − 自身高度\| < (-?\d+(?:\.\d+)?) × 倍率 \+ 偏移	|Target height − own height| < {0} × multiplier + offset	|対象の高さ − 自身の高さ| < {0} × 倍率 + オフセット	|目標高度 − 自身高度| < {0} × 倍率 + 偏移
+目标命令距离 ([<>]) (-?\d+(?:\.\d+)?) × 倍率 \+ 偏移	Command distance to the target {0} {1} × multiplier + offset	対象までのコマンド距離 {0} {1} × 倍率 + オフセット	目標命令距離 {0} {1} × 倍率 + 偏移
+目标相对前方夹角 ≤ (-?\d+(?:\.\d+)?)°	Target angle relative to the forward direction ≤ {0}°	対象と前方のなす角 ≤ {0}°	目標相對前方夾角 ≤ {0}°
+目标相对后方夹角 ≤ (-?\d+(?:\.\d+)?)°	Target angle relative to the backward direction ≤ {0}°	対象と後方のなす角 ≤ {0}°	目標相對後方夾角 ≤ {0}°
+目标相对左方夹角 ≤ (-?\d+(?:\.\d+)?)°	Target angle relative to the left direction ≤ {0}°	対象と左方のなす角 ≤ {0}°	目標相對左方夾角 ≤ {0}°
+目标相对右方夹角 ≤ (-?\d+(?:\.\d+)?)°	Target angle relative to the right direction ≤ {0}°	対象と右方のなす角 ≤ {0}°	目標相對右方夾角 ≤ {0}°
+与自身的三维距离小于 (-?\d+(?:\.\d+)?) 的指定结晶至少有 (-?\d+) 个	At least {1} specified crystals are at a 3D distance less than {0} from the monster	自身との三次元距離が {0} 未満の指定結晶が {1} 個以上ある	與自身的三維距離小於 {0} 的指定結晶至少有 {1} 個
+与自身的三维距离小于 (-?\d+(?:\.\d+)?) 的指定结晶至少有 (-?\d+) 个（cCheckNearSelfEnergyCrystal）	At least {1} specified crystals are at a 3D distance less than {0} from the monster (cCheckNearSelfEnergyCrystal)	自身との三次元距離が {0} 未満の指定結晶が {1} 個以上ある（cCheckNearSelfEnergyCrystal）	與自身的三維距離小於 {0} 的指定結晶至少有 {1} 個（cCheckNearSelfEnergyCrystal）
 (.+) (≤|≥|=|≠|>|<) (.+)	{0} {1} {2}	{0} {1} {2}	{0} {1} {2}
 (.+)不成立	{0}: false	{0}：不成立	{0}不成立
 (.+)成立	{0}: true	{0}：成立	{0}成立
 不满足：(.+)	Not met: {0}	満たさない：{0}	不符合：{0}
-该分支的输入未恢复：((?:ja|jae|jb|je|jge|jle|jne) 0x[0-9a-f]{9,16})	Input for this branch remains unrecovered: {0}	この分岐の入力は未復元：{0}	該分支的輸入未恢復：{0}
+该分支的输入未恢复：((?:ja|jae|jb|jbe|jc|je|jg|jge|jl|jle|jna|jnae|jnb|jnbe|jnc|jne|jng|jnge|jnl|jnle|jno|jnp|jns|jnz|jo|jp|jpe|jpo|js|jz) 0x[0-9a-f]{9,16})	Input for this branch remains unrecovered: {0}	この分岐の入力は未復元：{0}	該分支的輸入未恢復：{0}
 (.+)不是 ?(.+)	{0} is not {1}	{0}は{1}以外	{0}不是{1}
 (.+)是 ?(.+)	{0} is {1}	{0}は{1}	{0}是{1}
 (.+)：(.+)	{0}: {1}	{0}：{1}	{0}：{1}

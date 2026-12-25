@@ -25,12 +25,24 @@ def label(node):
                 "有效向量；特殊 Option 另行处理",
             )
         if rule == "distance":
+            base = {0: "自身", 1: "小队中心"}.get(
+                enum_number(value=values["base"]),
+                "未知基准",
+            )
+            if enum_number(value=values["axis"]) == 2:
+                difference, comparison = {
+                    0: (f"目标高度 − {base}高度", ">"),
+                    1: (f"{base}高度 − 目标高度", ">"),
+                    2: (f"|目标高度 − {base}高度|", "<"),
+                }[enum_number(value=values["height"])]
+                threshold = str(object=values["threshold"]).removesuffix(".0")
+                return (
+                    f"{difference} {comparison} {threshold} × 倍率 + 偏移",
+                    f"Y 高度；基准：{base}；命令单位",
+                )
             operator = "<" if enum_number(values["compare"]) == 0 else ">"
             axis = {0: "XZ 水平距离", 1: "XYZ 空间距离", 2: "Y 高度"}.get(
                 enum_number(values["axis"]), "未知轴"
-            )
-            base = {0: "自身", 1: "小队中心"}.get(
-                enum_number(values["base"]), "未知基准"
             )
             return (
                 f"目标命令距离 {operator} {values['threshold']:g} × 倍率 + 偏移",

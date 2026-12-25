@@ -1,0 +1,1248 @@
+{
+  "commands": {
+    "app.btable.EmCommonCommand.cCheckDistance": {
+      "type": "app.btable.EmCommonCommand.cCheckDistance",
+      "method": "onExecute1460436",
+      "address": "0x140cc3570",
+      "end": "0x140cc3866",
+      "nativeBytes": "415741565657534881ec90000000c57829842480000000c5f8297c2470c5f829742460488b05667109154831e048894424584d85c00f84b40200004c89c7498b00488b00483b05c57e10150f859e0200004c89cb4889ce488b4728488b4068488b4040488b88e800000083b9ec000000030f849a01000083b9fc000000030f848d010000c5fb1005646a9a0ec5c857f6488b4310c5f25a4810c5f359f8488b47204c8b70184d85f60f84ab010000c5c358f64c8d7c24404c89f14c89fae8ae905c04c4c17b103fc4417a104708488b4330837810010f8493010000c5cb5af6488b43288b401083f8020f83e00000004c8d7424304c89f14889f24989f8e8fe010000c4c17b10064c8d4c2440c4c17b1101c4c17a104608c4c17a1141084c8d442420c4c1781338c4417a11400841c7400c00000000488d7c24304889f94889f2e89b305d04c5fa100fc5fa104708488b4318488b4b2883791000c5e857d27406c5fa10542434c5ea59d2c5f259c9c5f258cac5fa59c0c5fa58c1c5fa51c08b401085c0753bc5f82ef0400f97c6488b4c24584831e1e8f6a7a40489f0c5f828742460c5f8287c2470c578288424800000004881c4900000005b5f5e415e415fc383f8010f8526010000c5f82ec6ebba0f851a010000488b43208b401085c0754a488d5c24404889d94889f24989f8e80d010000c5ea5a4304c5fa16cfc5f25ac9c5fb5cc1c5ca5acec5f92ec1e978ffffff488b8080010000c5fa5a4014c5f25ab0b8000000e966feffff83f8010f8589000000c5fa16c7c5fa5af8488d5c24404889d94889f24989f8e8b2000000c5ea5a4304c5c35cc0ebab4889f1ba460000004531c0e8b75cdd04e940feffff488b1563e32615488b4728488b4068488b40404c8b80e80100004889f1e8f08b63044885c00f8442feffff4c8d7424404c89f14889f24989c0e8c44e7fffc4c17b103ec4417a104608e91ffeffff83f802752e488d5c24404889d94889f24989f8e82c000000c5fa16c7c5fa5c4304c4e279180d8e689a0ec5f854c1e996feffff31f6e997feffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "ace.btable.cCommandWork",
+        "app.btable.EmCommonCommand.cCheckDistanceArg"
+      ],
+      "slot": 6,
+      "ripChecks": [
+        {
+          "instructionOffset": "0x44",
+          "mnemonic": "cmp",
+          "operand": 1,
+          "classType": "app.cEnemyBTableCommandWork"
+        },
+        {
+          "instructionOffset": "0x84",
+          "mnemonic": "vmovsd",
+          "operand": 1,
+          "valueBytes": "000000000000f03f"
+        },
+        {
+          "instructionOffset": "0x2dd",
+          "mnemonic": "vbroadcastss",
+          "operand": 1,
+          "valueBytes": "ffffff7f"
+        }
+      ]
+    },
+    "app.btable.EmCommonCommand.cCheckAngle": {
+      "type": "app.btable.EmCommonCommand.cCheckAngle",
+      "method": "onExecute1460438",
+      "address": "0x141032d90",
+      "end": "0x1410334f9",
+      "nativeBytes": "4157415641554154565755534881ec38010000c57829bc2420010000c57829b42410010000c57829ac2400010000c57829a424f0000000c578299c24e0000000c578299424d0000000c578298c24c0000000c578298424b0000000c5f829bc24a0000000c5f829b42490000000488b05fc78d2144831e048898424880000004d85c00f84bc0400004c89ce4d89c64889cf498b00488b08488b151addd514e8fdcd1b04498b0e4c8b29488b1d4086d9144531ff4939ddba00000000490f44d684c00f842c0300004889542430488b46208b401089c285c07407488b56288b5210488974243883f801410f94c083fa01400f94c64408c683f802400f95c583fa02410f95c4488b41e04c8d7c24704c89f94889fa4d89f0ff5008c4417b102fc4417a105f08498b06488b40e04c8d7c24704c89f94889fa4d89f0ff10c4c17b103fc4c17a107708498b06488b40e04c8d7c24704c89f94889fa4d89f0ff5010c4417b100fc4417a1057084080fe0175094939dd0f84260500004420e50f84cb030000c5f857c0488b742438c5fa59c8c4c11259d5c5ea58c9c4c12259d3c5ea58c9c57a1005f871630ec5782ec10f8792030000c5f251c9c5fa10154270630ec5ea5ed1c5f2c20d8571630e01c4627918252c70630ec4c3694acc10c51259f9c57a59f1c52259e9488b46108b401083f8030f84cc00000083f8020f847502000083f8010f85f9000000c5fa1005c0e8630ec5fa590d90d0e414c5fa591584d0e414c5fa590578d0e414c58259dac58a59e0c5da5cdbc59259e0c58259e9c5d25ce4c58a59e9c51259dac5a25cedc5e258dbc5da58e4c5d258edc562591db081630ec57a115c2428c55a591da281630ec57a115c242cc552591d9481630ec512586c2428c50a5874242cc4410258dbc57a115c2428c55259fac57a59dcc441225cdfc4411258ebc5e259c0c5f259edc5d25cc0c50a58f0c5da59c1c5ea59cbe9730200004c8d442450c4417a1138c4417a117004c4417a11680841c7400c000000004c8d7424704c89f14889fae8b0cb2604c4417a103ec4417a107604c4417a106e084c8d4c2450c4c1781339c4c17a11710831c04189410c4c8d442440c441781308c4417a1150084189400c4c8d7424704c89f14889fae885362604c4c17b103ec4c17a1076084084ed0f84a5020000c5f857c0c5fa59c8c5c259d7c5ea58c9c5ca59d6c5ea58c9c5782ec10f87d3010000c5f251c9c5fa101d836e630ec5e25ed1c5f2c20dc66f630e01c4c3694acc10c5c259d1c58259d2c5fa59c1c58a59c0c5ea58c0c5ca59c9c59259c9c5f258c0c5fac20dc368630e01c5fa5dc3c4e2791815b668630ec4e3794ac210ff151e23e50ec5fa5905fa70630e488b4618c5fa104810c5f2590dc56e630ec5f82ec8410f93c7488b8c24880000004831e1e86dad6d044489f8c5f828b42490000000c5f828bc24a0000000c578288424b0000000c578288c24c0000000c578289424d0000000c578289c24e0000000c57828a424f0000000c57828ac2400010000c57828b42410010000c57828bc24200100004881c4380100005b5d5f5e415c415d415e415fc3c5fa1005947f630ec5fa590d24cee414c5fa591518cee414c5fa591d0ccee414c58259e2c58a59ebc5d25ce4c5fa11642428c59259ebc50259d9c5a25cedc50a59d9c59259e2c4c15a5ce3c57a105c2428c4412258dbc5d258edc5da58e4c5a25905367f630ec5fa11442428c5d25905287f630ec5fa1144242cc5da59051a7f630ec512586c2428c50a5874242cc58258c0c5fa11442428c55a59fac5e259c5c4c17a5cc7c51258e8c5a259c3c5f259dcc5e25cc0c50a58f0c5d259c1c5a259cac5f25cc0c57a587c2428e9bdfdffff4531ffe9a7feffff488b442430488b4028488b4058488b70104885f675104889f9ba460000004531c0e88e61a6044c8b76184d85f675104889f9ba460000004531c0e87561a6044c8d7c24704c89f14c89fae8a5352c04c4c17a104708c4c17b100f4c8d4c2460c4c17b1109c4c17a1141084c8d442450c441781328c4417a11580841c7400c000000004c8d7424704c89f14889fae8e2332604c4417a102ec4c17a104604c4417a105e08e991fbffff488b442430488b4028488b4058488b70104885f675104889f9ba460000004531c0e8e660a604488b5e184885db75104889f9ba460000004531c0e8cd60a6044c8d7424704889d94c89f2e8fd342c04c4c17a104608c4c17b100ec4c17b110ec4c17a1146084c8d442440c4c1781338c4c17a11700841c7400c00000000488d5c24504c8d4c24704889d94889fae83a332604c5fa103bc5fa104304c5fa107308488b742438e9b5fcffff488b442430488b4028488b4068488b40404c8b8000010000c7442420000000004c8d7424704c89f14889fa41b101e8cfad59ff498b064531ff4885c00f8813fdffff89c083f8ff0f8408fdffff4c8d7424704c89f14889fa488b7424304989f0e87d825c06c4417b102ec4417a105e084c8d7424704c89f14889fa4989f0e8bf03c9ffc4c17b103ec4c17a107608488b46204c8b70184d85f675104889f9ba460000004531c0e8b75fa6044c8d7c24704c89f14c89fae8f7912504c4417b100fc4417a105708e90ffaffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "ace.btable.cCommandWork",
+        "app.btable.EmCommonCommand.cCheckAngleArg"
+      ],
+      "slot": 6,
+      "ripChecks": [
+        {
+          "instructionOffset": "0x97",
+          "mnemonic": "mov",
+          "operand": 1,
+          "classType": "ace.btable.ICommandWork_CommonCheck"
+        },
+        {
+          "instructionOffset": "0xa9",
+          "mnemonic": "mov",
+          "operand": 1,
+          "classType": "app.cEnemyBTableCommandWork"
+        },
+        {
+          "instructionOffset": "0x1a0",
+          "mnemonic": "vmovss",
+          "operand": 1,
+          "valueBytes": "6f12833a"
+        },
+        {
+          "instructionOffset": "0x1b6",
+          "mnemonic": "vmovss",
+          "operand": 1,
+          "valueBytes": "0000803f"
+        },
+        {
+          "instructionOffset": "0x1c2",
+          "mnemonic": "vcmpltss",
+          "operand": 2,
+          "valueBytes": "00000034"
+        },
+        {
+          "instructionOffset": "0x1cb",
+          "mnemonic": "vbroadcastss",
+          "operand": 1,
+          "valueBytes": "0000803f"
+        },
+        {
+          "instructionOffset": "0x208",
+          "mnemonic": "vmovss",
+          "operand": 1,
+          "valueBytes": "f30435bf"
+        },
+        {
+          "instructionOffset": "0x210",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "00000000"
+        },
+        {
+          "instructionOffset": "0x218",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "0000803f"
+        },
+        {
+          "instructionOffset": "0x220",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "00000000"
+        },
+        {
+          "instructionOffset": "0x258",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "f304353f"
+        },
+        {
+          "instructionOffset": "0x266",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "f304353f"
+        },
+        {
+          "instructionOffset": "0x274",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "f304353f"
+        },
+        {
+          "instructionOffset": "0x375",
+          "mnemonic": "vmovss",
+          "operand": 1,
+          "valueBytes": "0000803f"
+        },
+        {
+          "instructionOffset": "0x381",
+          "mnemonic": "vcmpltss",
+          "operand": 2,
+          "valueBytes": "00000034"
+        },
+        {
+          "instructionOffset": "0x3b0",
+          "mnemonic": "vcmpltss",
+          "operand": 2,
+          "valueBytes": "000080bf"
+        },
+        {
+          "instructionOffset": "0x3bd",
+          "mnemonic": "vbroadcastss",
+          "operand": 1,
+          "valueBytes": "000080bf"
+        },
+        {
+          "instructionOffset": "0x3cc",
+          "mnemonic": "call",
+          "operand": 0,
+          "importName": "acosf"
+        },
+        {
+          "instructionOffset": "0x3d2",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "e02e6542"
+        },
+        {
+          "instructionOffset": "0x3e3",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "0000003f"
+        },
+        {
+          "instructionOffset": "0x474",
+          "mnemonic": "vmovss",
+          "operand": 1,
+          "valueBytes": "f304353f"
+        },
+        {
+          "instructionOffset": "0x47c",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "00000000"
+        },
+        {
+          "instructionOffset": "0x484",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "0000803f"
+        },
+        {
+          "instructionOffset": "0x48c",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "00000000"
+        },
+        {
+          "instructionOffset": "0x4d2",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "f304353f"
+        },
+        {
+          "instructionOffset": "0x4e0",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "f304353f"
+        },
+        {
+          "instructionOffset": "0x4ee",
+          "mnemonic": "vmulss",
+          "operand": 2,
+          "valueBytes": "f304353f"
+        }
+      ]
+    },
+    "app.btable.EmCommonCommand.cCheckSelfStatus": {
+      "type": "app.btable.EmCommonCommand.cCheckSelfStatus",
+      "method": "onExecute1460302",
+      "address": "0x140ab8780",
+      "end": "0x140ab87ed",
+      "nativeBytes": "564883ec30488b05741f2a154831e048894424284d85c07450498b00488b00483b05da2c31157541498b4028488b4068488b4040488b8000010000488b4014488d5424204889024d89c841b101e81e00000089c6488b4c24284831e1e81f57c50489f04883c4305ec331f6ebe7",
+      "returns": "System.Boolean",
+      "parameters": [
+        "ace.btable.cCommandWork",
+        "app.btable.EmCommonCommand.cCheckStatusArg"
+      ],
+      "slot": 6,
+      "ripChecks": [
+        {
+          "instructionOffset": "0x1f",
+          "mnemonic": "cmp",
+          "operand": 1,
+          "classType": "app.cEnemyBTableCommandWork"
+        }
+      ]
+    },
+    "ace.btable.cCheckTimerValue": {
+      "type": "ace.btable.cCheckTimerValue",
+      "method": "onExecute1214175",
+      "address": "0x140cc5300",
+      "end": "0x140cc5366",
+      "nativeBytes": "564883ec40488b05f45309154831e048894424384d85c07449498b5018498b4118448b48104c8b50184c8d4424284589088b4014418940044d895008e82f000000c5f057c9c5f82ec8400f93c6488b4c24384831e1e8a68ba40489f04883c4405ec331f6ebe7",
+      "returns": "System.Boolean",
+      "parameters": [
+        "ace.btable.cCommandWork",
+        "ace.btable.cCheckTimerValueArg"
+      ],
+      "slot": 6
+    },
+    "ace.btable.cSetTimerValue": {
+      "type": "ace.btable.cSetTimerValue",
+      "method": "onExecute1214148",
+      "address": "0x140e22b30",
+      "end": "0x140e22c0f",
+      "nativeBytes": "4883ec48488b05c57bf3144831e048894424404d85c07441498b41208b401085c07549498b5018498b4118448b48104c8b50184c8d4424304589088b4014418940044d895008c74424200000000041b901000000e887000000488b4c24404831e1e86ab38e04904883c448c383f8017533498b5018498b4118448b48104c8b50184c8d4424304589088b4014418940044d895008c74424200000000041b902000000ebb083f80275b0498b5018498b4118448b48104c8b50184c8d4424304589088b4014418940044d895008c74424200000000041b903000000e975ffffff",
+      "returns": "System.Void",
+      "parameters": [
+        "ace.btable.cCommandWork",
+        "ace.btable.cSetTimerValueArg"
+      ],
+      "slot": 6
+    }
+  },
+  "helpers": {
+    "timer": {
+      "type": "ace.btable.cVariableStorage",
+      "method": "setValueTimer464281",
+      "address": "0x140e22c10",
+      "end": "0x140e22dab",
+      "nativeBytes": "4157415641554154565755534883ec5844894c242c4989d64889ce488b05ce7af3144831e04889442450418b28450fb76004450fb76806498b5808488b7a484c8d44243f41c600004889fae870fd3c0449837e10000f84820000004c8d44244041892866458960046645896806498958084889f14c89f2e8240100004885c0745c4989c78378280274534c8d4c243049c70100000000498b56404c8d44244041892866458960046645896806498958084889f1e8b82a5f0484c074528b44242c83f8010f858b000000c4c17a104730488b442430c5fa114010c6401401807c243f00740b4889f14889fae8b1fc3c04488b4c24504831e1e8f4b18e04904883c4585b5d5f5e415c415d415e415fc3488b15abdef6144889f14531c0e840444c044889442430498b56404c8d4424404189286645896004664589680649895808c6442420014889f14989c1e8715d4dffe968ffffff83f803750a488b442430e976ffffff837c242c02750e488b442430c6401400e965ffffff837c242c000f855affffffc5fa108424c0000000488b442430c5fa114010e942ffffff",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Guid",
+        "ace.btable.cVariableStorage.TIMER_METHOD",
+        "System.Single"
+      ]
+    },
+    "timerDefinition": {
+      "type": "ace.btable.cVariableStorage",
+      "method": "getTimerValueInfo464285",
+      "address": "0x140e22db0",
+      "end": "0x140e22f16",
+      "nativeBytes": "4157415641554154565755534883ec584889d7488b053679f3144831e04889442450418b28450fb77804450fb760064d8b68084c8d4c242c41c70100000000488b52284c8d442440418928664589780466458960064d89680848894c2420e87d1b730484c0747d488b471048634c242c488b44c820488b78308b5f1885db7e644531f68b47184939c60f8389000000488b47104a8b74f0208b4618488b4e20894424408b461c8944244448894c2448896c24306644897c24346644896424364c896c2438488b4c2420488d5424404c8d442430e85861520484c0750c49ffc64c39f3759f31ffeb0f443977187652488b47104a8b7cf020488b4c24504831e1e84cb08e044889f84883c4585b5d5f5e415c415d415e415fc3488b151188f61431f6488b4c24204531c0e892424c04488b4c24204889c2e8b528c504e958ffffff488b15e987f61431ff488b7424204889f14531c0e867424c044889f14889c2e88c28c504eb91",
+      "returns": "ace.btable.user_data.BTableVariable.TimerValueInfo",
+      "parameters": [
+        "System.Guid"
+      ]
+    },
+    "timerRead": {
+      "type": "ace.btable.cVariableStorage",
+      "method": "getValueTimer464278",
+      "address": "0x140cc5370",
+      "end": "0x140cc542b",
+      "nativeBytes": "41574156565755534883ec68c5f8297424504889d34889ce488b05715309154831e04889442448418b284d8b7008488b7a48488d442447c60000458b78044889fa4989c0e817d652044c8d4c243849c70100000000488b53404c8d442428418928458978044d8970084889f1e89f03750484c07440488b442438c5fa107010807c244700740b4889f14889fae8afd55204488b4c24484831e1e8f28aa404c5f828c6c5f8287424504883c4685b5d5f5e415e415fc3c5c857f6ebc4",
+      "returns": "System.Single",
+      "parameters": [
+        "System.Guid"
+      ]
+    },
+    "timerTick": {
+      "type": "ace.btable.cVariableStorage",
+      "method": "update464282",
+      "address": "0x1453d24a0",
+      "end": "0x1453d25ef",
+      "nativeBytes": "41565657534881ecd8000000c5f829bc24c0000000c5f829b424b0000000c5f828f24889ce488b05348298104831e048898424a8000000c5f857c0c5f8294424204c8b4240c5f81005f34cb310488d5c2470c5f82903c5f81005f24cb310c5f8294310c5f81005f54cb310c5f82943204889da41b902000000e882020000c5f82803488d7c2440c5f82907488b4310c5f8104318488b4b2848894710c5f811471848894f284889f14889fae8a000000084c0744e48b8f8ffffffffffff7f4889fb4821c34c8d7424204921c6c5c057ff8b4310c5f8104318894424208b431489442424c5f811442428498b461080781400753e4889f14889fae85200000084c075ce488b8c24a80000004831e1e84eb93300c5f828b424b0000000c5f828bc24c00000004881c4d80000005b5f5e415ec3c5fa104010c5fa5cc6c5fa5fc7c5fa114010c5f82ef872aac6401400eba4",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Single"
+      ]
+    },
+    "target": {
+      "type": "app.cEnemyBTableCommandWork",
+      "method": "get_TargetPosition713884",
+      "address": "0x140cc3870",
+      "end": "0x140cc392f",
+      "nativeBytes": "41565657534883ec584c89c34889d74889ce488b05776e09154831e04889442450498b4028488b4068488b40404c8b8000010000c6442420014c8d7424304c89f14531c9e8770d6aff41803e007436c5fb10442440c5fa104c2448c5f81306c5fa114e08c7460c00000000488b4c24504831e1e818a6a4044889f04883c4585b5f5e415ec3488b4320488b58184885db741b488d7c24304889d94889fae8ce8d5c04c5fb1007c5fa104f08ebae4889f9ba460000004531c0e8635bdd04ebd3",
+      "returns": "via.vec3",
+      "parameters": [],
+      "slot": 10
+    },
+    "position": {
+      "type": "app.cEnemyBTableCommandWork",
+      "method": "get_ThisPosition713889",
+      "address": "0x140f89410",
+      "end": "0x140f89489",
+      "nativeBytes": "5657534883ec404889ce488b05df12dd144831e04889442438498b4020488b78184885ff7441488d5c24204889f94889dae89a323004c5fa104308c5fb100bc5fb110ec5fa114608c7460c00000000488b4c24384831e1e8944a78044889f04883c4405b5f5ec34889d1ba460000004531c0e80900b104ebad",
+      "returns": "via.vec3",
+      "parameters": [],
+      "slot": 8
+    },
+    "forward": {
+      "type": "app.cEnemyBTableCommandWork",
+      "method": "get_ThisAxisZ713891",
+      "address": "0x140f89490",
+      "end": "0x140f89509",
+      "nativeBytes": "5657534883ec404889ce488b055f12dd144831e04889442438498b4020488b78184885ff7441488d5c24204889f94889dae8ba094704c5fa104308c5fb100bc5fb110ec5fa114608c7460c00000000488b4c24384831e1e8144a78044889f04883c4405b5f5ec34889d1ba460000004531c0e889ffb004ebad",
+      "returns": "via.vec3",
+      "parameters": [],
+      "slot": 9
+    },
+    "subtract": {
+      "type": "via.vec3",
+      "method": "op_Subtraction2096",
+      "address": "0x145296750",
+      "end": "0x14529677e",
+      "nativeBytes": "c4c17a104008c4c17a5c41084889c8c4c17b1008c4c17b1011c5f05ccac5f81309c5fa114108c7410c00000000c3",
+      "returns": "via.vec3",
+      "parameters": [
+        "via.vec3",
+        "via.vec3"
+      ]
+    },
+    "negate": {
+      "type": "via.vec3",
+      "method": "op_UnaryNegation2095",
+      "address": "0x14529fc30",
+      "end": "0x14529fc60",
+      "nativeBytes": "4889c8c4c17a104008c4e279180d5ea73c0ac5f857c1c4c17b1010c5e857c9c5f81309c5fa114108c7410c00000000c3",
+      "returns": "via.vec3",
+      "parameters": [
+        "via.vec3"
+      ]
+    },
+    "status": {
+      "type": "app.btable.EmCommonCommand.CheckStatus",
+      "method": "execute1460277",
+      "address": "0x140ab87f0",
+      "end": "0x140ab8ae6",
+      "nativeBytes": "5657534883ec304889ce488b05ff1e2a154831e04889442428498b40188b481031ffffc983f9167729488b02488d155dc7bf0e48630c8a4801d1ffe14d8b4020488d5424204889024889f1e8b002000089c7488b4c24284831e1e8b156c50489f84883c4305b5f5ec34d8b4028488d5424204889024889f1e8f3060000ebd14d8b4030488d5424204889024889f1e8cd0e0000ebbb4d8b4040488d5424204889024889f1e827040000eba5488d54242048890231ff4889f14531c0e8e05384044885c0748d488b50304889f1e85f03000084c00f85010200004889f1e88f030000e96affffff498b5870488d54242048890231ff4889f14531c0e8a15384044885c00f844affffff488b4030488b4040488b88d80100008b411483f8ff0f84b70100008b91e00000004c8b43104c8b4b20458b4010458b49104c8b532841807a10000f859a0100004139d10f94c14139c00f94c0488b5318807a1000400f94c74008cf4020c7e9e7feffff488d5424204889024889f1e8f5120000e9d0feffff488d5424204889024889f1e820e41005e9bbfeffff488d5424204889024889f1e89be41005e9a6feffff4d8b4038488d5424204889024889f1e842e51005e98dfeffff488b4c24284831e1e84055c5044889f14883c4305b5f5ee9910200004d8b4078488d5424204889024889f1e8bddb3607e958feffff488d5424204889024889f1e838db3607e943feffff4d8b4068488d5424204889024889f1e89fd93607e92afeffff488d5424204889024889f1e8aad73607e915feffff488d5424204889024889f1e875d53607e900feffff488d5424204889024889f1e860d83607e9ebfdffff488d5424204889024889f1e8bbd83607e9d6fdffff4d8b4048488d5424204889024889f1e8d2d23607e9bdfdffff4d8b4058488d5424204889024889f1e839d33607e9a4fdffff4d8b4060488d5424204889024889f1e8a0d33607e98bfdffff488d5424204889024889f1e81bd43607e976fdffff40b701e970fdffff80b9f3000000000f8459feffff31ffe95cfdffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.TARGET_ACCESS_KEY",
+        "app.btable.EmCommonCommand.cCheckStatusArg",
+        "System.Boolean"
+      ],
+      "ripChecks": [
+        {
+          "instructionOffset": "0x2c",
+          "mnemonic": "lea",
+          "operand": 1,
+          "targets": [
+            {
+              "offset": "0x3c",
+              "instruction": "4d8b4020"
+            },
+            {
+              "offset": "0x69",
+              "instruction": "4d8b4028"
+            },
+            {
+              "offset": "0x7f",
+              "instruction": "4d8b4030"
+            },
+            {
+              "offset": "0x1aa",
+              "instruction": "4d8b4038"
+            },
+            {
+              "offset": "0x95",
+              "instruction": "4d8b4040"
+            },
+            {
+              "offset": "0x27a",
+              "instruction": "4d8b4048"
+            },
+            {
+              "offset": "0x52",
+              "instruction": "488b4c2428"
+            },
+            {
+              "offset": "0x293",
+              "instruction": "4d8b4058"
+            },
+            {
+              "offset": "0x2ac",
+              "instruction": "4d8b4060"
+            },
+            {
+              "offset": "0x2c5",
+              "instruction": "488d542420"
+            },
+            {
+              "offset": "0x16b",
+              "instruction": "488d542420"
+            },
+            {
+              "offset": "0x226",
+              "instruction": "488d542420"
+            },
+            {
+              "offset": "0x23b",
+              "instruction": "488d542420"
+            },
+            {
+              "offset": "0x250",
+              "instruction": "488d542420"
+            },
+            {
+              "offset": "0x265",
+              "instruction": "488d542420"
+            },
+            {
+              "offset": "0x180",
+              "instruction": "488d542420"
+            },
+            {
+              "offset": "0x20d",
+              "instruction": "4d8b4068"
+            },
+            {
+              "offset": "0xab",
+              "instruction": "488d542420"
+            },
+            {
+              "offset": "0x1f8",
+              "instruction": "488d542420"
+            },
+            {
+              "offset": "0xe6",
+              "instruction": "498b5870"
+            },
+            {
+              "offset": "0x195",
+              "instruction": "488d542420"
+            },
+            {
+              "offset": "0x1c3",
+              "instruction": "488b4c2428"
+            },
+            {
+              "offset": "0x1df",
+              "instruction": "4d8b4078"
+            }
+          ]
+        }
+      ]
+    },
+    "posture": {
+      "type": "app.btable.EmCommonCommand.CheckStatus",
+      "method": "execute_StandState1460279",
+      "address": "0x140ab8af0",
+      "end": "0x140ab8c1e",
+      "nativeBytes": "5657534883ec304c89c7488b05ff1b2a154831e04889442428488b02488944242083f8010f859d0000004489cb31f6488d5424204531c0e8645184044885c07459488b40304885c00f84d9000000488b4040488b8840030000807927000f84c4000000488b4f18488b51104889d148c1e92085d2753b83b8c8030000ff0f85a400000080b8d0030000000f85970000003988c4030000400f94c6488b4c24284831e1e86953c50489f04883c4305b5f5ec383fa01754780b8d00300000075683988c8030000ebcf488d542420e89fb6ac044885c074514883781000744a488b4f18488b491085c9753e48c1e920488b8040010000488b4010394818eb9983fa02752584db7421488b80d00300004889c248c1ea2084c00f95c039ca400f94c64020c6e973ffffff31f6e96cffffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.TARGET_ACCESS_KEY",
+        "app.btable.EmCommonCommand.cCheckStatusStandStateArg",
+        "System.Boolean"
+      ]
+    },
+    "condition": {
+      "type": "app.btable.EmCommonCommand.CheckStatus",
+      "method": "execute_Status1460281",
+      "address": "0x140ab9750",
+      "end": "0x140ab9c52",
+      "nativeBytes": "41565657534883ec384d89c64889ce488b059a0f2a154831e04889442430488b02488944242883f8010f85f300000031ff488d5424284889f14531c0e8ff4484044885c07449488b58304885db0f84d3000000488b5340488b8240030000807827000f84be000000498b46108b40104883f803773d488d0ddcb8bf0e486304814801c8ffe04889f1e8935ea40489c7488b4c24304831e1e81447c50489f84883c4385b5f5e415ec34889f1e8e05ea404ebdb83f864756f31ff488d5424284889f14531c0e8774484044885c074c1488b40304885c0744f488b4040488b804003000080782700743e488b4340488b90480300004889f141b802000000e8ef197304eb8a488b82880100004885c0741780781000741180781100400f95c7e96dffffff85c0740731ffe962ffffff31ff488d5424284889f14531c04531c9e84e9ccdff4885c00f8444ffffff488b58184885db74d248837b100074cb498b46108b401031ff83f8330f8ea200000083f8340f8542010000488b83e0000000488b50204889f1e827be9c044885c074364889c7488b00488b08488b152a5f3015e83d63730484c0741d488b57704889f141b809000000e83719730440b70184c00f85cbfeffff488b83e0000000488b50204889f1e8d9bd9c044885c00f8446ffffff4889c7488b00488b08488b15d85e3015e8eb62730484c00f8429ffffff488b57704889f141b808000000e9edfeffff0f850a010000488b83e0000000488b50204889f1e888bd9c044885c074334889c7488b00488b08488b158b5e3015e89e62730484c0741a488b57704889f141b80a000000e89818730484c00f85d8000000488b83e0000000488b50204889f1e83dbd9c044885c00f84aafeffff4889c7488b00488b08488b153c5e3015e84f62730484c00f848dfeffff488b57704889f141b80b000000e951feffff4889f1e8fd4c9bffe9d5fdffff83c0ba83f8060f87cbfdffff488d0d9db6bf0e486304814801c8ffe0488b83e0000000488b50204889f1e8c9bc9c044885c00f8436feffff4889c7488b00488b08488b15c85d3015e8db61730484c00f8419feffff488b57704889f141b858000000e9ddfdffff83f8320f8567fdffff4889f14889dae8dd3eb404e955fdffff40b701e94ffdffff488b83e0000000488b50204889f1e85dbc9c044885c00f84cafdffff4889c7488b00488b08488b155c5d3015e86f61730484c00f84adfdffff488b57704889f141b859000000e971fdffff488b83e0000000488b50204889f1e812bc9c044885c00f847ffdffff4889c7488b00488b08488b15115d3015e82461730484c00f8462fdffff488b57704889f141b85a000000e926fdffff488b83e0000000488b50204889f1e8c7bb9c044885c00f8434fdffff4889c7488b00488b08488b15c65c3015e8d960730484c00f8417fdffff488b57704889f141b85b000000e9dbfcffff488b83e0000000488b50204889f1e87cbb9c044885c00f84e9fcffff4889c7488b00488b08488b157b5c3015e88e60730484c00f84ccfcffff488b57704889f141b85c000000e990fcffff488b83e0000000488b50204889f1e831bb9c044885c00f849efcffff4889c7488b00488b08488b15305c3015e84360730484c00f8481fcffff488b57704889f141b85d000000e945fcffff488b83e0000000488b50204889f1e8e6ba9c044885c00f8453fcffff4889c7488b00488b08488b15e55b3015e8f85f730484c00f8436fcffff488b57704889f141b85e000000e9fafbffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.TARGET_ACCESS_KEY",
+        "app.btable.EmCommonCommand.cCheckStatusStatusArg"
+      ],
+      "ripChecks": [
+        {
+          "instructionOffset": "0x75",
+          "mnemonic": "lea",
+          "operand": 1,
+          "targets": [
+            {
+              "offset": "0x85",
+              "instruction": "4889f1"
+            },
+            {
+              "offset": "0xa8",
+              "instruction": "4889f1"
+            },
+            {
+              "offset": "0x103",
+              "instruction": "488b8288010000"
+            },
+            {
+              "offset": "0x2ab",
+              "instruction": "4889f1"
+            }
+          ]
+        }
+      ]
+    },
+    "ai": {
+      "type": "app.btable.EmCommonCommand.CheckStatus",
+      "method": "execute_AIState1460283",
+      "address": "0x140ab8cc0",
+      "end": "0x140ab8f52",
+      "nativeBytes": "56574883ec384c89c7488b05301a2a154831e04889442430488b02488d54242848890231f64531c0e8a34f84044885c07464488b40304885c00f8402020000488b4040488b8840030000807927000f84ed010000488b4f108b491031f64883f90e7733488d15aac3bf0e48630c8a4801d1ffe1488b80e800000083b8f4000000050f8443010000488b80d000000080782500400f95c6488b4c24304831e1e89d51c50489f04883c4385f5ec3488b80e800000083b8ec000000070f840a01000083b8fc00000007400f94c6ebc9488b80e80000008b88ec00000083f9080f84e70000008b80fc00000083f9090f94c183e0fe83f808400f94c64008ceeb98488b80e800000083b8f4000000180f84b8000000488b80d000000080783800e970ffffff488b80e800000083b8ec000000030f849400000083b8fc00000003eb88488b80e800000083b8f400000019747b488b80d000000080783900e933ffffff488b80e800000083b8ec00000002745b83b8fc00000002e94cffffff488b80e800000083b8ec00000001743f83b8fc00000001e930ffffff488b88e80000008b81ec00000085c074228b89fc00000085c90f94c283f80c0f94c008d083f90c400f94c64008c6e9ccfeffff40b601e9c4feffff488b80e800000040b60183b8ec000000060f84adfeffff83b8fc00000006e9d2feffff488b80e800000040b60183b8ec000000040f848afeffff83b8fc00000004e9affeffff488b88e800000083b9ec00000004740983b9fc000000047510488b80b801000083781c03e986feffff31f6e94efeffff488b80e800000040b60183b8ec0000000a0f8437feffff83b8fc0000000ae95cfeffff488b80e800000040b60183b8f40000000e0f8414feffff488b80d000000080782e00e900feffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.TARGET_ACCESS_KEY",
+        "app.btable.EmCommonCommand.cCheckStatusAIStateArg"
+      ],
+      "ripChecks": [
+        {
+          "instructionOffset": "0x63",
+          "mnemonic": "lea",
+          "operand": 1,
+          "targets": [
+            {
+              "offset": "0x17b",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0x15f",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0x122",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0x1d2",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0x96",
+              "instruction": "488b4c2430"
+            },
+            {
+              "offset": "0x73",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0x197",
+              "instruction": "488b88e8000000"
+            },
+            {
+              "offset": "0xfe",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0x13f",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0xac",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0xcd",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0x1f5",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0x218",
+              "instruction": "488b88e8000000"
+            },
+            {
+              "offset": "0x248",
+              "instruction": "488b80e8000000"
+            },
+            {
+              "offset": "0x26b",
+              "instruction": "488b80e8000000"
+            }
+          ]
+        }
+      ]
+    },
+    "health": {
+      "type": "app.btable.EmCommonCommand.CheckStatus",
+      "method": "execute_Health1460282",
+      "address": "0x145bc6ef0",
+      "end": "0x145bc6fce",
+      "nativeBytes": "5657534883ec304c89c64889cf488b05fc3719104831e04889442428488b02488944242083f8010f858200000031db488d5424204889f94531c0e8616d73ff4885c07454488b40304885c00f8485000000488b4840488b89400300008079270074744883c038488b00488b50104889f9e8fbf898ff488b46108b4010c4e1f22ac8c5f25ac9c5f35e0d533eaa09c5fa5ac0c5f92ec80f93c3488b4c24284831e1e86b6fb4ff89d84883c4305b5f5ec385c0752731db488d5424204889f94531c04531c9e828c5bcfa4885c074cb488b40304885c0758c31dbebbe31d2eb8f",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.TARGET_ACCESS_KEY",
+        "app.btable.EmCommonCommand.cCheckStatusHealthArg"
+      ],
+      "ripChecks": [
+        {
+          "instructionOffset": "0x85",
+          "mnemonic": "vdivsd",
+          "operand": 2,
+          "valueBytes": "0000000000005940"
+        }
+      ]
+    },
+    "angry": {
+      "type": "app.cEnemyContext",
+      "method": "get_IsAngry880474",
+      "address": "0x1454ff670",
+      "end": "0x1454ff6db",
+      "nativeBytes": "56574883ec28488b82380100004885c074554883781800744e4889d64889cf488b922003000041b88b000000e89fbbceff84c07532488b96100300004889f941b88b000000e836bbceff84c07519488b8638010000488b4018837858010f94c04883c4285f5ec331c0ebf5",
+      "returns": "System.Boolean",
+      "parameters": []
+    },
+    "tired": {
+      "type": "app.cEnemyContext",
+      "method": "get_IsTired880475",
+      "address": "0x1454ff6e0",
+      "end": "0x1454ff74b",
+      "nativeBytes": "56574883ec28488b82380100004885c074554883782000744e4889d64889cf488b922003000041b88c000000e82fbbceff84c07532488b96100300004889f941b88c000000e8c6baceff84c07519488b8638010000488b4020837858010f94c04883c4285f5ec331c0ebf5",
+      "returns": "System.Boolean",
+      "parameters": []
+    },
+    "rate": {
+      "type": "app.cHealthManager",
+      "method": "get_HealthNormalized7877",
+      "address": "0x145556860",
+      "end": "0x1455568ef",
+      "nativeBytes": "56574883ec58c5f8297424404889d6488b058a3e80104831e04889442438488b4218c5f8104010488d7c2420c5f829074889f9e858c8ebffc5f96ef0488b4610c5f8104010c5f82907488d4c2420e83dc8ebffc5f96ec0c5fa5ecec5e857d2c5fac2c206c5f854c1c5cac2ca06c5f054f0488b4c24384831e1e822761b00c5f828c6c5f8287424404883c4585f5ec3",
+      "returns": "System.Single",
+      "parameters": []
+    },
+    "targetLookup": {
+      "type": "app.TargetAccessKeyUtil",
+      "method": "getEnemyManageInfo1449613",
+      "address": "0x1452fdc90",
+      "end": "0x1452fdd93",
+      "nativeBytes": "41574156565755534883ec28833a010f85e30000004489c34989d64889cf8b72044531ff31d241b80a00000041b904000000e81901000081e6ff030000418b6e044889f9ba0a00000041b80800000041b904000000e8f6000000c1ed0a488b05543ec310488b80c00000004885c074434c8d78208b480885c97838488b4010b90000001c23482c81f900000014756d488b400848c1e82625ffff0300488b0d1dedc310488d044048c1e00448837c012000754941382c37753f488b15f83dc31084db75174889f94189f04883c4285b5d5f5e415e415fe935000000488b82d0000000488b4018488b44f0204883c4285b5d5f5e415e415fc331c0ebef490fbaef3febb0",
+      "returns": "app.cEnemyManageInfo",
+      "parameters": [
+        "app.TARGET_ACCESS_KEY",
+        "System.Boolean"
+      ]
+    }
+  },
+  "layouts": {
+    "app.cEnemyBTableCommandWork": {
+      "<Accessor>k__BackingField": {
+        "type": "app.EnemyAccessor",
+        "offset": "0x28"
+      },
+      "<ThisObject>k__BackingField": {
+        "type": "via.GameObject",
+        "offset": "0x20"
+      },
+      "<VariableStorage>k__BackingField": {
+        "type": "ace.btable.cVariableStorage",
+        "offset": "0x18"
+      }
+    },
+    "app.EnemyAccessor": {
+      "<ContextHolder>k__BackingField": {
+        "type": "app.cEnemyContextHolder",
+        "offset": "0x68"
+      }
+    },
+    "app.cEnemyContextHolder": {
+      "_Em": {
+        "type": "app.cEnemyContext",
+        "offset": "0x40"
+      },
+      "_Chara": {
+        "type": "app.cCharacterContext",
+        "offset": "0x38"
+      }
+    },
+    "app.cEnemyManageInfo": {
+      "<Context>k__BackingField": {
+        "type": "app.cEnemyContextHolder",
+        "offset": "0x30"
+      }
+    },
+    "app.cEnemyContext": {
+      "Target": {
+        "type": "app.cEmModuleTarget",
+        "offset": "0x100"
+      },
+      "AIStateManager": {
+        "type": "app.cEmAIStateManager",
+        "offset": "0xe8"
+      },
+      "CombatEm": {
+        "type": "app.cEmModuleCombatEm",
+        "offset": "0x180"
+      },
+      "StandState": {
+        "type": "app.CharacterDef.STAND_STATE",
+        "offset": "0x3c4"
+      },
+      "ExtraState": {
+        "type": "app.EnemyDef.EXTRA_STATE",
+        "offset": "0x3c8"
+      },
+      "UniqueStateFixedID": {
+        "type": "System.Nullable`1<System.Int32>",
+        "offset": "0x3d0"
+      },
+      "_FlagArray": {
+        "type": "System.Boolean[]",
+        "offset": "0x340"
+      },
+      "Conditions": {
+        "type": "app.cEmModuleConditions",
+        "offset": "0x138"
+      },
+      "_PermanentFlag": {
+        "type": "ace.Bitset",
+        "offset": "0x320"
+      },
+      "<ContinueFlag>k__BackingField": {
+        "type": "ace.cSafeContinueFlagGroup",
+        "offset": "0x310"
+      }
+    },
+    "app.cEmModuleTarget": {
+      "_This": {
+        "type": "app.TARGET_ACCESS_KEY",
+        "offset": "0x14"
+      }
+    },
+    "app.TARGET_ACCESS_KEY": {
+      "Category": {
+        "type": "app.TARGET_ACCESS_KEY.CATEGORY",
+        "offset": "0x10"
+      },
+      "UniqueIndex": {
+        "type": "System.Int32",
+        "offset": "0x14"
+      }
+    },
+    "app.cEmAIStateManager": {
+      "_CurrentAIStateID": {
+        "type": "app.EnemyDef.AI_STATE_ID",
+        "offset": "0xfc"
+      },
+      "_NextAIStateID": {
+        "type": "app.EnemyDef.AI_STATE_ID",
+        "offset": "0xec"
+      },
+      "_NextAIInterruptID": {
+        "type": "app.EnemyDef.AI_INTERRUPT_ID",
+        "offset": "0xf4"
+      },
+      "_ExistInterruptResult": {
+        "type": "System.Boolean[]",
+        "offset": "0xd0"
+      }
+    },
+    "app.cEmModuleCombatEm": {
+      "<CombatRangeScale>k__BackingField": {
+        "type": "System.Single",
+        "offset": "0x14"
+      },
+      "<CombatRangeOffset>k__BackingField": {
+        "type": "System.Single",
+        "offset": "0xb8"
+      }
+    },
+    "ace.btable.cVariableStorage": {
+      "<OwnerAssetList>k__BackingField": {
+        "type": "ace.btable.user_data.BTableVariable[]",
+        "offset": "0x10"
+      },
+      "_TimerOwnerIndexList": {
+        "type": "System.Collections.Generic.Dictionary`2<System.Guid,System.Int32>",
+        "offset": "0x28"
+      },
+      "_TimerValueList": {
+        "type": "System.Collections.Generic.Dictionary`2<System.Guid,ace.btable.cVariableStorage.cRuntimeTimer>",
+        "offset": "0x40"
+      }
+    },
+    "ace.btable.cVariableStorage.cRuntimeTimer": {
+      "Value": {
+        "type": "System.Single",
+        "offset": "0x10"
+      },
+      "IsActive": {
+        "type": "System.Boolean",
+        "offset": "0x14"
+      }
+    },
+    "ace.btable.user_data.BTableVariable": {
+      "TimerValueInfoList": {
+        "type": "System.Collections.Generic.List`1<ace.btable.user_data.BTableVariable.TimerValueInfo>",
+        "offset": "0x30"
+      }
+    },
+    "ace.btable.user_data.BTableVariable.TimerValueInfo": {
+      "InstanceGUID": {
+        "type": "System.Guid",
+        "offset": "0x18"
+      },
+      "_Life": {
+        "type": "ace.btable.user_data.BTableVariable.LIFE_SCOPE",
+        "offset": "0x28"
+      },
+      "_DefaultValue": {
+        "type": "System.Single",
+        "offset": "0x30"
+      }
+    },
+    "ace.btable.cSetTimerValueArg": {
+      "_SetType": {
+        "type": "ace.btable.cEditFieldEnum`1<ace.btable.cSetTimerValueArg.SET_TYPE>",
+        "offset": "0x20"
+      },
+      "_TargetVariableIndex": {
+        "type": "ace.btable.cEditFieldDropBox`1<System.Guid>",
+        "offset": "0x18"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<ace.btable.cSetTimerValueArg.SET_TYPE>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldDropBox`1<System.Guid>": {
+      "_Value": {
+        "type": "System.Guid",
+        "offset": "0x10"
+      }
+    },
+    "app.btable.EmCommonCommand.cCheckStatusStandStateArg": {
+      "_EditState": {
+        "type": "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>",
+        "offset": "0x18"
+      }
+    },
+    "ace.btable.cEditFieldDropBox`1<app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER>": {
+      "_Value": {
+        "type": "app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER",
+        "offset": "0x10"
+      }
+    },
+    "app.btable.EmCommonCommand.cCheckStatusStandStateArg.STAND_STATE_HOLDER": {
+      "Type": {
+        "type": "app.EnemyDef.STAND_STATE_TYPE",
+        "offset": "0x10"
+      },
+      "Value": {
+        "type": "System.Int32",
+        "offset": "0x14"
+      }
+    },
+    "app.btable.EmCommonCommand.cCheckStatusHealthArg": {
+      "_EditHealthRate": {
+        "type": "ace.btable.cEditFieldInt",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldInt": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "app.btable.EmCommonCommand.cCheckStatusAIStateArg": {
+      "_EditArg": {
+        "type": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckStatusAIStateArg.AI_TYPE>",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckStatusAIStateArg.AI_TYPE>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "app.btable.EmCommonCommand.cCheckStatusStatusArg": {
+      "_EditArg": {
+        "type": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckStatusStatusArg.CONDITION_TYPE>",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckStatusStatusArg.CONDITION_TYPE>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "app.btable.EmCommonCommand.cCheckDistanceArg": {
+      "_Distance": {
+        "type": "ace.btable.cEditFieldFloat",
+        "offset": "0x10"
+      },
+      "_CheckType": {
+        "type": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckDistanceArg.CHECK_TYPE>",
+        "offset": "0x18"
+      },
+      "_CheckHeightType": {
+        "type": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckDistanceArg.CHECK_HEIGHT_TYPE>",
+        "offset": "0x20"
+      },
+      "_AxisType": {
+        "type": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckDistanceArg.AXIS_TYPE>",
+        "offset": "0x28"
+      },
+      "_BaseType": {
+        "type": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckDistanceArg.BASE_TYPE>",
+        "offset": "0x30"
+      }
+    },
+    "ace.btable.cEditFieldFloat": {
+      "_Value": {
+        "type": "System.Single",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckDistanceArg.CHECK_TYPE>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckDistanceArg.CHECK_HEIGHT_TYPE>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckDistanceArg.AXIS_TYPE>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckDistanceArg.BASE_TYPE>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "app.btable.EmCommonCommand.cCheckAngleArg": {
+      "_BaseType": {
+        "type": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckAngleArg.BASE_TYPE>",
+        "offset": "0x10"
+      },
+      "_AngleWidth": {
+        "type": "ace.btable.cEditFieldFloat",
+        "offset": "0x18"
+      },
+      "_Option": {
+        "type": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckAngleArg.OPTION>",
+        "offset": "0x20"
+      },
+      "_Option2": {
+        "type": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckAngleArg.OPTION>",
+        "offset": "0x28"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckAngleArg.BASE_TYPE>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckAngleArg.OPTION>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cCheckTimerValueArg": {
+      "_TargetVariableIndex": {
+        "type": "ace.btable.cEditFieldDropBox`1<System.Guid>",
+        "offset": "0x18"
+      }
+    },
+    "app.btable.EmCommonCommand.cCheckStatusArg": {
+      "_EditCategory": {
+        "type": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckStatusArg.CATEGORY>",
+        "offset": "0x18"
+      },
+      "StandState": {
+        "type": "app.btable.EmCommonCommand.cCheckStatusStandStateArg",
+        "offset": "0x20"
+      },
+      "Health": {
+        "type": "app.btable.EmCommonCommand.cCheckStatusHealthArg",
+        "offset": "0x38"
+      },
+      "AIState": {
+        "type": "app.btable.EmCommonCommand.cCheckStatusAIStateArg",
+        "offset": "0x40"
+      },
+      "Status": {
+        "type": "app.btable.EmCommonCommand.cCheckStatusStatusArg",
+        "offset": "0x30"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cCheckStatusArg.CATEGORY>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "app.cCharacterContext": {
+      "<HealthManager>k__BackingField": {
+        "type": "app.cHealthManager",
+        "offset": "0x10"
+      }
+    },
+    "app.cEmModuleConditions": {
+      "<Angry>k__BackingField": {
+        "type": "app.cEnemyAngryCondition",
+        "offset": "0x18"
+      },
+      "<Tired>k__BackingField": {
+        "type": "app.cEnemyTiredCondition",
+        "offset": "0x20"
+      }
+    }
+  },
+  "enums": {
+    "app.CharacterDef.STAND_STATE": {
+      "FLY": 1,
+      "GROUND": 0,
+      "WALL": 2
+    },
+    "app.EnemyDef.EXTRA_STATE": {
+      "CEILING": 1,
+      "COLUMN": 2,
+      "DIVING": 0,
+      "NONE": 4294967295,
+      "SWIM": 3
+    },
+    "app.EnemyDef.STAND_STATE_TYPE": {
+      "COMMON": 0,
+      "EXTRA": 1,
+      "UNIQUE": 2
+    },
+    "app.EnemyDef.AI_STATE_ID": {
+      "ANIMAL_COMMUNICATION": 14,
+      "ANIMAL_PARK_INTERACT": 15,
+      "ANIMAL_PREVIEW": 13,
+      "AREA_MOVE_CHILD": 9,
+      "AREA_MOVE_COMBAT": 8,
+      "AREA_MOVE_LIFE": 7,
+      "CAPTURE": 10,
+      "CAUTION": 4,
+      "COMBAT": 2,
+      "COMBAT_EM": 3,
+      "DIE": 0,
+      "ESCAPE": 6,
+      "INVALID": 4294967295,
+      "LIFE": 1,
+      "MAX": 16,
+      "PREDATOR": 5,
+      "REPEL": 11,
+      "REPOP": 12
+    },
+    "app.EnemyDef.AI_INTERRUPT_ID": {
+      "ANGRY_BEGIN": 9,
+      "ANGRY_END": 10,
+      "ATTACK_HIT": 3,
+      "ATTACK_STAY": 19,
+      "BARRIER_SEALED_END": 36,
+      "CAUTION_BEGIN": 28,
+      "CAUTION_END": 29,
+      "DAMAGE": 2,
+      "DEEP_SLEEP": 0,
+      "DEPLETION_BEGIN": 13,
+      "DEPLETION_RETRY_CHARGE": 35,
+      "DETOUR": 18,
+      "ENTRY": 24,
+      "EVENT_PLAYING": 1,
+      "EXIT": 25,
+      "FLASH": 15,
+      "GATHER_LEADER": 33,
+      "GIMMICK_REACTION": 22,
+      "GRAPPLE": 31,
+      "HAGITORI_STAY": 20,
+      "INVALID": 4294967295,
+      "LEAD": 5,
+      "LEAD_CHASE": 6,
+      "LOOP_INSURANCE": 34,
+      "MAX": 37,
+      "NPC_JACK": 17,
+      "OBSTACLE": 4,
+      "PANIC_FALL": 30,
+      "PETIT_CAUTION": 23,
+      "POP_INTERACT": 16,
+      "PREY_READY": 8,
+      "QUEST_CLEAR_STAY": 21,
+      "RETURN_CENTER": 32,
+      "RETURN_CENTER_BEGIN": 27,
+      "RIDE": 14,
+      "STORY": 26,
+      "TIRED_BEGIN": 11,
+      "TIRED_RECOVER": 12,
+      "UNIQUE": 7
+    },
+    "app.TARGET_ACCESS_KEY.CATEGORY": {
+      "EM_LOST_PARTS": 7,
+      "ENEMY": 1,
+      "GIMMICK": 4,
+      "INVALID": 4294967295,
+      "MAX": 6,
+      "NPC": 5,
+      "OTOMO": 2,
+      "PLAYER": 0,
+      "PORTER": 3
+    },
+    "app.btable.EmCommonCommand.cCheckStatusArg.CATEGORY": {
+      "AI_STATE": 5,
+      "AI_STATE_PREV": 23,
+      "BAD_CONDITION": 2,
+      "CAN_SWIM": 10,
+      "DANGER_LEVEL": 7,
+      "DOWN_DIR": 9,
+      "ENABLE_HOSTILITY": 15,
+      "ENABLE_WAGON": 14,
+      "GROUND_MAT": 17,
+      "HEALTH": 4,
+      "HOLDER_TYPE": 6,
+      "IN_OIL": 13,
+      "IN_SHOAL": 12,
+      "IN_WATER": 11,
+      "IS_ARENA_QUEST": 18,
+      "IS_IN_LIME_STONE_POOL": 21,
+      "IS_IN_SELECT_STAGE": 20,
+      "IS_IN_STROLL_TERRITORY": 19,
+      "IS_ULTIMATE_QUEST": 22,
+      "NONE": 0,
+      "NPC_JACK_SITUATION": 8,
+      "PRE_MOVING": 16,
+      "STAND_STATE": 1,
+      "STATUS": 3
+    },
+    "app.btable.EmCommonCommand.cCheckStatusStatusArg.CONDITION_TYPE": {
+      "ANGRY": 0,
+      "DEPLETION": 3,
+      "DOWN": 100,
+      "DOWN_PL": 52,
+      "DYING": 2,
+      "RIDE_PT": 50,
+      "SLIP_PULL": 76,
+      "SMASH": 51,
+      "SMASH_HYPER": 74,
+      "SMASH_MIDDLE": 71,
+      "SMASH_NORMAL": 70,
+      "SMASH_SLAM": 75,
+      "SMASH_SMALL": 72,
+      "SMASH_UPPER": 73,
+      "TIRED": 1
+    },
+    "app.btable.EmCommonCommand.cCheckStatusAIStateArg.AI_TYPE": {
+      "AREA_MOVE_COMBAT": 10,
+      "AREA_MOVE_LIFE": 9,
+      "CAPTURE": 13,
+      "CAUTION": 11,
+      "CAUTION_SOUND": 12,
+      "COMBAT": 1,
+      "COMBAT_EM": 2,
+      "DEAD": 6,
+      "ENTRY": 7,
+      "ESCAPE": 3,
+      "EXIT": 8,
+      "LEAD": 5,
+      "LIFE": 0,
+      "RIDE": 14
+    },
+    "app.btable.EmCommonCommand.cCheckAngleArg.BASE_TYPE": {
+      "BACK": 3,
+      "FRONT": 0,
+      "LEFT": 1,
+      "RIGHT": 2
+    },
+    "app.btable.EmCommonCommand.cCheckAngleArg.OPTION": {
+      "NONE": 0,
+      "TARGET_AXIS": 1,
+      "TARGET_WALL": 2
+    },
+    "app.btable.EmCommonCommand.cCheckDistanceArg.AXIS_TYPE": {
+      "XYZ": 1,
+      "XZ": 0,
+      "Y": 2
+    },
+    "app.btable.EmCommonCommand.cCheckDistanceArg.BASE_TYPE": {
+      "SELF": 0,
+      "SQUAD_CENTER": 1
+    },
+    "app.btable.EmCommonCommand.cCheckDistanceArg.CHECK_TYPE": {
+      "FAR": 1,
+      "NEAR": 0
+    },
+    "app.btable.EmCommonCommand.cCheckDistanceArg.CHECK_HEIGHT_TYPE": {
+      "HIGH": 0,
+      "IN_SIDE": 2,
+      "LOW": 1
+    },
+    "ace.btable.cSetTimerValueArg.SET_TYPE": {
+      "ACTIVATE": 0,
+      "ACTIVATE_NO_RESET": 2,
+      "DEACTIVATE": 1
+    },
+    "ace.btable.cVariableStorage.TIMER_METHOD": {
+      "ACTIVATE": 3,
+      "ASSIGN": 0,
+      "DEACTIVATE": 2,
+      "RESET": 1
+    },
+    "ace.btable.user_data.BTableVariable.LIFE_SCOPE": {
+      "CONSTANT": 2,
+      "GLOBAL": 0,
+      "LOCAL": 1
+    }
+  },
+  "review": {
+    "distance": "有效敌人命令工作。目标取 get_TargetPosition，目标模块未返回位置时回到自身位置。仅 SELF。XZ 与 XYZ 对距离严格比较，Y 对目标减自身的高差 h 比较 HIGH h > T、LOW −h > T、IN_SIDE |h| < T。当前或待切换 AI 为 COMBAT_EM 时 T = 距离 × CombatRangeScale + CombatRangeOffset，否则取原距离。阈值转单精度。HIGH、LOW 用双精度相减，IN_SIDE 用单精度相减后取绝对值。",
+    "angle": "通过 ICommandWork_CommonCheck，两个选项均为 NONE。接口槽 0/1/2 为自身位置、朝向 Z、目标位置。朝向与目标减自身向量取 XZ，任一长度平方小于 0.001f 时返回假。按 FRONT、LEFT、RIGHT、BACK 取方向，点积夹至 [−1,1]，onExecute + 0x3cc 经导入槽调用 acosf，弧度乘 57.2957763671875f，onExecute + 0x3ef 的 setae 包含半角边界。",
+    "self": "有效敌人命令工作。Target._This 作为自身键，isSelf = true。CheckStatus.execute 按 execute + 0x2c 的跳转表 派发，取敌人及已启用的上下文（_FlagArray[7]）。1 为专用固定状态优先于额外状态，再到普通站姿。3 按 execute_Status + 0x75 的跳转表 读取 IsAngry 或 IsTired 的最终值，均检查状态对象与永久、持续屏蔽位 139 或 140。4 为 HealthNormalized ≤ 资源百分数 / 100。5 按 execute_AIState + 0x63 的跳转表 读取当前或待切换 AI，区域战斗移动包括子区域移动，诱导、登场、退场、骑乘读取待处理中断或已有中断。其余分支未经确认。",
+    "timer": "指令工作为空时检查为假，写入直接返回。按完整 GUID 读取 _TimerValueList 的 Value，运行时字典查无条目才返回零。缺少实时输入仍未知。检查 Value ≤ 0，与 IsActive 无关。写入前须对应资产及计时器定义存在且 _Life 非 CONSTANT。资源 ACTIVATE/DEACTIVATE/ACTIVATE_NO_RESET 映射到存储 RESET(1)/DEACTIVATE(2)/ACTIVATE(3)，分别恢复默认值并启用、保留值停用、保留值启用。update 仅对启用者减增量，夹至零后停用。写入返回 void，沿原调用方继续。"
+  },
+  "poolArrayType": "System.ValueTuple`2[[System.UInt32, System.Private.CoreLib, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]][]"
+}

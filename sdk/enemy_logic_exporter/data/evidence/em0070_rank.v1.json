@@ -1,0 +1,66 @@
+{
+  "commands": {},
+  "helpers": {
+    "mainEnemy": {
+      "type": "app.EnemyUtil",
+      "method": "IsMainEnemy1042483",
+      "address": "0x145fc7630",
+      "end": "0x145fc7660",
+      "nativeBytes": "b0018d4ae983f9027301c383fa5e760431c0ebf689d1488d15ef58720948630c8a4801d1ffe1cccccccccccccccccccc",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.EnemyDef.ID"
+      ]
+    },
+    "rank": {
+      "type": "app.EnvironmentManager",
+      "method": "get_CurrentRank178058",
+      "address": "0x14550d300",
+      "end": "0x14550d3ea",
+      "nativeBytes": "564883ec30488b05f4d384104831e04889442428488b05fde89f1083b8d00100000f0f84bb000000488b05811c9610488b808001000048837850007450488b40304885c074474889c2e8a20000003c0bb90200000083d9ff3c04b8010000000f43c148b9fcffffffffffff7f488d5424244821d189018b32488b4c24284831e1e87b0b200089f04883c4305ec3488b82300100008bb02001000085f675da488b052b50a010488b9080000000488b5210486380ec000000488b74c220e81f390bfb84c0b8f0010000b9d0000000480f45c8488b040e8b702c85f6759cbe01000000eb95be03000000eb8e",
+      "returns": "app.QuestDef.RANK",
+      "parameters": []
+    }
+  },
+  "layouts": {
+    "app.btable.cEnemyBTableOperatorWork": {
+      "<Accessor>k__BackingField": {
+        "type": "app.EnemyAccessor",
+        "offset": "0xc8"
+      }
+    },
+    "app.EnemyAccessor": {
+      "<ContextHolder>k__BackingField": {
+        "type": "app.cEnemyContextHolder",
+        "offset": "0x68"
+      }
+    },
+    "app.cEnemyContextHolder": {
+      "_Em": {
+        "type": "app.cEnemyContext",
+        "offset": "0x40"
+      }
+    },
+    "app.cEnemyContext": {
+      "Basic": {
+        "type": "app.cEmModuleBasic",
+        "offset": "0x108"
+      }
+    },
+    "app.cEmModuleBasic": {
+      "EmID": {
+        "type": "app.EnemyDef.ID",
+        "offset": "0x48"
+      }
+    }
+  },
+  "enums": {
+    "app.QuestDef.RANK": {
+      "EX": 2,
+      "INVALID": 0,
+      "MASTER": 3,
+      "STORY": 1
+    }
+  },
+  "review": "EM0070_00_0 的 EmID 为 23。IsMainEnemy 在无符号 EmID − 23 < 2 时直接返回真。get_CurrentRank 读取环境及任务进度，位阶保留运行时输入。例如 Combat 子表 75（0012febf-3a16-4a91-b1e6-88840a54d59f）将位阶与 MASTER(3) 比较，在方法入口 + 0x2bd 读取比较结果，非 MASTER 时跳过候选导入表哈希排除检查。实际排除集合按运行时筛选输入保留。"
+}

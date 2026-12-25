@@ -1,0 +1,123 @@
+{
+  "commands": {
+    "app.btable.Em0152_00BTableCommand.cCheckEnchantAny": {
+      "type": "app.btable.Em0152_00BTableCommand.cCheckEnchantAny",
+      "method": "onExecute1457460",
+      "address": "0x14a702670",
+      "end": "0x14a7026c8",
+      "nativeBytes": "4d85c0744b498b00488b00483b05fe8d6c0b753c498b4028488b4078488b48104885c9742f488b01488b1031c0483b1574176c0b480f44c183b85c010000ff750b83b870010000ff0f95c0c3b001ebfb31c0ebf731c0ebe0",
+      "returns": "System.Boolean",
+      "parameters": [
+        "ace.btable.cCommandWork"
+      ],
+      "slot": 6,
+      "ripChecks": [
+        {
+          "instructionOffset": "0xb",
+          "mnemonic": "cmp",
+          "operand": 1,
+          "classType": "app.cEnemyBTableCommandWork"
+        },
+        {
+          "instructionOffset": "0x2d",
+          "mnemonic": "cmp",
+          "operand": 1,
+          "classType": "app.cEm0152_00Extend"
+        }
+      ]
+    },
+    "app.btable.Em0152_00BTableCommand.cCheckEnchantType": {
+      "type": "app.btable.Em0152_00BTableCommand.cCheckEnchantType",
+      "method": "onExecute1457474",
+      "address": "0x145e07fc0",
+      "end": "0x145e08052",
+      "nativeBytes": "4d85c07448498b00488b00483b05ae34fc0f7539498b4028488b4078488b40104885c0742b488b104c8b0231d24c3b0524befb0f480f44d0498b41104d8b4918448b4010458b4910e91300000031c0c331d2ebe4cccccccccccccccccccccccc4183f802750c44398a5c010000740931c0c34183f801750c44398a700100000f94c0ebed4585c075e644398a5c010000ebed",
+      "returns": "System.Boolean",
+      "parameters": [
+        "ace.btable.cCommandWork",
+        "app.btable.Em0152_00BTableCommand.cCheckEnchantTypeArg"
+      ],
+      "slot": 6,
+      "ripChecks": [
+        {
+          "instructionOffset": "0xb",
+          "mnemonic": "cmp",
+          "operand": 1,
+          "classType": "app.cEnemyBTableCommandWork"
+        },
+        {
+          "instructionOffset": "0x2d",
+          "mnemonic": "cmp",
+          "operand": 1,
+          "classType": "app.cEm0152_00Extend"
+        }
+      ]
+    }
+  },
+  "helpers": {},
+  "layouts": {
+    "app.cEm0152_00Extend": {
+      "<EnchantTypeArmLeft>k__BackingField": {
+        "offset": "0x15c",
+        "type": "app.Em0152Def.ENCHANT_TYPE"
+      },
+      "<EnchantTypeArmRight>k__BackingField": {
+        "offset": "0x170",
+        "type": "app.Em0152Def.ENCHANT_TYPE"
+      }
+    },
+    "app.cEnemyBTableCommandWork": {
+      "<Accessor>k__BackingField": {
+        "offset": "0x28",
+        "type": "app.EnemyAccessor"
+      }
+    },
+    "app.EnemyAccessor": {
+      "<Extend>k__BackingField": {
+        "offset": "0x78",
+        "type": "app.cEnemyExtendHolder"
+      }
+    },
+    "app.btable.Em0152_00BTableCommand.cCheckEnchantTypeArg": {
+      "_EditEnchantPartType": {
+        "offset": "0x10",
+        "type": "ace.btable.cEditFieldEnum`1<app.Em0152Def.ENCHANT_PARTS>"
+      },
+      "_EditEnchantType": {
+        "offset": "0x18",
+        "type": "ace.btable.cEditFieldEnum`1<app.Em0152Def.ENCHANT_TYPE>"
+      }
+    },
+    "app.cEnemyExtendHolder": {
+      "<Base>k__BackingField": {
+        "type": "app.cEnemyExtendBase",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.Em0152Def.ENCHANT_PARTS>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "ace.btable.cEditFieldEnum`1<app.Em0152Def.ENCHANT_TYPE>": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    }
+  },
+  "enums": {
+    "app.Em0152Def.ENCHANT_TYPE": {
+      "FULGURITE": 1,
+      "NONE": 4294967295,
+      "NORMAL": 0,
+      "SOIL": 2
+    },
+    "app.Em0152Def.ENCHANT_PARTS": {
+      "ARM_BOTH": 2,
+      "ARM_LEFT": 0,
+      "ARM_RIGHT": 1
+    }
+  }
+}

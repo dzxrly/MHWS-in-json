@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 
-from .native.symbols import Helper, Method, Reviewed
+from .native.symbols import BTableTypeSlot, Helper, Method, Reviewed
 
 # --------------------------------------------------------------------- paths
 
@@ -95,10 +95,15 @@ INLINE_PUSH_CALLS = frozenset(
     {FN_SET_CURRENT_POSITION, FN_POSITION_ARRAY_RESIZE, FN_STACK_COOKIE_CHECK}
 )
 
-# Static field read on table entry; the reviewed table path treats it as 0.
-GLOBAL_TABLE_ENTRY_ZERO = symbol_value("global_table_entry_zero")
-if GLOBAL_TABLE_ENTRY_ZERO is not None:
-    GLOBAL_TABLE_ENTRY_ZERO = int(GLOBAL_TABLE_ENTRY_ZERO, 16)
+# Only this type slot may participate in the table-entry operator cast.
+# NativeRecipeContext checks the relocated pointer against IL2CPP.
+ENEMY_OPERATOR_TYPE = "app.btable.cEnemyBTableOperatorWork"
+ENEMY_OPERATOR_TYPE_SLOT = symbol_value(name="enemy_operator_type_slot")
+if ENEMY_OPERATOR_TYPE_SLOT is not None:
+    ENEMY_OPERATOR_TYPE_SLOT = int(
+        ENEMY_OPERATOR_TYPE_SLOT,
+        base=16,
+    )
 # Runtime-initialized data starts here; the PE image holds no value for it.
 RUNTIME_DATA_START = int(symbol_value("runtime_data_start"), 16)
 
@@ -1016,9 +1021,19 @@ SYMBOL_SPECS = {
     "static_ref_release": Helper(),
     "area_schedule_helper": Helper(anchors=("combat_on_enter",)),
     "class_hierarchy_check": Helper(anchors=("check_angle_execute",)),
-    "global_table_entry_zero": Reviewed("表入口读取的静态字段；已核实路径中视为 0"),
+    "enemy_operator_type_slot": BTableTypeSlot(
+        type=ENEMY_OPERATOR_TYPE,
+        method=r"table_\w+|updateTableInpl\d*",
+    ),
     "runtime_data_start": Reviewed("运行时初始化数据起点；PE 映像中没有其值"),
-    "pool_array_type_slot": Reviewed("ValueTuple<UInt32, Int32>[] 静态池数组的类型槽"),
+    "pool_array_type_slot": BTableTypeSlot(
+        type=(
+            "System.ValueTuple`2[[System.UInt32, System.Private.CoreLib, Version=1.0.0.0, "
+            "Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, "
+            "Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]][]"
+        ),
+        method=r"\.cctor\d*",
+    ),
     "unique_slot_table": Reviewed("EnemyDef..cctor 写入专用中断槽映射的指令位置与字节"),
     "destination_override_global": Reviewed("命令复制的 Nullable<vec3> 覆盖位置全局"),
     "terrain_component_global": Reviewed("HIGH 物理回退要求的有效组件全局"),

@@ -12,6 +12,57 @@ from ..config import (
 )
 from .values import scalar, enum_number, MissingState, Outcome, number, required
 from .monster_rules import rule_kind
+from .command_effects import _float32
+
+# CheckStatus.execute_AIState dispatches on the argument enum, not the
+# AI manager's enum. AREA_MOVE_COMBAT also accepts AREA_MOVE_CHILD.
+AI_STATE_SELECTORS = {
+    0: (1,),
+    1: (2,),
+    2: (3,),
+    3: (6,),
+    9: (7,),
+    10: (8, 9),
+    11: (4,),
+    13: (10,),
+}
+AI_INTERRUPT_SELECTORS = {5: 5, 7: 24, 8: 25, 14: 14}
+
+
+def _reviewed_variant(rule, values):
+    """A reviewed dispatcher only certifies the cases traced to their result."""
+    if rule["kind"] == "angle":
+        return (
+            enum_number(value=values["base"]) in (0, 1, 2, 3)
+            and enum_number(value=values["option"]) == 0
+            and enum_number(value=values["option2"]) == 0
+        )
+    if rule["kind"] == "distance":
+        axis = enum_number(value=values["axis"])
+        return enum_number(value=values["base"]) == 0 and (
+            axis in (0, 1)
+            and enum_number(value=values["compare"]) in (0, 1)
+            or axis == 2
+            and enum_number(value=values["height"]) in (0, 1, 2)
+        )
+    if rule["kind"] == "self_status":
+        category = enum_number(value=values["category"])
+        if category == 1:
+            holder = values["stand"]
+            return (
+                enum_number(value=holder["STRUCT__Value_Type"]) in (0, 1, 2)
+                and type(holder["STRUCT__Value_Value"]) is int
+            )
+        if category == 3:
+            return (
+                str(object=enum_number(value=values["status"]))
+                in rule["statusBindings"]
+            )
+        if category == 5:
+            selector = enum_number(value=values["ai"])
+            return selector in AI_STATE_SELECTORS or selector in AI_INTERRUPT_SELECTORS
+        return category == 4
+    return True
 
 
 class RuleRegistry:
@@ -49,6 +100,17 @@ class RuleRegistry:
         values = {
             role: scalar(argument[field]) for role, field in rule["bindings"].items()
         }
+        if not _reviewed_variant(
+            rule=rule,
+            values=values,
+        ):
+            return dict(
+                status="unknown",
+                commandType=command_type,
+                argumentType=argument_type,
+                argument=argument,
+                summary="此命令的参数分支尚未核实",
+            )
         return {
             "status": "verified",
             "commandType": command_type,
@@ -96,7 +158,12 @@ class RuleRegistry:
         else:
             scale = number(required(context, "distance_scale"))
             offset = number(required(context, "distance_offset"))
-        return number(bound["values"]["threshold"]) * scale + offset
+        # Native loads single-precision fields, computes the product and sum
+        # in double precision, then converts the threshold back to Single.
+        threshold = _float32(value=number(value=bound["values"]["threshold"]))
+        return _float32(
+            value=threshold * _float32(value=scale) + _float32(value=offset)
+        )
 
     def _evaluate(self, bound, context):
         kind, values = bound["kind"], bound["values"]
@@ -124,20 +191,27 @@ class RuleRegistry:
             axis, base = enum_number(values["axis"]), enum_number(values["base"])
             if axis not in (0, 1, 2) or base not in (0, 1):
                 raise MissingState("不支持的距离轴或基准位置")
-            measured = number(required(context, f"distance:{axis}:{base}"))
+            distance = required(
+                mapping=context,
+                key=f"distance:{axis}:{base}",
+            )
+            measured = number(value=distance)
             threshold = self._scaled_threshold(bound, context)
             if axis == 2:
+                # HIGH and LOW subtract the two coordinates as doubles.
+                # Only IN_SIDE takes the absolute value of a Single delta.
                 height = enum_number(values["height"])
                 if height == 0:
                     return measured > threshold
                 if height == 1:
                     return -measured > threshold
                 if height == 2:
-                    return abs(measured) < threshold
+                    return abs(_float32(value=measured)) < threshold
                 raise MissingState("不支持的高度比较")
             compare = enum_number(values["compare"])
             if compare not in (0, 1):
                 raise MissingState("不支持的近远比较")
+            measured = _float32(value=measured)
             return measured < threshold if compare == 0 else measured > threshold
         if kind == "angle":
             if enum_number(values["option"]) or enum_number(values["option2"]):
@@ -221,7 +295,7 @@ class RuleRegistry:
             if category == 5:
                 selector = enum_number(values["ai"])
                 # LEAD/ENTRY/EXIT/RIDE read the next or an existing AI interrupt.
-                interrupt = {5: 5, 7: 24, 8: 25, 14: 14}.get(selector)
+                interrupt = AI_INTERRUPT_SELECTORS.get(selector)
                 if interrupt is not None:
                     if context.get("ai_interrupt_next") == interrupt:
                         return True
@@ -229,17 +303,17 @@ class RuleRegistry:
                     if type(exists) is not bool:
                         raise MissingState("中断存在标志必须是布尔值")
                     return exists or required(context, "ai_interrupt_next") == interrupt
-                target = {0: 1, 1: 2, 2: 3, 3: 6, 9: 7, 11: 4, 13: 10}.get(selector)
-                if target is None:
+                targets = AI_STATE_SELECTORS.get(selector)
+                if targets is None:
                     raise MissingState("此 AI 状态分支尚未固化")
                 if (
-                    context.get("ai_state_current") == target
-                    or context.get("ai_state_pending") == target
+                    context.get("ai_state_current") in targets
+                    or context.get("ai_state_pending") in targets
                 ):
                     return True
                 current = required(context, "ai_state_current")
                 pending = required(context, "ai_state_pending")
-                return current == target or pending == target
+                return current in targets or pending in targets
             raise MissingState("此自身状态分类尚未固化")
         binding = bound["contextBinding"]
         state = required(required(context, "objects"), binding["type"])

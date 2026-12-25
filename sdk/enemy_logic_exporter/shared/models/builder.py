@@ -376,6 +376,19 @@ def build_chain(
                     node["timerGuid"] = scalar(argument["_TargetVariableIndex"])
                     node["setType"] = scalar(argument["_SetType"])
                     node["timer"] = resources.timer(body, node["timerGuid"])
+                    from ..logic.command_effects import receipt, reviewed_command_effect
+
+                    detail = reviewed_command_effect(
+                        bound=node,
+                        command_evidence=node["semanticEvidence"],
+                        variable_catalog={
+                            node["timerGuid"]: node["timer"]["definition"]
+                        },
+                        proof=receipt(filename="common_battle.v1.json"),
+                    )
+                    if detail is None:
+                        raise ValueError("计时器命令缺少本构建原生证据")
+                    node.update(detail)
                 elif node["effect"] == "set_float_value":
                     node["variableGuid"] = scalar(argument["_TargetVariableIndex"])
                     node["method"] = scalar(argument["_Method"])

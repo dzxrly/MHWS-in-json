@@ -16,6 +16,8 @@ Shared code holds no monster constants. A module in ``monster/`` may declare:
   against the current methods, bytes, fields and resource-independent constants.
 - ``table_history_policy(row)``: opt a reviewed native table into local
   expansion of multiple private intervals at their actual read instructions.
+- ``configure_selector(machine, enemy_id)``: bind verified monster fields
+  and read-only helpers used before a native candidate filter.
 - ``prepare_player_graph(graph, registry)``: checks before the player view.
 - ``recover_condition(node, enemy_id, resources)``: reviewed conditions of
   its own commands (not the common prefix); may add ``sceneInput`` or

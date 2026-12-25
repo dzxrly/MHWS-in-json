@@ -620,6 +620,14 @@ def _import_name(pe, address):
     if operand.type != CS_OP_MEM or ins.reg_name(operand.mem.base) != "rip":
         return None
     slot = ins.address + ins.size + operand.mem.disp
+    return import_slot_name(
+        pe=pe,
+        slot=slot,
+    )
+
+
+def import_slot_name(pe, slot):
+    """Identify a direct IAT call or thunk by the original import lookup."""
     header = struct.unpack_from("<I", pe.data, 0x3C)[0]
     rva, size = struct.unpack_from("<II", pe.data, header + 24 + 120)
     for offset in range(0, size, 20):

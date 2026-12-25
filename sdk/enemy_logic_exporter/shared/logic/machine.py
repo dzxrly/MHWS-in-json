@@ -23,7 +23,7 @@ from ..config import (
     COMMAND_WORK_RANDOM,
     EXPORT_RUNTIME_ROOT,
     FN_POSITION_STACK_PUSH,
-    GLOBAL_TABLE_ENTRY_ZERO,
+    ENEMY_OPERATOR_TYPE_SLOT,
     INLINE_PUSH_CALLS,
     MACHINE_TRANSPARENT_CALLS,
     NO_ARGUMENT_TYPES,
@@ -43,6 +43,7 @@ from ..config import (
     RANDOM_DRAW_SOURCE,
     RANDOM_TYPE_COMMAND,
     RANDOM_TYPE_COMMAND_EVIDENCE,
+    SET_TIMER_TYPE,
     RUNTIME_DATA_START,
     STACK_ARRAY,
     STACK_REFERENCE_TAG,
@@ -81,6 +82,9 @@ class Machine:
         self.last_request = None
         self.last_resume_trace = None
         self.metadata = None
+        self.operator_type = None
+        self.selector_fields = {}
+        self.selector_call = None
         self.command_evidence = {}
         self.action_entries = {}
         self.event_contexts = {}
@@ -163,6 +167,7 @@ class Machine:
                 "rsp": pointer("stack"),
             },
             mem={
+                **self.selector_fields,
                 ("operator", OPERATOR_POSITION_ROW, 4): pc,
                 ("operator", OPERATOR_EXPORT_JUMP, 1): 0,
                 ("operator", OPERATOR_EXPORT_END, 1): 0,
@@ -186,8 +191,8 @@ class Machine:
 
     def load(self, address, size, s):
         if isinstance(address, int):
-            if address == GLOBAL_TABLE_ENTRY_ZERO:
-                return 0
+            if address == ENEMY_OPERATOR_TYPE_SLOT and size == 8:
+                return self.operator_type
             if address >= RUNTIME_DATA_START:
                 return None
             # PE bytes are used only for switch offsets and compile-time data.
@@ -223,7 +228,7 @@ class Machine:
                 return pointer(("import", self.imports[offset]))
             return dereference(address) if size == 8 else None
         if owner == "operator":
-            if offset == OPERATOR_CLASS:
+            if offset == OPERATOR_CLASS and size == 8:
                 return pointer("operator_class")
             if offset == OPERATOR_POSITION_STACK:
                 return pointer("return_stack")
@@ -231,9 +236,9 @@ class Machine:
                 return 0xABCDEF
             return None
         if owner == "operator_class" and offset == 0:
-            # The native method is evaluated under its declared valid
-            # cEmOperatorWork precondition; no game runtime memory is read.
-            return 0
+            # Evaluate enemy tables with a valid cEnemyBTableOperatorWork.
+            # The comparison operand is the checked type identity, never null.
+            return self.operator_type if size == 8 else None
         if owner == "command_work" and offset == COMMAND_WORK_RANDOM:
             return pointer("random_holder")
         if owner == "command_work" and self.reviewed_effects:
@@ -1251,6 +1256,16 @@ class Machine:
             seen.add(signature)
             if ins.mnemonic == "call":
                 e = self.event(ins, s)
+                if self.selector_call is not None and e["direct"]:
+                    handled, value = self.selector_call(event=e)
+                    if handled:
+                        s = self.complete_call(
+                            s=s,
+                            e=e,
+                            boolean=value,
+                        )
+                        address += ins.size
+                        continue
                 if self.table_history is not None:
                     handled, value = self.table_history.call(e, s)
                     if handled:
@@ -1813,6 +1828,28 @@ class Machine:
                         evidence = copy.deepcopy(
                             self.command_evidence[bound["commandType"]]
                         )
+                        if (
+                            bound["commandType"] == SET_TIMER_TYPE
+                            and "argumentIndex" in binding
+                        ):
+                            # Bind the actual default from this table's order bank
+                            # in builder. A void call has no success/failure branch.
+                            self.nodes[key] = dict(
+                                id=key,
+                                kind="mutation",
+                                effect="set_timer_state",
+                                semanticEvidence=evidence,
+                                **binding,
+                            )
+                            self.nodes[key]["next"] = self.walk(
+                                address=address + ins.size,
+                                s=self.complete_call(
+                                    s=s,
+                                    e=e,
+                                    boolean=None,
+                                ),
+                            )
+                            return key
                         node = dict(
                             id=key,
                             kind="unknown",

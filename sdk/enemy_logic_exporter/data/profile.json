@@ -320,17 +320,15 @@
    "patternRole": "locator_only",
    "patternLength": 26
   },
-  "global_table_entry_zero": {
-   "value": null,
-   "note": "表入口读取的静态字段；已核实路径中视为 0"
+  "enemy_operator_type_slot": {
+   "value": "0x155de8ae8"
+  },
+  "pool_array_type_slot": {
+   "value": "0x155e082c8"
   },
   "runtime_data_start": {
    "value": "0x14fee6000",
    "note": "运行时初始化数据起点；PE 映像中没有其值"
-  },
-  "pool_array_type_slot": {
-   "value": "0x155e082c8",
-   "note": "ValueTuple<UInt32, Int32>[] 静态池数组的类型槽"
   },
   "unique_slot_table": {
    "value": {
@@ -362,9 +360,175 @@
    "note": "遮挡检查的特殊 GIMMICK 索引全局"
   }
  },
- "evidenceDigests": {},
+ "evidenceDigests": {
+  "ace.btable.cCheckTimerValue::onExecute1214175": {
+   "address": "0x140cc5300",
+   "functionLength": 102,
+   "rowLength": 102,
+   "normalizedSha256": "2f41f019e1bcab37581e02c2023280735aac68d84cf25b3d804caf8b4da0f9bb"
+  },
+  "ace.btable.cSetTimerValue::onExecute1214148": {
+   "address": "0x140e22b30",
+   "functionLength": 223,
+   "rowLength": 223,
+   "normalizedSha256": "ae40152c24be8b18b9ca0ecaa841f5bd35abcdcfa4ac74f46444a98e820c9916"
+  },
+  "ace.btable.cVariableStorage::getTimerValueInfo464285": {
+   "address": "0x140e22db0",
+   "functionLength": 358,
+   "rowLength": 358,
+   "normalizedSha256": "cca21b5ad4263ec6aa6d5a74ebdaa0d72e37ee40aeea19bb89e1c99edc03f686"
+  },
+  "ace.btable.cVariableStorage::getValueTimer464278": {
+   "address": "0x140cc5370",
+   "functionLength": 187,
+   "rowLength": 187,
+   "normalizedSha256": "456e2790585b87caf52b3923d46c988737750718a97414dc52fd134b1bd467a3"
+  },
+  "ace.btable.cVariableStorage::setValueTimer464281": {
+   "address": "0x140e22c10",
+   "functionLength": 411,
+   "rowLength": 411,
+   "normalizedSha256": "9ac8b06739a00e2ecf5a6e5fc236da8a1e1a3e0f85b7dc69c91ca16d31e74d60"
+  },
+  "ace.btable.cVariableStorage::update464282": {
+   "address": "0x1453d24a0",
+   "functionLength": 335,
+   "rowLength": 335,
+   "normalizedSha256": "214d83549413612183470c74d53f071f2f8e5a96f87a33a457e723c3b77d1ce1"
+  },
+  "app.EnemyUtil::IsMainEnemy1042483": {
+   "address": "0x145fc7630",
+   "functionLength": 48,
+   "rowLength": 48,
+   "normalizedSha256": "87bef039f7b8c746cfc8a5aa166972d6d6013cea57b7c0fcaa7787d092ec97f1"
+  },
+  "app.EnvironmentManager::get_CurrentRank178058": {
+   "address": "0x14550d300",
+   "functionLength": 234,
+   "rowLength": 234,
+   "normalizedSha256": "1ec6c444d8af6ffe6835d8b78c062b38a71a5a0a59bc1e1aaafa591613415e65"
+  },
+  "app.TargetAccessKeyUtil::getEnemyManageInfo1449613": {
+   "address": "0x1452fdc90",
+   "functionLength": 259,
+   "rowLength": 259,
+   "normalizedSha256": "272de1b437ba0d6b2a9649893ce37f77927699b186a3ecdbe45ecadb8070570e"
+  },
+  "app.btable.Em0152_00BTableCommand.cCheckEnchantAny::onExecute1457460": {
+   "address": "0x14a702670",
+   "functionLength": 88,
+   "rowLength": 88,
+   "normalizedSha256": "2ba58e126913a5d54222a2184c6d0887a7729d737320f2fc8dc49d1350a9bde3"
+  },
+  "app.btable.Em0152_00BTableCommand.cCheckEnchantType::onExecute1457474": {
+   "address": "0x145e07fc0",
+   "functionLength": 146,
+   "rowLength": 146,
+   "normalizedSha256": "7f69b930cb5ab907192844eb0df06b93dc15f74c042a0089199383177943f8f4"
+  },
+  "app.btable.EmCommonCommand.CheckStatus::execute1460277": {
+   "address": "0x140ab87f0",
+   "functionLength": 758,
+   "rowLength": 758,
+   "normalizedSha256": "78381b1b6bd8ed849d5c6ae36ba974f75852a98617e3020a8c97205f88b4faaf"
+  },
+  "app.btable.EmCommonCommand.CheckStatus::execute_AIState1460283": {
+   "address": "0x140ab8cc0",
+   "functionLength": 658,
+   "rowLength": 658,
+   "normalizedSha256": "2725369a1f5489a108a5ae79c2a8c91a117e0a77f0d3495d6cdc20b68b823811"
+  },
+  "app.btable.EmCommonCommand.CheckStatus::execute_Health1460282": {
+   "address": "0x145bc6ef0",
+   "functionLength": 222,
+   "rowLength": 222,
+   "normalizedSha256": "c0249ee7a9cd976977c1da8742aa44b732d5b5c06f103dedf14c0b5d2574e5e9"
+  },
+  "app.btable.EmCommonCommand.CheckStatus::execute_StandState1460279": {
+   "address": "0x140ab8af0",
+   "functionLength": 302,
+   "rowLength": 302,
+   "normalizedSha256": "fbe8e43cf52b3a46d565c1567e7271e13888a2cb1647152242020d1c9a7db67c"
+  },
+  "app.btable.EmCommonCommand.CheckStatus::execute_Status1460281": {
+   "address": "0x140ab9750",
+   "functionLength": 1282,
+   "rowLength": 1282,
+   "normalizedSha256": "395bddd7c0261d31181a041fbfa1f816e4272bab7919eb57b18c3d91d847a385"
+  },
+  "app.btable.EmCommonCommand.cCheckAngle::onExecute1460438": {
+   "address": "0x141032d90",
+   "functionLength": 1897,
+   "rowLength": 1897,
+   "normalizedSha256": "fb11095d1ea9f28123a39b9fd779d957e4ebbd293bfe319bf09d2d14502c8809"
+  },
+  "app.btable.EmCommonCommand.cCheckDistance::onExecute1460436": {
+   "address": "0x140cc3570",
+   "functionLength": 758,
+   "rowLength": 758,
+   "normalizedSha256": "2c8e48bcfbbe5415b385fa49244f53cd2581210b28299b913cd8a958f052e8fa"
+  },
+  "app.btable.EmCommonCommand.cCheckSelfStatus::onExecute1460302": {
+   "address": "0x140ab8780",
+   "functionLength": 109,
+   "rowLength": 109,
+   "normalizedSha256": "6c9271400e40a19bcef02371cd9ca41899cc452e83d25642aa352c0fd9e53c5a"
+  },
+  "app.cEnemyBTableCommandWork::get_TargetPosition713884": {
+   "address": "0x140cc3870",
+   "functionLength": 191,
+   "rowLength": 191,
+   "normalizedSha256": "12b1b0efee798f4bb265753f82b816d03110f8147682f6b1e1967d90b47ec624"
+  },
+  "app.cEnemyBTableCommandWork::get_ThisAxisZ713891": {
+   "address": "0x140f89490",
+   "functionLength": 121,
+   "rowLength": 121,
+   "normalizedSha256": "ce95cab93fbb86318e60e1b1ad0bf73df1c083ba8245dc9979d0c4029f22564d"
+  },
+  "app.cEnemyBTableCommandWork::get_ThisPosition713889": {
+   "address": "0x140f89410",
+   "functionLength": 121,
+   "rowLength": 121,
+   "normalizedSha256": "fd281c736b1f48344344b79e4b5e6154a9083fcca9bac93557e48ce9b17b8b58"
+  },
+  "app.cEnemyContext::get_IsAngry880474": {
+   "address": "0x1454ff670",
+   "functionLength": 107,
+   "rowLength": 107,
+   "normalizedSha256": "ea87e670fe55e079b040dab0c7e0792dbf9afc9b454ea6fe977dd44bf0652f8a"
+  },
+  "app.cEnemyContext::get_IsTired880475": {
+   "address": "0x1454ff6e0",
+   "functionLength": 107,
+   "rowLength": 107,
+   "normalizedSha256": "e98fd9622a0947e0cdf5fd5ebfec209ccf874fc32d20f85e76428ac78f0effda"
+  },
+  "app.cHealthManager::get_HealthNormalized7877": {
+   "address": "0x145556860",
+   "functionLength": 143,
+   "rowLength": 143,
+   "normalizedSha256": "933cb502e83b05187c98829be6478cc8396db2bb8dc93646d1c0b7e44ed5882b"
+  },
+  "via.vec3::op_Subtraction2096": {
+   "address": "0x145296750",
+   "functionLength": 46,
+   "rowLength": 46,
+   "normalizedSha256": "65c78dcfbeada0aed697528dc7b6f2fd4f1b3c1584a8d37d160ffe330c444973"
+  },
+  "via.vec3::op_UnaryNegation2095": {
+   "address": "0x14529fc30",
+   "functionLength": 48,
+   "rowLength": 48,
+   "normalizedSha256": "f94c58847dd606819ab0751fd57d00408d99e398cf1c2785c584221ae2886f50"
+  }
+ },
  "evidenceFiles": [
   "rules.v1.json",
+  "common_battle.v1.json",
+  "em0070_rank.v1.json",
+  "em0152_enchant.v1.json",
   "scheduler_slots.v1.json"
  ]
 }

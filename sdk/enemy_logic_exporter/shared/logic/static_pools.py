@@ -161,6 +161,38 @@ def _reference_assignment(instructions, start, values):
     if not block or block[-1].mnemonic not in ("call", "jmp"):
         return None
     semantic_block = [ins for ins in block if ins.mnemonic != "vzeroupper"]
+    if len(semantic_block) < 10:
+        return None
+    # Some initializers skip AddRef for a null array. The tested register
+    # must still hold this allocation and the jump must join at the very
+    # same slot reload as the cmpxchg retry, before the exchange itself.
+    guard = 2 if semantic_block[1].mnemonic == "mov" else 1
+    if len(semantic_block) > guard + 4 and semantic_block[guard].mnemonic == "test":
+        test, skip, move, acquire, reload_slot = semantic_block[guard : guard + 5]
+        if (
+            any(
+                operand.type != CS_OP_REG
+                or operand.size != 8
+                or operand.reg != source.reg
+                for operand in test.operands
+            )
+            or guard == 2
+            and (
+                any(
+                    operand.type != CS_OP_REG or operand.size != 8
+                    for operand in semantic_block[1].operands
+                )
+                or semantic_block[1].operands[0].reg == source.reg
+                or semantic_block[1].operands[1].reg != source.reg
+            )
+            or skip.mnemonic != "je"
+            or skip.operands[0].type != CS_OP_IMM
+            or skip.operands[0].imm != reload_slot.address
+            or move.mnemonic != "mov"
+            or acquire.mnemonic != "call"
+        ):
+            return None
+        del semantic_block[guard : guard + 2]
     operations = [ins.mnemonic for ins in semantic_block]
     expected = [
         "je",

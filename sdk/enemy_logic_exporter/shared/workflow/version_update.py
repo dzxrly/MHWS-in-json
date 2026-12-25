@@ -17,6 +17,7 @@ from ..config import (
     EVIDENCE_DIR,
     MONSTER_MODULE_DIR,
     ROOT,
+    ROSTER_PATH,
     RULES_PATH,
     SYMBOL_SPECS,
 )
@@ -215,9 +216,10 @@ def _uncovered_json_dependencies(document, path):
     return result
 
 
-def _uncovered_python_dependencies():
+def _uncovered_python_dependencies(*, inactive):
     """Inspect monster literals with AST only; never import those modules."""
     result = []
+    roster = {entry["enemyId"] for entry in _read(path=ROSTER_PATH)["enemies"]}
     missing = object()
     for path in sorted(MONSTER_MODULE_DIR.glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
@@ -236,6 +238,15 @@ def _uncovered_python_dependencies():
                 for target in statement.targets:
                     if isinstance(target, ast.Name) and value is not missing:
                         values[target.id] = value
+        # Only the roster's own, explicitly identified monster modules can
+        # be inactive. Keep unclassified and external sources in the audit.
+        enemy_id = values.get("ENEMY_ID")
+        dormant = (
+            path.parent.parent == ROSTER_PATH.parent.parent
+            and enemy_id == path.stem.upper()
+            and enemy_id not in roster
+        )
+        rows = []
         for node in ast.walk(tree):
             items = []
             if isinstance(node, ast.Dict):
@@ -261,7 +272,7 @@ def _uncovered_python_dependencies():
             }
             if isinstance(row.get("address"), str) and isinstance(row.get("end"), str):
                 complete = {"type", "method", "address", "end"} <= set(row)
-                result.append(
+                rows.append(
                     dict(
                         file=_source_path(path),
                         line=node.lineno,
@@ -284,7 +295,7 @@ def _uncovered_python_dependencies():
                     and isinstance(method, str)
                     and method_stem(method) != method
                 ):
-                    result.append(
+                    rows.append(
                         dict(
                             file=_source_path(path),
                             line=node.lineno,
@@ -293,6 +304,16 @@ def _uncovered_python_dependencies():
                             reason="Python 方法名白名单保留数字后缀，不随 JSON 证据迁移",
                         )
                     )
+        if dormant:
+            inactive.extend(
+                dict(
+                    row,
+                    enemyId=enemy_id,
+                )
+                for row in rows
+            )
+        else:
+            result.extend(rows)
     return result
 
 
@@ -315,6 +336,7 @@ def migrate_evidence(exe, metadata_path, previous_path, profile_path, *, apply=F
         review=[],
         files={},
         unsupportedDependencies=[],
+        inactiveDependencies=[],
     )
     method_rows = 0
     with PE(exe) as pe, Il2cppMetadata(metadata_path) as metadata:
@@ -453,14 +475,17 @@ def migrate_evidence(exe, metadata_path, previous_path, profile_path, *, apply=F
         target["evidenceDigests"] = dict(sorted(new_digests.items()))
         target["digestScheme"] = DIGEST_SCHEME
         _write(profile_path, target, indent=1)
-    report["unsupportedDependencies"].extend(_uncovered_python_dependencies())
+    report["unsupportedDependencies"].extend(
+        _uncovered_python_dependencies(inactive=report["inactiveDependencies"])
+    )
     kinds = Counter(row["kind"] for row in report["unsupportedDependencies"])
     report["coverage"] = dict(
         status="partial" if kinds else "standard_method_rows_only",
         standardMethodRows=method_rows,
         unsupportedDependencyCount=sum(kinds.values()),
+        inactiveDependencyCount=len(report["inactiveDependencies"]),
         unsupportedByKind=dict(sorted(kinds.items())),
-        scope="自动迁移仅覆盖标准 JSON 方法行；其余 JSON 地址记录、怪物 Python 字面方法范围与方法名对只报告。动态 Python 值和未登记引用不在此静态清单内。",
+        scope="自动迁移仅覆盖标准 JSON 方法行。其他地址记录和 Python 字面依赖仅报告。当前名单外的怪物依赖单列于 inactiveDependencies，重新启用前需复核。动态 Python 值和未登记引用不在此静态清单内。",
     )
     return report
 

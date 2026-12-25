@@ -1,11 +1,247 @@
 {
   "schemaVersion": 1,
-  "rules": [],
+  "rules": [
+    {
+      "commandType": "app.btable.EmCommonCommand.cCheckDistance",
+      "argumentType": "app.btable.EmCommonCommand.cCheckDistanceArg",
+      "kind": "distance",
+      "scope": "通用",
+      "summary": "命令距离：XZ/XYZ 使用严格近远比较；Y 轴使用高度比较",
+      "bindings": {
+        "threshold": "_Distance",
+        "compare": "_CheckType",
+        "height": "_CheckHeightType",
+        "axis": "_AxisType",
+        "base": "_BaseType"
+      },
+      "contextBinding": null,
+      "evidence": {
+        "type": "app.btable.EmCommonCommand.cCheckDistance",
+        "method": "onExecute1460436",
+        "address": "0x140cc3570",
+        "end": "0x140cc3866"
+      },
+      "distanceModifiers": {
+        "triggerAIState": 3,
+        "aiStateEnum": {
+          "ANIMAL_COMMUNICATION": 14,
+          "ANIMAL_PARK_INTERACT": 15,
+          "ANIMAL_PREVIEW": 13,
+          "AREA_MOVE_CHILD": 9,
+          "AREA_MOVE_COMBAT": 8,
+          "AREA_MOVE_LIFE": 7,
+          "CAPTURE": 10,
+          "CAUTION": 4,
+          "COMBAT": 2,
+          "COMBAT_EM": 3,
+          "DIE": 0,
+          "ESCAPE": 6,
+          "INVALID": 4294967295,
+          "LIFE": 1,
+          "MAX": 16,
+          "PREDATOR": 5,
+          "REPEL": 11,
+          "REPOP": 12
+        },
+        "stateType": "app.cEmAIStateManager",
+        "currentField": "_CurrentAIStateID",
+        "pendingField": "_NextAIStateID",
+        "moduleType": "app.cEmModuleCombatEm",
+        "scaleField": "<CombatRangeScale>k__BackingField",
+        "offsetField": "<CombatRangeOffset>k__BackingField",
+        "defaultScale": 1.0,
+        "defaultOffset": 0.0
+      },
+      "relatedEvidence": [
+        {
+          "type": "app.cEnemyBTableCommandWork",
+          "method": "get_TargetPosition713884",
+          "address": "0x140cc3870",
+          "end": "0x140cc392f"
+        },
+        {
+          "type": "via.vec3",
+          "method": "op_Subtraction2096",
+          "address": "0x145296750",
+          "end": "0x14529677e"
+        }
+      ]
+    },
+    {
+      "commandType": "app.btable.EmCommonCommand.cCheckAngle",
+      "argumentType": "app.btable.EmCommonCommand.cCheckAngleArg",
+      "kind": "angle",
+      "scope": "通用",
+      "summary": "相对指定方向的夹角 ≤ 角度宽度 / 2；包含边界",
+      "bindings": {
+        "base": "_BaseType",
+        "width": "_AngleWidth",
+        "option": "_Option",
+        "option2": "_Option2"
+      },
+      "contextBinding": null,
+      "evidence": {
+        "type": "app.btable.EmCommonCommand.cCheckAngle",
+        "method": "onExecute1460438",
+        "address": "0x141032d90",
+        "end": "0x1410334f9"
+      },
+      "relatedEvidence": [
+        {
+          "type": "app.cEnemyBTableCommandWork",
+          "method": "get_ThisPosition713889",
+          "address": "0x140f89410",
+          "end": "0x140f89489"
+        },
+        {
+          "type": "app.cEnemyBTableCommandWork",
+          "method": "get_ThisAxisZ713891",
+          "address": "0x140f89490",
+          "end": "0x140f89509"
+        },
+        {
+          "type": "app.cEnemyBTableCommandWork",
+          "method": "get_TargetPosition713884",
+          "address": "0x140cc3870",
+          "end": "0x140cc392f"
+        },
+        {
+          "type": "via.vec3",
+          "method": "op_Subtraction2096",
+          "address": "0x145296750",
+          "end": "0x14529677e"
+        },
+        {
+          "type": "via.vec3",
+          "method": "op_UnaryNegation2095",
+          "address": "0x14529fc30",
+          "end": "0x14529fc60"
+        }
+      ]
+    },
+    {
+      "commandType": "ace.btable.cCheckTimerValue",
+      "argumentType": "ace.btable.cCheckTimerValueArg",
+      "kind": "timer",
+      "scope": "通用",
+      "summary": "指定计时器的剩余值 ≤ 0",
+      "bindings": {
+        "variable": "_TargetVariableIndex"
+      },
+      "contextBinding": null,
+      "evidence": {
+        "type": "ace.btable.cCheckTimerValue",
+        "method": "onExecute1214175",
+        "address": "0x140cc5300",
+        "end": "0x140cc5366"
+      },
+      "relatedEvidence": [
+        {
+          "type": "ace.btable.cVariableStorage",
+          "method": "getValueTimer464278",
+          "address": "0x140cc5370",
+          "end": "0x140cc542b"
+        },
+        {
+          "type": "ace.btable.cVariableStorage",
+          "method": "update464282",
+          "address": "0x1453d24a0",
+          "end": "0x1453d25ef"
+        }
+      ]
+    },
+    {
+      "commandType": "app.btable.EmCommonCommand.cCheckSelfStatus",
+      "argumentType": "app.btable.EmCommonCommand.cCheckStatusArg",
+      "kind": "self_status",
+      "scope": "通用",
+      "summary": "自身有效姿态、愤怒或疲劳、生命比例及已核实的 AI 状态和中断",
+      "bindings": {
+        "category": "_EditCategory",
+        "stand": "StandState",
+        "health": "Health",
+        "ai": "AIState",
+        "status": "Status"
+      },
+      "contextBinding": null,
+      "evidence": {
+        "type": "app.btable.EmCommonCommand.cCheckSelfStatus",
+        "method": "onExecute1460302",
+        "address": "0x140ab8780",
+        "end": "0x140ab87ed"
+      },
+      "statusBindings": {
+        "0": {
+          "contextKey": "IsAngry"
+        },
+        "1": {
+          "contextKey": "IsTired"
+        }
+      },
+      "relatedEvidence": [
+        {
+          "type": "app.btable.EmCommonCommand.CheckStatus",
+          "method": "execute1460277",
+          "address": "0x140ab87f0",
+          "end": "0x140ab8ae6"
+        },
+        {
+          "type": "app.TargetAccessKeyUtil",
+          "method": "getEnemyManageInfo1449613",
+          "address": "0x1452fdc90",
+          "end": "0x1452fdd93"
+        },
+        {
+          "type": "app.btable.EmCommonCommand.CheckStatus",
+          "method": "execute_StandState1460279",
+          "address": "0x140ab8af0",
+          "end": "0x140ab8c1e"
+        },
+        {
+          "type": "app.btable.EmCommonCommand.CheckStatus",
+          "method": "execute_Status1460281",
+          "address": "0x140ab9750",
+          "end": "0x140ab9c52"
+        },
+        {
+          "type": "app.cEnemyContext",
+          "method": "get_IsAngry880474",
+          "address": "0x1454ff670",
+          "end": "0x1454ff6db"
+        },
+        {
+          "type": "app.cEnemyContext",
+          "method": "get_IsTired880475",
+          "address": "0x1454ff6e0",
+          "end": "0x1454ff74b"
+        },
+        {
+          "type": "app.btable.EmCommonCommand.CheckStatus",
+          "method": "execute_Health1460282",
+          "address": "0x145bc6ef0",
+          "end": "0x145bc6fce"
+        },
+        {
+          "type": "app.cHealthManager",
+          "method": "get_HealthNormalized7877",
+          "address": "0x145556860",
+          "end": "0x1455568ef"
+        },
+        {
+          "type": "app.btable.EmCommonCommand.CheckStatus",
+          "method": "execute_AIState1460283",
+          "address": "0x140ab8cc0",
+          "end": "0x140ab8f52"
+        }
+      ]
+    }
+  ],
   "manualConditions": [
     "app.btable.Em0152_00BTableCommand.cCheckEnchantAny",
     "app.btable.Em0152_00BTableCommand.cCheckEnchantType"
   ],
   "limits": [
-    "未复核的命令使用本构建自动恢复的表达式，其余条件保留未知。"
+    "未复核的命令使用本构建自动恢复的表达式，其余条件保留未知。",
+    "按有效命令上下文判断，普通角度输入须为有效水平向量的夹角。目标位置取自命令工作。距离和计时增量的单位未标定。"
   ]
 }

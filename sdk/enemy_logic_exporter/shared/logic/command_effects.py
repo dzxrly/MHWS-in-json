@@ -16,6 +16,7 @@ from ..config import (
     COMMAND_EFFECT_FIELDS as FIELDS,
     EVIDENCE_DIR,
     INT32_TYPE,
+    POOL_ARRAY_TYPE_SLOT,
     REQUEST_EFFECTS,
     REQUEST_SELECTED_ACTION_TYPE as SELECTED_COMMAND,
     SELECTED_ACTION_SOURCES as SELECTED_SOURCES,
@@ -36,16 +37,115 @@ VARIABLE_COMMANDS = {
 }
 
 
-@lru_cache(maxsize=1)
-def receipt():
-    return json.loads(
-        (EVIDENCE_DIR / "command_effects.v1.json").read_text(encoding="utf8")
+@lru_cache(maxsize=3)
+def receipt(*, filename="command_effects.v1.json"):
+    return json.loads(s=(EVIDENCE_DIR / filename).read_text(encoding="utf8"))
+
+
+def _check_type_slot(pe, metadata, slot, owner):
+    pointer = int.from_bytes(
+        bytes=pe.read(
+            address=slot,
+            size=8,
+        ),
+        byteorder="little",
     )
+    if pe.normalize(address=pointer) != int(
+        metadata.get(name=owner)["address"],
+        base=16,
+    ):
+        raise ValueError("类型指针与 IL2CPP 不一致：" + owner)
 
 
-def verify_command_effects(pe, metadata):
+def _verify_rip_checks(pe, metadata, row, start, end):
+    """Resolve data operands from the matched function, including relocated switches."""
+    from capstone import CS_OP_MEM
+    from ..native.symbols import instructions
+    from .table_state import import_slot_name
+
+    body, _ = instructions(
+        pe=pe,
+        start=start,
+        end=end,
+    )
+    by_offset = {ins.address - start: ins for ins in body}
+    for check in row["ripChecks"]:
+        site = row["method"] + "+" + check["instructionOffset"]
+        ins = by_offset.get(
+            int(
+                check["instructionOffset"],
+                base=16,
+            )
+        )
+        index = check["operand"]
+        if (
+            ins is None
+            or ins.mnemonic != check["mnemonic"]
+            or index >= len(ins.operands)
+        ):
+            raise ValueError("命令引用指令变化：" + site)
+        operand = ins.operands[index]
+        if (
+            operand.type != CS_OP_MEM
+            or ins.reg_name(reg_id=operand.mem.base) != "rip"
+            or operand.mem.index
+        ):
+            raise ValueError("命令引用不再相对 RIP 寻址：" + site)
+        address = ins.address + ins.size + operand.mem.disp
+        if "classType" in check:
+            _check_type_slot(
+                pe=pe,
+                metadata=metadata,
+                slot=address,
+                owner=check["classType"],
+            )
+        elif "importName" in check:
+            if (
+                import_slot_name(
+                    pe=pe,
+                    slot=address,
+                )
+                != check["importName"]
+            ):
+                raise ValueError("命令调用的导入函数变化：" + site)
+        elif "targets" in check:
+            # movsxd/add/jmp use signed offsets from the table base. Match
+            # every case to the reviewed instruction in the current method.
+            for case, expected in enumerate(iterable=check["targets"]):
+                delta = int.from_bytes(
+                    bytes=pe.read(
+                        address=address + 4 * case,
+                        size=4,
+                    ),
+                    byteorder="little",
+                    signed=True,
+                )
+                offset = address + delta - start
+                target = by_offset.get(offset)
+                if (
+                    offset
+                    != int(
+                        expected["offset"],
+                        base=16,
+                    )
+                    or target is None
+                    or target.bytes.hex() != expected["instruction"]
+                ):
+                    raise ValueError(f"命令跳转表目标变化：{site} [{case}]")
+        elif (
+            pe.read(
+                address=address,
+                size=operand.size,
+            ).hex()
+            != check["valueBytes"]
+        ):
+            raise ValueError("命令引用的常量变化：" + site)
+
+
+def verify_command_effects(pe, metadata, *, proof=None):
     """Reject changed native implementations, field layouts, or enum values."""
-    proof = receipt()
+    if proof is None:
+        proof = receipt()
     for row in (*proof["commands"].values(), *proof["helpers"].values()):
         start, end = int(row["address"], 16), int(row["end"], 16)
         if pe.read(start, end - start).hex() != row["nativeBytes"]:
@@ -55,12 +155,22 @@ def verify_command_effects(pe, metadata):
             method = record.get("methods", {}).get(row["method"], {})
             if int(method.get("function", "0"), 16) != start:
                 raise ValueError("命令更新语义的方法身份变化：" + row["type"])
+            if "slot" in row and method.get("vtable_index") != row["slot"]:
+                raise ValueError("命令虚表槽变化：" + row["method"])
             if (
                 method.get("returns", {}).get("type") != row["returns"]
                 or [parameter.get("type") for parameter in method.get("params", [])]
                 != row["parameters"]
             ):
                 raise ValueError("命令更新语义的方法签名变化：" + row["type"])
+        if "ripChecks" in row:
+            _verify_rip_checks(
+                pe=pe,
+                metadata=metadata,
+                row=row,
+                start=start,
+                end=end,
+            )
     for owner, expected in proof["layouts"].items():
         fields = metadata.fields(owner)
         for name, field in expected.items():
@@ -75,11 +185,20 @@ def verify_command_effects(pe, metadata):
         actual = {k: v["default"] for k, v in fields.items() if "default" in v}
         if actual != expected:
             raise ValueError("命令更新语义的枚举变化：" + owner)
+    if "poolArrayType" in proof:
+        _check_type_slot(
+            pe=pe,
+            metadata=metadata,
+            slot=POOL_ARRAY_TYPE_SLOT,
+            owner=proof["poolArrayType"],
+        )
     return True
 
 
-def _matching(command, evidence, metadata=None, pe=None):
-    row = receipt()["commands"].get(command)
+def _matching(command, evidence, metadata=None, pe=None, *, proof=None):
+    if proof is None:
+        proof = receipt()
+    row = proof["commands"].get(command)
     if row is None:
         return None
     if not evidence or any(
@@ -89,7 +208,11 @@ def _matching(command, evidence, metadata=None, pe=None):
     if (metadata is None) != (pe is None):
         raise ValueError("核对原生配方需要同时提供 PE 与元数据")
     if pe is not None:
-        verify_command_effects(pe, metadata)
+        verify_command_effects(
+            pe=pe,
+            metadata=metadata,
+            proof=proof,
+        )
     return {key: row[key] for key in ("type", "method", "address", "end")}
 
 
@@ -101,7 +224,13 @@ def _life(definition):
 
 
 def storage_effect(
-    target_address, variable, value=None, operation=None, *, variable_catalog=None
+    target_address,
+    variable,
+    value=None,
+    operation=None,
+    *,
+    variable_catalog=None,
+    helpers=None,
 ):
     """Describe a verified direct storage call; missing definitions stay unknown.
 
@@ -110,12 +239,18 @@ def storage_effect(
     storage ASSIGN/ACTIVATE/DEACTIVATE/ACTIVATE_NO_RESET (0/1/2/3), not
     resource enums. ASSIGN preserves the timer's active flag.
     """
-    helpers = receipt()["helpers"]
+    if helpers is None:
+        helpers = receipt()["helpers"]
     kind = next(
         (
             name
             for name in ("float", "bool", "timer")
-            if int(helpers[name]["address"], 16) == target_address
+            if name in helpers
+            and int(
+                helpers[name]["address"],
+                base=16,
+            )
+            == target_address
         ),
         None,
     )
@@ -183,13 +318,29 @@ def storage_effect(
 
 
 def reviewed_command_effect(
-    bound, command_evidence, variable_catalog=None, *, metadata=None, pe=None
+    bound,
+    command_evidence,
+    variable_catalog=None,
+    *,
+    metadata=None,
+    pe=None,
+    proof=None,
 ):
     command = bound.get("commandType")
     kind = VARIABLE_COMMANDS.get(command)
     if kind is None:
         return None
-    evidence = _matching(command, command_evidence, metadata, pe)
+    if proof is None:
+        proof = receipt()
+    evidence = _matching(
+        command=command,
+        evidence=command_evidence,
+        metadata=metadata,
+        pe=pe,
+        proof=proof,
+    )
+    if evidence is None:
+        return None
     expected_arg = command + "Arg"
     if bound.get("argumentType") != expected_arg:
         raise ValueError("变量命令参数类型不匹配：" + str(bound.get("argumentType")))
@@ -210,11 +361,15 @@ def reviewed_command_effect(
     else:
         value = scalar(argument[FIELDS["value"]])
     result = storage_effect(
-        int(receipt()["helpers"][kind]["address"], 16),
-        variable,
-        value,
-        operation,
+        target_address=int(
+            proof["helpers"][kind]["address"],
+            base=16,
+        ),
+        variable=variable,
+        value=value,
+        operation=operation,
         variable_catalog=variable_catalog,
+        helpers=proof["helpers"],
     )
     result["supportingEvidence"] = [result["semanticEvidence"]]
     result["semanticEvidence"] = evidence

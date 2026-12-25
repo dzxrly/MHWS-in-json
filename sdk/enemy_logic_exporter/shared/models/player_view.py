@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 
 from ..logic.values import enum_number, scalar
-from ..logic.predicates import RuleRegistry
+from ..logic.predicates import AI_INTERRUPT_SELECTORS, AI_STATE_SELECTORS, RuleRegistry
 from ..logic.expressions import expression_unknown
 from ..logic.weights import candidate_node_id
 from ..logic.monster_rules import hooks, rule_kind
@@ -129,11 +129,6 @@ SCENARIO_FACTS = {
     "btable_request_action_mask": "行为表动作请求未被屏蔽",
     "request_actor_net_info_exists": "单人游戏或本机为主机（动作请求不经网络转交）",
 }
-# CheckStatus.execute_AIState: resource AI_TYPE -> app.EnemyDef.AI_STATE_ID.
-AI_STATE_SELECTORS = {0: 1, 1: 2, 2: 3, 3: 6, 9: 7, 11: 4, 13: 10}
-# These AI_TYPE selectors read AIStateManager._NextAIInterruptID or
-# _ExistInterruptResult[id] instead: resource AI_TYPE -> AI_INTERRUPT_ID.
-AI_INTERRUPT_SELECTORS = {5: 5, 7: 24, 8: 25, 14: 14}
 AI_INTERRUPT_LABELS = {5: "诱导", 14: "骑乘", 24: "登场", 25: "退场"}
 SCENARIO_VALUES = dict(
     btable_request_action_mask=False,
@@ -666,13 +661,18 @@ class PlayerCompiler:
                             comparison(f"ai_interrupt_exists:{interrupt}", "eq", True),
                         ],
                     )
-                target = AI_STATE_SELECTORS.get(selector)
-                if target is not None:
+                targets = AI_STATE_SELECTORS.get(selector)
+                if targets is not None:
                     return dict(
                         op="any",
                         items=[
-                            comparison("ai_state_current", "eq", target),
-                            comparison("ai_state_pending", "eq", target),
+                            comparison(
+                                key=key,
+                                operator="eq",
+                                value=target,
+                            )
+                            for target in targets
+                            for key in ("ai_state_current", "ai_state_pending")
                         ],
                     )
             if category == 15:

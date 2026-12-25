@@ -1,5 +1,8 @@
 """Offline analysis entry for EM0152_00_0; no inferred or placeholder graph."""
 
+from ..shared.logic.command_effects import receipt, verify_command_effects
+from ..shared.native.evidence import evidence
+
 ENEMY_ID = "EM0152_00_0"
 NATIVE_OWNER = "Em0152_00"
 
@@ -16,12 +19,9 @@ ENCHANT_FIELDS = {
 }
 ENCHANT_FIELDS["ARM_BOTH"] = ENCHANT_FIELDS["ARM_LEFT"] + ENCHANT_FIELDS["ARM_RIGHT"]
 ENCHANT_ENUMS = {field: ENCHANT_TYPES for field in ENCHANT_FIELDS["ARM_BOTH"]}
-ENCHANT_TYPE_EVIDENCE = dict(
-    type="app.btable.Em0152_00BTableCommand.cCheckEnchantType",
-    method="onExecute1457474",
-    address="0x145e07fc0",
-    end="0x145e08052",
-)
+ENCHANT_ANY = "app.btable.Em0152_00BTableCommand.cCheckEnchantAny"
+ENCHANT_TYPE = "app.btable.Em0152_00BTableCommand.cCheckEnchantType"
+PROOF = receipt(filename="em0152_enchant.v1.json")
 
 
 def _enchant_type(argument):
@@ -37,32 +37,25 @@ def _enchant_type(argument):
             *((field, "==", ENCHANT_TYPES[kind]) for field in ENCHANT_FIELDS[part]),
         ),
         extend=EXTEND,
-        evidence=[ENCHANT_TYPE_EVIDENCE],
+        evidence=[evidence(row=PROOF["commands"][ENCHANT_TYPE])],
         summary=f"{part} 的 EnchantType 为 {kind}",
         enums=ENCHANT_ENUMS,
     )
 
 
 FIELD_CHECKS = {
-    "app.btable.Em0152_00BTableCommand.cCheckEnchantAny": dict(
+    ENCHANT_ANY: dict(
         spec=(
             "any",
             (ENCHANT_FIELDS["ARM_LEFT"][0], "!=", -1),
             (ENCHANT_FIELDS["ARM_RIGHT"][0], "!=", -1),
         ),
         extend=EXTEND,
-        evidence=[
-            dict(
-                type="app.btable.Em0152_00BTableCommand.cCheckEnchantAny",
-                method="onExecute1457460",
-                address="0x14a702670",
-                end="0x14a7026c8",
-            )
-        ],
+        evidence=[evidence(row=PROOF["commands"][ENCHANT_ANY])],
         summary="EnchantTypeArmLeft 或 EnchantTypeArmRight 不为 NONE",
         enums=ENCHANT_ENUMS,
     ),
-    "app.btable.Em0152_00BTableCommand.cCheckEnchantType": _enchant_type,
+    ENCHANT_TYPE: _enchant_type,
 }
 
 
@@ -75,68 +68,11 @@ def recover_condition(node, enemy_id, resources):
 
 def verify_native_recipes(pe, metadata):
     """Verify both OBT field comparisons, their cast targets and enum meanings."""
-    import hashlib
-
-    expected = (
-        (
-            ENCHANT_TYPE_EVIDENCE,
-            "746b3f59e25910f63d7da7c9ae7c278df69dc045ceba31207b5d8db51594d221",
-        ),
-        (
-            FIELD_CHECKS["app.btable.Em0152_00BTableCommand.cCheckEnchantAny"][
-                "evidence"
-            ][0],
-            "50bc3635a94f9d3706d2c59062bd8b0fb338887c93e5963286854dee3c0eb112",
-        ),
+    verify_command_effects(
+        pe=pe,
+        metadata=metadata,
+        proof=PROOF,
     )
-    for row, digest in expected:
-        actual = metadata.get(name=row["type"])["methods"][row["method"]]
-        start, end = int(row["address"], 16), int(row["end"], 16)
-        if (
-            int(actual["function"], 16) != start
-            or hashlib.sha256(
-                pe.read(
-                    address=start,
-                    size=end - start,
-                )
-            ).hexdigest()
-            != digest
-        ):
-            raise ValueError("缠蛙附着状态比较指令变化：" + row["type"])
-    for slot, owner in (
-        (0x155DCB480, "app.cEnemyBTableCommandWork"),
-        (0x155DC3E18, EXTEND),
-    ):
-        pointer = int.from_bytes(
-            pe.read(
-                address=slot,
-                size=8,
-            ),
-            byteorder="little",
-        )
-        if pe.normalize(address=pointer) != int(
-            metadata.get(name=owner)["address"], 16
-        ):
-            raise ValueError("缠蛙附着状态的运行时类型槽变化：" + owner)
-    for key, offset in (
-        ("EnchantTypeArmLeft", "0x15c"),
-        ("EnchantTypeArmRight", "0x170"),
-    ):
-        field = metadata.fields(name=EXTEND)[f"<{key}>k__BackingField"]
-        if (field["offset_from_base"], field["type"]) != (
-            offset,
-            "app.Em0152Def.ENCHANT_TYPE",
-        ):
-            raise ValueError("缠蛙手臂状态字段变化：" + key)
-    for enum, values in (
-        ("ENCHANT_TYPE", ENCHANT_TYPES),
-        ("ENCHANT_PARTS", {"ARM_LEFT": 0, "ARM_RIGHT": 1, "ARM_BOTH": 2}),
-    ):
-        actual = metadata.enum(field_type="app.Em0152Def." + enum)[1]
-        if any(
-            actual.get(key) != (value & 0xFFFFFFFF) for key, value in values.items()
-        ):
-            raise ValueError("缠蛙附着状态枚举变化：" + enum)
 
 
 def extract(context):

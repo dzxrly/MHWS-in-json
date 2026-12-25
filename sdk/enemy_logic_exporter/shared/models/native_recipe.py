@@ -15,6 +15,8 @@ from ..native.evidence import evidence, evidence_key, method_rows
 from ..native.metadata import Il2cppMetadata
 from ..native.pe import PE
 from ..config import (
+    ENEMY_OPERATOR_TYPE,
+    ENEMY_OPERATOR_TYPE_SLOT,
     EXTRA_STATE_ENUM,
     FN_STACK_COOKIE_CHECK,
     POSITION_ROW,
@@ -151,7 +153,28 @@ class NativeRecipeContext:
                 )
                 diagnostics.set_stage("native_recipe_validation")
             from ..logic.monster_rules import hooks
+            from ..logic.command_effects import receipt, verify_command_effects
 
+            verify_command_effects(
+                pe=self.pe,
+                metadata=self.metadata,
+                proof=receipt(filename="common_battle.v1.json"),
+            )
+            self.operator_type = None
+            if ENEMY_OPERATOR_TYPE_SLOT is not None:
+                pointer = int.from_bytes(
+                    bytes=self.pe.read(
+                        address=ENEMY_OPERATOR_TYPE_SLOT,
+                        size=8,
+                    ),
+                    byteorder="little",
+                )
+                self.operator_type = self.pe.normalize(address=pointer)
+                if self.operator_type != int(
+                    self.metadata.get(name=ENEMY_OPERATOR_TYPE)["address"],
+                    base=16,
+                ):
+                    raise ValueError("敌人行为表操作器的类型指针与 IL2CPP 不一致")
             for verify in hooks("verify_native_recipes"):
                 verify(self.pe, self.metadata)
         except BaseException:
@@ -480,6 +503,7 @@ class NativeRecipeContext:
 
     def build_enemy(self, enemy_id, native_owner):
         from ..logic.machine import Machine
+        from ..logic.monster_rules import hooks
         from ..logic.selectors import recover_selectors
         from ..workflow.runtime_log import active_run
 
@@ -487,6 +511,7 @@ class NativeRecipeContext:
         if diagnostics is not None:
             diagnostics.set_stage("build_enemy:" + enemy_id)
 
+        selector_hooks = hooks(name="configure_selector")
         monster = self.monsters[enemy_id]
         combat = monster["slots"]["COMBAT"]
         sources, imports, records = {}, {}, []
@@ -585,6 +610,12 @@ class NativeRecipeContext:
                 imports[row["type"]],
             )
             machine.metadata = self.metadata
+            machine.operator_type = self.operator_type
+            for configure_selector in selector_hooks:
+                configure_selector(
+                    machine=machine,
+                    enemy_id=enemy_id,
+                )
             from ..resources.variables import variable_index
 
             machine.variable_catalog = variable_index(self.resources)
