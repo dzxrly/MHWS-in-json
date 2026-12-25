@@ -215,7 +215,7 @@ def _resolve_ammo_names(
 ) -> dict[tuple[str, int], AmmoNameRecord]:
     output: dict[tuple[str, int], AmmoNameRecord] = {}
     for item in resolved:
-        core_type = shells.get_core_ammo_type_name(item.entry.fixed_name)
+        core_type = shells.get_core_ammo_type_name(entry=item.entry)
         ammo_name = ammo_item_map.find(core_type) if core_type else None
         if ammo_name is not None:
             output[_entry_key(item.entry)] = ammo_name

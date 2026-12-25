@@ -3,7 +3,6 @@ from __future__ import annotations
 from bisect import bisect_left
 from collections import defaultdict
 from dataclasses import dataclass
-from typing import Iterable
 
 from iced_x86 import (
     Code,
@@ -11,6 +10,7 @@ from iced_x86 import (
     FlowControl,
     Instruction,
     InstructionInfoFactory,
+    MemorySizeExt,
     Mnemonic,
     OpAccess,
     OpKind,
@@ -21,7 +21,6 @@ from iced_x86 import (
 from .models import (
     AmmoItemMapEvidence,
     AmmoNameRecord,
-    DirectCallHit,
     Il2CppMethod,
     MotionSetHit,
     MotionTarget,
@@ -41,11 +40,6 @@ _IMMEDIATE_KINDS = {
     OpKind.IMMEDIATE8TO32,
     OpKind.IMMEDIATE8TO64,
     OpKind.IMMEDIATE32TO64,
-}
-_NEAR_BRANCH_KINDS = {
-    OpKind.NEAR_BRANCH16,
-    OpKind.NEAR_BRANCH32,
-    OpKind.NEAR_BRANCH64,
 }
 _CODE_CONSTANT_NAMES = {
     value: name
@@ -195,7 +189,141 @@ class MotionSetScanner:
         if instruction.mnemonic in {Mnemonic.CMP, Mnemonic.TEST}:
             return []
         target = self.targets.find(scope, _to_int32(immediate))
-        return [] if target is None else [(target, ())]
+        if target is None or self._overwritten_before_use(
+            instructions=instructions,
+            index=index,
+        ):
+            return []
+        return [(target, ())]
+
+    def _overwritten_before_use(
+        self, instructions: list[Instruction], index: int
+    ) -> bool:
+        """Discard only a full replacement on the same straight-line path."""
+        store = instructions[index]
+        base = store.memory_base
+        if (
+            store.code != Code.MOV_RM32_IMM32
+            or store.op0_kind != OpKind.MEMORY
+            or store.memory_index != Register.NONE
+            or base in {Register.NONE, Register.RIP, Register.RSP}
+        ):
+            return False
+        offset = store.memory_displacement
+        calls = []
+        for position in range(index + 1, len(instructions)):
+            inst = instructions[position]
+            if inst.flow_control == FlowControl.CALL:
+                # Only follow a direct call with the object explicitly in
+                # the dump's this register and a preserved base register.
+                arg = instructions[position - 1]
+                if (
+                    base in _VOLATILE_REGISTERS
+                    or arg.mnemonic != Mnemonic.MOV
+                    or arg.op0_register != Register.RDX
+                    or arg.op1_register != base
+                ):
+                    return False
+                calls.append(inst.near_branch_target)
+                continue
+            if inst.flow_control != FlowControl.NEXT or inst.mnemonic == Mnemonic.LEA:
+                return False
+            info = _INSTRUCTION_INFO.info(inst)
+            if any(
+                RegisterExt.full_register(reg.register) == base
+                and reg.access not in {OpAccess.READ, OpAccess.COND_READ}
+                for reg in info.used_registers()
+            ):
+                return False
+            for mem in info.used_memory():
+                if inst.is_ip_rel_memory_operand:
+                    continue
+                if mem.base != base or mem.index != Register.NONE:
+                    return False
+                size = MemorySizeExt.size(mem.memory_size)
+                if not size:
+                    return False
+                start = mem.displacement
+                end = start + size
+                if start < offset + 4 and offset < end:
+                    return (
+                        mem.access == OpAccess.WRITE
+                        and start <= offset
+                        and end >= offset + 4
+                        and all(
+                            self._callee_ignores_field(
+                                address=address,
+                                offset=offset,
+                            )
+                            for address in calls
+                        )
+                    )
+        return False
+
+    def _callee_ignores_field(self, address: int, offset: int) -> bool:
+        """Verify that this is neither passed on nor used to access the field."""
+        length = _function_length(
+            addresses=self.function_addresses,
+            address=address,
+            maximum=self.max_function_bytes,
+        )
+        code = self.image.read_function_bytes(address, length)
+        body = {inst.ip: inst for inst in Decoder(64, code, ip=address)}
+        pending = [(address, frozenset({Register.RDX}))]
+        seen = set()
+        while pending:
+            ip, aliases = pending.pop()
+            if (ip, aliases) in seen:
+                continue
+            seen.add((ip, aliases))
+            inst = body.get(ip)
+            if inst is None or inst.code == Code.INVALID:
+                return False
+            flow = inst.flow_control
+            if flow == FlowControl.RETURN:
+                continue
+            if flow == FlowControl.UNCONDITIONAL_BRANCH:
+                pending.append((inst.near_branch_target, aliases))
+                continue
+            if flow == FlowControl.CONDITIONAL_BRANCH:
+                pending.append((inst.near_branch_target, aliases))
+            elif flow == FlowControl.CALL:
+                if aliases & _ARGUMENT_REGISTERS:
+                    return False
+                aliases = aliases - _VOLATILE_REGISTERS
+            elif flow != FlowControl.NEXT:
+                return False
+
+            info = _INSTRUCTION_INFO.info(inst)
+            copies_this = (
+                inst.mnemonic == Mnemonic.MOV
+                and inst.op0_kind == OpKind.REGISTER
+                and inst.op1_kind == OpKind.REGISTER
+                and inst.op1_register in aliases
+            )
+            updated = set(aliases)
+            for used in info.used_registers():
+                reg = RegisterExt.full_register(used.register)
+                if reg not in aliases:
+                    continue
+                if used.access == OpAccess.WRITE:
+                    updated.discard(reg)
+                elif not copies_this:
+                    if (
+                        inst.memory_base != reg
+                        or inst.memory_index != Register.NONE
+                        or inst.mnemonic == Mnemonic.LEA
+                        or inst.op1_register in aliases
+                    ):
+                        return False
+                    start = inst.memory_displacement
+                    size = MemorySizeExt.size(inst.memory_size)
+                    if not size or (start < offset + 4 and offset < start + size):
+                        return False
+            if copies_this:
+                updated.add(inst.op0_register)
+            pending.append((inst.next_ip, frozenset(updated)))
+        return True
 
 
 def _group_value_is_requested(
@@ -252,77 +380,6 @@ def _group_value_is_requested(
         if writes:
             return False
     return False
-
-
-class DirectCallScanner:
-    def __init__(
-        self,
-        image: PeImage,
-        function_addresses: list[int],
-        targets: Iterable[Il2CppMethod],
-        max_function_bytes: int,
-    ) -> None:
-        self.image = image
-        self.function_addresses = function_addresses
-        self.max_function_bytes = max_function_bytes
-        grouped: dict[int, list[Il2CppMethod]] = defaultdict(list)
-        for method in targets:
-            grouped[method.function_address].append(method)
-        self.targets = {
-            address: sorted(
-                methods,
-                key=lambda method: (method.type_name, method.method_name),
-            )[0]
-            for address, methods in grouped.items()
-        }
-
-    def scan(self, method: Il2CppMethod) -> list[DirectCallHit]:
-        code = self.image.read_function_bytes(
-            method.function_address,
-            _function_length(
-                self.function_addresses,
-                method.function_address,
-                self.max_function_bytes,
-            ),
-        )
-        if not code:
-            return []
-        hits: dict[tuple[str, str, int, int], DirectCallHit] = {}
-        decoder = Decoder(64, code, ip=method.function_address)
-        while decoder.can_decode:
-            instruction = decoder.decode()
-            if instruction.code == Code.INVALID:
-                break
-            if (
-                instruction.mnemonic != Mnemonic.CALL
-                or instruction.op0_kind not in _NEAR_BRANCH_KINDS
-            ):
-                continue
-            callee = self.targets.get(instruction.near_branch_target)
-            if callee is None:
-                continue
-            hit = DirectCallHit(
-                caller_type=method.type_name,
-                caller_method=method.method_name,
-                caller_function_address=method.function_address,
-                call_instruction_address=instruction.ip,
-                callee=callee,
-            )
-            hits[
-                (
-                    hit.caller_type,
-                    hit.caller_method,
-                    hit.call_instruction_address,
-                    hit.callee.function_address,
-                )
-            ] = hit
-        return sorted(
-            hits.values(),
-            key=lambda hit: (
-                hit.caller_function_address,
-                hit.call_instruction_address,
-            ),
-        )
 
 
 class AmmoItemMapCatalog:
