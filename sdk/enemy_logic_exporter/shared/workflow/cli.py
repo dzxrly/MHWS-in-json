@@ -96,6 +96,11 @@ def parser():
         "census", help="按命令与原因统计全部含未知部分的条件，找出最大的待确认类别"
     )
     add_models(census)
+    census.add_argument(
+        "--baseline",
+        type=Path,
+        help="与上版完整玩家模型或已发布精简模型目录比较，仅报告变化",
+    )
     census.add_argument("--top", type=int, default=40)
     roster = commands.add_parser(
         "roster", help="从 EnemyData 与 BTableList 重新生成大型怪物名单并报告新增/移除"
@@ -298,7 +303,13 @@ def _run(args):
 
         print(
             json.dumps(
-                unknown_census(args.models, args.top), ensure_ascii=False, indent=2
+                obj=unknown_census(
+                    models_dir=args.models,
+                    top=args.top,
+                    baseline=args.baseline,
+                ),
+                ensure_ascii=False,
+                indent=2,
             )
         )
     elif args.command == "roster":

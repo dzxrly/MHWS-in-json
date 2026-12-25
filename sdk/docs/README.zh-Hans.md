@@ -139,20 +139,20 @@ Unfair 资格使用已核实的玩家动作属性、两次导航查询、原始�
 
 怪物 SDK 的每次命令在参数解析成功后，将本次日志写入 `<work-dir>/logs/<命令>-<UTC时间>-<进程号>-<运行标识>.jsonl`，终端打印绝对路径。默认工作目录为 `.tmp/enemy-logic-exporter`；`--work-dir` 放在子命令前，也可用 `MHWS_SDK_WORK_DIR` 设置。提取日志记录当前表／原生方法、人工策略的声明与匹配状态、请求和实际启用能力及未知汇总；异常保留 traceback 和原有失败含义。已有未知可继续存在于成功导出的模型中。日志无法创建或写入时仅打印警告，不改变原命令的执行结果；此时日志可能缺失或不完整。
 
-各怪物模块保留已审核的 `LOCAL_HISTORY_TABLES` / `FORMULA_HISTORY_TABLES` UUID 策略。更新遇到问题时，将本次日志及当前输入路径交给 LLM，沿资源导入闭包、元数据方法身份与原生指令反查，步骤见 [table UUID 与更新反查指南](../enemy_logic_exporter/AGENTS.md#table-uuid-人工策略运行日志与更新反查)。日志与研究原型留在 `.tmp`，不进入正式模型数据。
+各怪物模块保留已审核的 `LOCAL_HISTORY_TABLES` / `FORMULA_HISTORY_TABLES` UUID 策略。更新遇到问题时，按本次日志定位具体失败项，并沿资源导入闭包、元数据方法身份与原生指令反查；常规更新在本地完成，LLM 不作为前置。步骤见 [table UUID 与更新反查指南](../enemy_logic_exporter/AGENTS.md#table-uuid-人工策略运行日志与更新反查)。日志与研究原型留在 `.tmp`，不进入正式模型数据。
 
 ### 游戏更新后
 
-需要新的 dump 出的 EXE、对应的 IL2CPP dump、重新导出的资源，以及 Ghidra。
+需要新的 dump 出的 EXE、对应的 IL2CPP dump、重新导出的资源，以及 Ghidra。常规更新在本地完成，LLM 不作为前置。
 
-证据迁移器只有在完整函数的规范化代码、长度及被调方身份唯一匹配后，才更新标准方法行及其已有的 `nativeBytes`、`bytes`，并保留原证据行长度。`nativeBytesRefreshed`、`bytesRefreshed` 分别统计两字段的拟刷新数量，报告模式也计数；`applied` 表示是否指定了 `--apply`。辅助指令片段、常量地址、类型槽和 Python 字面方法范围列在 `unsupportedDependencies` 中，`coverage` 给出覆盖范围与数量；这些依赖不会被自动重定位。`review` 为空只涉及标准方法行，不代表全部配方证明已迁移。新增配方后，应趁对应旧 EXE 仍可读取时刷新当前 profile 的证据摘要；新版本迁移无法补造缺失的旧摘要。
+日常更新先运行 `check-env`，用 `resolve-symbols` 将新 profile 写到临时路径，再运行不带 `--apply` 的 `migrate-evidence` 预览，把仅发生地址移动且整函数规范化代码、长度与被调方身份均未变的标准证据与真正需要复核的项分开。证据迁移器只有在上述条件唯一匹配后，才更新标准方法行及其已有的 `nativeBytes`、`bytes`，并保留原证据行长度。`nativeBytesRefreshed`、`bytesRefreshed` 分别统计两字段的拟刷新数量，报告模式也计数；`applied` 表示是否指定了 `--apply`。辅助指令片段、常量地址、类型槽和 Python 字面方法范围列在 `unsupportedDependencies` 中，`coverage` 给出覆盖范围与数量；这些依赖不会被自动重定位。`review` 为空只涉及标准方法行，不代表全部配方证明已迁移。请先复核未自动迁移的值和变化——正式提取会核对字段、枚举、类型和常量，不能盲目使用 `--apply` 或覆盖本地基线。新增配方后，应趁对应旧 EXE 仍可读取时刷新当前 profile 的证据摘要；新版本迁移无法补造缺失的旧摘要。
 
 ```powershell
 python -B -m sdk.enemy_logic_exporter check-env
-python -B -m sdk.enemy_logic_exporter resolve-symbols -o .tmp/enemy-logic-exporter/new-profile.json   # 报告移动、变化的符号
-python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json           # 先看报告
-python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json --apply   # 迁移代码未变的证据
-Copy-Item .tmp/enemy-logic-exporter/new-profile.json sdk/enemy_logic_exporter/data/profile.json
+python -B -m sdk.enemy_logic_exporter resolve-symbols -o .tmp/enemy-logic-exporter/new-profile.json   # 报告移动、变化的符号（输出到临时路径）
+python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json           # 先预览，区分未变标准证据与待复核项
+python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json --apply   # 复核报告后再迁移代码未变的证据
+Copy-Item .tmp/enemy-logic-exporter/new-profile.json sdk/enemy_logic_exporter/data/profile.json                       # 复核完成后再覆盖基线
 python -B -m sdk.enemy_logic_exporter analyze -o .tmp/enemy-logic-exporter/full-run/result --cache-dir .tmp/enemy-logic-exporter/full-run/native
 python -B -m sdk.enemy_logic_exporter requests --index .tmp/enemy-logic-exporter/full-run/native/index.json --inventory .tmp/enemy-logic-exporter/full-run/result/inventory.json -o .tmp/enemy-logic-exporter/full-run/result/action-requests.json
 python -B -m sdk.enemy_logic_exporter recover --index .tmp/enemy-logic-exporter/full-run/native/index.json --helpers .tmp/enemy-logic-exporter/per-monster/helpers/index.json --inventory .tmp/enemy-logic-exporter/full-run/result/inventory.json --requests .tmp/enemy-logic-exporter/full-run/result/action-requests.json
@@ -165,7 +165,13 @@ python -B -m sdk.enemy_logic_exporter new-monster --enemy <新怪物ID>         
 
 PE 文件的节名可以随 dump 改变。常量读取按线程局部存储、加载配置和延迟导入目录共同所属的段定位，其他可写运行时数据仍保持未知。没有展开信息的短函数用有界控制流恢复结束位置；遇到未闭合的间接跳转或解码失败时保留保守范围。摘要方案 3 始终保留显式证据范围；升级方案必须用旧 EXE、旧元数据和旧证据原件重新计算旧证明。
 
-之后按“修改代码后重新提取”跑一遍。`migrate-evidence` 列出的待复核项和 `resolve-symbols` 报告的 `changed` 项必须逐条核对原生代码。详细的核对顺序见 [SDK 维护说明](../enemy_logic_exporter/AGENTS.md)。
+之后按“修改代码后重新提取”跑一遍。`migrate-evidence` 列出的待复核项、`unsupportedDependencies` 以及 `resolve-symbols` 报告的 `changed`、`review` 项必须逐条核对原生代码。重建后、执行 `publish` 前，可运行新增的可选命令对比上一版已发布模型（或上版完整玩家模型目录），定位具体怪物及未知类别、玩家树及动作变化（原 `census` 用法保持兼容）：
+
+```powershell
+python -B -m sdk.enemy_logic_exporter census --models <本次完整 player-view 模型目录> --baseline src/processed_data/enemy_battle_logic/models
+```
+
+同一后台身份下无法逐条匹配时仅比较计数，不要只看总数。游戏语义发生变化时，仍需根据核实后的证据更新相应规则，未知逻辑不会自动破解。详细的核对顺序见 [SDK 维护说明](../enemy_logic_exporter/AGENTS.md)。
 
 ### 命令一览
 
@@ -174,11 +180,11 @@ PE 文件的节名可以随 dump 改变。常量读取按线程局部存储、�
 | `check-env` | 检查依赖、游戏文件、研究缓存和 Ghidra 设置 | — |
 | `extract` / `extract-all` | 提取一只或全部怪物的完整研究模型 | EXE、dump、资源、研究缓存 |
 | `player-view` | 为完整模型生成玩家视图（网页使用的条件与输入） | 完整模型 |
-| `census` | 统计含未知部分的条件，按命令和原因分组 | 完整模型 |
+| `census` | 统计含未知部分的条件，按命令和原因分组；可选 `--baseline` 对比上一版已发布或完整 `player-view` 模型 | 完整模型（可选基线模型） |
 | `uncertainty` | 统计玩家战斗树中无法判定的条件 | 带玩家视图的完整模型 |
 | `publish` | 删除研究字段、共享重复值，写入 `src/processed_data/enemy_battle_logic/models` | 带玩家视图的完整模型 |
 | `resolve-symbols` | 按当前 EXE 重新生成符号地址 profile（默认写入 `data/profile.json`） | EXE、dump |
-| `migrate-evidence` | 迁移代码未变的标准方法证据并刷新字节，报告待复核项及未覆盖依赖 | EXE、dump、新 profile |
+| `migrate-evidence` | 默认仅预览（加 `--apply` 才写入）：迁移代码未变的标准方法证据并刷新字节，报告待复核项及未覆盖依赖 | EXE、dump、新 profile |
 | `scheduler-slots` | 恢复 AI 状态与中断请求的行为表槽 | EXE、dump |
 | `roster` / `new-monster` | 更新大型怪物名单；为新怪物生成入口模块 | 资源 |
 | `analyze` | 全量资源与原生证据分析，生成研究缓存 | EXE、dump、资源、Ghidra |

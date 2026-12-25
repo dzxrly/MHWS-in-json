@@ -139,20 +139,20 @@ Large full research models use compact JSON to retain all logic. If the compact 
 
 After argument parsing, every monster SDK command writes a run log to `<work-dir>/logs/<command>-<UTC time>-<pid>-<run id>.jsonl` and prints its absolute path. The default work directory is `.tmp/enemy-logic-exporter`; `--work-dir` comes before the subcommand, and `MHWS_SDK_WORK_DIR` also configures it. Extraction records native/table context, declared and matched manual policies, requested and active capabilities, and unknown summaries; errors retain their traceback and original failure behavior. Existing unknowns can remain in successful exports. If a log cannot be created or written, the SDK prints a warning and preserves the command result; the log may be missing or incomplete.
 
-The reviewed `LOCAL_HISTORY_TABLES` / `FORMULA_HISTORY_TABLES` UUID policies remain in each monster module. The logs help an LLM trace update failures back through the current resource import closure, IL2CPP method identity and native instructions. See the [table UUID and update investigation guide](enemy_logic_exporter/AGENTS.md#table-uuid-人工策略运行日志与更新反查). Logs and research prototypes stay in `.tmp`, outside published model data.
+The reviewed `LOCAL_HISTORY_TABLES` / `FORMULA_HISTORY_TABLES` UUID policies remain in each monster module. When an update fails, use the log to locate the specific failing item and trace it back through the current resource import closure, IL2CPP method identity, and native instructions. Routine updates run locally without requiring an LLM. See the [table UUID and update investigation guide](enemy_logic_exporter/AGENTS.md#table-uuid-人工策略运行日志与更新反查). Logs and research prototypes stay in `.tmp`, outside published model data.
 
 ### After a game update
 
-You need the new dumped EXE, its IL2CPP dump, re-exported resources, and Ghidra.
+You need the new dumped EXE, its IL2CPP dump, re-exported resources, and Ghidra. Routine updates are handled locally; an LLM is not a prerequisite.
 
-The evidence migrator updates a standard method row and its existing `nativeBytes` or `bytes` only after a unique match of the complete normalized function, its length and callee identities. It preserves the old row length. `nativeBytesRefreshed` and `bytesRefreshed` separately count proposed refreshes of the two fields, including in report-only mode; `applied` indicates whether `--apply` was requested. Auxiliary instruction fragments, constant addresses, class slots and literal Python method ranges are listed in `unsupportedDependencies`; `coverage` reports the scope and counts. These dependencies are not automatically relocated. An empty `review` covers standard method rows only, and does not establish that every recipe proof migrated. Refresh the current profile's evidence digests after adding recipes while the matching old EXE is still available; new-build migration cannot recreate a missing old digest.
+Start with `check-env`, write the new profile from `resolve-symbols` to a temporary path, and run `migrate-evidence` in preview mode (without `--apply`) to separate moved standard method evidence whose normalized whole function, length, and callee identities are unchanged from items that genuinely need review. The evidence migrator updates a standard method row and its existing `nativeBytes` or `bytes` only after that unique match, and preserves the old row length. `nativeBytesRefreshed` and `bytesRefreshed` separately count proposed refreshes of the two fields, including in report-only mode; `applied` indicates whether `--apply` was requested. Auxiliary instruction fragments, constant addresses, class slots and literal Python method ranges are listed in `unsupportedDependencies`; `coverage` reports the scope and counts. These dependencies are not automatically relocated. An empty `review` covers standard method rows only, and does not establish that every recipe proof migrated. Review values and changes not migrated automatically before updating anything—extraction checks fields, enums, types, and constants against the current build, so do not blindly pass `--apply` or overwrite the local baseline. Refresh the current profile's evidence digests after adding recipes while the matching old EXE is still available; new-build migration cannot recreate a missing old digest.
 
 ```powershell
 python -B -m sdk.enemy_logic_exporter check-env
-python -B -m sdk.enemy_logic_exporter resolve-symbols -o .tmp/enemy-logic-exporter/new-profile.json   # report moved/changed symbols
-python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json           # report first
-python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json --apply   # move unchanged evidence
-Copy-Item .tmp/enemy-logic-exporter/new-profile.json sdk/enemy_logic_exporter/data/profile.json
+python -B -m sdk.enemy_logic_exporter resolve-symbols -o .tmp/enemy-logic-exporter/new-profile.json   # report moved/changed symbols (temp path)
+python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json           # preview first; separate unchanged rows from review items
+python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json --apply   # only after reviewing the report: move unchanged evidence
+Copy-Item .tmp/enemy-logic-exporter/new-profile.json sdk/enemy_logic_exporter/data/profile.json                       # only after review
 python -B -m sdk.enemy_logic_exporter analyze -o .tmp/enemy-logic-exporter/full-run/result --cache-dir .tmp/enemy-logic-exporter/full-run/native
 python -B -m sdk.enemy_logic_exporter requests --index .tmp/enemy-logic-exporter/full-run/native/index.json --inventory .tmp/enemy-logic-exporter/full-run/result/inventory.json -o .tmp/enemy-logic-exporter/full-run/result/action-requests.json
 python -B -m sdk.enemy_logic_exporter recover --index .tmp/enemy-logic-exporter/full-run/native/index.json --helpers .tmp/enemy-logic-exporter/per-monster/helpers/index.json --inventory .tmp/enemy-logic-exporter/full-run/result/inventory.json --requests .tmp/enemy-logic-exporter/full-run/result/action-requests.json
@@ -165,7 +165,13 @@ When several evidence ranges name the same method, the profile retains each old 
 
 PE section names may change between dumps. Constant reads use the shared section identified by the thread-local storage, load-configuration and delay-import directories, with writable runtime data still excluded. For a leaf function without unwind information, digest scheme 3 uses a bounded control-flow walk; an unresolved indirect jump or incomplete decode retains the conservative bound. Explicit evidence ranges are never shortened. Upgrading the digest scheme requires recomputing the old proof from the old EXE, metadata and evidence originals.
 
-Then run [Re-extract after a code change](#re-extract-after-a-code-change). Every item listed for review by `migrate-evidence` and every `changed` symbol from `resolve-symbols` must be checked against the native code. The full review order is described in the [SDK maintenance notes](enemy_logic_exporter/AGENTS.md) (Chinese).
+Then run [Re-extract after a code change](#re-extract-after-a-code-change). Every item listed for review by `migrate-evidence`, every `changed` or `review` item from `resolve-symbols`, and any entry in `unsupportedDependencies` must be checked against the native code. Before `publish`, you can optionally run `census` with `--baseline` to compare the rebuilt full `player-view` models against the previously published models (or a previous full `player-view` models directory) and pinpoint specific monsters, unknown categories, player-tree changes, and action changes (the original `census` command without `--baseline` stays compatible):
+
+```powershell
+python -B -m sdk.enemy_logic_exporter census --models <full player-view models folder> --baseline src/processed_data/enemy_battle_logic/models
+```
+
+When entries sharing the same backend identity cannot be matched one-to-one, compare counts only rather than looking at totals alone. If game semantics change, the corresponding rules still need to be updated based on verified evidence; unknown logic is not resolved automatically. The full review order is described in the [SDK maintenance notes](enemy_logic_exporter/AGENTS.md) (Chinese).
 
 ### Commands
 
@@ -174,11 +180,11 @@ Then run [Re-extract after a code change](#re-extract-after-a-code-change). Ever
 | `check-env` | Checks dependencies, game files, research caches, and Ghidra settings | — |
 | `extract` / `extract-all` | Extracts the full research model of one or all monsters | EXE, dump, resources, research caches |
 | `player-view` | Adds the player view (conditions and inputs used by the pages) | Full models |
-| `census` | Counts conditions with unknown parts, by command and reason | Full models |
+| `census` | Counts conditions with unknown parts, by command and reason; optional `--baseline` compares against previously published or full `player-view` models | Full models (optional baseline models) |
 | `uncertainty` | Counts undecided conditions in the player battle tree | Full models with player view |
 | `publish` | Drops research fields, shares repeated values, writes `src/processed_data/enemy_battle_logic/models` | Full models with player view |
 | `resolve-symbols` | Regenerates the symbol address profile for the current EXE (`data/profile.json` by default) | EXE, dump |
-| `migrate-evidence` | Moves unchanged standard method evidence, refreshes its bytes, and reports review items and unsupported dependencies | EXE, dump, new profile |
+| `migrate-evidence` | Previews by default (writes with `--apply`): moves unchanged standard method evidence, refreshes its bytes, and reports review items and unsupported dependencies | EXE, dump, new profile |
 | `scheduler-slots` | Recovers the behavior-table slots requested by AI states and interrupts | EXE, dump |
 | `roster` / `new-monster` | Updates the large-monster roster; creates an entry module for a new monster | Resources |
 | `analyze` | Full resource and native evidence analysis that builds the research caches | EXE, dump, resources, Ghidra |

@@ -139,20 +139,20 @@ Unfair の対象判定には、確認済みのプレイヤーのアクション�
 
 モンスター SDK の各コマンドは、引数を解析した後、`<work-dir>/logs/<command>-<UTC time>-<pid>-<run id>.jsonl` に実行ログを書き、絶対パスを表示します。既定の作業ディレクトリは `.tmp/enemy-logic-exporter` です。変更する場合は、サブコマンドの前に `--work-dir` を指定するか、`MHWS_SDK_WORK_DIR` を設定します。抽出時には、ネイティブコードとテーブルの処理位置、宣言済みの手動ルールと一致したルール、要求した機能と実際に有効な機能、未解明の内容の要約を記録します。エラー時はトレースバックと元の失敗時の挙動を保持します。抽出に成功しても、既知の未解明箇所は残ることがあります。ログを作成または書き込みできない場合は警告を表示し、コマンド本来の結果を返します。その場合、ログがないか、一部だけ記録されることがあります。
 
-検証済みの `LOCAL_HISTORY_TABLES` と `FORMULA_HISTORY_TABLES` の UUID ルールは、各モンスターのモジュールに保持します。ログを使うと、大規模言語モデルが、更新後の不具合をログから現在のリソースの参照範囲、IL2CPP メソッドの識別情報、ネイティブ命令までさかのぼって調べられます。ログと調査用の試作ファイルは `.tmp` に置き、公開用のモデルデータには含めません。[テーブル UUID とゲーム更新時の調査ガイド（中国語）](../enemy_logic_exporter/AGENTS.md#table-uuid-人工策略运行日志与更新反查)
+検証済みの `LOCAL_HISTORY_TABLES` と `FORMULA_HISTORY_TABLES` の UUID ルールは、各モンスターのモジュールに保持します。更新時に不具合が出た場合は、実行ログから具体的な失敗箇所を特定し、現在のリソースの参照範囲、IL2CPP メソッドの識別情報、ネイティブ命令までさかのぼって調べます。通常の更新作業はローカルで完結し、大規模言語モデル（LLM）は前提ではありません。ログと調査用の試作ファイルは `.tmp` に置き、公開用のモデルデータには含めません。[テーブル UUID とゲーム更新時の調査ガイド（中国語）](../enemy_logic_exporter/AGENTS.md#table-uuid-人工策略运行日志与更新反查)
 
 ### ゲーム更新後
 
-新しいダンプ EXE、その IL2CPP ダンプ、再エクスポートしたリソース、Ghidra が必要です。
+新しいダンプ EXE、その IL2CPP ダンプ、再エクスポートしたリソース、Ghidra が必要です。通常の更新作業はローカルで完結し、LLM は前提ではありません。
 
-根拠の移行ツールは、正規化した関数全体、関数の長さ、呼び出し先の識別情報が一意に一致した場合にだけ、標準のメソッド行とそこにある `nativeBytes` または `bytes` を更新します。移行前の行に記録されているバイト範囲の長さは保持します。`nativeBytesRefreshed` と `bytesRefreshed` は、各フィールドの更新候補件数を報告のみのモードでも別々に数えます。`applied` は `--apply` が指定されたかどうかを示します。補助的な命令断片、定数のアドレス、クラスのスロット、Python コードに直接書かれたメソッド範囲は `unsupportedDependencies` に記載されます。`coverage` には対象範囲と件数が記録されます。これらの依存箇所のアドレスは手動で確認します。`review` が空の場合も、確認できたのは標準のメソッド行の範囲です。個別の解析ルールの根拠も確認してください。解析ルールを追加したら、対応する旧 EXE を使えるうちに、現在のプロファイルに記録された根拠のダイジェストを更新してください。旧ダイジェストがなければ、新ビルドへの移行時に再現することはできません。
+通常の更新では、まず `check-env` を実行し、`resolve-symbols` で新しいプロファイルを一時パスに出力したうえで、`--apply` を付けずに `migrate-evidence` をプレビュー実行します。アドレスの移動のみで正規化した関数全体、長さ、呼び出し先の識別情報が変わっていない標準メソッドの根拠と、本当に確認が必要な項目を切り分けられます。根拠の移行ツールは、その一意一致が確認できた場合にだけ、標準のメソッド行とそこにある `nativeBytes` または `bytes` を更新し、移行前の行に記録されているバイト範囲の長さを保持します。`nativeBytesRefreshed` と `bytesRefreshed` は、各フィールドの更新候補件数を報告のみのモードでも別々に数えます。`applied` は `--apply` が指定されたかどうかを示します。補助的な命令断片、定数のアドレス、クラスのスロット、Python コードに直接書かれたメソッド範囲は `unsupportedDependencies` に記載されます。`coverage` には対象範囲と件数が記録されます。これらの依存箇所のアドレスは手動で確認します。`review` が空の場合も、確認できたのは標準のメソッド行の範囲です。個別の解析ルールの根拠も確認してください。自動移行されなかった値や変更点を先に確認してください。本抽出ではフィールド、列挙型、型、定数を照合するため、確認せずに `--apply` を実行したり、ローカルのベースラインを上書きしたりしないでください。解析ルールを追加したら、対応する旧 EXE を使えるうちに、現在のプロファイルに記録された根拠のダイジェストを更新してください。旧ダイジェストがなければ、新ビルドへの移行時に再現することはできません。
 
 ```powershell
 python -B -m sdk.enemy_logic_exporter check-env
-python -B -m sdk.enemy_logic_exporter resolve-symbols -o .tmp/enemy-logic-exporter/new-profile.json   # アドレスが移動したシンボルやコードが変わったシンボルを報告
-python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json           # まず結果を報告
-python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json --apply   # 一致した根拠を移行
-Copy-Item .tmp/enemy-logic-exporter/new-profile.json sdk/enemy_logic_exporter/data/profile.json
+python -B -m sdk.enemy_logic_exporter resolve-symbols -o .tmp/enemy-logic-exporter/new-profile.json   # 移動・変更シンボルを報告（一時パスへ出力）
+python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json           # 先にプレビューし、未変更の標準根拠と要確認項目を分離
+python -B -m sdk.enemy_logic_exporter migrate-evidence --profile .tmp/enemy-logic-exporter/new-profile.json --apply   # 報告を確認したうえで未変更の根拠を移行
+Copy-Item .tmp/enemy-logic-exporter/new-profile.json sdk/enemy_logic_exporter/data/profile.json                       # 確認完了後にベースラインへ反映
 python -B -m sdk.enemy_logic_exporter analyze -o .tmp/enemy-logic-exporter/full-run/result --cache-dir .tmp/enemy-logic-exporter/full-run/native
 python -B -m sdk.enemy_logic_exporter requests --index .tmp/enemy-logic-exporter/full-run/native/index.json --inventory .tmp/enemy-logic-exporter/full-run/result/inventory.json -o .tmp/enemy-logic-exporter/full-run/result/action-requests.json
 python -B -m sdk.enemy_logic_exporter recover --index .tmp/enemy-logic-exporter/full-run/native/index.json --helpers .tmp/enemy-logic-exporter/per-monster/helpers/index.json --inventory .tmp/enemy-logic-exporter/full-run/result/inventory.json --requests .tmp/enemy-logic-exporter/full-run/result/action-requests.json
@@ -165,7 +165,13 @@ python -B -m sdk.enemy_logic_exporter new-monster --enemy <new monster ID>     #
 
 PE のセクション名はダンプごとに変わることがあります。定数の読み取りには、スレッドローカルストレージ、ロード構成、遅延インポートの各ディレクトリから特定した共通セクションを使い、書き込み可能な実行時データは除外します。アンワインド情報のないリーフ関数では、ダイジェスト方式 3 が範囲を制限して制御フローをたどります。間接ジャンプの飛び先が未解明か、命令をすべてデコードできない場合は、安全側の範囲を維持します。明示的に指定された根拠範囲は保持します。ダイジェスト方式を更新するには、旧 EXE、旧メタデータ、元の根拠から旧方式で照合に使う値を再計算する必要があります。
 
-続けて[コード変更後の再抽出](#コード変更後の再抽出)を実行します。`migrate-evidence` が要確認と報告したすべての項目と、`resolve-symbols` が `changed` と報告したすべてのシンボルを、ネイティブコードと照合してください。詳しい確認順序はメンテナンスガイドに記載しています。[モンスター SDK のメンテナンスガイド（中国語）](../enemy_logic_exporter/AGENTS.md)
+続けて[コード変更後の再抽出](#コード変更後の再抽出)を実行します。`migrate-evidence` が要確認と報告したすべての項目、`unsupportedDependencies`、および `resolve-symbols` が `changed`・`review` と報告したすべてのシンボルを、ネイティブコードと照合してください。再構築後、`publish` の前に、追加された任意のオプションで前回公開済みのモデル（または前回の完全な `player-view` モデルディレクトリ）と比較すると、変化したモンスター、未解明のカテゴリ、プレイヤー向け決定木、アクションの変更点を特定できます（`--baseline` なしの従来の `census` も引き続き利用できます）。
+
+```powershell
+python -B -m sdk.enemy_logic_exporter census --models <今回の完全な player-view モデルディレクトリ> --baseline src/processed_data/enemy_battle_logic/models
+```
+
+同じバックエンド識別子配下で項目ごとに突き合わせできない場合は件数のみを比較し、合計値だけで判断しないでください。ゲーム側の意味仕様が変わった場合は、引き続き検証済みの根拠に基づいて該当ルールを更新する必要があります。未解明のロジックが自動で解明されるわけではありません。詳しい確認順序はメンテナンスガイドに記載しています。[モンスター SDK のメンテナンスガイド（中国語）](../enemy_logic_exporter/AGENTS.md)
 
 ### コマンド一覧
 
@@ -174,11 +180,11 @@ PE のセクション名はダンプごとに変わることがあります。�
 | `check-env` | 依存関係、ゲームファイル、調査キャッシュ、Ghidra の設定を確認 | — |
 | `extract` / `extract-all` | モンスター 1 体または全体の調査用モデル一式を抽出 | EXE、IL2CPP ダンプ、リソース、調査キャッシュ |
 | `player-view` | プレイヤー向け表示を追加。ページが使う条件と入力を生成 | 調査用モデル一式 |
-| `census` | 一部が未解明の条件をコマンド別・理由別に集計 | 調査用モデル一式 |
+| `census` | 一部が未解明の条件をコマンド別・理由別に集計。任意の `--baseline` で前回公開済みまたは完全な `player-view` モデルと比較 | 調査用モデル一式（任意のベースラインモデル） |
 | `uncertainty` | プレイヤー向け行動決定木に残る未確定の条件を集計 | プレイヤー向け表示を追加した調査用モデル一式 |
 | `publish` | 調査用フィールドを除き、重複値を共有して `src/processed_data/enemy_battle_logic/models` に書き出す | プレイヤー向け表示を追加した調査用モデル一式 |
 | `resolve-symbols` | 現在の EXE のシンボルアドレスのプロファイルを再生成。既定は `data/profile.json` | EXE、IL2CPP ダンプ |
-| `migrate-evidence` | 一致した標準メソッドの根拠を移行してバイト列を更新し、要確認項目と自動移行に未対応の依存箇所を報告 | EXE、IL2CPP ダンプ、新しいプロファイル |
+| `migrate-evidence` | 既定はプレビュー（`--apply` で書き込み）。一致した標準メソッドの根拠を移行してバイト列を更新し、要確認項目と自動移行に未対応の依存箇所を報告 | EXE、IL2CPP ダンプ、新しいプロファイル |
 | `scheduler-slots` | モンスターの状態と割り込みが要求する行動テーブルのスロットを復元 | EXE、IL2CPP ダンプ |
 | `roster` / `new-monster` | 大型モンスター一覧の更新、新しいモンスターの入力モジュールの作成 | リソース |
 | `analyze` | リソースとネイティブコードの根拠を分析し、調査キャッシュを作成 | EXE、IL2CPP ダンプ、リソース、Ghidra |
