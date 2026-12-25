@@ -10,6 +10,7 @@ from src.shared.action_values.catalog import (
     load_action_value_catalog,
     mapping_representatives,
 )
+from src.shared.action_values.shell_paths import PARENT_HIT_BY_TRIGGER
 from src.shared.source.user3 import normalize
 
 from .locales import SITE_LANGUAGES
@@ -20,6 +21,11 @@ _COPY = json.loads(
 )
 
 ELEMENT_MESSAGES = {
+    "NONE": "RefStatus_0003_001",
+    "POISON": "EnemyReportWeaponAttributeText_NAME_6",
+    "PARALYSE": "EnemyReportWeaponAttributeText_NAME_7",
+    "SLEEP": "EnemyReportWeaponAttributeText_NAME_8",
+    "BLAST": "EnemyReportWeaponAttributeText_NAME_9",
     "FIRE": "EnemyReportWeaponAttributeText_NAME_1",
     "WATER": "EnemyReportWeaponAttributeText_NAME_2",
     "ELEC": "EnemyReportWeaponAttributeText_NAME_3",
@@ -77,6 +83,18 @@ BOW_VARIANTS = {
     "EM_RIDE_TSUGIYA": ("TSUGIYA", "mounted"),
     "EM_RIDE_TSUGIYA_BLAST": ("TSUGIYA", "mounted", "blast"),
 }
+
+
+SHELLING_MESSAGES = {
+    "NORMAL": "RefStatus_0006_001_01",
+    "LONG": "RefStatus_0006_001_02",
+    "WIDE": "RefStatus_0006_001_03",
+}
+SHELLING_MODES = {"BASIC_SHOOT", "CHARGE_SHOOT", "RS_SHOOT"}
+
+
+def _shell_number(*, value):
+    return str(int(value)) if int(value) == value else f"{value:.3f}"
 
 
 class WeaponText:
@@ -180,10 +198,14 @@ class WeaponText:
             )
         return " · ".join(labels)
 
-    def condition_labels(self, *, conditions, scope, group_name):
+    def condition_labels(self, *, conditions, scope, group_name, confidence):
         labels = []
         selections = []
+        paths = []
         for condition in conditions:
+            if condition["kind"] == "shell_path":
+                paths.append(condition)
+                continue
             label = self.condition(
                 condition=condition,
                 scope=scope,
@@ -194,6 +216,15 @@ class WeaponText:
                     selections.append(label)
                 continue
             labels.append(label)
+        if paths:
+            if confidence == "derived":
+                labels.append(self.label(key="shell_derived"))
+            labels.append(
+                self.shell_conditions(
+                    paths=paths,
+                    scope=scope,
+                )
+            )
         if len(selections) == 1:
             labels.insert(
                 0,
@@ -208,6 +239,125 @@ class WeaponText:
                 f"({alternatives})" if labels else alternatives,
             )
         return labels
+
+    def shell_conditions(self, *, paths, scope):
+        # Keep the trigger, charge level and rate paired. Only factor out
+        # requirements which are identical across alternatives.
+        groups = {}
+        for path in paths:
+            parts = list(
+                self.shell_requirements(
+                    path=path,
+                    scope=scope,
+                )
+            )
+            trigger = path["trigger"]
+            if trigger == "lifespan" and path.get("shellType") in (
+                "TSUGIYA",
+                "TSUGIYA_BLAST",
+                "EM_RIDE_TSUGIYA",
+            ):
+                parts.append(self.label(key="shell_tracer_expiry"))
+            elif not (trigger == "shoot" and path.get("mode") in SHELLING_MODES):
+                parts.append(self.label(key=f"shell_{trigger}"))
+            if phase := path.get("phase"):
+                role = self.label(key=f"shell_phase_{phase}")
+                if phase != "blast" or not any(
+                    role.casefold() in part.casefold() for part in parts
+                ):
+                    parts.append(role)
+            levels = groups.setdefault(
+                (tuple(parts), "chargeLevel" in path, "rate" in path),
+                [],
+            )
+            if "chargeLevel" in path:
+                levels.append((path["chargeLevel"], path.get("rate")))
+        alternatives = []
+        for (parts, _, has_rate), levels in groups.items():
+            tiers = []
+            for level, rate in sorted(
+                levels,
+                key=lambda item: item[0],
+            ):
+                tier = self.label(
+                    key="charge_level",
+                    level=level,
+                )
+                if rate is not None:
+                    tier += f" ×{_shell_number(value=rate)}"
+                tiers.append(tier)
+            if tiers:
+                summary = " / ".join(tiers)
+                if has_rate:
+                    summary = self.label(
+                        key="shell_base_rates",
+                        tiers=summary,
+                    )
+                parts = (*parts, summary)
+            alternatives.append(parts)
+        if len(alternatives) == 1:
+            return " · ".join(alternatives[0])
+        shared = [
+            part
+            for part in alternatives[0]
+            if all(part in option for option in alternatives)
+        ]
+        if any(all(part in shared for part in option) for option in alternatives):
+            shared = []
+        choices = []
+        for option in alternatives:
+            rest = [part for part in option if part not in shared]
+            choice = " · ".join(rest)
+            choices.append(f"({choice})" if len(rest) > 1 else choice)
+        either = self.label(key="motion_or").join(choices)
+        return " · ".join([*shared, f"({either})"]) if shared else either
+
+    def shell_requirements(self, *, path, scope):
+        shell = path.get("shellType")
+        if shell:
+            if scope == "Wp07":
+                yield self.game_name(key=SHELLING_MESSAGES[shell])
+            elif shell == "NORMAL":
+                yield self.label(key="shell_normal_arrow")
+            elif shell in BOW_GUIDE_MESSAGES:
+                yield self.bow_name(arrow=shell)
+            elif shell in BOW_VARIANTS:
+                for part in BOW_VARIANTS[shell]:
+                    yield (
+                        self.bow_name(arrow=part)
+                        if part in BOW_GUIDE_MESSAGES
+                        else self.label(key=part)
+                    )
+            else:
+                yield self.label(key=f"shell_{shell}")
+        if mode := path.get("mode"):
+            yield self.label(
+                key=f"shell_{mode}" if mode in SHELLING_MODES else f"motion_mode_{mode}"
+            )
+        for field, prefix in (("requires", ""), ("excluded", "exclude_")):
+            gates = path.get(field, [])
+            if isinstance(gates, dict):
+                if "weaponAttribute" in gates:
+                    names = [
+                        self.game_name(key=ELEMENT_MESSAGES[attr])
+                        for attr in gates["weaponAttribute"]
+                    ]
+                    yield self.label(
+                        key="shell_attribute",
+                        items=self.label(key="motion_or").join(names),
+                    )
+                else:
+                    yield self.label(key=f"shell_{prefix}parry")
+            else:
+                for gate in gates:
+                    if gate == PARENT_HIT_BY_TRIGGER.get(path["trigger"]):
+                        continue
+                    yield self.label(key=f"shell_{prefix}{gate}")
+        if "lifetimeSeconds" in path:
+            yield self.label(
+                key="shell_lifetime",
+                seconds=_shell_number(value=path["lifetimeSeconds"]),
+            )
 
     def condition(self, *, condition, scope, group_name=""):
         kind = condition["kind"]
@@ -419,6 +569,7 @@ def _action_sheets(*, catalog):
                         decode_mapping_conditions(cell=row["MappingCondition"]),
                         fixed_element,
                         row["_AttrValue"] if fixed_element != "NONE" else None,
+                        row["MappingConfidence"],
                     )
                 )
             binding = None if group.unmapped else names[(scope, group.identity)]
@@ -439,11 +590,12 @@ def _localized_sheets(*, sheets, text):
         for binding, rows in groups:
             localized_rows = []
             group_name = text.group_name(binding=binding)
-            for numbers, conditions, element, attr in rows:
+            for numbers, conditions, element, attr, confidence in rows:
                 labels = text.condition_labels(
                     conditions=conditions,
                     scope=scope,
                     group_name=group_name,
+                    confidence=confidence,
                 )
                 localized_rows.append(
                     {

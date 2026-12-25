@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .shell_paths import validate_shell_paths
+
 ACTION_MAP_FORMAT = "mhws_static_action_request_set_map_v2"
 ACTION_MAP_SCOPES = {
     **{f"Wp{index:02d}": None for index in range(14)},
@@ -291,6 +293,11 @@ def _conditions(
             continue
         if not valid:
             raise ValueError(f"{where}.conditions[{index}] invalid {kind}: {condition}")
+    validate_shell_paths(
+        relation=value,
+        conditions=result,
+        where=where,
+    )
     return tuple(dict(condition) for condition in result)
 
 

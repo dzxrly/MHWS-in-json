@@ -42,7 +42,11 @@ from .scanners import (
     _function_length,
     scan_ammo_item_map,
 )
-from .shell_relations import build_shell_relations, unresolved_shell_to_dict
+from .shell_relations import (
+    build_shell_relations,
+    shell_path_confidence,
+    unresolved_shell_to_dict,
+)
 from .shell_requests import resolve_shell_requests
 from .shells import ShellCatalog
 from .slash_direction import DIRECTION_TYPES, add_slash_directions
@@ -111,9 +115,15 @@ def build_action_map(
     settings = options.resolved()
     report = log or (lambda _message: None)
 
+    from . import direct_shells, gunlance_shells, shell_triggers
     from .shared.native_validation import load_native_metadata, verify_native_rules
 
     report("核对当前 EXE 与 IL2CPP 中的原生规则证据...")
+    shell_types = (
+        gunlance_shells.EXTRA_TYPES
+        | direct_shells.EXTRA_TYPES
+        | shell_triggers.EXTRA_TYPES
+    )
     metadata = load_native_metadata(
         il2cpp=settings.il2cpp_dump_path,
         extra_types=(
@@ -123,6 +133,7 @@ def build_action_map(
             | FILTER_TYPES
             | TRACK_CONDITION_TYPES
             | EXTRA_TYPES
+            | shell_types
         ),
     )
     verify_native_rules(
@@ -178,6 +189,11 @@ def build_action_map(
         settings.natives_directory,
         [entry.prefab_path for entry in shells.entries],
     )
+    shell_resolution = resolve_shell_requests(
+        shells=shells,
+        prefabs=prefabs,
+        request_sets=request_sets,
+    )
     report(f"Shell 条目: {len(shells.entries)}；已解析 PFB: {len(prefabs.documents)}")
 
     report("从已读取的 IL2CPP 索引选择动作方法与函数边界...")
@@ -188,6 +204,7 @@ def build_action_map(
     target_types = (
         action_type_names
         | handling_type_names
+        | shell_types
         | {
             "app.WeaponGunDef",
             EXTERNAL_COLLISION_TYPE,
@@ -231,6 +248,29 @@ def build_action_map(
         ammo_item_map = scan_ammo_item_map(
             image, initializer, shells, settings.max_function_bytes
         )
+        report("追踪原生弹体发射与派生条件...")
+        shell_inputs = dict(
+            image=image,
+            methods=methods,
+            records=records,
+            actions=actions,
+            shells=shells,
+            natives_directory=action_catalog.natives_directory,
+        )
+        native_paths = [
+            *gunlance_shells.scan(**shell_inputs),
+            *shell_triggers.scan(
+                resolution=shell_resolution,
+                motion_targets=motion_targets,
+                track_colliders=track_colliders,
+                request_sets=request_sets,
+                **shell_inputs,
+            ),
+            *direct_shells.scan(
+                resolution=shell_resolution,
+                **shell_inputs,
+            ),
+        ]
         scanner = MotionSetScanner(
             image,
             motion_targets,
@@ -352,7 +392,6 @@ def build_action_map(
         guides=action_catalog.guides,
         track_colliders=track_colliders,
     )
-    shell_resolution = resolve_shell_requests(shells, prefabs, request_sets)
     shell_result = build_shell_relations(
         shells,
         prefabs,
@@ -360,6 +399,7 @@ def build_action_map(
         ammo_item_map,
         actions,
         resolution=shell_resolution,
+        native_paths=native_paths,
     )
     resource_result = build_resource_relations(
         shells,
@@ -407,6 +447,15 @@ def build_action_map(
         shell_request_set_identities & resource_target_identities
     )
 
+    unresolved_shells = sorted(
+        set(resource_result.unresolved).union(shell_result.unresolved),
+        key=lambda item: (
+            item.source_scope,
+            item.entry_index,
+            item.collision_id,
+            item.reason,
+        ),
+    )
     document: dict[str, object] = {
         "_format": FORMAT_NAME,
         "inputs": {
@@ -434,6 +483,8 @@ def build_action_map(
                 for hit in items
             ),
             "shellEntries": len(shells.entries),
+            "shellEntriesWithActionRelations": shell_result.entries_with_relations,
+            "unresolvedShellEntries": len(unresolved_shells),
             "shellEntriesWithDirectResourceRelations": (
                 resource_result.entries_with_direct_relations
             ),
@@ -482,7 +533,7 @@ def build_action_map(
             for item in action_result.unresolved_names
         ],
         "unresolvedShellEntries": [
-            unresolved_shell_to_dict(item) for item in resource_result.unresolved
+            unresolved_shell_to_dict(item) for item in unresolved_shells
         ],
         "missingShellPrefabs": list(prefabs.missing_prefabs),
         "ammoItemMapEvidence": [
@@ -535,6 +586,12 @@ def _action_namespace(class_name: str) -> str:
     return f"{head}{separator}" if separator else class_name
 
 
+def _only_name_candidate(relation: dict[str, object]) -> bool:
+    return relation["confidence"] == "derived" and relation["resolutionMethods"] == [
+        "action_name_hash_candidate"
+    ]
+
+
 def _merge_action_relations(
     relations: list[dict[str, object]],
 ) -> list[dict[str, object]]:
@@ -555,6 +612,14 @@ def _merge_action_relations(
             current.setdefault("confidence", "proven")
             current.setdefault("conditions", [])
             merged[key] = current
+            continue
+
+        # Ambiguous names remain in unresolvedNames. A separate proof of
+        # this exact binding does not resolve the other candidate guides.
+        if current["confidence"] == "proven" and _only_name_candidate(relation):
+            continue
+        if relation["confidence"] == "proven" and _only_name_candidate(current):
+            merged[key] = dict(relation)
             continue
 
         sources = {
@@ -578,6 +643,11 @@ def _merge_action_relations(
             ]:
                 values.setdefault(repr(value), value)
             current[list_name] = sorted(values.values(), key=repr)
+        if "native_shell_path" in current["resolutionMethods"]:
+            current["confidence"] = shell_path_confidence(
+                evidence=current["shellEvidence"]
+            )
+            continue
         current_confidence = str(current.get("confidence", "proven"))
         incoming_confidence = str(relation.get("confidence", "proven"))
         if confidence_order[incoming_confidence] > confidence_order[current_confidence]:
