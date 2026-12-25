@@ -3,6 +3,11 @@
 ENEMY_ID = "EM0022_00_0"
 NATIVE_OWNER = "Em0022_00"
 
+# checkCanDive612178, reviewed on 1.43.0.0.
+DIVE_COMMAND = "app.btable.Em0022_00BTableCommand.cCheckCanDive"
+DIVE_JOINT_HASH = 0xABA7DE3C
+DIVE_MATERIAL = 19
+
 # Area checks (game 1.42.0.2) read cEnemyContext.Area _CurrentStageNo (+0x14)
 # and _CurrentAreaNo (+0xe0): cCheckNest is area 14 on stage 3; cCheckThrowBall
 # is true unless the monster is in area 4 of stage 3.
@@ -62,11 +67,94 @@ def table_history_policy(row):
 
 
 def recover_condition(node, enemy_id, resources):
-    """Reviewed field-comparison commands of this monster (FIELD_CHECKS)."""
     from ..shared.logic.field_checks import declared_condition
 
+    if node.get("commandType") == DIVE_COMMAND and enemy_id == ENEMY_ID:
+        return _dive_condition()
     count = _recover_group_count(node)
     return count if count is not None else declared_condition(FIELD_CHECKS, node)
+
+
+def verify_native_recipes(pe, metadata):
+    from ..shared.logic.dive_conditions import verify_dive
+
+    return verify_dive(
+        pe=pe,
+        metadata=metadata,
+        branch="joint",
+        command=DIVE_COMMAND,
+        extend=EXTEND_TYPE,
+    )
+
+
+def _dive_condition():
+    from ..shared.logic.dive_conditions import dive_condition
+    from ..shared.logic.expressions import combined, compare, runtime
+
+    joint = "em0022_dive_joint_found"
+    valid = "em0022_dive_joint_reference_valid"
+    hit = "em0022_dive_ray_result_exists"
+    material = "em0022_dive_ray_material_id"
+    condition = dive_condition(
+        branch="joint",
+        expression=combined(
+            "all",
+            runtime(
+                key=joint,
+                source=f"Transform.getJointByHash({DIVE_JOINT_HASH:#x}) 非空",
+            ),
+            runtime(
+                key=valid,
+                source="Joint + 0x10 引用非空",
+            ),
+            runtime(
+                key=hit,
+                source="从 Joint.Position 发出的 castRayGround 返回非空结果",
+            ),
+            compare(
+                key=material,
+                value=DIVE_MATERIAL,
+                source="cGroundInfo.copy 后的 MatInfo.Id",
+            ),
+        ),
+        inputs={
+            joint: dict(
+                label="找到潜地判定所用的关节",
+                boolean=True,
+            ),
+            valid: dict(
+                label="该关节的位置引用有效",
+                boolean=True,
+            ),
+            hit: dict(
+                label="从关节位置向地面检测得到射线结果",
+                boolean=True,
+            ),
+            material: dict(
+                label="关节下方射线命中的地面材质编号",
+                number=True,
+                min=0,
+                max=0xFFFFFFFF,
+            ),
+        },
+        summary="体素未阻止潜地，且指定关节下方的地面材质编号为 19",
+        ray=dict(
+            query="CharacterBase.castRayGround(Joint.Position, 1, 0.5, EFFECT_CHARACTER)",
+            positionSource=f"Transform.getJointByHash({DIVE_JOINT_HASH:#x}).Position",
+            resultFields=dict(
+                jointFound=joint,
+                jointReferenceValid=valid,
+                resultExists=hit,
+                copiedMaterialId=material,
+            ),
+            materialSource="cGroundInfo.copy(CastRayResult).MatInfo.Id",
+        ),
+    )
+    condition["exceptionBoundary"] = (
+        "Character 的 GameObject 或 Transform 为空时原生抛出异常，关节查询没有返回值。"
+        "正常查询未找到关节或关节内部引用为空时才返回假。"
+    )
+    return condition
 
 
 GROUP_COUNT_COMMANDS = {

@@ -328,17 +328,15 @@
    "patternRole": "locator_only",
    "patternLength": 27
   },
-  "global_table_entry_zero": {
-   "value": "0x1547a85b0",
-   "note": "表入口读取的静态字段；已核实路径中视为 0"
+  "enemy_operator_type_slot": {
+   "value": "0x1547a85b0"
+  },
+  "pool_array_type_slot": {
+   "value": "0x1547c4aa0"
   },
   "runtime_data_start": {
    "value": "0x154000000",
    "note": "运行时初始化数据起点；PE 映像中没有其值"
-  },
-  "pool_array_type_slot": {
-   "value": "0x1547c4aa0",
-   "note": "ValueTuple<UInt32, Int32>[] 静态池数组的类型槽"
   },
   "unique_slot_table": {
    "value": {
@@ -357,10 +355,6 @@
    "value": "0x15483c1f0",
    "note": "命令复制的 Nullable<vec3> 覆盖位置全局"
   },
-  "terrain_component_global": {
-   "value": "0x154798cc8",
-   "note": "HIGH 物理回退要求的有效组件全局"
-  },
   "occlusion_length_constant": {
    "value": "0x14dc7a150",
    "note": "遮挡射线长度平方阈值常量"
@@ -376,6 +370,24 @@
    "functionLength": 528,
    "rowLength": 528,
    "normalizedSha256": "f78e500e71127bef6ac3235f24a1302139869c3b7768c5248b89328df3bc540e"
+  },
+  "ace.ACTION_ID::op_Inequality34493": {
+   "address": "0x14b10f220",
+   "functionLength": 10,
+   "rowLength": 10,
+   "normalizedSha256": "5ec35461f94a1a84b24b12d16e7023c3c85afdebb99a9f772d276e26e565d592"
+  },
+  "ace.RaycastManagerBase::castRayImmediate32835": {
+   "address": "0x148628ac0",
+   "functionLength": 355,
+   "rowLength": 355,
+   "normalizedSha256": "1a1a781ad152289f0fabd0c2b75465489b49d606d0d9cc6847f2d6e3a7d53f57"
+  },
+  "ace.RaycastManager`1<app.RAY_CAST_TYPE>::createAppQueryInfo1120885": {
+   "address": "0x14667d670",
+   "functionLength": 200,
+   "rowLength": 200,
+   "normalizedSha256": "d191521ba401c81ee9d7f1bded2855a7e7b0e3432740b98ebb010d15304b2ce8"
   },
   "ace.btable.BTableUtil::checkCompare1028049": {
    "address": "0x14bc189d0",
@@ -569,11 +581,23 @@
    "rowLength": 164,
    "normalizedSha256": "c70949d7ba4bde25b33d57f9483c8c65ffca925d628d5a655dbce0b2efa6ddbe"
   },
+  "ace.voxel.VoxelDataManagerCore`3<app.user_data.AppVoxelData,app.user_data.AppVoxelData.VOXEL_DATA,app.VOXEL_DATA_RW>::getVoxelData251902": {
+   "address": "0x14509dde0",
+   "functionLength": 81,
+   "rowLength": 81,
+   "normalizedSha256": "49706c5e57e923bd1fa09eabe732694a2366a9133d25844e9d953529db1282da"
+  },
   "app.ActionGuideViewType::getTYPEFromFixed408397": {
    "address": "0x1446677a0",
    "functionLength": 32,
    "rowLength": 32,
    "normalizedSha256": "3056407cfbeeb0fe24a36b96d111bf94fe68d478917b5fb66d770baac642a79c"
+  },
+  "app.CharacterBase::castRayGround728462": {
+   "address": "0x14495e7f0",
+   "functionLength": 788,
+   "rowLength": 788,
+   "normalizedSha256": "5fb341fec144763908e4e7a7a50790382a5f742a1ef519d8df7b246274940aad"
   },
   "app.CharacterBase::get_BaseActionController728346": {
    "address": "0x1448bfb20",
@@ -1451,11 +1475,35 @@
    "rowLength": 16,
    "normalizedSha256": "39cb0132d1701ed7c31f27237e01b318b065f1bf460582ab4bb3ca0f22abef48"
   },
+  "app.EnemyCharacter::checkCanDive618958": {
+   "address": "0x149460f50",
+   "functionLength": 186,
+   "rowLength": 186,
+   "normalizedSha256": "1a860c7c1127b72e3a190fb0d8524ac08645c3789136d0be2686f596793017ec"
+  },
+  "app.EnemyCharacter::getCurrentAction619064": {
+   "address": "0x149306210",
+   "functionLength": 58,
+   "rowLength": 58,
+   "normalizedSha256": "de02c26cc601ea5a9ebc315a50c92df7279c73f9433339d702f90fa7a05e14f9"
+  },
   "app.EnemyCharacter::requestActionCore619019": {
    "address": "0x1494646a0",
    "functionLength": 329,
    "rowLength": 329,
    "normalizedSha256": "780bccc647b15b4708989ecd14b3a5143e5647779b79fd3e588f1281b3c0ee46"
+  },
+  "app.EnemyDef::.cctor758122": {
+   "address": "0x14a2c10a0",
+   "functionLength": 5535,
+   "rowLength": 5535,
+   "normalizedSha256": "af093d57e84b879203e34b46e8acdd81c5bbe807594dc4229f02f0d6432863d1"
+  },
+  "app.EnemyDef::InterruptIDToAcceptChangeState758090": {
+   "address": "0x14a2c0840",
+   "functionLength": 107,
+   "rowLength": 107,
+   "normalizedSha256": "672ea25c3ee1a054469529061405b681a5afb7b040983869600ab4bf3011b7d5"
   },
   "app.EnemyDef::getSTATE_SIGN_ACTION_TYPEFromFixed758020": {
    "address": "0x14a2be510",
@@ -1469,6 +1517,24 @@
    "rowLength": 764,
    "normalizedSha256": "946a5fffa9e43847308ff14cc092c199aa7b615c5acd20e5b7572725c3c5ae3e"
   },
+  "app.EnemyManager::getLimeStonePoolPos611335": {
+   "address": "0x14a028a90",
+   "functionLength": 1636,
+   "rowLength": 1636,
+   "normalizedSha256": "e16aebbd216721fa18cb650eb73f9dbe2a6f309aecfca981ee5c9025bbb1dc33"
+  },
+  "app.EnemyParamHolder::getBTable579593": {
+   "address": "0x145d46190",
+   "functionLength": 104,
+   "rowLength": 104,
+   "normalizedSha256": "9135c26ff0c4e6ceda771d5611d21ec2a1e90d718942fa0ef6772dbf2087e866"
+  },
+  "app.EnemyParamHolder::getOverrideBTable579594": {
+   "address": "0x145d46200",
+   "functionLength": 104,
+   "rowLength": 104,
+   "normalizedSha256": "0d6563bf471a1ab84da3459d56132cb845707c0a4c11081a173edeb43578ecf5"
+  },
   "app.EnemyParamHolder::get_Unique579575": {
    "address": "0x145be9400",
    "functionLength": 48,
@@ -1480,6 +1546,12 @@
    "functionLength": 112,
    "rowLength": 112,
    "normalizedSha256": "4494bb412c4fc310ac1cfe5444c8ae3684769c3414c75a2d26e5fd092c941d9e"
+  },
+  "app.EnemyUtil::castRayGroundEffect869213": {
+   "address": "0x14563e610",
+   "functionLength": 328,
+   "rowLength": 328,
+   "normalizedSha256": "695635dcda1ed686056e9c39006a9cbda46cabe223d25f4cf80382bf99f7c779"
   },
   "app.EnemyUtil::checkRelation869216": {
    "address": "0x14563e960",
@@ -1498,6 +1570,12 @@
    "functionLength": 179,
    "rowLength": 179,
    "normalizedSha256": "df033e7994eb2a19198709e7682f3d2d415ee6fb87813aeb944943ea0f3031f8"
+  },
+  "app.GimmickManager::getNearGimmickList436723": {
+   "address": "0x148d84fc0",
+   "functionLength": 781,
+   "rowLength": 781,
+   "normalizedSha256": "114db0903a331c86620230f2b9de5294d2620fb8958ca1d297eaf17811ba38ab"
   },
   "app.HunterBadConditions.cHunterBadConditions::get_Item494226": {
    "address": "0x14b110710",
@@ -1594,6 +1672,12 @@
    "functionLength": 96,
    "rowLength": 96,
    "normalizedSha256": "e754d775b945e75547550dd8271e6b20f6e535f930d73476d55fd7fc5d141f62"
+  },
+  "app.btable.Em0022_00BTableCommand.cCheckCanDive::onExecute1233733": {
+   "address": "0x14570f510",
+   "functionLength": 36,
+   "rowLength": 36,
+   "normalizedSha256": "aa345b3fb1124648162b937fda4ff48d799c17247ec4979e1b937125d70e52e4"
   },
   "app.btable.Em0022_00BTableCommand.cCheckEm1023Count::onExecute1233716": {
    "address": "0x144750730",
@@ -1702,6 +1786,12 @@
    "functionLength": 1325,
    "rowLength": 1325,
    "normalizedSha256": "f11fea4f4d9f4fd18150ecfcb33cbd170b19df2c9b6314b6069bc36dde8dabe9"
+  },
+  "app.btable.Em0151_00BTableCommand.cCheckCanDive::onExecute1234156": {
+   "address": "0x14570f510",
+   "functionLength": 36,
+   "rowLength": 36,
+   "normalizedSha256": "aa345b3fb1124648162b937fda4ff48d799c17247ec4979e1b937125d70e52e4"
   },
   "app.btable.Em0159_00BTableCommand.cCheckEnterBlazingMode::onExecute1234339": {
    "address": "0x144d38810",
@@ -1835,6 +1925,12 @@
    "rowLength": 85,
    "normalizedSha256": "84af12f2f936f218b442a07cb170b65f90996884d5c8ecbd226baffe40aad298"
   },
+  "app.btable.EmCommonCommand.cCheckNearSelfEnergyCrystal::onExecute1237149": {
+   "address": "0x14a399bc0",
+   "functionLength": 242,
+   "rowLength": 242,
+   "normalizedSha256": "46072aa963455e025aa7f1793b906c694bb3ff50993eb02ba3d63c1d7b98fc6a"
+  },
   "app.btable.EmCommonCommand.cCheckObstacleClimbHeight::onExecute1237128": {
    "address": "0x148df6200",
    "functionLength": 80,
@@ -1943,6 +2039,102 @@
    "rowLength": 583,
    "normalizedSha256": "4ff0aedaa1ea2a1090c6d63b0314240081b812023ec8943055db4f3ec314abce"
   },
+  "app.cEm0001_00Extend::get_ElementChargeDownActionID593254": {
+   "address": "0x14bd7c100",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0001_00Extend::get_ElementChargeDownFlyActionID593255": {
+   "address": "0x14bd7c110",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0002_00Extend::get_ElementChargeDownActionID593289": {
+   "address": "0x14c2c3600",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0002_00Extend::get_ElementChargeDownFlyActionID593290": {
+   "address": "0x14c2c3610",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0002_50Extend::get_ElementChargeDownActionID612113": {
+   "address": "0x14c3fea80",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0002_50Extend::get_ElementChargeDownFlyActionID612114": {
+   "address": "0x14c3fea90",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0002_50Extend::get_HedorahPredatorDownActionID612115": {
+   "address": "0x14c3feaa0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0002_50Extend::get_HedorahPredatorDownFlyActionID612116": {
+   "address": "0x14c3feab0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0005_00Extend::get_ElementChargeDownActionID281989": {
+   "address": "0x14c5f3d90",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0005_00Extend::get_ElementChargeDownFlyActionID281990": {
+   "address": "0x14c5f3da0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0005_00Extend::onConvertAction281988": {
+   "address": "0x14c5f3db0",
+   "functionLength": 185,
+   "rowLength": 185,
+   "normalizedSha256": "2d297955c6044a05b5276c0d73ca894017c82b3bd8873cc59fabd077b40c0d22"
+  },
+  "app.cEm0008_00Extend::get_ElementChargeDownActionID541237": {
+   "address": "0x14c73dde0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0008_00Extend::get_ElementChargeDownFlyActionID541238": {
+   "address": "0x14c73ddf0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0022_00Extend::checkCanDive612178": {
+   "address": "0x143ab9a50",
+   "functionLength": 350,
+   "rowLength": 350,
+   "normalizedSha256": "a43278be4c79570f9d3580ff861191639eea3e6317000948dfbc4c588ff16d23"
+  },
+  "app.cEm0022_00Extend::get_ElementChargeDownActionID612156": {
+   "address": "0x14b766c10",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0022_00Extend::get_ElementChargeDownFlyActionID612157": {
+   "address": "0x14b766c20",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
   "app.cEm0046_00Extend::checkSwimCombatPhase578384": {
    "address": "0x1440b7b90",
    "functionLength": 176,
@@ -1954,6 +2146,30 @@
    "functionLength": 525,
    "rowLength": 525,
    "normalizedSha256": "df49b7a5bd75a29fd726ceba04c06816cc98c9aff18fc91b225f27da33218cb5"
+  },
+  "app.cEm0046_00Extend::get_ElementChargeDownActionID578298": {
+   "address": "0x14b8d6c00",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0046_00Extend::get_ElementChargeDownFlyActionID578299": {
+   "address": "0x14b8d6c10",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0071_00Extend::get_ElementChargeDownActionID542592": {
+   "address": "0x147bbcd40",
+   "functionLength": 39,
+   "rowLength": 39,
+   "normalizedSha256": "0c22e5d4175181f7eb8eb7ba8d52ec2953fd76f6964ae0f7f64a888f948cb51d"
+  },
+  "app.cEm0071_00Extend::get_ElementChargeDownFlyActionID542593": {
+   "address": "0x147bbcd70",
+   "functionLength": 39,
+   "rowLength": 39,
+   "normalizedSha256": "5dcbc216c888d833370e95fbf852ef046422fdc0c8ae95446290925e8e34fa8c"
   },
   "app.cEm0071_00Extend::onExtensionSetup542576": {
    "address": "0x147bbcda0",
@@ -1967,17 +2183,173 @@
    "rowLength": 955,
    "normalizedSha256": "4c5aa60732899317e9cd6f64dddedb1ab2af80af77bb41e7f5dc0d299818154a"
   },
+  "app.cEm0082_00Extend::get_ElementChargeDownActionID553145": {
+   "address": "0x14cbc2e30",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0082_00Extend::get_ElementChargeDownFlyActionID553146": {
+   "address": "0x14cbc2e40",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0100_51Extend::get_ElementChargeDownActionID596562": {
+   "address": "0x14bacfe70",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0100_51Extend::get_ElementChargeDownFlyActionID596563": {
+   "address": "0x14bacfe80",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0100_51Extend::get_HedorahPredatorDownActionID596564": {
+   "address": "0x14bacfe90",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0100_51Extend::get_HedorahPredatorDownFlyActionID596565": {
+   "address": "0x14bacfea0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0113_51Extend::get_ElementChargeDownActionID596614": {
+   "address": "0x14bf7b770",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0113_51Extend::get_ElementChargeDownFlyActionID596615": {
+   "address": "0x14bf7b780",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0113_51Extend::get_HedorahPredatorDownActionID596616": {
+   "address": "0x14bf7b790",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0113_51Extend::get_HedorahPredatorDownFlyActionID596617": {
+   "address": "0x14bf7b7a0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
   "app.cEm0150_00Extend::onExtensionSetup596665": {
    "address": "0x146d449e0",
    "functionLength": 243,
    "rowLength": 243,
    "normalizedSha256": "872f7613cf40cd173da97e489c0d2c3a6fb46ece2d1e7b04e9b68cc709dffc79"
   },
+  "app.cEm0150_50Extend::get_ElementChargeDownActionID596716": {
+   "address": "0x14c3ff930",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0150_50Extend::get_ElementChargeDownFlyActionID596717": {
+   "address": "0x14c3ff940",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0150_50Extend::get_HedorahPredatorDownActionID596718": {
+   "address": "0x14c3ff950",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0150_50Extend::get_HedorahPredatorDownFlyActionID596719": {
+   "address": "0x14c3ff960",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0151_00Extend::checkCanDive543693": {
+   "address": "0x147edf2c0",
+   "functionLength": 207,
+   "rowLength": 207,
+   "normalizedSha256": "b172ba24151a2fd2c501ba513f71421b208fd614ede8ba306aa4d6265b703241"
+  },
+  "app.cEm0151_00Extend::get_ElementChargeDownActionID543619": {
+   "address": "0x147edd070",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0151_00Extend::get_ElementChargeDownFlyActionID543620": {
+   "address": "0x147edd080",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0152_00Extend::onConvertAction597330": {
+   "address": "0x149397450",
+   "functionLength": 202,
+   "rowLength": 202,
+   "normalizedSha256": "1a1c8fca538e46d68338b731676e742ce58971addb6b127dba30eea2f9081785"
+  },
+  "app.cEm0153_00Extend::get_ElementChargeDownActionID1104795": {
+   "address": "0x143aba270",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0153_00Extend::get_ElementChargeDownFlyActionID1104796": {
+   "address": "0x143aba280",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0157_00Extend::get_ElementChargeDownActionID598313": {
+   "address": "0x14cb170a0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0157_00Extend::get_ElementChargeDownFlyActionID598314": {
+   "address": "0x14cb170b0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0158_00Extend::get_ElementChargeDownActionID546106": {
+   "address": "0x14bad0db0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0158_00Extend::get_ElementChargeDownFlyActionID546107": {
+   "address": "0x14bad0dc0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
   "app.cEm0159_00Extend::checkEnterBlazingMode598479": {
    "address": "0x145fe01f0",
    "functionLength": 64,
    "rowLength": 64,
    "normalizedSha256": "52f507b63f258de3fc6904b7a7132b726f4dfec049d8417ce19ef995d1a4cdc4"
+  },
+  "app.cEm0159_00Extend::get_ElementChargeDownActionID598431": {
+   "address": "0x14bf7c670",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0159_00Extend::get_ElementChargeDownFlyActionID598432": {
+   "address": "0x14bf7c680",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
   },
   "app.cEm0159_00Extend::onExtensionSetup598399": {
    "address": "0x145fdc0e0",
@@ -1991,11 +2363,65 @@
    "rowLength": 248,
    "normalizedSha256": "b8bc7ca3321e759ac0f36a795aecf88eaec39a64ca2d5afdf2657c5d3764cd06"
   },
+  "app.cEm0161_00Extend::get_ElementChargeDownActionID546486": {
+   "address": "0x14b97fb10",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEm0161_00Extend::get_ElementChargeDownFlyActionID546487": {
+   "address": "0x14b97fb20",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
   "app.cEm0164_50Extend::applyRequestBattlePhase554072": {
    "address": "0x1490b81b0",
    "functionLength": 380,
    "rowLength": 380,
    "normalizedSha256": "0386f7d5fba76d0708ac8d2e217ca79b0d25f288c8752f8a1ea45d154c898fae"
+  },
+  "app.cEmAIInterrupt::overrideAcceptChangeState576653": {
+   "address": "0x149cd81c0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEmAIInterruptDepletionRetryCharge::onCheckInterruptComplete577900": {
+   "address": "0x1440c9da0",
+   "functionLength": 128,
+   "rowLength": 128,
+   "normalizedSha256": "2d79407d9c38122cbeb423dcf0b1faa483589e67267ce8d14f8dfd899ad38972"
+  },
+  "app.cEmAIInterruptDepletionRetryCharge::onEnter577895": {
+   "address": "0x1440c9cf0",
+   "functionLength": 176,
+   "rowLength": 176,
+   "normalizedSha256": "c593a5acf2f042038485e21972b46ca52259605290c658cb9ceb687069b8ff7c"
+  },
+  "app.cEmAIInterruptDepletionRetryCharge::onRestart577897": {
+   "address": "0x1440c9bf0",
+   "functionLength": 119,
+   "rowLength": 119,
+   "normalizedSha256": "229adb3b954dad1c87f6d6746776ef151b7438780883135cea05dc4f9b113d0b"
+  },
+  "app.cEmAIInterruptDepletionRetryCharge::onReturnInterrupt577896": {
+   "address": "0x1440c9c70",
+   "functionLength": 114,
+   "rowLength": 114,
+   "normalizedSha256": "c64a1969d2d3a0279890f99243ff6053395e86154070f12d06456fe69c0d1d3d"
+  },
+  "app.cEmAIInterruptFlash::overrideAcceptChangeState577733": {
+   "address": "0x1455be7c0",
+   "functionLength": 87,
+   "rowLength": 87,
+   "normalizedSha256": "d4aa80c3e2d47d04edb95b65ab797b15213c16daacd1fe565aeac96ed23895a7"
+  },
+  "app.cEmAIInterruptObstacle::overrideAcceptChangeState577661": {
+   "address": "0x147589b90",
+   "functionLength": 51,
+   "rowLength": 51,
+   "normalizedSha256": "7b8690d47f09f52ca8fb6ce58dbfe8d40ec9798328ad58109e20a4362f15407d"
   },
   "app.cEmAIStateCombat::changeState577113": {
    "address": "0x145cc8960",
@@ -2039,6 +2465,24 @@
    "rowLength": 186,
    "normalizedSha256": "ce23b44255763012b746ec2cf04784f55f58938ecbb82330b69f5fe2c3fc7bf2"
   },
+  "app.cEmAIStateManager::onBTableChange578198": {
+   "address": "0x147bfe3f0",
+   "functionLength": 160,
+   "rowLength": 80,
+   "normalizedSha256": "01dda328965a8d4d8364e191e8bfe0bb87dfdfc80b4c069b29c92c571df6ed91"
+  },
+  "app.cEmAIStateManager::onBTableEnd578199": {
+   "address": "0x147bfe440",
+   "functionLength": 80,
+   "rowLength": 80,
+   "normalizedSha256": "d96d0086ca4bfb1dfc09f3329fe96bdd79ce38de8a448298627609ced6b2eb86"
+  },
+  "app.cEmAIStateManager::updateExistInterruptAccept578226": {
+   "address": "0x147bfece0",
+   "functionLength": 274,
+   "rowLength": 274,
+   "normalizedSha256": "cc8c25786f5b30359f44bff3b6dd55acaf7db1b71c73b5712fe8940c85626578"
+  },
   "app.cEmAIUpdateBTable::checkUpdateExecute578139": {
    "address": "0x1490d3e80",
    "functionLength": 66,
@@ -2059,9 +2503,9 @@
   },
   "app.cEmAIUpdateBTable::requestJumpBTableResume578132": {
    "address": "0x14c92bda0",
-   "functionLength": 144,
-   "rowLength": 144,
-   "normalizedSha256": "ddaa565035c4b81d244c5725cd4110eabe06fc5757695f20dbeb6d0b77998f45"
+   "functionLength": 11,
+   "rowLength": 11,
+   "normalizedSha256": "53b062b7443fcda6ab645ce0697faa878ec8dc9adf540a2ca6536d18e9cfc538"
   },
   "app.cEmAIUpdateBTable::resumeJumpBTable578134": {
    "address": "0x1490d4060",
@@ -2086,6 +2530,12 @@
    "functionLength": 2675,
    "rowLength": 2675,
    "normalizedSha256": "6619336450e48e304c7461a4adc31404f95193a397994c170be2b7f855920d0a"
+  },
+  "app.cEmModuleArea::checkUpdateSchedule_Gather276496": {
+   "address": "0x143ac9400",
+   "functionLength": 222,
+   "rowLength": 222,
+   "normalizedSha256": "1af787dad17dfec08fa0dacd2313718da092c4071bfab524da660a6e4354071a"
   },
   "app.cEmModuleConditions::isActive279723": {
    "address": "0x144925040",
@@ -2215,6 +2665,12 @@
    "rowLength": 107,
    "normalizedSha256": "b102caacb58d7009fe03c99cdd010ff3fe1d57844a2d3f22d9c7812c6287f514"
   },
+  "app.cEnemyDepletionCondition::evAddEnergyChargeCancelCount267903": {
+   "address": "0x148166080",
+   "functionLength": 309,
+   "rowLength": 309,
+   "normalizedSha256": "d9f43dab0ba676a7a5d69429ee310abcfd004d399d62822662d9649bf562efa6"
+  },
   "app.cEnemyExclusivePointManager::useBegin541164": {
    "address": "0x1499c6570",
    "functionLength": 183,
@@ -2232,6 +2688,30 @@
    "functionLength": 1396,
    "rowLength": 1396,
    "normalizedSha256": "d594ef5c50197484073783757d6b7ae8e1874d705544e839e2264aa8a7ddc36e"
+  },
+  "app.cEnemyExtendBase::get_ElementChargeDownActionID595018": {
+   "address": "0x144c3f1f0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEnemyExtendBase::get_ElementChargeDownFlyActionID595019": {
+   "address": "0x14bb88d00",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEnemyExtendBase::get_HedorahPredatorDownActionID595020": {
+   "address": "0x144c3f1f0",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
+  },
+  "app.cEnemyExtendBase::get_HedorahPredatorDownFlyActionID595021": {
+   "address": "0x14bb88d00",
+   "functionLength": 14,
+   "rowLength": 14,
+   "normalizedSha256": "419410aac61db0b363b6c32441b4370d1d7e21d5b9382068b8d4ef566356cea1"
   },
   "app.cEnemyNoticeHoldDetectorAttribute::.ctor594886": {
    "address": "0x149fe8a60",
@@ -2257,11 +2737,29 @@
    "rowLength": 326,
    "normalizedSha256": "b08953d6c48031658ddd394d1b80e94604b46beb37f6188a994b83a253eca268"
   },
+  "app.cGroundInfo::copy43092": {
+   "address": "0x147f01da0",
+   "functionLength": 490,
+   "rowLength": 490,
+   "normalizedSha256": "9901277479164b4c67ed318b0a67abd6be075be1846cd30a734b9bc0e664c43e"
+  },
   "app.cHealthManager::get_HealthNormalized41695": {
    "address": "0x1463492f0",
    "functionLength": 143,
    "rowLength": 143,
    "normalizedSha256": "b9c78facc16bf88553e7ffe09db5971284af156f3e227b60bf8db090f767377f"
+  },
+  "app.cMasterEnemyControllerEntity::.cctor592413": {
+   "address": "0x14b65c3c0",
+   "functionLength": 126,
+   "rowLength": 126,
+   "normalizedSha256": "6101b4802d4f94ad69bc6d71bbbb59332dcd7e49f51cf2026cca32e8b7cd6d1d"
+  },
+  "app.cMasterEnemyControllerEntity::entitySetup592377": {
+   "address": "0x1499fc1d0",
+   "functionLength": 1126,
+   "rowLength": 1126,
+   "normalizedSha256": "4beb00997813de8b26d1a29aed5675d30eb2457790dd235b48902e67ed57d793"
   },
   "app.cMasterEnemyControllerEntity::isWaitUntilActionEndBTable592376": {
    "address": "0x1499fced0",
@@ -2293,6 +2791,12 @@
    "rowLength": 9,
    "normalizedSha256": "bf1bbcbfdff2648fea66afec748603611fcd9fdac7b94315c9ad39b9e5d90b31"
   },
+  "app.user_data.EmParamBTableList::onLoad571813": {
+   "address": "0x1441b1320",
+   "functionLength": 604,
+   "rowLength": 604,
+   "normalizedSha256": "dd3d37845bbcb0dedf6bc93b4fd67e533140bddfb1289f34aa62dfa8629beb84"
+  },
   "app.user_data.EmParamParts::getPartsBreakIndex579862": {
    "address": "0x14642b280",
    "functionLength": 121,
@@ -2305,12 +2809,46 @@
    "rowLength": 118,
    "normalizedSha256": "ba11a487b302c13e8f212be1d38ff8e454814fbdbc231e4d4f60348f6487c432"
   },
+  "app.user_data.EnemyIndividualCommonData::onLoad604162": {
+   "address": "0x14a3b25b0",
+   "functionLength": 271,
+   "rowLength": 271,
+   "normalizedSha256": "ad3bab173ebb1aa8d82268e22d53cd6af61a8fa5ad8cf91bdfbe4f8458d18c25"
+  },
   "native.helper::attribute_bit_test": {
    "address": "0x14b1108e0",
    "functionLength": 42,
    "rowLength": 42,
    "normalizedSha256": "df901621a5c80e583f7ff9026ed3bd696a8e7b81ec7d2e826c7a072422da5e62",
    "pattern": "4489c1b8010000004183f81f7f??d3e023420485c00f95c0"
+  },
+  "native.helper::find_component": {
+   "address": "0x14b0acc00",
+   "functionLength": 52,
+   "rowLength": 52,
+   "normalizedSha256": "616ae2569ca492ff7272bfefa9a9bf7e95ffc267f9cd3db95de4328306a7d4de",
+   "pattern": "66837a0c0078??488b41184885c074??488b4a606666662e0f1f840000000000"
+  },
+  "native.helper::getJointByHash": {
+   "address": "0x14b030d40",
+   "functionLength": 176,
+   "rowLength": 176,
+   "normalizedSha256": "8b7d75c3317c8772d7a5fc3a0b0827ebac9f0d844db507db373e8332aad40c6e",
+   "pattern": "564883ec20488bb1c80000004885f60f84????????4189d0"
+  },
+  "native.helper::getJointPosition": {
+   "address": "0x14b02c430",
+   "functionLength": 51,
+   "rowLength": 51,
+   "normalizedSha256": "7064f7354da3957f1b6b1205bd51e665871e6844c30a2e56f1783e61926d9c8a",
+   "pattern": "564883ec204889d64889c8488b49104885c974??448b40184889f2e8????????4889f04883c4205ec3c5f857c0c5f82906eb??cccccccccccccccccccccccccc"
+  },
+  "native.helper::resolve_component_type": {
+   "address": "0x14b06edc0",
+   "functionLength": 23,
+   "rowLength": 23,
+   "normalizedSha256": "cfbf430fe8dd2b384699c8b09a50ef2fa403a9d32770549b5ba8fe7472f44130",
+   "pattern": "488b02488b0025ffff0700488b0d????????488b04c1c3cc"
   },
   "native.helper::vec3_subtract": {
    "address": "0x14b10f0c0",
@@ -2326,6 +2864,12 @@
    "normalizedSha256": "30ee2842bd76089a4a05b3bbd9459f51e0489b00b442367978e496427dbdb786",
    "pattern": "4889c88b0d????????418b500c4d8b40044c890089500889480c"
   },
+  "via.Joint::get_Position4123": {
+   "address": "0x14c298ee0",
+   "functionLength": 53,
+   "rowLength": 53,
+   "normalizedSha256": "129d495413d1433b0f9f7bf75545827978356a191b5a39ebb60ad2d1928a3408"
+  },
   "via.MathEx::diffRad1028512": {
    "address": "0x145b4aea0",
    "functionLength": 198,
@@ -2337,6 +2881,12 @@
    "functionLength": 517,
    "rowLength": 517,
    "normalizedSha256": "7dae520286feb1fef162dfdc1223e11807e4e20d7125da24021809bf96ae650b"
+  },
+  "via.Transform::getJointByHash4238": {
+   "address": "0x14c9a30c0",
+   "functionLength": 11,
+   "rowLength": 11,
+   "normalizedSha256": "8edf8cb12b9ce8ce4a3274c5c0b4d03b2dff091e18deba1d55d15ea941378476"
   },
   "via.physics.CastRayQuery::enableAllHits22366": {
    "address": "0x14c9a5750",
@@ -2364,10 +2914,16 @@
   },
   "via.vec3::op_Addition1752": {
    "address": "0x14b10f090",
-   "functionLength": 48,
-   "rowLength": 48,
-   "normalizedSha256": "dcfaef7ca43a290c1fea79320eed2cac01388d10ac7a6e69ad650df34b39ce10",
+   "functionLength": 46,
+   "rowLength": 46,
+   "normalizedSha256": "9e7bd763b9bbb9b883f2aabae06e558def21a82e34085f1277fdbb5230f2e5af",
    "rowVariants": [
+    {
+     "address": "0x14b10f090",
+     "functionLength": 46,
+     "rowLength": 46,
+     "normalizedSha256": "9e7bd763b9bbb9b883f2aabae06e558def21a82e34085f1277fdbb5230f2e5af"
+    },
     {
      "address": "0x14b10f090",
      "functionLength": 48,
@@ -2384,15 +2940,43 @@
   },
   "via.vec3::op_Multiply1756": {
    "address": "0x14b10f120",
-   "functionLength": 80,
-   "rowLength": 80,
-   "normalizedSha256": "2353cf56a0c806aab59bfbb4e69c76c67456e98abef73339ab7cd74ede4ae6a6"
+   "functionLength": 39,
+   "rowLength": 39,
+   "normalizedSha256": "f589df338050af3fc50c218e3dc7600cf3cbbcf290e2260ff675f4d3f6a2d1f1",
+   "rowVariants": [
+    {
+     "address": "0x14b10f120",
+     "functionLength": 39,
+     "rowLength": 39,
+     "normalizedSha256": "f589df338050af3fc50c218e3dc7600cf3cbbcf290e2260ff675f4d3f6a2d1f1"
+    },
+    {
+     "address": "0x14b10f120",
+     "functionLength": 80,
+     "rowLength": 80,
+     "normalizedSha256": "2353cf56a0c806aab59bfbb4e69c76c67456e98abef73339ab7cd74ede4ae6a6"
+    }
+   ]
   },
   "via.vec3::op_Subtraction1754": {
    "address": "0x14b10f0c0",
-   "functionLength": 176,
-   "rowLength": 176,
-   "normalizedSha256": "8e3bc20c40da80546e81e33580f297c55b521a90d5e2bbe86dc0325b5710fc45"
+   "functionLength": 46,
+   "rowLength": 46,
+   "normalizedSha256": "65c78dcfbeada0aed697528dc7b6f2fd4f1b3c1584a8d37d160ffe330c444973",
+   "rowVariants": [
+    {
+     "address": "0x14b10f0c0",
+     "functionLength": 46,
+     "rowLength": 46,
+     "normalizedSha256": "65c78dcfbeada0aed697528dc7b6f2fd4f1b3c1584a8d37d160ffe330c444973"
+    },
+    {
+     "address": "0x14b10f0c0",
+     "functionLength": 176,
+     "rowLength": 176,
+     "normalizedSha256": "8e3bc20c40da80546e81e33580f297c55b521a90d5e2bbe86dc0325b5710fc45"
+    }
+   ]
   }
  }
 }

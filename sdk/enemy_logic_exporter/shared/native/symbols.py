@@ -7,6 +7,7 @@ current build into ``data/profile.json``:
   suffix and, when overloaded, parameter types.
 * ``Helper`` - an unnamed function found by its relocation-masked opening
   bytes, optionally restricted to direct callees of named anchor symbols.
+* ``BTableTypeSlot`` - a type pointer read by an enemy BTable Export method.
 * ``Reviewed`` - a global or constant carried from the previous profile and
   flagged for manual review whenever the build changes.
 
@@ -37,6 +38,12 @@ class Method:
 class Helper:
     anchors: tuple = ()
     exclude: tuple = ()
+
+
+@dataclass(frozen=True)
+class BTableTypeSlot:
+    type: str
+    method: str
 
 
 @dataclass(frozen=True)
@@ -236,6 +243,101 @@ def _unique_pattern(pe, address, spec, resolved):
     raise ValueError(f"无法为辅助函数生成唯一特征：{address:#x}")
 
 
+def _btable_type_slot(spec, metadata, pe, names):
+    from capstone import CS_OP_MEM, CS_OP_REG
+    from capstone.x86 import X86_REG_RIP
+
+    record = metadata.get(name=spec.type) or {}
+    pointer = int(
+        record.get("address") or "0",
+        base=16,
+    )
+    if not pointer or not pe.contains(address=pointer):
+        raise ValueError(f"IL2CPP 类型地址为空或不在映像内：{spec.type}")
+    if names is None or not names.catalog:
+        raise ValueError(f"缺少行为表方法索引：{spec.type}")
+
+    # A relocated dump can contain runtime pointers while IL2CPP uses the
+    # preferred image base. Count both representations before accepting a slot.
+    runtime = getattr(
+        pe,
+        "runtime_base",
+        pe.base,
+    ) + (pointer - pe.base)
+    slots = set()
+    for value in {pointer, runtime}:
+        raw_pointer = value.to_bytes(
+            length=8,
+            byteorder="little",
+        )
+        pattern = re.compile(pattern=re.escape(pattern=raw_pointer))
+        for (_, rva, size, raw), flags in zip(
+            pe.sections,
+            pe.section_flags,
+        ):
+            if flags & SECTION_EXECUTABLE:
+                continue
+            for match in pattern.finditer(
+                string=pe.data,
+                pos=raw,
+                endpos=raw + size,
+            ):
+                slot = pe.base + rva + match.start() - raw
+                if slot % 8 == 0:
+                    slots.add(slot)
+    if len(slots) != 1:
+        candidates = ", ".join(hex(address) for address in sorted(slots))
+        raise ValueError(
+            f"行为表类型槽无法唯一定位：{spec.type}（{len(slots)}）{candidates}"
+        )
+    slot = slots.pop()
+    actual = int.from_bytes(
+        bytes=pe.read(
+            address=slot,
+            size=8,
+        ),
+        byteorder="little",
+    )
+    if hasattr(
+        pe,
+        "normalize",
+    ):
+        actual = pe.normalize(address=actual)
+    if actual != pointer:
+        raise ValueError(f"行为表类型槽 {slot:#x} 与 IL2CPP 类型地址冲突：{spec.type}")
+
+    # Decode from a known method boundary, never from a byte-pattern hit.
+    export = re.compile(pattern=r"app\.Em\d+_\d+_BTable_\w+_Export")
+    method = re.compile(pattern=spec.method)
+    for start, aliases in names.catalog.items():
+        if not any(
+            owner.startswith("app.Em")
+            and export.fullmatch(string=owner)
+            and method.fullmatch(string=name)
+            for owner, name in aliases
+        ):
+            continue
+        body, _ = instructions(
+            pe=pe,
+            start=start,
+        )
+        for ins in body:
+            if ins.mnemonic not in ("mov", "cmp") or len(ins.operands) != 2:
+                continue
+            reg, mem = ins.operands
+            if ins.mnemonic == "cmp" and reg.type == CS_OP_MEM:
+                reg, mem = mem, reg
+            if (
+                reg.type == CS_OP_REG
+                and mem.type == CS_OP_MEM
+                and mem.size == 8
+                and mem.mem.base == X86_REG_RIP
+                and ins.address + ins.size + mem.mem.disp == slot
+            ):
+                return slot
+    raise ValueError(f"敌人行为表 {spec.method} 未读取类型槽 {slot:#x}：{spec.type}")
+
+
 def resolve_symbols(specs, metadata, pe, previous, names=None):
     """Resolve all specs; ``previous`` is the last reviewed profile document.
 
@@ -244,8 +346,10 @@ def resolve_symbols(specs, metadata, pe, previous, names=None):
     """
     old = previous.get("symbols", {})
     resolved, report = {}, dict(moved=[], changed=[], reviewed=[])
+    priority = {Method: 0, Helper: 1, BTableTypeSlot: 2, Reviewed: 3}
     order = sorted(
-        specs, key=lambda n: {Method: 0, Helper: 1, Reviewed: 2}[type(specs[n])]
+        specs,
+        key=lambda n: priority[type(specs[n])],
     )
     for name in order:
         spec = specs[name]
@@ -269,12 +373,30 @@ def resolve_symbols(specs, metadata, pe, previous, names=None):
                 patternRole="locator_only",
                 patternLength=len(pattern) // 2,
             )
+        elif isinstance(
+            spec,
+            BTableTypeSlot,
+        ):
+            slot = _btable_type_slot(
+                spec=spec,
+                metadata=metadata,
+                pe=pe,
+                names=names,
+            )
+            record = dict(value=hex(slot))
         else:
             if "value" not in before:
                 raise ValueError(f"人工核对常量缺少上一版本取值：{name}")
             record = dict(value=before["value"], note=spec.note)
             report["reviewed"].append(name)
-        if before.get("address") not in (None, record.get("address")):
+        if isinstance(
+            spec,
+            BTableTypeSlot,
+        ):
+            moved = before.get("value") != record["value"]
+        else:
+            moved = before.get("address") not in (None, record.get("address"))
+        if moved:
             report["moved"].append(name)
         if previous.get("digestScheme") == DIGEST_SCHEME and before.get(
             "normalizedSha256"

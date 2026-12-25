@@ -15,6 +15,7 @@ from ..resources.action_names import ActionNames
 from ..logic.common_conditions import recover_condition
 from ..logic.compound_conditions import recover_compound_condition
 from ..logic.commands import leaf_expression
+from ..logic.desire_recover import bind_desire_recovery
 from .player_view import build_player_view
 from ..resources.variables import referenced_variables
 
@@ -197,7 +198,7 @@ def build_chain(
         if source is not None and source not in sources:
             raise ValueError("子表引用未核实的资源")
         body, factories = sources[source] if source is not None else (None, None)
-        node_ids = {node["id"] for node in table["nodes"]}
+        node_ids = {node["id"]: node for node in table["nodes"]}
         if len(node_ids) != len(table["nodes"]) or table["entry"] not in node_ids:
             raise ValueError("节点重复或局部入口无效")
         for node in table["nodes"]:
@@ -377,7 +378,15 @@ def build_chain(
                     )
                 )
             elif node["kind"] == "mutation":
-                if node["effect"] == "set_timer_state":
+                if node["effect"] == "request_desire_recovery":
+                    bind_desire_recovery(
+                        node=node,
+                        boundary=node_ids[node["next"]],
+                        table=body,
+                        resources=resources,
+                        enemy_id=model["enemyId"],
+                    )
+                elif node["effect"] == "set_timer_state":
                     node["timerGuid"] = scalar(argument["_TargetVariableIndex"])
                     node["setType"] = scalar(argument["_SetType"])
                     node["timer"] = resources.timer(body, node["timerGuid"])
@@ -434,6 +443,14 @@ def build_chain(
         boundaries=action_binding_boundaries,
     )
     graph["actionNameCatalog"] = names.catalog()
+    if model.get("nativeVerification") == "matched":
+        # Frozen expressions keep their original resource dependencies even
+        # when their native recipes need not be evaluated again on rebind.
+        resources.accessed.update(
+            resources.resolve(relative=path)
+            for path in model["sources"]
+            if path not in resources.accessed
+        )
     graph["sources"] = sorted(resources.accessed)
     graph["coverage"] = {
         "localTables": len(graph["tables"]),
@@ -568,6 +585,24 @@ def trace_until_request(graph, context, *, position=None, max_steps=256):
                 },
             }
         elif node["kind"] == "mutation":
+            if node["effect"] == "request_desire_recovery":
+                selection = node["argumentCacheBoundary"]["selection"]
+                result = path[-1]["preConversionSelection"] = {}
+                while "guard" in selection:
+                    outcome = evaluate_expression(
+                        expression=selection["guard"],
+                        registry=registry,
+                        context=context,
+                    )
+                    if outcome.truth is None:
+                        result["missing"] = selection["guard"]["key"]
+                        break
+                    selection = selection["true" if outcome.truth else "false"]
+                    result.update(
+                        (key, value)
+                        for key, value in selection.items()
+                        if key not in ("guard", "true", "false")
+                    )
             return {
                 "status": "state_change_required",
                 "mutation": node,

@@ -91,8 +91,30 @@ def _player_target_status(argument):
 
 
 def _enemy_target_status(argument):
-    """The monster-target branch of CheckStatus.execute_Status, "false" or None."""
-    if enum_number(argument["_EditCategory"]) != 3:
+    """Reviewed monster-target status, unconditional "false", or unknown."""
+
+    category = enum_number(value=argument["_EditCategory"])
+    if category == 2:
+        name = enum_name(value=typed(value=argument["BadConditions"])[1]["_EditArg"])
+        if name in ("FROZEN", "SPIDER_WEB"):
+            return "false"
+        # execute_BadCondition passes the monster condition ID to isActive.
+        first = {"PARALYSE": 5, "SLEEP": 7}.get(name)
+        if first is None:
+            return None
+        states = combined(
+            "any",
+            *(
+                compare(
+                    key=f"selected_enemy_condition_state:{index}",
+                    value=1,
+                    source=f"目标怪物 cEmModuleConditions.isActive({first}) 检查 _Conditions[{index}]._State",
+                )
+                for index in (first, first + 1)
+            ),
+        )
+        return states, BAD_CONDITION_LABELS[name]
+    if category != 3:
         return None
     name = enum_name(typed(argument["Status"])[1]["_EditArg"])
     if name in ENEMY_TARGET_STATUS_FALSE:
@@ -322,14 +344,32 @@ def recover_condition(node, enemy_id, resources):
                 )
             )
         enemy = _enemy_target_status(argument)
-        if enemy != "false":
+        if enemy == "false":
+            extra["detail"] = "目标为玩家时读取玩家状态，目标为怪物时返回假。"
+        else:
             if enemy is None:
                 enemy = dict(
                     kind="unknown", reason="目标为怪物时的状态映射尚未逐项固化"
                 )
+                extra["detail"] = (
+                    "目标为玩家时读取玩家状态，目标为怪物时的分支保留未知。"
+                )
             else:
                 enemy, label = enemy
-                summary = "当前目标（怪物）处于 " + label
+                if enum_number(value=argument["_EditCategory"]) == 2:
+                    chains = receipt()["evidence"]
+                    is_active = next(
+                        row
+                        for row in chains["target_stun"]
+                        if row["type"] == "app.cEmModuleConditions"
+                    )
+                    extra["semanticEvidence"] = [*chains[evidence], is_active]
+                    extra["detail"] = (
+                        "目标为玩家时读取玩家异常状态，目标为怪物时检查对应两项 _State 是否至少一项等于 1。"
+                    )
+                else:
+                    summary = "当前目标（怪物）处于 " + label
+                    extra["detail"] = "目标为怪物时读取对应的怪物状态。"
             branches.append(
                 combined(
                     "all",
@@ -341,7 +381,6 @@ def recover_condition(node, enemy_id, resources):
                 )
             )
         expression = combined("all", guard, combined("any", *branches))
-        extra["detail"] = "目标为玩家时读取玩家状态；目标为怪物时的分支保留未知。"
     elif key == "cCheckStateSignTyoe":
         evidence = "state_sign"
         name = enum_name(argument["_EditArg"])

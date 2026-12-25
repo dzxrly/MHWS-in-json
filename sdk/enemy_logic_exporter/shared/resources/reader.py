@@ -297,33 +297,132 @@ class Resources:
             )
         return source, asset, index, info, [*visited, source]
 
-    def action(self, table, argument):
-        index = scalar(argument["_EditAssetIndex"])
-        guid = scalar(argument["_EditActionGuid"])
-        variant = scalar(argument["_EditBranchedParamGuid"])
-        bank = self.read(self.reference(table["_OrderBank"]))
+    def action_record(self, table, argument, *, with_category=False):
+        """Select the serialized cID without reading any action parameters."""
+        index = scalar(value=argument["_EditAssetIndex"])
+        guid = scalar(value=argument["_EditActionGuid"])
+        bank_path = self.reference(wrapper=table["_OrderBank"])
+        bank = self.read(bank_path)
+        setting_type = "app.btable.AppBTableUtil.cSelectActionArgSetting"
         settings = [
-            typed(s)[1]
-            for s in bank["_CommandArgumentSettingList"]
-            if typed(s)[0] == "app.btable.AppBTableUtil.cSelectActionArgSetting"
+            (i, setting)
+            for i, (kind, setting) in enumerate(
+                iterable=map(
+                    typed,
+                    bank["_CommandArgumentSettingList"],
+                )
+            )
+            if kind == setting_type
         ]
-        if len(settings) != 1 or type(index) is not int:
-            raise ValueError("动作资产索引无法唯一绑定")
-        assets = settings[0]["_AssetDataList"]
-        if not 0 <= index < len(assets):
-            raise ValueError("动作资产索引越界")
-        asset = typed(assets[index])[1]
-        holder = typed(asset["_Asset"])[1]
-        source = self.reference(holder["_ActionID"])
+        if len(settings) != 1:
+            raise ValueError(
+                f"{bank_path} 的 cSelectActionArgSetting 匹配到 {len(settings)} 项"
+            )
+        setting_index, setting = settings[0]
+        assets = setting["_AssetDataList"]
+        if type(index) is not int or not 0 <= index < len(assets):
+            raise ValueError(f"{bank_path} 的动作资产索引无效：{index}")
+        asset_type, asset = typed(value=assets[index])
+        if not asset.get("_Asset"):
+            raise ValueError(f"{bank_path} 的动作资产 {index} 缺少 _Asset")
+        holder_type, holder = typed(value=asset["_Asset"])
+        if holder_type != "ace.cActionIDHolder" or not holder.get("_ActionID"):
+            raise ValueError(
+                f"{bank_path} 的动作资产 {index} 缺少动作持有者的 _ActionID"
+            )
+        source = self.reference(wrapper=holder["_ActionID"])
         data = self.read(source)
-        records = typed(data["_ActionIDArray"])[1]["_DataArray"]
+        array_type, records = typed(value=data["_ActionIDArray"])
+        if (
+            not isinstance(
+                guid,
+                str,
+            )
+            or not guid
+            or guid == EMPTY_GUID
+        ):
+            raise ValueError(f"{source} 的 _EditActionGuid 无效：{guid}")
+        key = guid.casefold()
         matches = [
-            typed(r)[1]
-            for r in records
-            if action_request_guid(typed(r)[1]).casefold() == str(guid).casefold()
+            (i, kind, record)
+            for i, (kind, record) in enumerate(
+                iterable=map(
+                    typed,
+                    records["_DataArray"],
+                )
+            )
+            if action_request_guid(record=record).casefold() == key
         ]
         if len(matches) != 1:
-            raise ValueError(f"动作 GUID 无法唯一绑定：{guid}")
+            raise ValueError(f"{source} 的动作 GUID {guid} 匹配到 {len(matches)} 项")
+        ordinal, record_type, record = matches[0]
+        selection = dict(
+            assetIndex=index,
+            actionGuid=guid,
+            instanceActionGuid=record["_InstanceGuid"],
+            actionGuidBinding=(
+                "instance_guid"
+                if record.get(
+                    "_BaseActionGuid",
+                    EMPTY_GUID,
+                ).casefold()
+                == EMPTY_GUID
+                else "base_guid"
+            ),
+            actionClass=record["_Class"],
+            source=source,
+        )
+        if with_category:
+            # getActionCategory matches the holder's export, independently of
+            # the GUID-to-index dictionary used at runtime by getActionID.
+            export_guid = holder.get("_ExportGuid")
+            if (
+                not isinstance(
+                    export_guid,
+                    str,
+                )
+                or not export_guid
+            ):
+                raise ValueError(f"{bank_path} 的动作资产 {index} 缺少 _ExportGuid")
+            exports_type, exports = typed(value=data["_ExportSettingArray"])
+            categories = [
+                (i, kind, entry["_ActionCategory"])
+                for i, (kind, entry) in enumerate(
+                    iterable=map(
+                        typed,
+                        exports["_DataArray"],
+                    )
+                )
+                if entry["_Guid"].casefold() == export_guid.casefold()
+            ]
+            if len(categories) != 1:
+                raise ValueError(
+                    f"{source} 的 _ExportGuid {export_guid} 匹配到 {len(categories)} 项"
+                )
+            export_index, export_type, category = categories[0]
+            if type(category) is not int:
+                raise ValueError(f"{source} 的 _ActionCategory 不是整数")
+            selection.update(
+                orderBank=bank_path,
+                holderBodyPointer=(
+                    f"/_CommandArgumentSettingList/{setting_index}/{setting_type}"
+                    f"/_AssetDataList/{index}/{asset_type}/_Asset/{holder_type}"
+                ),
+                resourceOrdinal=ordinal,
+                actionRecordPointer=f"/_ActionIDArray/{array_type}/_DataArray/{ordinal}/{record_type}",
+                exportGuid=export_guid,
+                actionCategory=category,
+                exportRecordPointer=f"/_ExportSettingArray/{exports_type}/_DataArray/{export_index}/{export_type}",
+            )
+        return selection, asset, record
+
+    def action(self, table, argument):
+        selection, asset, record = self.action_record(
+            table=table,
+            argument=argument,
+        )
+        guid = selection["actionGuid"]
+        variant = scalar(value=argument["_EditBranchedParamGuid"])
         declared_parameter_source = self.reference(asset["_ParamAsset"])
         try:
             (
@@ -335,19 +434,19 @@ class Resources:
             ) = self.action_parameter_entry(declared_parameter_source, guid)
         except ActionBindingError as error:
             error.context.update(
-                assetIndex=index,
-                source=source,
+                assetIndex=selection["assetIndex"],
+                source=selection["source"],
                 actionGuid=guid,
                 parameterVariantGuid=variant,
                 declaredParameterAsset=declared_parameter_source,
-                actionIdRecord=dict(matches[0]),
+                actionIdRecord=dict(record),
                 rawArgument=dict(argument),
                 tableGuid=table.get("_ThisGuid"),
             )
             raise
         default_parameter = parameter_asset["_ActionClassList"][parameter_index]
         default_parameter_type, _ = typed(default_parameter)
-        action_id_class = matches[0]["_Class"]
+        action_id_class = selection["actionClass"]
         requested_variant = str(variant).casefold() != EMPTY_GUID
         use_branched = parameter_asset.get("_IsUseBranchedParam")
         if requested_variant and type(use_branched) is not bool:
@@ -376,15 +475,10 @@ class Resources:
         parameter_class = parameter_type.split(".")[-1]
         classes_match = parameter_class == action_id_class
         result = {
-            "assetIndex": index,
+            "assetIndex": selection["assetIndex"],
             "actionGuid": guid,
-            "instanceActionGuid": matches[0]["_InstanceGuid"],
-            "actionGuidBinding": (
-                "instance_guid"
-                if matches[0].get("_BaseActionGuid", EMPTY_GUID).casefold()
-                == EMPTY_GUID
-                else "base_guid"
-            ),
+            "instanceActionGuid": selection["instanceActionGuid"],
+            "actionGuidBinding": selection["actionGuidBinding"],
             "parameterVariantGuid": variant,
             "actionClass": action_id_class,
             "actionIdClass": action_id_class,
@@ -409,7 +503,7 @@ class Resources:
                     else []
                 )
             ),
-            "source": source,
+            "source": selection["source"],
             "parameterAsset": parameter_source,
             "declaredParameterAsset": declared_parameter_source,
             "parameterResolutionChain": parameter_chain,

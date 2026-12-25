@@ -1,0 +1,177 @@
+{
+  "scope": "In convertAction after onConvertAction, before subsequent attribute and FieldPitfall checks. Each getter pair must have both sign bits clear in both ACTION_ID values. Indexed targets are ordered by the false/true result of the Extend field comparison.",
+  "fieldChecks": [
+    ["app.cEnemyExtendBase", "_Accessor", "app.EnemyAccessor", "0x10"],
+    ["app.EnemyAccessor", "<ContextHolder>k__BackingField", "app.cEnemyContextHolder", "0x68"],
+    ["app.cEnemyContextHolder", "_Em", "app.cEnemyContext", "0x40"],
+    ["app.cEnemyContext", "Hit", "app.cEmModuleHit", "0x1f8"],
+    ["app.cEmModuleHit", "DamageActionType", "app.EnemyDef.Damage.ACTION_TYPE", "0x14"],
+    ["app.cEmModuleHit", "AttackerEmNow", "app.TARGET_ACCESS_KEY", "0x108"],
+    ["app.cEnemyContext", "CombatEm", "app.cEmModuleCombatEm", "0x180"],
+    ["app.cEmModuleCombatEm", "Target", "app.TARGET_ACCESS_KEY", "0xd0"],
+    ["app.TARGET_ACCESS_KEY", "Category", "app.TARGET_ACCESS_KEY.CATEGORY", "0x10"],
+    ["app.TARGET_ACCESS_KEY", "UniqueIndex", "System.Int32", "0x14"],
+    ["app.cEnemyManageInfo", "<Context>k__BackingField", "app.cEnemyContextHolder", "0x30"],
+    ["app.cEnemyContext", "_FlagArray", "System.Boolean[]", "0x308"],
+    ["app.cEnemyContext", "Basic", "app.cEmModuleBasic", "0x108"],
+    ["app.cEmModuleBasic", "EmID", "app.EnemyDef.ID", "0x48"],
+    ["app.cEnemyContext", "StandState", "app.CharacterDef.STAND_STATE", "0x384"],
+    ["ace.ACTION_ID", "_Category", "System.Int32", "0x10"],
+    ["ace.ACTION_ID", "_Index", "System.Int32", "0x14"],
+    ["app.cEm0071_00Extend", "<State>k__BackingField", "app.Em0071Def.STATE", "0xec"],
+    ["app.cEm0005_00Extend", "_GasAttackWork_NowLoopCount", "System.Int32", "0x80"],
+    ["app.cEm0152_00Extend", "_IsNeedConvertDamageAction", "System.Boolean", "0x179"]
+  ],
+  "enumChecks": {
+    "app.TARGET_ACCESS_KEY.CATEGORY": {"ENEMY": 1},
+    "app.EnemyDef.Damage.ACTION_TYPE": {"COMBAT_EM_VITAL0": 162},
+    "app.EnemyDef.FLAG_BIT": {"DONE_CONTEXT_SETUP_END": 7},
+    "app.EnemyDef.ID": {"EM0160_00_0": 27, "EM0163_00_0": 31},
+    "app.CharacterDef.STAND_STATE": {"FLY": 1},
+    "app.Em0071Def.STATE": {"SUPER": 2}
+  },
+  "lookup": {
+    "type": "app.TargetAccessKeyUtil",
+    "method": "getEnemyManageInfo1226808",
+    "address": "0x1401c32f0",
+    "end": "0x1401c33e4",
+    "nativeBytes": "4156565755534883ec20833a010f85bf0000004489c34989d64889cf8b720431d241b80a00000041b904000000e84e018f0781e6ff030000418b6e044889f9ba0a00000041b80800000041b904000000e82b018f07c1ed0a488b0571347314488b88c0000000488d41208b510885d2783e488b4910ba0000001c23512c81fa000000147525488b490848c1e92681e1ffff0300488b1596e87314488d0c4948c1e10448837c0a20007405480fbae83f40382c30751d488b151434731484db741f488b82d0000000488b4018488b44f020eb0231c04883c4205b5d5f5e415ec34889f94189f04883c4205b5d5f5e415ee9bc3de209",
+    "methodBaseName": "getEnemyManageInfo",
+    "returns": "app.cEnemyManageInfo",
+    "parameters": ["app.TARGET_ACCESS_KEY", "System.Boolean"],
+    "parameterModifiers": ["ByRef", null],
+    "implFlags": ""
+  },
+  "inequality": {
+    "type": "ace.ACTION_ID",
+    "method": "op_Inequality34493",
+    "address": "0x14b10f220",
+    "end": "0x14b10f22a",
+    "nativeBytes": "488b02493b000f95c0c3",
+    "methodBaseName": "op_Inequality",
+    "returns": "System.Boolean",
+    "parameters": ["ace.ACTION_ID", "ace.ACTION_ID"],
+    "parameterModifiers": [null, null],
+    "implFlags": ""
+  },
+  "onConvertActionWrites": {
+    "EM0005_00_0": {
+      "type": "app.cEm0005_00Extend",
+      "method": "onConvertAction281988",
+      "address": "0x14c5f3db0",
+      "end": "0x14c5f3e69",
+      "nativeBytes": "5657534883ec504c89c74889d64889cb488b0579ce13084831e04889442448488b059a4025084c8d442440498900480fbaf73f4889fae835b4b1fe84c07464488b05824025084c8d4424384989004889d94889fae817b4b1fe84c07446488b056c4025084c8d4424304989004889d94889fae8f9b3b1fe84c07428488b05564025084c8d4424284989004889d94889fae8dbb3b1fe84c0740ac7868000000000000000488b4c24484831e1e8509eb3fe904883c4505b5f5ec3",
+      "methodBaseName": "onConvertAction",
+      "returns": "System.Void",
+      "parameters": ["ace.ACTION_ID"],
+      "parameterModifiers": ["ByRef"],
+      "implFlags": "HasThis",
+      "field": "_GasAttackWork_NowLoopCount",
+      "value": 0,
+      "exceptActionIds": [[0, 46], [0, 47], [0, 48], [0, 49]]
+    },
+    "EM0152_00_0": {
+      "type": "app.cEm0152_00Extend",
+      "method": "onConvertAction597330",
+      "address": "0x149397450",
+      "end": "0x14939751a",
+      "nativeBytes": "5657534883ec404c89c74889d64889cb488b05d997390b4831e04889442438488b055a544c0b4c8d442430498900480fbaf73f4889fae8751dd50184c0746e80be8001000000741280be7901000000745c488d0530544c0beb4d80be810100000074e50fb68679010000488d0d1f504c0b48c1e003480d00040000488b0408488907488b0557544c0b4c8d4424284989004889d94889fae8141dd50184c0740d488d0541544c0b488b00488907c6867901000000488b4c24384831e1e89f67d901904883c4405b5f5ec3",
+      "methodBaseName": "onConvertAction",
+      "returns": "System.Void",
+      "parameters": ["ace.ACTION_ID"],
+      "parameterModifiers": ["ByRef"],
+      "implFlags": "HasThis",
+      "field": "_IsNeedConvertDamageAction",
+      "value": false
+    }
+  },
+  "selector": {"type": "app.cEm0071_00Extend", "field": "<State>k__BackingField", "value": 2},
+  "baseGetters": {
+    "8": {"type": "app.cEnemyExtendBase", "method": "get_ElementChargeDownActionID595018", "address": "0x144c3f1f0", "end": "0x144c3f1fe", "nativeBytes": "4889c8488b0d26d3c00f488908c3", "targets": [{"category": -1, "index": -1}]},
+    "9": {"type": "app.cEnemyExtendBase", "method": "get_ElementChargeDownFlyActionID595019", "address": "0x14bb88d00", "end": "0x14bb88d0e", "nativeBytes": "4889c8488b0d1638cc08488908c3", "targets": [{"category": -1, "index": -1}]},
+    "10": {"type": "app.cEnemyExtendBase", "method": "get_HedorahPredatorDownActionID595020", "address": "0x144c3f1f0", "end": "0x144c3f1fe", "nativeBytes": "4889c8488b0d26d3c00f488908c3", "targets": [{"category": -1, "index": -1}]},
+    "11": {"type": "app.cEnemyExtendBase", "method": "get_HedorahPredatorDownFlyActionID595021", "address": "0x14bb88d00", "end": "0x14bb88d0e", "nativeBytes": "4889c8488b0d1638cc08488908c3", "targets": [{"category": -1, "index": -1}]}
+  },
+  "overrides": {
+    "EM0001_00_0": {
+      "8": {"type": "app.cEm0001_00Extend", "method": "get_ElementChargeDownActionID593254", "address": "0x14bd7c100", "end": "0x14bd7c10e", "nativeBytes": "4889c8488b0d56c1b008488908c3", "targets": [{"category": 0, "index": 216, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0001_00Extend", "method": "get_ElementChargeDownFlyActionID593255", "address": "0x14bd7c110", "end": "0x14bd7c11e", "nativeBytes": "4889c8488b0d5ec1b008488908c3", "targets": [{"category": 0, "index": 219, "actionClass": "cGrappleVsWyvernFly"}]}
+    },
+    "EM0002_00_0": {
+      "8": {"type": "app.cEm0002_00Extend", "method": "get_ElementChargeDownActionID593289", "address": "0x14c2c3600", "end": "0x14c2c360e", "nativeBytes": "4889c8488b0d9ef55a08488908c3", "targets": [{"category": 0, "index": 302, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0002_00Extend", "method": "get_ElementChargeDownFlyActionID593290", "address": "0x14c2c3610", "end": "0x14c2c361e", "nativeBytes": "4889c8488b0d96f55a08488908c3", "targets": [{"category": 0, "index": 303, "actionClass": "cGrappleVsWyvernFly"}]}
+    },
+    "EM0002_50_0": {
+      "8": {"type": "app.cEm0002_50Extend", "method": "get_ElementChargeDownActionID612113", "address": "0x14c3fea80", "end": "0x14c3fea8e", "nativeBytes": "4889c8488b0d6ef84e08488908c3", "targets": [{"category": 0, "index": 302, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0002_50Extend", "method": "get_ElementChargeDownFlyActionID612114", "address": "0x14c3fea90", "end": "0x14c3fea9e", "nativeBytes": "4889c8488b0d66f84e08488908c3", "targets": [{"category": 0, "index": 303, "actionClass": "cGrappleVsWyvernFly"}]},
+      "10": {"type": "app.cEm0002_50Extend", "method": "get_HedorahPredatorDownActionID612115", "address": "0x14c3feaa0", "end": "0x14c3feaae", "nativeBytes": "4889c8488b0da6f94e08488908c3", "targets": [{"category": 0, "index": 345, "actionClass": "cGrappleVsHedorah"}]},
+      "11": {"type": "app.cEm0002_50Extend", "method": "get_HedorahPredatorDownFlyActionID612116", "address": "0x14c3feab0", "end": "0x14c3feabe", "nativeBytes": "4889c8488b0daef94e08488908c3", "targets": [{"category": 0, "index": 348, "actionClass": "cGrappleVsHedorahFly"}]}
+    },
+    "EM0005_00_0": {
+      "8": {"type": "app.cEm0005_00Extend", "method": "get_ElementChargeDownActionID281989", "address": "0x14c5f3d90", "end": "0x14c5f3d9e", "nativeBytes": "4889c8488b0dde432508488908c3", "targets": [{"category": 0, "index": 143, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0005_00Extend", "method": "get_ElementChargeDownFlyActionID281990", "address": "0x14c5f3da0", "end": "0x14c5f3dae", "nativeBytes": "4889c8488b0dd6432508488908c3", "targets": [{"category": 0, "index": 144, "actionClass": "cGrappleVsWyvernFly"}]}
+    },
+    "EM0008_00_0": {
+      "8": {"type": "app.cEm0008_00Extend", "method": "get_ElementChargeDownActionID541237", "address": "0x14c73dde0", "end": "0x14c73ddee", "nativeBytes": "4889c8488b0d1e900f08488908c3", "targets": [{"category": 0, "index": 201, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0008_00Extend", "method": "get_ElementChargeDownFlyActionID541238", "address": "0x14c73ddf0", "end": "0x14c73ddfe", "nativeBytes": "4889c8488b0d16900f08488908c3", "targets": [{"category": 0, "index": 202, "actionClass": "cGrappleVsWyvernFly"}]}
+    },
+    "EM0022_00_0": {
+      "8": {"type": "app.cEm0022_00Extend", "method": "get_ElementChargeDownActionID612156", "address": "0x14b766c10", "end": "0x14b766c1e", "nativeBytes": "4889c8488b0d0ea81109488908c3", "targets": [{"category": 0, "index": 145, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0022_00Extend", "method": "get_ElementChargeDownFlyActionID612157", "address": "0x14b766c20", "end": "0x14b766c2e", "nativeBytes": "4889c8488b0d06a81109488908c3", "targets": [{"category": 0, "index": 146, "actionClass": "cGrappleVsWyvernFly"}]}
+    },
+    "EM0046_00_0": {
+      "8": {"type": "app.cEm0046_00Extend", "method": "get_ElementChargeDownActionID578298", "address": "0x14b8d6c00", "end": "0x14b8d6c0e", "nativeBytes": "4889c8488b0da6affa08488908c3", "targets": [{"category": 0, "index": 234, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0046_00Extend", "method": "get_ElementChargeDownFlyActionID578299", "address": "0x14b8d6c10", "end": "0x14b8d6c1e", "nativeBytes": "4889c8488b0d9eaffa08488908c3", "targets": [{"category": 0, "index": 235, "actionClass": "cGrappleVsWyvernFly"}]}
+    },
+    "EM0071_00_0": {
+      "8": {"type": "app.cEm0071_00Extend", "method": "get_ElementChargeDownActionID542592", "address": "0x147bbcd40", "end": "0x147bbcd67", "nativeBytes": "4889c831c94183b8ec000000020f94c1488d15c999c90c48c1e105488b8c11d0040000488908c3", "targets": [{"category": 0, "index": 154, "actionClass": "cGrappleVsWyvernElementFourLeg"}, {"category": 0, "index": 158, "actionClass": "cGrappleVsWyvernElementSixLeg"}]},
+      "9": {"type": "app.cEm0071_00Extend", "method": "get_ElementChargeDownFlyActionID542593", "address": "0x147bbcd70", "end": "0x147bbcd97", "nativeBytes": "4889c831c94183b8ec000000020f94c1488d159999c90c48c1e105488b8c11d8040000488908c3", "targets": [{"category": 0, "index": 155, "actionClass": "cGrappleVsWyvernElementFourLegFly"}, {"category": 0, "index": 159, "actionClass": "cGrappleVsWyvernElementSixLegFly"}]}
+    },
+    "EM0082_00_0": {
+      "8": {"type": "app.cEm0082_00Extend", "method": "get_ElementChargeDownActionID553145", "address": "0x14cbc2e30", "end": "0x14cbc2e3e", "nativeBytes": "4889c8488b0d76e3cc07488908c3", "targets": [{"category": 0, "index": 250, "actionClass": "cGrappleVsWyvernElement"}]},
+      "9": {"type": "app.cEm0082_00Extend", "method": "get_ElementChargeDownFlyActionID553146", "address": "0x14cbc2e40", "end": "0x14cbc2e4e", "nativeBytes": "4889c8488b0d6ee3cc07488908c3", "targets": [{"category": 0, "index": 251, "actionClass": "cGrappleVsWyvernElementFly"}]}
+    },
+    "EM0100_51_0": {
+      "8": {"type": "app.cEm0100_51Extend", "method": "get_ElementChargeDownActionID596562", "address": "0x14bacfe70", "end": "0x14bacfe7e", "nativeBytes": "4889c8488b0d8e17dc08488908c3", "targets": [{"category": 0, "index": 133, "actionClass": "cGrappleVsWyvernElement"}]},
+      "9": {"type": "app.cEm0100_51Extend", "method": "get_ElementChargeDownFlyActionID596563", "address": "0x14bacfe80", "end": "0x14bacfe8e", "nativeBytes": "4889c8488b0d8617dc08488908c3", "targets": [{"category": 0, "index": 134, "actionClass": "cGrappleVsWyvernElementFly"}]},
+      "10": {"type": "app.cEm0100_51Extend", "method": "get_HedorahPredatorDownActionID596564", "address": "0x14bacfe90", "end": "0x14bacfe9e", "nativeBytes": "4889c8488b0d8e17dc08488908c3", "targets": [{"category": 0, "index": 137, "actionClass": "cGrappleVsHedorah"}]},
+      "11": {"type": "app.cEm0100_51Extend", "method": "get_HedorahPredatorDownFlyActionID596565", "address": "0x14bacfea0", "end": "0x14bacfeae", "nativeBytes": "4889c8488b0d9617dc08488908c3", "targets": [{"category": 0, "index": 140, "actionClass": "cGrappleVsHedorahFly"}]}
+    },
+    "EM0113_51_0": {
+      "8": {"type": "app.cEm0113_51Extend", "method": "get_ElementChargeDownActionID596614", "address": "0x14bf7b770", "end": "0x14bf7b77e", "nativeBytes": "4889c8488b0d1ef08c08488908c3", "targets": [{"category": 0, "index": 175, "actionClass": "cGrappleVsWyvernElement"}]},
+      "9": {"type": "app.cEm0113_51Extend", "method": "get_ElementChargeDownFlyActionID596615", "address": "0x14bf7b780", "end": "0x14bf7b78e", "nativeBytes": "4889c8488b0d16f08c08488908c3", "targets": [{"category": 0, "index": 176, "actionClass": "cGrappleVsWyvernElementFly"}]},
+      "10": {"type": "app.cEm0113_51Extend", "method": "get_HedorahPredatorDownActionID596616", "address": "0x14bf7b790", "end": "0x14bf7b79e", "nativeBytes": "4889c8488b0d1ef08c08488908c3", "targets": [{"category": 0, "index": 179, "actionClass": "cGrappleVsHedorah"}]},
+      "11": {"type": "app.cEm0113_51Extend", "method": "get_HedorahPredatorDownFlyActionID596617", "address": "0x14bf7b7a0", "end": "0x14bf7b7ae", "nativeBytes": "4889c8488b0d26f08c08488908c3", "targets": [{"category": 0, "index": 182, "actionClass": "cGrappleVsHedorahFly"}]}
+    },
+    "EM0150_50_0": {
+      "8": {"type": "app.cEm0150_50Extend", "method": "get_ElementChargeDownActionID596716", "address": "0x14c3ff930", "end": "0x14c3ff93e", "nativeBytes": "4889c8488b0dd6ee4108488908c3", "targets": [{"category": 0, "index": 272, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0150_50Extend", "method": "get_ElementChargeDownFlyActionID596717", "address": "0x14c3ff940", "end": "0x14c3ff94e", "nativeBytes": "4889c8488b0ddeee4108488908c3", "targets": [{"category": 0, "index": 275, "actionClass": "cGrappleVsWyvernFly"}]},
+      "10": {"type": "app.cEm0150_50Extend", "method": "get_HedorahPredatorDownActionID596718", "address": "0x14c3ff950", "end": "0x14c3ff95e", "nativeBytes": "4889c8488b0d6eef4108488908c3", "targets": [{"category": 0, "index": 295, "actionClass": "cGrappleVsHedorah"}]},
+      "11": {"type": "app.cEm0150_50Extend", "method": "get_HedorahPredatorDownFlyActionID596719", "address": "0x14c3ff960", "end": "0x14c3ff96e", "nativeBytes": "4889c8488b0d76ef4108488908c3", "targets": [{"category": 0, "index": 298, "actionClass": "cGrappleVsHedorahFly"}]}
+    },
+    "EM0151_00_0": {
+      "8": {"type": "app.cEm0151_00Extend", "method": "get_ElementChargeDownActionID543619", "address": "0x147edd070", "end": "0x147edd07e", "nativeBytes": "4889c8488b0dc6fe9b0c488908c3", "targets": [{"category": 0, "index": 252, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0151_00Extend", "method": "get_ElementChargeDownFlyActionID543620", "address": "0x147edd080", "end": "0x147edd08e", "nativeBytes": "4889c8488b0dbefe9b0c488908c3", "targets": [{"category": 0, "index": 253, "actionClass": "cGrappleVsWyvernFly"}]}
+    },
+    "EM0153_00_0": {
+      "8": {"type": "app.cEm0153_00Extend", "method": "get_ElementChargeDownActionID1104795", "address": "0x143aba270", "end": "0x143aba27e", "nativeBytes": "4889c8488b0df609e410488908c3", "targets": [{"category": 0, "index": 146, "actionClass": "cGrappleVsWyvernElement"}]},
+      "9": {"type": "app.cEm0153_00Extend", "method": "get_ElementChargeDownFlyActionID1104796", "address": "0x143aba280", "end": "0x143aba28e", "nativeBytes": "4889c8488b0dee09e410488908c3", "targets": [{"category": 0, "index": 147, "actionClass": "cGrappleVsWyvernElementFly"}]}
+    },
+    "EM0157_00_0": {
+      "8": {"type": "app.cEm0157_00Extend", "method": "get_ElementChargeDownActionID598313", "address": "0x14cb170a0", "end": "0x14cb170ae", "nativeBytes": "4889c8488b0d7ee8d507488908c3", "targets": [{"category": 0, "index": 141, "actionClass": "cGrappleVsWyvernElement"}]},
+      "9": {"type": "app.cEm0157_00Extend", "method": "get_ElementChargeDownFlyActionID598314", "address": "0x14cb170b0", "end": "0x14cb170be", "nativeBytes": "4889c8488b0d76e8d507488908c3", "targets": [{"category": 0, "index": 142, "actionClass": "cGrappleVsWyvernElementFly"}]}
+    },
+    "EM0158_00_0": {
+      "8": {"type": "app.cEm0158_00Extend", "method": "get_ElementChargeDownActionID546106", "address": "0x14bad0db0", "end": "0x14bad0dbe", "nativeBytes": "4889c8488b0db647d708488908c3", "targets": [{"category": 0, "index": 210, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0158_00Extend", "method": "get_ElementChargeDownFlyActionID546107", "address": "0x14bad0dc0", "end": "0x14bad0dce", "nativeBytes": "4889c8488b0dae47d708488908c3", "targets": [{"category": 0, "index": 211, "actionClass": "cGrappleVsWyvernFly"}]}
+    },
+    "EM0159_00_0": {
+      "8": {"type": "app.cEm0159_00Extend", "method": "get_ElementChargeDownActionID598431", "address": "0x14bf7c670", "end": "0x14bf7c67e", "nativeBytes": "4889c8488b0d7e0d8f08488908c3", "targets": [{"category": 0, "index": 179, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0159_00Extend", "method": "get_ElementChargeDownFlyActionID598432", "address": "0x14bf7c680", "end": "0x14bf7c68e", "nativeBytes": "4889c8488b0d760d8f08488908c3", "targets": [{"category": 0, "index": 180, "actionClass": "cGrappleVsWyvernFly"}]}
+    },
+    "EM0161_00_0": {
+      "8": {"type": "app.cEm0161_00Extend", "method": "get_ElementChargeDownActionID546486", "address": "0x14b97fb10", "end": "0x14b97fb1e", "nativeBytes": "4889c8488b0d7656ea08488908c3", "targets": [{"category": 0, "index": 246, "actionClass": "cGrappleVsWyvern"}]},
+      "9": {"type": "app.cEm0161_00Extend", "method": "get_ElementChargeDownFlyActionID546487", "address": "0x14b97fb20", "end": "0x14b97fb2e", "nativeBytes": "4889c8488b0d7e56ea08488908c3", "targets": [{"category": 0, "index": 249, "actionClass": "cGrappleVsWyvernFly"}]}
+    }
+  }
+}

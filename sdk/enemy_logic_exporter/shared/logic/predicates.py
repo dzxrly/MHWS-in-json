@@ -100,6 +100,17 @@ class RuleRegistry:
 
     def _evaluate(self, bound, context):
         kind, values = bound["kind"], bound["values"]
+        if kind == "near_self_energy_crystal":
+            from .navigation_conditions import near_self_energy_crystal
+
+            return near_self_energy_crystal(
+                context=context,
+                values=values,
+            )
+        if kind == "terrain_character_hits":
+            from .navigation_conditions import terrain_character_hits
+
+            return terrain_character_hits(context=context)
         if kind == "occlusion_hits":
             from .navigation_conditions import occlusion_hits
 

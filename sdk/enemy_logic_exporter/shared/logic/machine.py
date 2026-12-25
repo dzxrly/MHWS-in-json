@@ -21,9 +21,9 @@ from ..config import (
     CALLBACK_METHOD,
     CALLBACK_TARGET,
     COMMAND_WORK_RANDOM,
+    ENEMY_OPERATOR_TYPE_SLOT,
     EXPORT_RUNTIME_ROOT,
     FN_POSITION_STACK_PUSH,
-    GLOBAL_TABLE_ENTRY_ZERO,
     INLINE_PUSH_CALLS,
     MACHINE_TRANSPARENT_CALLS,
     NO_ARGUMENT_TYPES,
@@ -81,6 +81,7 @@ class Machine:
         self.last_request = None
         self.last_resume_trace = None
         self.metadata = None
+        self.operator_type = None
         self.command_evidence = {}
         self.action_entries = {}
         self.event_contexts = {}
@@ -185,8 +186,8 @@ class Machine:
 
     def load(self, address, size, s):
         if isinstance(address, int):
-            if address == GLOBAL_TABLE_ENTRY_ZERO:
-                return 0
+            if address == ENEMY_OPERATOR_TYPE_SLOT:
+                return self.operator_type if size == 8 else None
             if address >= RUNTIME_DATA_START:
                 return None
             # PE bytes are used only for switch offsets and compile-time data.
@@ -229,9 +230,9 @@ class Machine:
                 return 0xABCDEF
             return None
         if owner == "operator_class" and offset == 0:
-            # The native method is evaluated under its declared valid
-            # cEmOperatorWork precondition; no game runtime memory is read.
-            return 0
+            # The enemy operator precondition is supplied by NativeRecipeContext
+            # only after the slot and IL2CPP agree on the same non-null type.
+            return self.operator_type if size == 8 else None
         if owner == "command_work" and offset == COMMAND_WORK_RANDOM:
             return pointer("random_holder")
         if owner == "command_work" and self.reviewed_effects:

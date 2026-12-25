@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 
-from .native.symbols import Helper, Method, Reviewed
+from .native.symbols import BTableTypeSlot, Helper, Method, Reviewed
 
 # --------------------------------------------------------------------- paths
 
@@ -95,8 +95,14 @@ INLINE_PUSH_CALLS = frozenset(
     {FN_SET_CURRENT_POSITION, FN_POSITION_ARRAY_RESIZE, FN_STACK_COOKIE_CHECK}
 )
 
-# Static field read on table entry; the reviewed table path treats it as 0.
-GLOBAL_TABLE_ENTRY_ZERO = int(symbol_value("global_table_entry_zero"), 16)
+# Enemy table entry compares the operator's type with this pointer slot.
+ENEMY_OPERATOR_TYPE = "app.btable.cEnemyBTableOperatorWork"
+ENEMY_OPERATOR_TYPE_SLOT = symbol_value(name="enemy_operator_type_slot")
+if ENEMY_OPERATOR_TYPE_SLOT is not None:
+    ENEMY_OPERATOR_TYPE_SLOT = int(
+        ENEMY_OPERATOR_TYPE_SLOT,
+        base=16,
+    )
 # Runtime-initialized data starts here; the PE image holds no value for it.
 RUNTIME_DATA_START = int(symbol_value("runtime_data_start"), 16)
 
@@ -140,7 +146,7 @@ REFERENCE_ARRAY_STRIDE = 8
 POOL_KEY = ARRAY_ELEMENTS
 POOL_WEIGHT = ARRAY_ELEMENTS + 4
 
-# ace.btable.cOperatorWork (and the app.cEnemyBTableOperatorWork subclass).
+# ace.btable.cOperatorWork and its app.btable.cEnemyBTableOperatorWork subclass.
 OPERATOR_CLASS = 0x0
 OPERATOR_POSITION_CALLBACK = 0x40  # OnChangedCurrnetPosition
 OPERATOR_POSITION_STACK = 0x80  # _PositionStack
@@ -321,6 +327,31 @@ COMBAT_METHODS = dict(
     resume_jump=("app.cEmAIUpdateBTable", "resumeJumpBTable"),
     check_update=("app.cEmAIUpdateBTable", "checkUpdateExecute"),
     higher_interrupt=("app.cEmAIStateManager", "isHigherInterruptAcceptChangeState"),
+    interrupt_cache=("app.cEmAIStateManager", "updateExistInterruptAccept"),
+    interrupt_level=("app.EnemyDef", "InterruptIDToAcceptChangeState"),
+    interrupt_defaults=("app.EnemyDef", ".cctor"),
+    interrupt_override=("app.cEmAIInterrupt", "overrideAcceptChangeState"),
+    obstacle_override=("app.cEmAIInterruptObstacle", "overrideAcceptChangeState"),
+    flash_override=("app.cEmAIInterruptFlash", "overrideAcceptChangeState"),
+    dispatch_change=("app.cEmAIStateManager", "onBTableChange"),
+    dispatch_end=("app.cEmAIStateManager", "onBTableEnd"),
+    register_callbacks=("app.cMasterEnemyControllerEntity", "entitySetup"),
+    wait_defaults=("app.cMasterEnemyControllerEntity", ".cctor"),
+    gather_schedule=("app.cEmModuleArea", "checkUpdateSchedule_Gather"),
+    current_action=("app.EnemyCharacter", "getCurrentAction"),
+    load_slots=("app.user_data.EmParamBTableList", "onLoad"),
+    base_table=("app.EnemyParamHolder", "getBTable"),
+    override_table=("app.EnemyParamHolder", "getOverrideBTable"),
+    retry_enter=("app.cEmAIInterruptDepletionRetryCharge", "onEnter"),
+    retry_restart=("app.cEmAIInterruptDepletionRetryCharge", "onRestart"),
+    retry_return=("app.cEmAIInterruptDepletionRetryCharge", "onReturnInterrupt"),
+    retry_complete=(
+        "app.cEmAIInterruptDepletionRetryCharge",
+        "onCheckInterruptComplete",
+    ),
+    charge_cancel=("app.cEnemyDepletionCondition", "evAddEnergyChargeCancelCount"),
+    lime_pool=("app.EnemyManager", "getLimeStonePoolPos"),
+    individual_common=("app.user_data.EnemyIndividualCommonData", "onLoad"),
 )
 
 COMBAT_NATIVE_TARGETS = dict(
@@ -364,12 +395,21 @@ COMBAT_HELPER_METHODS = dict(
 # Native field labels shown with each runtime key; they include the offsets
 # read by the reviewed method bodies.
 COMBAT_FIELDS = dict(
+    retry_master="cEmAIInterrupt._EntityHolders(+0x28).Master(+0x20) != null",
+    retry_restart_arg="cEmAIInterruptDepletionRetryCharge.onRestart 第一个布尔参数，入口 +0x15 检查 r8b",
+    retry_flag="_Context(+0x10)._Em(+0x40).Conditions(+0x138).Depletion(+0x28)._EnableRetry(+0xfd)",
+    depletion_state="_Context._Em.Conditions.Depletion 继承自 cEnemyActivateValueBase 的 _State(+0x58)",
+    lime_pool_count="EnemyManager.getLimeStonePoolPos(_Context,false) 当前查询中通过类型、区域和启用状态筛选的石灰池数量，方法内 +0x475 检查列表计数，+0x490 读取 [r15+0x18]",
     controller_exists="cEmAIState._EntityHolders(0x28)._Master(0x20) != null",
     done_combat_begin="cEnemyContext._FlagArray[DONE_COMBAT_BEGIN_ACTION=0]，0x308→数组0x20",
     done_combat_em_begin="cEnemyContext._FlagArray[DONE_COMBAT_EM_BEGIN_ACTION=1]，0x308→数组0x21",
     state_sign_exists="cEnemyContext.BTable._ExistBTableArray[STATE_SIGN=25]，0x120→0x18→0x39",
-    previous_ai_predator="AIStateManager._PrevAIStateID(0xe8)：PREDATOR=5",
-    previous_ai_invalid="AIStateManager._PrevAIStateID(0xe8)：INVALID=-1",
+    next_interrupt="cEnemyContext.AIStateManager(+0xe8)._NextAIInterruptID(+0xf4)，INVALID=-1，LEAD=5",
+    current_ai_state="AIStateManager._CurrentAIStateID(+0xfc)，INVALID=-1，COMBAT=2",
+    next_ai_state="AIStateManager._NextAIStateID(+0xec)",
+    interrupt_instance="AIStateManager._AIInterrputs(+0xc0)[_NextAIInterruptID] != null",
+    obstacle_type="cEnemyContext.Obstacle(+0x1f0).ObstacleType(+0x68)，GIMMICK_DETOUR=8",
+    interrupt_level="AIStateManager._AnyInterruptLevelResult(+0xd8)，未初始化时按 _InterruptStack 重算各等级的存在标志",
     any_interrupt="AIStateManager._AnyInterruptResult(0x103)",
     lead_interrupt_exists="AIStateManager._ExistInterruptResult[LEAD=5]，0xd0→数组0x25",
     jump_resume_requested="cEmAIUpdateBTable._IsRequestJumpBTableResume(0x68)",
@@ -395,13 +435,20 @@ COMBAT_FIELDS = dict(
     saved_pc="OperatorWork 当前保存位置 PC，0xa4",
     saved_command="OperatorWork 当前保存位置命令，0xa8",
     export_root_index="get_IsTableRoot 原生比较 ExportRuntimeBTable+0x30 的实际整数；未把字段名称推定为根表编号",
-    override_story="STORY 使用 _OverrideBTableFromStory(0x30)；其他槽按 IsEnableOverrideNew 位集及实际资源启用状态选择基础/覆盖表。资源 GUID 比较和启用 helper 尚未完全固化",
+    override_story="cEnemyContext.BTable._OverrideBTableFromStory(+0x30)",
+    override_enabled="cEnemyContext.BTable.IsEnableOverrideNew(+0x28) 的对应槽位",
+    slot_array="EmParamBTableList._TableList(+0x160) != null",
     permanent_disable_btable="cEnemyContext._PermanentFlag(0x2e8) bit0",
     continue_disable_btable="cEnemyContext._ContinueFlag(0x2d8).check(DISABLE_BTABLE_UPDATE=0)",
     manager_table_end="cManager.<IsTableEnd>k__BackingField(0x4a)，在 updateTable 执行之后读取",
     need_btable_update="cEmAIUpdateBTable._IsNeedUpdate(0x69)；活跃中断可由 checkUpdateExecute 将其清零",
     execute_reason="Export 模式经虚表 updateTableInpl 执行；结束标志由导出方法状态和 OperatorWork+0xc6决定。普通模式使用单独的命令循环",
-    wait_policy_flag="ReactionGm+0x13",
+    restart="cEnemyContext.AIStateManager(+0xe8)._IsRestart(+0x102)",
+    wait_policy_flag="cEnemyContext.ReactionGm(+0x230).IsReactionGmCancel(+0x13)",
+    cutscene_end="cEnemyContext.Event(+0x200).RequestCutSceneEndArg(+0x28)._EventID(+0x68)",
+    schedule_type="checkUpdateSchedule_Gather 后 Area(+0x1d8)._AreaMoveSchedule(+0x58)._CalcType(+0x50)",
+    current_action="EnemyCharacter.getCurrentAction() 返回的当前动作对象非空",
+    action_attr="当前 cEnemyActionBase._AttrBit(+0x78)",
 )
 
 COMBAT_MINICOMPONENTS = {
@@ -445,7 +492,6 @@ CONDITION_FIELDS = dict(
     override_position=f"命令复制的 Nullable<vec3>._HasValue；{symbol_value('destination_override_global')}，不假定其运行时值",
     target_position=f"Target.getTargetPosition(0, false)（{symbol('target_position'):#x}）的 Nullable 有值",
     wall_query=f"getWallInfoNearVector（{symbol('wall_info_near'):#x}）查询目标位移方向成功",
-    terrain_fallback=f"HIGH 物理回退要求本次 TERRAIN_CHARACTER 射线至少命中一个有效对象且包含全局{symbol_value('terrain_component_global')}指定的有效组件；组件类型与查询构造仍未完整核实",
     unique_index_mask="所选 TARGET_ACCESS_KEY.UniqueIndex 的最高位为0；命令掩码0x80000000ffffffff",
     hunter_lookup=f"findHunterContext 返回非空对象（{symbol('player_manage_info'):#x}）",
     hunter_character="返回对象0x18的HunterCharacter存在，且角色0x10对象非空",
@@ -710,7 +756,7 @@ MANIFEST_RUNTIME_TYPES = (
     "ace.btable.cVariableStorage.cRuntimeTimer",
     "ace.btable.user_data.BTableVariable.TimerValueInfo",
     "app.cEnemyBTableCommandWork",
-    "app.cEnemyBTableOperatorWork",
+    ENEMY_OPERATOR_TYPE,
     "app.btable.EmCommonCommand.cCheckStatusStatusArg.CONDITION_TYPE",
 )
 
@@ -1016,12 +1062,21 @@ SYMBOL_SPECS = {
     "area_schedule_helper": Helper(anchors=("combat_on_enter",)),
     "class_hierarchy_check": Helper(anchors=("check_angle_execute",)),
     "restore_helper": Helper(),
-    "global_table_entry_zero": Reviewed("表入口读取的静态字段；已核实路径中视为 0"),
+    "enemy_operator_type_slot": BTableTypeSlot(
+        type=ENEMY_OPERATOR_TYPE,
+        method=r"table_\w+|updateTableInpl\d*",
+    ),
     "runtime_data_start": Reviewed("运行时初始化数据起点；PE 映像中没有其值"),
-    "pool_array_type_slot": Reviewed("ValueTuple<UInt32, Int32>[] 静态池数组的类型槽"),
+    "pool_array_type_slot": BTableTypeSlot(
+        type=(
+            "System.ValueTuple`2[[System.UInt32, System.Private.CoreLib, Version=1.0.0.0, "
+            "Culture=neutral, PublicKeyToken=null],[System.Int32, System.Private.CoreLib, "
+            "Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]][]"
+        ),
+        method=r"\.cctor\d*",
+    ),
     "unique_slot_table": Reviewed("EnemyDef..cctor 写入专用中断槽映射的指令位置与字节"),
     "destination_override_global": Reviewed("命令复制的 Nullable<vec3> 覆盖位置全局"),
-    "terrain_component_global": Reviewed("HIGH 物理回退要求的有效组件全局"),
     "occlusion_length_constant": Reviewed("遮挡射线长度平方阈值常量"),
     "special_gimmick_global": Reviewed("遮挡检查的特殊 GIMMICK 索引全局"),
 }

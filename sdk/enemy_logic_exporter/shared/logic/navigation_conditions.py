@@ -1,4 +1,4 @@
-"""Reviewed navigation guards; unresolved physical filters stay explicit.
+"""Reviewed navigation guards and filters over raw ray hits.
 
 Inputs name query outputs and individual native fields, never the final command
 or EnemyUtil result. The Boolean bit inputs are snapshots of the named raw bit,
@@ -16,7 +16,8 @@ from ..config import (
     CONDITION_FIELDS as FIELDS,
     OCCLUSION_QUERY,
 )
-from .values import MissingState, enum_number, scalar
+from .command_effects import _float32
+from .values import MissingState, enum_number, required, scalar
 from .expressions import runtime, compare, combined, invert
 
 
@@ -30,60 +31,96 @@ def receipt():
 
 
 def verify_navigation_conditions(pe, metadata):
-    """Verify the specialized Unfair chain and its referenced constant data.
+    """Verify the reviewed navigation chains and their referenced constant data.
 
     RIP targets are decoded from the current method identity, rather than
     carrying unmigratable addresses for Nullable templates, classes or statics.
     """
+    document = receipt()
+    for key, prefix in (
+        ("unfair_active", "unfair"),
+        ("destination_relation", "destination"),
+        ("near_self_energy_crystal", "energyCrystal"),
+    ):
+        if key in document["evidence"]:
+            _verify_chain(
+                pe=pe,
+                metadata=metadata,
+                document=document,
+                key=key,
+                prefix=prefix,
+            )
+
+
+def _verify_chain(pe, metadata, document, key, prefix):
     from capstone import CS_OP_MEM
     from ..native.symbols import instructions, method_stem
 
-    document = receipt()
-    rows = document["evidence"]["unfair_active"]
     by_method = {}
-    for row in rows:
+    for row in document["evidence"][key]:
+        start, end = int(
+            row["address"],
+            base=16,
+        ), int(
+            row["end"],
+            base=16,
+        )
+        expected = bytes.fromhex(row["nativeBytes"])
+        if (
+            end - start != len(expected)
+            or pe.read(
+                address=start,
+                size=len(expected),
+            )
+            != expected
+        ):
+            raise ValueError(f"{key} 原生字节变化：" + row["method"])
+        if row["type"] == "native.helper":
+            continue
         method = (metadata.get(row["type"]) or {}).get("methods", {}).get(row["method"])
-        if method is None or int(method.get("function", "0"), 16) != int(
-            row["address"], 16
+        if (
+            method is None
+            or int(
+                method.get(
+                    "function",
+                    "0",
+                ),
+                base=16,
+            )
+            != start
         ):
             raise ValueError(
-                "Unfair资格链方法身份变化：" + row["type"] + "." + row["method"]
+                f"{key} 方法身份变化：" + row["type"] + "." + row["method"]
             )
         signature = row["signature"]
         if [p.get("type") for p in method.get("params", [])] != signature[
             "params"
         ] or method.get("returns", {}).get("type") != signature["returns"]:
-            raise ValueError("Unfair资格链方法签名变化：" + row["method"])
-        start, end = int(row["address"], 16), int(row["end"], 16)
-        expected = bytes.fromhex(row["nativeBytes"])
-        if end - start != len(expected) or pe.read(start, len(expected)) != expected:
-            raise ValueError("Unfair资格链原生字节变化：" + row["method"])
+            raise ValueError(f"{key} 方法签名变化：" + row["method"])
         by_method[row["type"], method_stem(row["method"])] = row
-    for check in document["unfairFieldChecks"]:
+    for check in document[prefix + "FieldChecks"]:
         field = metadata.fields(check["type"]).get(check["field"], {})
         if (
             field.get("type") != check["fieldType"]
             or field.get("offset_from_base") != check["offset"]
         ):
             raise ValueError(
-                "Unfair资格链字段布局变化：" + check["type"] + "." + check["field"]
+                f"{key} 字段布局变化：" + check["type"] + "." + check["field"]
             )
-    for check in document["unfairEnumChecks"]:
+    for check in document[prefix + "EnumChecks"]:
         field = (
             (metadata.get(check["type"]) or {})
             .get("fields", {})
             .get(check["field"], {})
         )
         if field.get("default") != check["value"]:
-            raise ValueError(
-                "Unfair资格链枚举变化：" + check["type"] + "." + check["field"]
-            )
-    for check in document["unfairRipChecks"]:
+            raise ValueError(f"{key} 枚举变化：" + check["type"] + "." + check["field"])
+    for check in document[prefix + "RipChecks"]:
         row = by_method[check["type"], check["method"]]
         pc = int(row["address"], 16) + int(check["instructionOffset"], 16)
         decoded, _ = instructions(pe, pc, pc + 16)
         if not decoded:
-            raise ValueError("Unfair常量读取指令缺失")
+            raise ValueError(f"{key} 常量读取指令缺失")
         ins = decoded[0]
         operand = ins.operands[check.get("operand", 1)]
         if (
@@ -91,12 +128,14 @@ def verify_navigation_conditions(pe, metadata):
             or ins.reg_name(operand.mem.base) != "rip"
             or operand.mem.index
         ):
-            raise ValueError("Unfair常量不再来自已审核的RIP读取")
+            raise ValueError(f"{key} 常量不再来自已审核的RIP读取")
         address = ins.address + ins.size + operand.mem.disp + check.get("readOffset", 0)
         if check["kind"] == "class":
             expected = int(
                 (metadata.get(check["classType"]) or {}).get("address", "0"), 16
             )
+            if not expected:
+                raise ValueError(f"{key} 类型地址缺失：" + check["classType"])
             actual = int.from_bytes(pe.read(address, 8), "little")
         else:
             format_code, size = {
@@ -106,14 +145,20 @@ def verify_navigation_conditions(pe, metadata):
             }[check["kind"]]
             actual = struct.unpack(format_code, pe.read(address, size))[0]
             expected = (
-                document["unfairConstants"][check["constant"]]
+                document[prefix + "Constants"][check["constant"]]
                 if "constant" in check
                 else check["value"]
             )
         if actual != expected:
             raise ValueError(
-                "Unfair资格链引用常量或类型变化："
-                + check.get("constant", check["kind"])
+                f"{key} 引用常量或类型变化："
+                + check.get(
+                    "constant",
+                    check.get(
+                        "classType",
+                        check["kind"],
+                    ),
+                )
             )
 
 
@@ -211,14 +256,29 @@ def destination_relation(argument):
                     0,
                     source=FIELDS["stage_no"],
                 ),
-                combined("any", bit("_Attribute1", 7), bit("_MaskBits", 31)),
                 dict(
-                    kind="unknown",
-                    reason=FIELDS["terrain_fallback"],
+                    kind="predicate",
+                    predicate=dict(
+                        status="verified",
+                        kind="terrain_character_hits",
+                        values={},
+                        summary="TERRAIN_CHARACTER 射线命中对象中存在有效的 app.Gm013_000 组件",
+                    ),
+                ),
+                combined(
+                    "any",
+                    bit(
+                        member="_Attribute1",
+                        index=7,
+                    ),
+                    bit(
+                        member="_MaskBits",
+                        index=31,
+                    ),
                 ),
             ),
         )
-        detail = "HIGH 常规路径按怪物分类、导航属性与墙属性检查；只有这些路径均不成立时才进入特定区域的物理回退。所有成功路径都要求目标位移Y严格大于0。未把回退命中简化成最终布尔输入。"
+        detail = "HIGH 常规路径按怪物分类、导航属性与墙属性检查。常规路径未通过时，仅在阶段编号 0、区域编号 2 检查射线命中对象的 app.Gm013_000 组件，并要求 _Attribute1 第 7 位或 _MaskBits 第 31 位置位。所有成功路径都要求目标位移 Y 严格大于 0。"
     expression = combined(
         "all",
         *prefix,
@@ -237,11 +297,7 @@ def destination_relation(argument):
             if relation == 0
             else "目标在自身下方且地形检查满足低处条件"
         ),
-        semanticStatus=(
-            "reviewed_partial_native_semantics"
-            if relation == 0
-            else "reviewed_native_semantics"
-        ),
+        semanticStatus="reviewed_native_semantics",
         semanticEvidence=deepcopy(receipt()["evidence"]["destination_relation"]),
         detail=detail,
         queryContract=deepcopy(receipt()["queryContracts"]["destination_relation"]),
@@ -642,6 +698,69 @@ def terrain_to_destination():
     )
 
 
+def near_self_energy_crystal(context, values):
+    """Apply the native radius filter to valid candidates, preserving duplicates."""
+    enemy_id = context.get("self_basic_enemy_id")
+    if type(enemy_id) is not int:
+        raise MissingState("缺少自身 cEmModuleBasic.EmID")
+    index = 23 if enemy_id == 32 else 34
+    distances = required(
+        mapping=context,
+        key=f"search_gimmick_distance_squared:{index}",
+    )
+    if distances is None:
+        return False
+    if not isinstance(
+        distances,
+        list,
+    ):
+        raise MissingState("缺少有效对象的三维距离平方列表")
+    # Native float32 distance squared is widened before comparing with the
+    # square of the widened radius. Both counts are converted to float32.
+    radius_squared = values["radius"] * values["radius"]
+    count = 0
+    for distance in distances:
+        if type(distance) not in (int, float) or distance < 0:
+            raise MissingState("有效对象的三维距离平方无效")
+        if _float32(value=distance) < radius_squared:
+            count += 1
+    return _float32(value=count) >= _float32(value=values["minimum"])
+
+
+def terrain_character_hits(context):
+    """Check each hit in native order. A later complete match settles an unknown."""
+    hits = context.get("destination_terrain_character_ray_hits")
+    if not isinstance(
+        hits,
+        list,
+    ):
+        raise MissingState("缺少有效的 TERRAIN_CHARACTER 射线命中列表")
+    unknown = None
+    for hit in hits:
+        for key in (
+            "game_object_present",
+            "game_object_valid",
+            "gm013_000_found",
+            "gm013_000_valid",
+        ):
+            if (
+                not isinstance(
+                    hit,
+                    dict,
+                )
+                or type(hit.get(key)) is not bool
+            ):
+                unknown = MissingState(f"TERRAIN_CHARACTER 命中缺少有效的 {key}")
+                break
+            if not hit[key]:
+                break
+        else:
+            return True
+    if unknown is not None:
+        raise unknown
+    return False
+
+
 def occlusion_hits(context):
     """Evaluate the native loop over ray hits, with raw keys and gimmick IDs.
 
@@ -705,6 +824,41 @@ def recover_navigation_condition(node):
         if result is not None:
             result["expression"] = combined("all", guard, result["expression"])
         return result
+    if name == "cCheckNearSelfEnergyCrystal":
+        argument = node["argument"]
+        radius = scalar(value=argument["_EditType"])
+        minimum = scalar(value=argument["_EditNum"])
+        if type(radius) not in (int, float) or type(minimum) is not int:
+            raise ValueError("cCheckNearSelfEnergyCrystal 的半径或数量参数类型变化")
+        radius = _float32(value=radius)
+        summary = f"与自身的三维距离小于 {radius:g} 的指定结晶至少有 {minimum} 个"
+        return dict(
+            expression=combined(
+                "all",
+                guard,
+                dict(
+                    kind="predicate",
+                    predicate=dict(
+                        status="verified",
+                        kind="near_self_energy_crystal",
+                        values=dict(
+                            radius=radius,
+                            minimum=minimum,
+                        ),
+                        summary=summary,
+                    ),
+                ),
+            ),
+            summary=summary,
+            semanticStatus="reviewed_native_semantics",
+            semanticEvidence=deepcopy(
+                x=receipt()["evidence"]["near_self_energy_crystal"]
+            ),
+            detail="自身 EmID 为 32 时取 _SearchGimmick[23]，其余取 [34]。只统计对象及其变换有效、严格位于半径内的候选项，距离等于半径时不计入。",
+            queryContract=deepcopy(
+                x=receipt()["queryContracts"]["near_self_energy_crystal"]
+            ),
+        )
     if name == "cCheckRise":
         expression = terrain_rise(node.get("argument") or {})
         if expression is None:

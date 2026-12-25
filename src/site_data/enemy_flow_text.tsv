@@ -853,3 +853,79 @@ grappleingResult 正常返回后，对 Extend._CarryManager.IsCapture 直接写�
 调用 主表请求、等待与执行	Call: Main table request, wait, and execution	「メインテーブルの要求・待機・実行」を呼び出す	呼叫 主表要求、等待與執行
 调用 RideOther · 原生子表	Call: RideOther · Native subtable	「RideOther · ネイティブサブテーブル」を呼び出す	呼叫 RideOther · 原生子表
 原生动作请求已确认；参数定义缺失	Native action request confirmed. Parameter definition missing	ネイティブのアクション要求を確認済み。パラメーター定義は欠落	已確認原生動作要求。缺少參數定義
+AI 正在重启？	Is the AI restarting?	AI は再起動中か	AI 正在重啟？
+有待清除的机关反应取消标志？	Is there a pending environmental device reaction cancel flag to clear?	クリア待ちのギミック反応キャンセルフラグがあるか	有待清除的機關反應取消旗標？
+过场结束请求中存在有效事件编号？	Does the cutscene-end request contain a valid event ID?	カットシーン終了要求に有効なイベント ID があるか	過場結束請求中存在有效事件編號？
+区域调度为登场且当前行为表为 LIFE？	Is the area schedule set to Enter and the current behavior table to LIFE?	エリアスケジュールが登場で、現在の行動テーブルが LIFE か	區域排程為登場且目前行為表為 LIFE？
+当前动作带有 BTABLE_WAIT 或 LIFE_LOOP_MULTI_END 属性？	Does the current action have the BTABLE_WAIT or LIFE_LOOP_MULTI_END attribute?	現在のアクションが BTABLE_WAIT または LIFE_LOOP_MULTI_END 属性を持つか	目前動作帶有 BTABLE_WAIT 或 LIFE_LOOP_MULTI_END 屬性？
+待处理中断为引导、没有待处理和活动中断，或中断栈中含引导？	Is the pending interrupt Lure, are both pending and active interrupts absent, or does the interrupt stack contain Lure?	保留中の割り込みが誘導か、保留中と有効な割り込みがともにないか、割り込みスタックに誘導が含まれるか	待處理中斷為引導、沒有待處理和作用中的中斷，或中斷堆疊中含有引導？
+存在待处理中断？	Is there a pending interrupt?	保留中の割り込みがあるか	存在待處理中斷？
+待处理中断的默认等级达到 1 或 2？	Does the pending interrupt’s default level reach 1 or 2?	保留中の割り込みの既定レベルが 1 または 2 に達するか	待處理中斷的預設等級達到 1 或 2？
+中断栈中存在等级 1 或 2 的中断？	Does the interrupt stack contain an interrupt with level 1 or 2?	割り込みスタックにレベル 1 または 2 の割り込みがあるか	中斷堆疊中存在等級 1 或 2 的中斷？
+当前有活动中断？	Is there currently an active interrupt?	現在有効な割り込みがあるか	目前有作用中的中斷？
+请求槽为 STORY？	Is the requested slot STORY?	要求されたスロットが STORY か	要求槽位為 STORY？
+剧情指定的行为表存在且可用？	Does the story-specified behavior table exist and is it available?	ストーリーで指定された行動テーブルが存在し、利用可能か	劇情指定的行為表存在且可用？
+请求槽在基础表中有资源且当前可用？	Does the requested slot have a resource in the base table that is currently available?	要求されたスロットの基本テーブルにリソースがあり、現在利用可能か	要求槽位在基礎表中有資源且目前可用？
+HIGH 常规路径按怪物分类、导航属性与墙属性检查。常规路径未通过时，仅在阶段编号 0、区域编号 2 检查射线命中对象的 app.Gm013_000 组件，并要求 _Attribute1 第 7 位或 _MaskBits 第 31 位置位。所有成功路径都要求目标位移 Y 严格大于 0。	The standard HIGH paths check monster classification, navigation attributes, and wall attributes. When they do not pass, only Stage ID 0, Area ID 2 checks the raycast-hit object’s app.Gm013_000 component and requires bit 7 of _Attribute1 or bit 31 of _MaskBits to be set. Every successful path requires the target’s Y displacement to be strictly greater than 0.	HIGH の通常経路ではモンスター区分、ナビゲーション属性、壁属性を確認する。通常経路を通らない場合は、ステージ番号 0・エリア番号 2 の場合に限り、レイキャストがヒットしたオブジェクトの app.Gm013_000 コンポーネントを確認し、_Attribute1 の第 7 ビットまたは _MaskBits の第 31 ビットが立っていることを要求する。成立するどの経路でも対象の Y 変位は厳密に 0 より大きい必要がある。	HIGH 一般路徑按魔物分類、導覽屬性與牆面屬性檢查。一般路徑未通過時，僅在階段編號 0、區域編號 2 檢查射線命中物件的 app.Gm013_000 元件，並要求 _Attribute1 第 7 位元或 _MaskBits 第 31 位元設為 1。所有成功路徑都要求目標 Y 位移嚴格大於 0。
+清除机关反应取消标志，本次不等待动作结束	Clear the environmental device reaction cancel flag and do not wait for the current action to finish	ギミック反応キャンセルフラグをクリアし、今回はアクション終了を待たない	清除機關反應取消旗標，本次不等待動作結束
+检查集合迁移并在需要时重算区域调度	Check for a gathering transition and recalculate the area schedule if needed	集合移動を確認し、必要に応じてエリアスケジュールを再計算	檢查集合遷移並在需要時重算區域排程
+后续判断使用本次调用返回后的调度类别	Subsequent checks use the scheduling category returned by this call	以降の判定ではこの呼び出し後のスケジュール分類を使用	後續判斷使用本次呼叫傳回後的排程類別
+本次请求等待当前动作结束	Wait for the current action to finish for this request	今回の要求は現在のアクション終了を待つ	本次要求等待目前動作結束
+本次请求不等待当前动作结束	Do not wait for the current action to finish for this request	今回の要求は現在のアクション終了を待たない	本次要求不等待目前動作結束
+待处理的是障碍中断且实例因机关绕行指定了等级 0？	Is the pending interrupt an obstacle interrupt whose instance specifies level 0 for detouring around an environmental device?	保留中の割り込みが障害物割り込みで、インスタンスがギミック迂回のためレベル 0 を指定しているか	待處理的是障礙中斷且實例因機關繞行指定了等級 0？
+待处理的闪光中断实例因区域战斗移动或跟随移动指定了等级 1？	Does the pending flash interrupt instance specify level 1 for area combat movement or follow movement?	保留中の閃光割り込みインスタンスがエリア戦闘移動または追従移動のためレベル 1 を指定しているか	待處理的閃光中斷實例因區域戰鬥移動或跟隨移動指定了等級 1？
+行为表切换事件：按活动中断或当前状态分派	Behavior table change event: dispatch by active interrupt or current state	行動テーブル切り替えイベント：有効な割り込みまたは現在の状態に応じて振り分け	行為表切換事件：依作用中的中斷或目前狀態分派
+只通知当前中断，结束本次分派	Notify only the current interrupt and end this dispatch	現在の割り込みにのみ通知し、今回の振り分けを終了	只通知目前中斷，結束本次分派
+向当前中断传入事件的实际槽号，中断自身的处理逻辑尚未展开	Pass the event’s actual slot number to the current interrupt. The interrupt’s own handling logic has not yet been expanded	現在の割り込みへイベントの実際のスロット番号を渡す。割り込み自身の処理ロジックは未展開	向目前中斷傳入事件的實際槽號，中斷自身的處理邏輯尚未展開
+当前没有有效的 AI 状态？	Is there currently no valid AI state?	現在有効な AI 状態がないか	目前沒有有效的 AI 狀態？
+当前 AI 状态为 COMBAT？	Is the current AI state COMBAT?	現在の AI 状態が COMBAT か	目前 AI 狀態為 COMBAT？
+只通知当前非 Combat 状态	Notify only the current non-Combat state	現在の非 Combat 状態にのみ通知	只通知目前非 Combat 狀態
+该状态的回调逻辑尚未展开	This state’s callback logic has not yet been expanded	この状態のコールバックロジックは未展開	該狀態的回呼邏輯尚未展開
+行为表结束事件：按活动中断或当前状态分派	Behavior table end event: dispatch by active interrupt or current state	行動テーブル終了イベント：有効な割り込みまたは現在の状態に応じて振り分け	行為表結束事件：依作用中的中斷或目前狀態分派
+安装剧情指定的行为表，清除待请求编号并允许本次更新	Install the story-specified behavior table, clear the pending request ID, and permit this update	ストーリーで指定された行動テーブルを設定し、保留中の要求 ID をクリアして今回の更新を許可	安裝劇情指定的行為表，清除待處理要求編號並允許本次更新
+复制请求到当前槽，setupTable(selectedResource,true,true)，只清除待请求 ID。仅选中普通覆盖资源时强制写入 IsOverride=true	Copy the request into the current slot, call setupTable(selectedResource,true,true), and clear only the pending request ID. Force IsOverride=true only when a normal override resource is selected	要求を現在のスロットにコピーし、setupTable(selectedResource,true,true) を呼び出し、保留中の要求 ID だけをクリア。通常の上書きリソースを選んだ場合に限り IsOverride=true を強制書き込み	將要求複製到目前槽位，呼叫 setupTable(selectedResource,true,true)，只清除待處理要求 ID。僅選取一般覆蓋資源時強制寫入 IsOverride=true
+安装基础表，清除待请求编号并允许本次更新	Install the base table, clear the pending request ID, and permit this update	基本テーブルを設定し、保留中の要求 ID をクリアして今回の更新を許可	安裝基礎表，清除待處理要求編號並允許本次更新
+调用 行为表切换事件：按活动中断或当前状态分派	Call: Behavior table change event: dispatch by active interrupt or current state	「行動テーブル切り替えイベント：有効な割り込みまたは現在の状態に応じて振り分け」を呼び出す	呼叫 行為表切換事件：依作用中的中斷或目前狀態分派
+调用 行为表结束事件：按活动中断或当前状态分派	Call: Behavior table end event: dispatch by active interrupt or current state	「行動テーブル終了イベント：有効な割り込みまたは現在の状態に応じて振り分け」を呼び出す	呼叫 行為表結束事件：依作用中的中斷或目前狀態分派
+目标为玩家时读取玩家状态，目标为怪物时返回假。	Read the player status when the target is a player. Return false when the target is a monster.	対象がプレイヤーならプレイヤーの状態を読み取り、モンスターなら偽を返す。	目標為玩家時讀取玩家狀態，目標為魔物時傳回假。
+目标为怪物时读取对应的怪物状态。	Read the corresponding monster status when the target is a monster.	対象がモンスターなら対応するモンスターの状態を読み取る。	目標為魔物時讀取對應的魔物狀態。
+目标为玩家时读取玩家异常状态，目标为怪物时检查对应两项 _State 是否至少一项等于 1。	Read the player status ailment when the target is a player. When the target is a monster, check whether at least one of the two corresponding _State fields equals 1.	対象がプレイヤーならプレイヤーの状態異常を読み取り、モンスターなら対応する 2 項目の _State のうち少なくとも 1 つが 1 に等しいか確認する。	目標為玩家時讀取玩家異常狀態，目標為魔物時檢查對應兩項 _State 是否至少一項等於 1。
+怪物当前位置的体素查询成功	Voxel query at the monster’s current position succeeded	モンスターの現在位置でのボクセル検索が成功	魔物目前位置的體素查詢成功
+查询所得体素带有禁止潜地标记	Queried voxel has the no-burrowing flag	取得したボクセルに潜行禁止フラグがある	查詢所得體素帶有禁止潛地標記
+只在体素查询成功时读取地面属性的第 5 位（EM_DIVE_NG）。	Read bit 5 of the ground attribute (EM_DIVE_NG) only when the voxel query succeeds.	ボクセル検索が成功した場合のみ、地面属性の第 5 ビット（EM_DIVE_NG）を読み取る。	只在體素查詢成功時讀取地面屬性的第 5 位元（EM_DIVE_NG）。
+找到潜地判定所用的关节	Joint used for the burrowing check was found	潜行判定に使う関節が見つかった	找到潛地判定所用的關節
+该关节的位置引用有效	The joint’s position reference is valid	その関節の位置参照が有効	該關節的位置參照有效
+从关节位置向地面检测得到射线结果	Raycast from the joint position toward the ground returned a hit	関節位置から地面へのレイキャスト結果を取得した	從關節位置向地面檢測得到射線結果
+关节下方射线命中的地面材质编号	Ground material ID hit by the raycast below the joint	関節下方のレイキャストがヒットした地面材質番号	關節下方射線命中的地面材質編號
+体素未阻止潜地，且指定关节下方的地面材质编号为 19（cCheckCanDive）	The voxel does not block burrowing and the ground material ID below the specified joint is 19 (cCheckCanDive)	ボクセルが潜行を禁止しておらず、指定関節下方の地面材質番号が 19（cCheckCanDive）	體素未阻止潛地，且指定關節下方的地面材質編號為 19（cCheckCanDive）
+体素未阻止潜地，且指定关节下方的地面材质编号为 19	The voxel does not block burrowing and the ground material ID below the specified joint is 19	ボクセルが潜行を禁止しておらず、指定関節下方の地面材質番号が 19	體素未阻止潛地，且指定關節下方的地面材質編號為 19
+自身 EmID 为 32 时取 _SearchGimmick[23]，其余取 [34]。只统计对象及其变换有效、严格位于半径内的候选项，距离等于半径时不计入。	Use _SearchGimmick[23] when own EmID is 32, and [34] otherwise. Count only candidates with a valid object and transform strictly inside the radius; candidates at exactly the radius are excluded.	自身の EmID が 32 なら _SearchGimmick[23]、それ以外は [34] を使う。オブジェクトと Transform が有効で、厳密に半径内にある候補のみを数え、距離が半径と等しい候補は含めない。	自身 EmID 為 32 時取 _SearchGimmick[23]，其餘取 [34]。只統計物件及其變換有效、嚴格位於半徑內的候選項目，距離等於半徑時不計入。
+潜地检测射线接触地面	Burrowing check raycast hit the ground	潜行判定のレイキャストが地面にヒットした	潛地檢測射線接觸地面
+潜地检测射线命中的地面材质编号	Ground material ID hit by the burrowing check raycast	潜行判定のレイキャストがヒットした地面材質番号	潛地檢測射線命中的地面材質編號
+体素未阻止潜地时，地图 9 直接通过。其他地图须命中材质 12，地图 0 还限于区域 11 至 15（cCheckCanDive）	When the voxel does not block burrowing, Map 9 passes directly. Other maps must hit material 12, and Map 0 is further limited to Areas 11–15 (cCheckCanDive)	ボクセルが潜行を禁止していない場合、マップ 9 はそのまま通過する。その他のマップは材質 12 にヒットする必要があり、マップ 0 はさらにエリア 11〜15 に限られる（cCheckCanDive）	體素未阻止潛地時，地圖 9 直接通過。其他地圖須命中材質 12，地圖 0 還限於區域 11 至 15（cCheckCanDive）
+体素未阻止潜地时，地图 9 直接通过。其他地图须命中材质 12，地图 0 还限于区域 11 至 15	When the voxel does not block burrowing, Map 9 passes directly. Other maps must hit material 12, and Map 0 is further limited to Areas 11–15	ボクセルが潜行を禁止していない場合、マップ 9 はそのまま通過する。その他のマップは材質 12 にヒットする必要があり、マップ 0 はさらにエリア 11〜15 に限られる	體素未阻止潛地時，地圖 9 直接通過。其他地圖須命中材質 12，地圖 0 還限於區域 11 至 15
+当前普通槽的基础表和覆盖表都可用，且资源 GUID 不同？	Are both the base table and override table available for the current regular slot, with different resource GUIDs?	現在の通常スロットで基本テーブルと上書きテーブルの両方が利用可能で、リソース GUID が異なるか	目前一般槽位的基礎表和覆蓋表都可用，且資源 GUID 不同？
+当前槽启用覆盖表？	Is the override table enabled for the current slot?	現在のスロットで上書きテーブルが有効か	目前槽位啟用覆蓋表？
+当前使用的还是基础表？	Is the base table still in use?	現在も基本テーブルを使用中か	目前使用的還是基礎表？
+有更新请求且当前使用覆盖表？	Is there an update request while the override table is currently in use?	更新要求があり、現在上書きテーブルを使用中か	有更新要求且目前使用覆蓋表？
+请求槽有覆盖表、覆盖位已开启且覆盖资源可用？	Does the requested slot have an override table, with the override bit enabled and the override resource available?	要求されたスロットに上書きテーブルがあり、上書きビットがオンで、上書きリソースが利用可能か	要求槽位有覆蓋表、覆蓋位元已開啟且覆蓋資源可用？
+复制当前请求并启用覆盖表	Copy the current request and enable the override table	現在の要求をコピーし、上書きテーブルを有効化	複製目前要求並啟用覆蓋表
+复制槽、等待位和覆盖位，再改写覆盖位并取得本次更新许可，跳过等待判断	Copy the slot, wait bit, and override bit, then rewrite the override bit and obtain update permission for this pass, skipping the wait check	スロット、待機ビット、上書きビットをコピーしてから上書きビットを書き換え、待機判定を飛ばして今回の更新許可を取得	複製槽位、等待位元和覆蓋位元，再改寫覆蓋位元並取得本次更新許可，略過等待判斷
+复制当前请求并停用覆盖表	Copy the current request and disable the override table	現在の要求をコピーし、上書きテーブルを無効化	複製目前要求並停用覆蓋表
+标记待请求使用覆盖表	Mark the pending request to use the override table	保留中の要求を上書きテーブル使用としてマーク	標記待處理要求使用覆蓋表
+安装覆盖表，清除待请求编号并允许本次更新	Install the override table, clear the pending request ID, and permit this update	上書きテーブルを設定し、保留中の要求 ID をクリアして今回の更新を許可	安裝覆蓋表，清除待處理要求編號並允許本次更新
+进入力竭后重新蓄力中断	Enter the post-depletion recharge interrupt	枯渇後再チャージ割り込みに入る	進入力竭後重新蓄力中斷
+重启力竭后重新蓄力中断	Restart the post-depletion recharge interrupt	枯渇後再チャージ割り込みを再起動	重啟力竭後重新蓄力中斷
+返回力竭后重新蓄力中断	Return to the post-depletion recharge interrupt	枯渇後再チャージ割り込みへ復帰	返回力竭後重新蓄力中斷
+检查力竭后重新蓄力中断是否结束	Check whether the post-depletion recharge interrupt has ended	枯渇後再チャージ割り込みが終了したか確認	檢查力竭後重新蓄力中斷是否結束
+排队切换 DEPLETION_RETRY_CHARGE：先处理恢复请求与跳表	Queue a switch to DEPLETION_RETRY_CHARGE: handle the resume request and jump table first	DEPLETION_RETRY_CHARGE への切り替えをキューに入れる：復帰要求とジャンプテーブルを先に処理	將 DEPLETION_RETRY_CHARGE 切換排入佇列：先處理恢復要求與跳表
+当前区域有可用的石灰池？	Is there an available limestone pool in the current area?	現在のエリアに利用可能な石灰池があるか	目前區域有可用的石灰池？
+清除重新蓄力标志	Clear the recharge flag	再チャージフラグをクリア	清除重新蓄力旗標
+重启回调的第一个参数为真？	Is the first parameter of the restart callback true?	再起動コールバックの最初のパラメーターが真か	重啟回呼的第一個參數為真？
+已重新设置蓄力重试标志？	Has the charge-retry flag been set again?	チャージ再試行フラグが再設定されたか	已重新設定蓄力重試旗標？
+能量枯竭状态仍在生效？	Is the energy depletion state still active?	エネルギー枯渇状態がまだ有効か	能量枯竭狀態仍在生效？
+中断结束	Interrupt ended	割り込み終了	中斷結束
+中断继续	Interrupt continues	割り込み継続	中斷繼續
+按实际恢复请求状态排队请求 DEPLETION_RETRY_CHARGE	Queue a request for DEPLETION_RETRY_CHARGE based on the actual resume request state	実際の復帰要求状態に応じて DEPLETION_RETRY_CHARGE の要求をキューに入れる	依實際恢復要求狀態排隊要求 DEPLETION_RETRY_CHARGE
+排队请求 DEPLETION_RETRY_CHARGE 行为表	Queue a request for the DEPLETION_RETRY_CHARGE behavior table	DEPLETION_RETRY_CHARGE 行動テーブルの要求をキューに入れる	排隊要求 DEPLETION_RETRY_CHARGE 行為表
+没有动作持有者时使用静态默认值。有持有者时优先读取参数缓存，缓存为空才按动作 GUID 查表，连同持有者的类别一起缓存，未命中时下标为 -1。受击转换只给出中间结果，后续 SWIM、DYING 和 FieldPitfall 仍可能改写动作。最终 ACTION_ID 未知，仅在正常返回后应用尾部写入。	Use the static default when there is no action owner. When an owner exists, read the parameter cache first; only if the cache is empty, look up the table by action GUID and cache the result together with the owner’s category, using index -1 on a miss. Hit-reaction conversion yields only an intermediate result; subsequent SWIM, DYING, and FieldPitfall handling may still overwrite the action. The final ACTION_ID is unknown; apply the tail writes only after a normal return.	アクションの所有者がいない場合は静的既定値を使う。所有者がいる場合はパラメーターキャッシュを優先して読み取り、キャッシュが空のときだけアクション GUID でテーブルを検索して所有者のカテゴリとともにキャッシュする（未一致時のインデックスは -1）。被弾変換は中間結果のみを返し、後続の SWIM、DYING、FieldPitfall でアクションが書き換えられる場合がある。最終的な ACTION_ID は不明で、正常復帰後にのみ末尾書き込みを適用する。	沒有動作持有者時使用靜態預設值。有持有者時優先讀取參數快取，快取為空才按動作 GUID 查表，連同持有者的類別一起快取，未命中時索引為 -1。受擊轉換只給出中間結果，後續 SWIM、DYING 和 FieldPitfall 仍可能改寫動作。最終 ACTION_ID 未知，僅在正常傳回後套用尾部寫入。

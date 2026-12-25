@@ -97,10 +97,10 @@ class NavigationConditionTests(unittest.TestCase):
         context["self_target_module_valid"] = False
         self.assertFalse(self.evaluate(node, context))
 
-    def test_high_keeps_physical_fallback_unknown(self):
+    def test_high_filters_terrain_character_hits_for_valid_component(self):
         node, context = self.bind(relation=0), self.context()
         context["destination_displacement_y"] = 1
-        self.assertTrue(expression_unknown(node["expression"]))
+        self.assertFalse(expr=expression_unknown(expression=node["expression"]))
         self.assertFalse(self.evaluate(node, context))
         for member, bit in [
             ("_NaviAttribute", 5),
@@ -120,6 +120,65 @@ class NavigationConditionTests(unittest.TestCase):
         self.assertFalse(self.evaluate(node, dict(context, self_current_stage_no=1)))
         self.assertFalse(
             self.evaluate(node, dict(context, destination_displacement_y=0))
+        )
+        hits = []
+        context["destination_terrain_character_ray_hits"] = hits
+        self.assertFalse(
+            expr=self.evaluate(
+                node=node,
+                context=context,
+            )
+        )
+        hit = {}
+        for field in (
+            "game_object_present",
+            "game_object_valid",
+            "gm013_000_found",
+            "gm013_000_valid",
+        ):
+            with self.subTest(field=field):
+                hits.append(hit.copy())
+                self.assertIsNone(
+                    obj=self.evaluate(
+                        node=node,
+                        context=context,
+                    )
+                )
+                hits[-1][field] = False
+                self.assertFalse(
+                    expr=self.evaluate(
+                        node=node,
+                        context=context,
+                    )
+                )
+                hit[field] = True
+        hits.extend([{}, hit])
+        self.assertTrue(
+            expr=self.evaluate(
+                node=node,
+                context=context,
+            )
+        )
+        context["destination_wall:_Attribute1:bit:7"] = False
+        self.assertFalse(
+            expr=self.evaluate(
+                node=node,
+                context=context,
+            )
+        )
+        context["destination_wall:_MaskBits:bit:31"] = True
+        self.assertTrue(
+            expr=self.evaluate(
+                node=node,
+                context=context,
+            )
+        )
+        context["destination_displacement_y"] = 0
+        self.assertFalse(
+            expr=self.evaluate(
+                node=node,
+                context=context,
+            )
         )
 
     def test_unfair_rejection_guards_do_not_read_active_field(self):

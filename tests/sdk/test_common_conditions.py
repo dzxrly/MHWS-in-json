@@ -178,10 +178,62 @@ class CommonConditionTests(unittest.TestCase):
         key = "selected_hunter_bad_condition:SLEEP"
         self.assertTrue(self.evaluate(sleep, dict(player, **{key: True})))
         self.assertFalse(self.evaluate(sleep, dict(player, **{key: False})))
-        # A monster target keeps its unreviewed branch unknown.
-        self.assertIsNone(
-            self.evaluate(sleep, dict(player, selected_target_key_type=1))
+        enemy = dict(
+            enemy_command_work_valid=True,
+            selected_target_key_type=1,
+            selected_enemy_context_ready=True,
         )
+        for condition, first in (
+            ("[1] PARALYSE", 5),
+            ("[2] SLEEP", 7),
+            ("[18] FROZEN", None),
+            ("[19] SPIDER_WEB", None),
+        ):
+            node = self.bind(
+                command="cCheckTargetStatus",
+                argument={
+                    "_EditCategory": "[2] BAD_CONDITION",
+                    "BadConditions": {"condition": {"_EditArg": condition}},
+                },
+            )
+            with self.subTest(condition=condition):
+                if first is None:
+                    self.assertFalse(
+                        expr=self.evaluate(
+                            recovered=node,
+                            context=enemy,
+                        )
+                    )
+                    continue
+                context = enemy.copy()
+                context[f"selected_enemy_condition_state:{first}"] = 2
+                self.assertIsNone(
+                    obj=self.evaluate(
+                        recovered=node,
+                        context=context,
+                    )
+                )
+                context[f"selected_enemy_condition_state:{first + 1}"] = 0
+                self.assertFalse(
+                    expr=self.evaluate(
+                        recovered=node,
+                        context=context,
+                    )
+                )
+                context[f"selected_enemy_condition_state:{first + 1}"] = 1
+                self.assertTrue(
+                    expr=self.evaluate(
+                        recovered=node,
+                        context=context,
+                    )
+                )
+                context["selected_enemy_context_ready"] = False
+                self.assertFalse(
+                    expr=self.evaluate(
+                        recovered=node,
+                        context=context,
+                    )
+                )
         down = self.bind(
             "cCheckTargetStatus",
             {

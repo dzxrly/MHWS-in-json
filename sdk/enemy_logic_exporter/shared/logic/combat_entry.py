@@ -2,8 +2,8 @@
 
 The event tables describe the shared native owner. Their dispatch destinations
 come only from this monster's inventory and a separately verified dispatcher.
-Unreviewed helper bodies remain explicit boundaries, including onEnter's area
-schedule work and the scheduler's base/override resource selection.
+The manager routes events before the Combat callbacks run. Resource selection
+uses the monster's own ParamPack, with live readiness checks kept separate.
 """
 
 import json
@@ -22,6 +22,10 @@ from ..config import (
 )
 from .expressions import combined, compare, runtime
 from ..native.symbols import method_stem
+from ..resources.reader import typed
+
+RETRY_SLOT = "DEPLETION_RETRY_CHARGE"
+RETRY_FLAG = "context:Conditions.Depletion._EnableRetry"
 
 
 @lru_cache(maxsize=1)
@@ -46,16 +50,251 @@ def _suffixed_methods():
     return result
 
 
+def _verify_references(metadata, pe):
+    """Re-read data that a relocation-normalized method digest cannot cover."""
+    from capstone import CS_ARCH_X86, CS_MODE_64, CS_OP_IMM, CS_OP_MEM, Cs
+
+    proof = receipt()
+    rows = {role: proof["methods"][name] for role, name in _suffixed_methods().items()}
+    decoder = Cs(
+        arch=CS_ARCH_X86,
+        mode=CS_MODE_64,
+    )
+    decoder.detail = True
+
+    def target(role, offset, *, direct=False):
+        row = rows[role]
+        location = f"{row['type']}.{row['method']}+{offset:#x}"
+        address = (
+            int(
+                row["address"],
+                base=16,
+            )
+            + offset
+        )
+        size = min(
+            15,
+            int(
+                row["end"],
+                base=16,
+            )
+            - address,
+        )
+        ins = next(
+            decoder.disasm(
+                code=pe.read(
+                    address=address,
+                    size=size,
+                ),
+                offset=address,
+                count=1,
+            ),
+            None,
+        )
+        if ins:
+            if direct and ins.mnemonic == "call" and ins.operands[0].type == CS_OP_IMM:
+                return ins.operands[0].imm, location
+            if not direct:
+                for op in ins.operands:
+                    if (
+                        op.type == CS_OP_MEM
+                        and ins.reg_name(reg_id=op.mem.base) == "rip"
+                    ):
+                        return ins.address + ins.size + op.mem.disp, location
+        raise ValueError("共享 Combat 引用指令变化：" + location)
+
+    def read_uint(address, site, size=8):
+        raw = pe.read(
+            address=address,
+            size=size,
+        )
+        if len(raw) != size:
+            raise ValueError(f"共享 Combat 方法或类型描述符缺失：{site} → {address:#x}")
+        return int.from_bytes(
+            bytes=raw,
+            byteorder="little",
+        )
+
+    # The two short, position-independent helpers have no IL2CPP names.
+    # Follow every reviewed call and require a single target and the same body.
+    for check in proof["nativeCalls"]:
+        expected = bytes.fromhex(check["body"])
+        first = None
+        for role, offsets in check["uses"].items():
+            for offset in offsets:
+                address, site = target(
+                    role=role,
+                    offset=offset,
+                    direct=True,
+                )
+                if (
+                    (first is not None and first != address)
+                    or pe.end(address=address) != address + len(expected)
+                    or pe.read(
+                        address=address,
+                        size=len(expected),
+                    )
+                    != expected
+                ):
+                    raise ValueError(
+                        f"共享 Combat 辅助函数变化：{check['name']}，{site}"
+                    )
+                first = address
+
+    for check in proof["ripChecks"]:
+        first = None
+        for role, offsets in check["uses"].items():
+            for offset in offsets:
+                address, site = target(
+                    role=role,
+                    offset=offset,
+                )
+                if "literal" in check:
+                    expected = bytes.fromhex(check["literal"])
+                    valid = (
+                        pe.read(
+                            address=address,
+                            size=len(expected),
+                        )
+                        == expected
+                    )
+                elif "expectedType" in check:
+                    owner = metadata.get(name=check["expectedType"]) or {}
+                    valid = owner.get("address") and read_uint(
+                        address=address,
+                        site=site,
+                    ) == int(
+                        owner["address"],
+                        base=16,
+                    )
+                else:
+                    # Constructors and readers must still share one global.
+                    valid = pe.contains(address=address) and (
+                        first is None or first == address
+                    )
+                if not valid:
+                    raise ValueError(
+                        f"共享 Combat 数据引用变化：{check['name']}，{site}"
+                    )
+                first = address
+
+    for key, spec in proof["arrayLoads"].items():
+        width = spec["elementSize"]
+        for offset, index, count in spec["loads"]:
+            address, site = target(
+                role=spec["role"],
+                offset=offset,
+            )
+            expected = b"".join(
+                value.to_bytes(
+                    length=width,
+                    byteorder="little",
+                )
+                for value in proof[key][index : index + count]
+            )
+            if (
+                len(expected) != width * count
+                or pe.read(
+                    address=address,
+                    size=len(expected),
+                )
+                != expected
+            ):
+                raise ValueError(
+                    f"共享 Combat 初始值变化：{key}[{index}:{index+count}]，{site}"
+                )
+
+    # Each registered delegate points to a 12-byte method descriptor. Its
+    # third word is a relative code offset. Determine both bases independently
+    # from Change and End, then cross-check with a separate Combat method.
+    bases = None
+    for role, offset in proof["callbackBindings"].items():
+        slot, site = target(
+            role="register_callbacks",
+            offset=offset,
+        )
+        row = rows[role]
+        method = metadata.get(name=row["type"])["methods"][row["method"]]
+        record = read_uint(
+            address=slot,
+            site=site,
+        )
+        code = read_uint(
+            address=record + 8,
+            site=site,
+            size=4,
+        )
+        current = (
+            record - 12 * method["id"],
+            int(
+                row["address"],
+                base=16,
+            )
+            - code,
+        )
+        if bases is not None and current != bases:
+            raise ValueError(f"共享 Combat 回调绑定变化：{site} → {row['method']}")
+        bases = current
+    records, code_base = bases
+    anchor = rows["on_enter"]
+    method = metadata.get(name=anchor["type"])["methods"][anchor["method"]]
+    if code_base + read_uint(
+        address=records + 12 * method["id"] + 8,
+        site=anchor["method"],
+        size=4,
+    ) != int(
+        anchor["address"],
+        base=16,
+    ):
+        raise ValueError(
+            "共享 Combat 回调方法表与 onEnter 的地址不一致：" + anchor["method"]
+        )
+
+
 def verify_sources(metadata, pe):
     """Verify the actual method identities, field layout and read-only PE bytes."""
     for row in receipt()["methods"].values():
-        method = metadata.get(row["type"])["methods"].get(row["method"])
+        method = (
+            (metadata.get(name=row["type"]) or {})
+            .get(
+                "methods",
+                {},
+            )
+            .get(row["method"])
+        )
+        identity = row["type"] + "." + row["method"]
         if not method or int(method["function"], 16) != int(row["address"], 16):
-            raise ValueError("共享 Combat 方法身份或地址变化：" + row["method"])
+            raise ValueError("共享 Combat 方法身份或地址变化：" + identity)
+        if "vtableIndex" in row and (
+            method.get("vtable_index") != row["vtableIndex"]
+            or method["returns"]["type"] != row["returns"]
+            or [
+                p["type"]
+                for p in method.get(
+                    "params",
+                    [],
+                )
+            ]
+            != row["parameters"]
+        ):
+            raise ValueError("共享 Combat 虚方法签名或槽变化：" + identity)
         start, end = int(row["address"], 16), int(row["end"], 16)
-        body = pe.read(start, end - start)
-        if len(body) != end - start:
-            raise ValueError("共享 Combat 原生字节变化：" + row["method"])
+        body = pe.read(
+            address=start,
+            size=end - start,
+        )
+        expected = bytes.fromhex(row["nativeBytes"])
+        if len(expected) != end - start or len(body) != len(expected):
+            raise ValueError(
+                f"共享 Combat 证据范围变化：{identity}，{start:#x} 至 {end:#x}"
+            )
+        if body != expected:
+            offset = next(i for i in range(len(body)) if body[i] != expected[i])
+            raise ValueError(f"共享 Combat 原生字节变化：{identity}+{offset:#x}")
+    _verify_references(
+        metadata=metadata,
+        pe=pe,
+    )
     for owner, expected in receipt()["layouts"].items():
         fields = metadata.fields(owner)
         for name, identity in expected.items():
@@ -67,11 +306,15 @@ def verify_sources(metadata, pe):
                 raise ValueError("共享 Combat 字段布局变化：" + owner + "." + name)
     for owner, expected in receipt()["enums"].items():
         fields = metadata.get(owner)["fields"]
-        if any(
-            fields.get(name, {}).get("default") != value
-            for name, value in expected.items()
-        ):
-            raise ValueError("共享 Combat 枚举变化：" + owner)
+        for name, value in expected.items():
+            if (
+                fields.get(
+                    name,
+                    {},
+                ).get("default")
+                != value
+            ):
+                raise ValueError("共享 Combat 枚举变化：" + owner + "." + name)
 
 
 def _condition(identity, summary, expression, yes, no, **extra):
@@ -123,7 +366,88 @@ def _not(value):
     return dict(kind="not", item=value)
 
 
-def build_combat_entries(model, monster):
+def _resource_selection(monster, resources):
+    """Follow the exact package reference used by both EnemyParamHolder getters."""
+    pack, sources = resources.package_value(
+        enemy_id=monster["enemyId"],
+        spec={
+            "package": "STM/GameDesign/Enemy/Package/{enemy}_pkg.user.3.json",
+            "fields": ["_ParamPack"],
+        },
+    )
+    base = resources.reference(wrapper=pack["_BTableList"])
+    if base != monster["btableList"]:
+        raise ValueError("ParamPack 与行为表清单的基础列表不一致：" + base)
+    link = pack["_OverrideBTableList"]
+    override = resources.reference(wrapper=link) if link is not None else None
+    slots = {}
+    if override is not None:
+        for field, reference in resources.read(relative=override).items():
+            if not field.startswith("_Table_") or reference is None:
+                continue
+            slot = field.removeprefix("_Table_")
+            source = resources.reference(wrapper=reference)
+            slots[slot] = dict(
+                resource=source,
+                guid=resources.read(relative=source)["_ThisGuid"],
+            )
+            if slot in monster["slots"]:
+                slots[slot]["baseGuid"] = resources.read(
+                    relative=monster["slots"][slot]
+                )["_ThisGuid"]
+    return dict(
+        package=sources[0],
+        paramPack=sources[-1],
+        baseList=base,
+        overrideList=override,
+        overrides=slots,
+    )
+
+
+def _has_retry_interrupt(monster, bindings, tables, resources):
+    """Use only a reviewed table-zero binding and its own Guardian record."""
+    binding = bindings.get(RETRY_SLOT)
+    enum_value = receipt()["retryChargeGuardians"].get(monster["enemyId"])
+    if not enum_value or not binding or "dispatchTarget" not in binding:
+        return False
+    target = tables[binding["dispatchTarget"]]
+    if target["resource"] != binding["resource"] or target["tableIndex"] != 0:
+        raise ValueError(
+            "重新蓄力中断的调度目标与资源入口不一致：" + monster["enemyId"]
+        )
+    if resources is not None:
+        base = resources.read(relative=monster["btableList"])
+        ref = base["_Table_" + RETRY_SLOT]
+        source = resources.reference(wrapper=ref)
+        if (
+            source != binding["resource"]
+            or resources.read(relative=source)["_ExportBTableType"]
+            != binding["dispatcherEvidence"]["type"]
+        ):
+            raise ValueError(
+                "重新蓄力槽与 ParamPack 基础资源不一致：" + monster["enemyId"]
+            )
+        settings = resources.read(
+            relative="STM/System/SystemSetting/EnemyManagerSetting.user.3.json"
+        )
+        common = resources.read(
+            relative=resources.reference(wrapper=settings["_CommonData"])
+        )
+        rows = typed(value=common["_Data"])[1]["_ParamList"]
+        guardians = [
+            row["_IsGuardian"]
+            for item in rows
+            if (row := typed(value=item)[1])["EnumValue"] == enum_value
+        ]
+        if guardians != [True]:
+            raise ValueError(
+                "EnemyIndividualCommonData._IsGuardian 缺少唯一的护龙记录："
+                + enum_value
+            )
+    return True
+
+
+def build_combat_entries(model, monster, *, resources=None):
     """Build JSON-only event tables after the caller verified source identities.
 
     This pure construction entry point supports bounded regression fixtures.
@@ -133,6 +457,15 @@ def build_combat_entries(model, monster):
     if monster["enemyId"] != model["enemyId"]:
         raise ValueError("共享 Combat 入口的怪物不匹配")
     METHODS = _suffixed_methods()
+    selection = (
+        _resource_selection(
+            monster=monster,
+            resources=resources,
+        )
+        if resources is not None
+        else None
+    )
+    slots = receipt()["enums"]["app.EnemyDef.BTABLE_ID"]
     tables = {table["tableGuid"]: table for table in model["tables"]}
     bindings = {}
     for slot, source in monster["slots"].items():
@@ -159,18 +492,26 @@ def build_combat_entries(model, monster):
 
     def queue(identity, slot, following, *, verified=False):
         return _effect(
-            identity,
-            "排队请求 " + slot + " 行为表",
-            following,
-            "request_btable",
+            identity=identity,
+            summary="排队请求 " + slot + " 行为表",
+            following=following,
+            effect="request_btable",
             requestedSlot=slot,
-            requestedSlotId=receipt()["enums"]["app.EnemyDef.BTABLE_ID"][slot],
+            requestedSlotId=slots[slot],
             changeRequestMode="verify_current_slot" if verified else "direct",
             waitUntilActionEnd={
                 "status": "partial",
-                "reason": "由 isWaitUntilActionEndBTable 的实际策略计算；不能固定为立即切换",
+                "sourceKey": "combat:wait_until_action_end",
+                "reason": "取本次请求前的等待策略结果，写入 _RequestMainBTable.IsWaitUntilActionEnd(+0x4c)",
             },
-            **bindings.get(slot, {}),
+            **(
+                {}
+                if selection and slot in selection["overrides"]
+                else bindings.get(
+                    slot,
+                    {},
+                )
+            ),
         )
 
     def request(identity, slot, following, *, verified=False):
@@ -199,24 +540,35 @@ def build_combat_entries(model, monster):
     begin_required = combined(
         "all", _not(done_combat), _not(done_combat_em), sign_exists
     )
+
+    def pending_interrupt(value):
+        return compare(
+            key="ai_interrupt_next",
+            value=value,
+            source=FIELDS["next_interrupt"],
+        )
+
+    any_interrupt = _raw(
+        key="any_interrupt",
+        source=FIELDS["any_interrupt"],
+    )
     initial_phase_guard = combined(
         "any",
-        _eq("previous_ai_state", 5, FIELDS["previous_ai_predator"]),
+        pending_interrupt(value=5),
         combined(
             "all",
-            _eq(
-                "previous_ai_state",
-                -1,
-                FIELDS["previous_ai_invalid"],
-            ),
-            _not(_raw("any_interrupt", FIELDS["any_interrupt"])),
+            pending_interrupt(value=-1),
+            _not(value=any_interrupt),
         ),
-        _raw(
-            "lead_interrupt_exists",
-            FIELDS["lead_interrupt_exists"],
+        runtime(
+            key="ai_interrupt_exists:5",
+            source=FIELDS["lead_interrupt_exists"],
         ),
     )
-    evidence = receipt()["methods"]
+    evidence = {
+        name: {key: value for key, value in row.items() if key != "nativeBytes"}
+        for name, row in receipt()["methods"].items()
+    }
     results = []
 
     def table(identity, name, method, nodes, *, entry=None, extra_evidence=()):
@@ -234,19 +586,144 @@ def build_combat_entries(model, monster):
         results.append(result)
         return result
 
-    for slot in ("COMBAT", "STATE_SIGN"):
+    has_retry = _has_retry_interrupt(
+        monster=monster,
+        bindings=bindings,
+        tables=tables,
+        resources=resources,
+    )
+    request_slots = ["COMBAT", "STATE_SIGN"]
+    if has_retry:
+        request_slots.append(RETRY_SLOT)
+    for slot in request_slots:
+        default_wait = receipt()["waitDefaults"][slots[slot]]
         table(
-            "combat-request-" + slot.lower() + "-direct",
-            "排队切换 " + slot + "：先处理恢复请求与跳表",
-            METHODS["request_change"],
-            [
-                _boundary(
-                    "wait_policy",
-                    f"调用方先计算 isWaitUntilActionEndBTable；该方法检查重启、反应事件、故事表和位集等上下文，也可能清除 {FIELDS['wait_policy_flag']} 标志。完整等待策略尚未固化，不能将未知结果设成固定立即切换",
-                    "resume_pending",
+            identity="combat-request-" + slot.lower() + "-direct",
+            name="排队切换 " + slot + "：先处理恢复请求与跳表",
+            method=METHODS["request_change"],
+            nodes=[
+                # All three slots use an empty nullable argument and bypass
+                # neither the event nor the current-action checks.
+                _condition(
+                    identity="wait_policy",
+                    summary="AI 正在重启？",
+                    expression=_raw(
+                        key="is_restart",
+                        source=FIELDS["restart"],
+                    ),
+                    yes="wait",
+                    no="reaction",
                     nativeEvidence=deepcopy(evidence[METHODS["wait_until_action_end"]]),
                     callerScope=True,
                 ),
+                _condition(
+                    identity="reaction",
+                    summary="有待清除的机关反应取消标志？",
+                    expression=_raw(
+                        key="reaction_cancel",
+                        source=FIELDS["wait_policy_flag"],
+                    ),
+                    yes="clear_reaction",
+                    no="event",
+                ),
+                _effect(
+                    identity="clear_reaction",
+                    summary="清除机关反应取消标志，本次不等待动作结束",
+                    following="no_wait",
+                    effect="set_runtime_field",
+                    field=FIELDS["wait_policy_flag"],
+                    value=False,
+                    writes={"combat:reaction_cancel": False},
+                ),
+                _condition(
+                    identity="event",
+                    summary="过场结束请求中存在有效事件编号？",
+                    expression=compare(
+                        key="combat:cutscene_end_event_id",
+                        value=-1,
+                        operator="ne",
+                        source=FIELDS["cutscene_end"],
+                    ),
+                    yes="wait",
+                    no="gather_schedule",
+                ),
+                _effect(
+                    identity="gather_schedule",
+                    summary="检查集合迁移并在需要时重算区域调度",
+                    following="entry_life",
+                    effect="native_helper_call",
+                    method=METHODS["gather_schedule"],
+                    nativeTarget=evidence[METHODS["gather_schedule"]]["address"],
+                    reason="后续判断使用本次调用返回后的调度类别",
+                ),
+                _condition(
+                    identity="entry_life",
+                    summary="区域调度为登场且当前行为表为 LIFE？",
+                    expression=combined(
+                        "all",
+                        _eq(
+                            key="schedule_type",
+                            value=24,
+                            source=FIELDS["schedule_type"],
+                        ),
+                        _eq(
+                            key="current_btable_slot",
+                            value=slots["LIFE"],
+                            source=FIELDS["current_btable_slot"],
+                        ),
+                    ),
+                    yes="no_wait",
+                    no="wait" if default_wait else "action_wait",
+                ),
+                # With a true default both action-attribute outcomes wait.
+                *(
+                    []
+                    if default_wait
+                    else [
+                        _condition(
+                            identity="action_wait",
+                            summary="当前动作带有 BTABLE_WAIT 或 LIFE_LOOP_MULTI_END 属性？",
+                            expression=combined(
+                                "all",
+                                _raw(
+                                    key="current_action_exists",
+                                    source=FIELDS["current_action"],
+                                ),
+                                combined(
+                                    "any",
+                                    _raw(
+                                        key="action_attr:31",
+                                        source=FIELDS["action_attr"]
+                                        + "[BTABLE_WAIT=31]",
+                                    ),
+                                    _raw(
+                                        key="action_attr:29",
+                                        source=FIELDS["action_attr"]
+                                        + "[LIFE_LOOP_MULTI_END=29]",
+                                    ),
+                                ),
+                            ),
+                            yes="wait",
+                            no="no_wait",
+                            reason="调用方未指定等待位；COMBAT 和 STATE_SIGN 均不在例外掩码内，默认等待位均为 0",
+                        )
+                    ]
+                ),
+                *[
+                    _effect(
+                        identity="wait" if wait else "no_wait",
+                        summary=(
+                            "本次请求等待当前动作结束"
+                            if wait
+                            else "本次请求不等待当前动作结束"
+                        ),
+                        following="resume_pending",
+                        effect="set_runtime_field",
+                        field="combat:wait_until_action_end",
+                        value=wait,
+                    )
+                    for wait in (True, False)
+                ],
                 _condition(
                     "resume_pending",
                     "存在跳表恢复请求？",
@@ -276,7 +753,11 @@ def build_combat_entries(model, monster):
                     field=FIELDS["jump_resume_requested"],
                     value=False,
                 ),
-                queue("queue", slot, "jump_valid"),
+                queue(
+                    identity="queue",
+                    slot=slot,
+                    following="jump_valid",
+                ),
                 _condition(
                     "jump_valid",
                     "当前跳表管理器有效？",
@@ -298,7 +779,13 @@ def build_combat_entries(model, monster):
                 ),
                 _end(),
             ],
-            extra_evidence=(METHODS["wait_until_action_end"], METHODS["manager_valid"]),
+            extra_evidence=(
+                METHODS["wait_until_action_end"],
+                METHODS["wait_defaults"],
+                METHODS["gather_schedule"],
+                METHODS["current_action"],
+                METHODS["manager_valid"],
+            ),
         )
 
     table(
@@ -391,10 +878,10 @@ def build_combat_entries(model, monster):
     )
     activation = deepcopy(COMBAT_MINICOMPONENTS)
     table(
-        "combat-enter",
-        "进入战斗：初始化、阶段选择及探测器",
-        METHODS["on_enter"],
-        [
+        identity="combat-enter",
+        name="进入战斗：初始化、阶段选择及探测器",
+        method=METHODS["on_enter"],
+        nodes=[
             _effect(
                 "activate",
                 "启用本次战斗所需的 MiniComponent",
@@ -434,11 +921,11 @@ def build_combat_entries(model, monster):
                 nativeTargets=list(NATIVE_TARGETS["area_schedule"]),
             ),
             _condition(
-                "initial_phase",
-                "前一状态为捕食、无前一状态且无中断，或存在引导中断？",
-                initial_phase_guard,
-                "change_begin",
-                "send_detector",
+                identity="initial_phase",
+                summary="待处理中断为引导、没有待处理和活动中断，或中断栈中含引导？",
+                expression=initial_phase_guard,
+                yes="change_begin",
+                no="send_detector",
             ),
             dict(
                 id="change_begin",
@@ -545,20 +1032,99 @@ def build_combat_entries(model, monster):
             METHODS["wait_until_action_end"],
         ),
     )
+    # +0x100 returns a nullable level, not a second instance field. The
+    # base implementation returns null. Only Obstacle and Flash override it.
+    levels = receipt()["interruptLevels"]
+    instance = _raw(
+        key="interrupt_instance_exists",
+        source=FIELDS["interrupt_instance"],
+    )
     table(
-        "combat-table-end",
-        "行为表结束：检查中断权限后继续 Combat",
-        METHODS["on_table_end"],
-        [
+        identity="combat-table-end",
+        name="行为表结束：检查中断权限后继续 Combat",
+        method=METHODS["on_table_end"],
+        nodes=[
             _condition(
-                "interrupt",
-                "有较高优先级中断允许强制切换？",
-                dict(
-                    kind="unknown",
-                    reason="isHigherInterruptAcceptChangeState(ACCEPT_FORCE_ONLY=1,true) 检查待处理及按层缓存的中断权限；完整 helper 尚未恢复，不能固定为否",
+                identity="interrupt",
+                summary="存在待处理中断？",
+                expression=_not(value=pending_interrupt(value=-1)),
+                yes="obstacle",
+                no="stack_levels",
+            ),
+            _condition(
+                identity="obstacle",
+                summary="待处理的是障碍中断且实例因机关绕行指定了等级 0？",
+                expression=combined(
+                    "all",
+                    pending_interrupt(value=4),
+                    instance,
+                    _eq(
+                        key="obstacle_type",
+                        value=8,
+                        source=FIELDS["obstacle_type"],
+                    ),
                 ),
-                "end",
-                "manager",
+                yes="stack_levels",
+                no="flash",
+            ),
+            _condition(
+                identity="flash",
+                summary="待处理的闪光中断实例因区域战斗移动或跟随移动指定了等级 1？",
+                expression=combined(
+                    "all",
+                    pending_interrupt(value=15),
+                    instance,
+                    combined(
+                        "any",
+                        *(
+                            compare(
+                                key=key,
+                                value=state,
+                                source=FIELDS[source],
+                            )
+                            for key, source in (
+                                ("ai_state_pending", "next_ai_state"),
+                                ("ai_state_current", "current_ai_state"),
+                            )
+                            for state in (8, 9)
+                        ),
+                    ),
+                ),
+                yes="end",
+                no="default_level",
+                reason="闪光的实例覆盖为 ACCEPT_FORCE_ONLY=1，默认值为 DENY_ALL=2，两者均达到本次阈值",
+            ),
+            _condition(
+                identity="default_level",
+                summary="待处理中断的默认等级达到 1 或 2？",
+                expression=combined(
+                    "any",
+                    *(
+                        pending_interrupt(value=i)
+                        for i, level in enumerate(iterable=levels)
+                        if level >= 1
+                    ),
+                ),
+                yes="end",
+                no="stack_levels",
+                reason="未取得实例覆盖时按 EnemyDef.InterruptIDToAcceptChangeState 的默认表查值，等级 0 继续检查中断栈",
+            ),
+            _condition(
+                identity="stack_levels",
+                summary="中断栈中存在等级 1 或 2 的中断？",
+                expression=combined(
+                    "any",
+                    *(
+                        _raw(
+                            key=f"interrupt_level_exists:{level}",
+                            source=f"{FIELDS['interrupt_level']}[{level}]",
+                        )
+                        for level in (1, 2)
+                    ),
+                ),
+                yes="end",
+                no="manager",
+                reason="读取 Nullable<Boolean> 的有效值。等级 1 未缓存时先遍历栈，按每个中断实例的实际等级重建缓存",
             ),
             _condition("manager", "主控制器存在？", manager, "smoke", "end"),
             _effect(
@@ -604,7 +1170,15 @@ def build_combat_entries(model, monster):
             ),
             _end(),
         ],
-        extra_evidence=(METHODS["higher_interrupt"],),
+        extra_evidence=(
+            METHODS["higher_interrupt"],
+            METHODS["interrupt_cache"],
+            METHODS["interrupt_level"],
+            METHODS["interrupt_defaults"],
+            METHODS["interrupt_override"],
+            METHODS["obstacle_override"],
+            METHODS["flash_override"],
+        ),
     )
     table(
         "combat-table-change",
@@ -643,6 +1217,75 @@ def build_combat_entries(model, monster):
         ],
     )
 
+    for event, label, offset in (("change", "切换", "0x80"), ("end", "结束", "0x88")):
+        method = "onBTable" + event.title()
+        table(
+            identity="combat-dispatch-" + event,
+            name="行为表" + label + "事件：按活动中断或当前状态分派",
+            method=METHODS["dispatch_" + event],
+            nodes=[
+                _condition(
+                    identity="active",
+                    summary="当前有活动中断？",
+                    expression=any_interrupt,
+                    yes="notify_interrupt",
+                    no="invalid",
+                ),
+                _effect(
+                    identity="notify_interrupt",
+                    summary="只通知当前中断，结束本次分派",
+                    following="end",
+                    effect="native_helper_call",
+                    method=method,
+                    nativeTarget=f"_AIInterrputs(+0xc0)[_CurrentAIInterruptID(+0xf0)] 虚方法 +{offset}",
+                    reason="向当前中断传入事件的实际槽号，中断自身的处理逻辑尚未展开",
+                ),
+                _condition(
+                    identity="invalid",
+                    summary="当前没有有效的 AI 状态？",
+                    expression=compare(
+                        key="ai_state_current",
+                        value=-1,
+                        source=FIELDS["current_ai_state"],
+                    ),
+                    yes="end",
+                    no="combat",
+                ),
+                _condition(
+                    identity="combat",
+                    summary="当前 AI 状态为 COMBAT？",
+                    expression=compare(
+                        key="ai_state_current",
+                        value=2,
+                        source=FIELDS["current_ai_state"],
+                    ),
+                    yes="notify_combat",
+                    no="notify_other",
+                ),
+                dict(
+                    id="notify_combat",
+                    kind="call",
+                    targetTable="combat-table-" + event,
+                    resume="end",
+                    summary="将事件的实际槽号传给 Combat." + method,
+                ),
+                _effect(
+                    identity="notify_other",
+                    summary="只通知当前非 Combat 状态",
+                    following="end",
+                    effect="native_helper_call",
+                    method=method,
+                    nativeTarget=f"_AIStates(+0xb8)[_CurrentAIStateID(+0xfc)] 虚方法 +{offset}",
+                    reason="该状态的回调逻辑尚未展开",
+                ),
+                _end(),
+            ],
+            extra_evidence=(
+                METHODS["register_callbacks"],
+                METHODS["on_table_" + event],
+            ),
+        )
+
     def scheduler_channel(channel):
         prefix = "scheduler:" + channel + ":"
 
@@ -656,16 +1299,236 @@ def build_combat_entries(model, monster):
         pending = "_Request" + channel.title() + "BTable"
         needs_update = _raw("btable_request_update", FIELDS["btable_request_update"])
         pending_exists = relation("pending_slot", -1, "ne", pending + ".ID；NONE=-1")
-        resource_refresh = combined(
-            "all",
-            relation("current_slot", -1, "ne", current + ".ID"),
-            relation(
-                "current_slot",
-                40,
-                "lt",
-                "当前槽必须小于 BTABLE_ID.MAX=40；STORY=41 不参加自动覆盖表刷新",
-            ),
-        )
+
+        def declared(key, names):
+            # onLoad copies the misspelled serialized field at +0xb8 to
+            # array index 14 (ESCAPE_SAFETY). The field order is not slot order.
+            ids = [
+                slots["ESCAPE_SAFETY" if name == "ESCAPE_SAFTY" else name]
+                for name in names
+            ]
+            if not ids:
+                return dict(
+                    kind="constant",
+                    value=False,
+                )
+            return combined(
+                "any",
+                *(
+                    relation(
+                        key=key,
+                        value=i,
+                        source="ParamPack 声明的行为表槽编号",
+                    )
+                    for i in ids
+                ),
+            )
+
+        def ready(key, source):
+            # The helper invokes virtual +0x50 only for a non-null handle
+            # with a clear flag. Success stores 1 at +0x39. An initial zero
+            # alone does not determine the outcome of that call.
+            return combined(
+                "any",
+                _not(
+                    value=raw(
+                        key=key + "_handle",
+                        source=source + " 的 +0x10 指针非空",
+                    )
+                ),
+                raw(
+                    key=key + "_ready",
+                    source=source
+                    + " 的 +0x10→+0x39 已置位，或本次检查成功写入 1。初值为 0 且未观察到慢路径结果时缺省此项",
+                ),
+            )
+
+        def available(position, kind):
+            key = position + "_" + kind
+            getter = "getBTable" if kind == "base" else "getOverrideBTable"
+            source = f"EnemyParamHolder.{getter}({position}.ID)"
+            return combined(
+                "all",
+                ready(
+                    key=kind + "_list",
+                    source="ParamPack."
+                    + ("_BTableList" if kind == "base" else "_OverrideBTableList"),
+                ),
+                raw(
+                    key=kind + "_array",
+                    source=getter + "：" + FIELDS["slot_array"],
+                ),
+                raw(
+                    key=key + "_exists",
+                    source=source + " 对应的 _TableList[ID] 指针非空",
+                ),
+                ready(
+                    key=key,
+                    source=source,
+                ),
+            )
+
+        overrides = selection["overrides"] if selection else {}
+        refresh_slots = [
+            slot
+            for slot, item in overrides.items()
+            if "baseGuid" in item and item["baseGuid"] != item["guid"]
+        ]
+        refresh = []
+        if refresh_slots:
+            refresh.extend(
+                [
+                    _condition(
+                        identity="refresh_guard",
+                        summary="当前普通槽的基础表和覆盖表都可用，且资源 GUID 不同？",
+                        expression=combined(
+                            "all",
+                            declared(
+                                key="current_slot",
+                                names=refresh_slots,
+                            ),
+                            available(
+                                position="current",
+                                kind="base",
+                            ),
+                            available(
+                                position="current",
+                                kind="override",
+                            ),
+                        ),
+                        yes="refresh",
+                        no="blocked",
+                    ),
+                    _condition(
+                        identity="refresh",
+                        summary="当前槽启用覆盖表？",
+                        expression=raw(
+                            key="current_override_enabled",
+                            source=FIELDS["override_enabled"],
+                        ),
+                        yes="enable_override",
+                        no="disable_override",
+                    ),
+                    _condition(
+                        identity="enable_override",
+                        summary="当前使用的还是基础表？",
+                        expression=_not(
+                            value=raw(
+                                key="current_override",
+                                source=current + ".IsOverride",
+                            )
+                        ),
+                        yes="refresh_override",
+                        no="blocked",
+                    ),
+                    _condition(
+                        identity="disable_override",
+                        summary="有更新请求且当前使用覆盖表？",
+                        expression=combined(
+                            "all",
+                            needs_update,
+                            raw(
+                                key="current_override",
+                                source=current + ".IsOverride",
+                            ),
+                        ),
+                        yes="refresh_base",
+                        no="blocked",
+                    ),
+                    *[
+                        _effect(
+                            identity=(
+                                "refresh_override" if use_override else "refresh_base"
+                            ),
+                            summary=(
+                                "复制当前请求并启用覆盖表"
+                                if use_override
+                                else "复制当前请求并停用覆盖表"
+                            ),
+                            following="resource",
+                            effect="copy_runtime_field",
+                            sourceKey=current,
+                            targetKey=pending,
+                            writes={
+                                pending + ".IsOverride": use_override,
+                                prefix + "update_eligible": True,
+                            },
+                            reason="复制槽、等待位和覆盖位，再改写覆盖位并取得本次更新许可，跳过等待判断",
+                        )
+                        for use_override in (True, False)
+                    ],
+                ]
+            )
+        elif selection is None:
+            refresh.append(
+                _boundary(
+                    identity="refresh_guard",
+                    reason="缺少 ParamPack，无法判定当前槽是否可自动刷新",
+                    following="blocked",
+                )
+            )
+
+        def install(identity, label, **extra):
+            return _effect(
+                identity=identity,
+                summary="安装" + label + "，清除待请求编号并允许本次更新",
+                following="change_callback",
+                effect="install_requested_btable",
+                channel=channel,
+                currentFields=current,
+                pendingFields=pending,
+                writes={prefix + "update_eligible": True},
+                reason="复制请求到当前槽，setupTable(selectedResource,true,true)，只清除待请求 ID。仅选中普通覆盖资源时强制写入 IsOverride=true",
+                **extra,
+            )
+
+        ordinary = []
+        if overrides:
+            ordinary.extend(
+                [
+                    _condition(
+                        identity="select_override",
+                        summary="请求槽有覆盖表、覆盖位已开启且覆盖资源可用？",
+                        expression=combined(
+                            "all",
+                            declared(
+                                key="pending_slot",
+                                names=overrides,
+                            ),
+                            raw(
+                                key="pending_override_enabled",
+                                source=FIELDS["override_enabled"],
+                            ),
+                            available(
+                                position="pending",
+                                kind="override",
+                            ),
+                        ),
+                        yes="mark_override",
+                        no="base",
+                    ),
+                    _effect(
+                        identity="mark_override",
+                        summary="标记待请求使用覆盖表",
+                        following="install_override",
+                        effect="set_runtime_field",
+                        field=pending + ".IsOverride",
+                        value=True,
+                    ),
+                    install(
+                        identity="install_override",
+                        label="覆盖表",
+                    ),
+                ]
+            )
+        elif selection is None:
+            ordinary.append(
+                _boundary(
+                    identity="select_override",
+                    reason="缺少 ParamPack，无法判定覆盖资源",
+                    following="blocked",
+                )
+            )
         waits = combined(
             "all",
             _not(needs_update),
@@ -743,62 +1606,90 @@ def build_combat_entries(model, monster):
                 reason="updateBTable 局部 bVar13 初值来自 _IsReuqestUpdateBTable；成功换表后会设为true",
             ),
             _condition(
-                "pending", "已有待切换行为表？", pending_exists, "wait", "refresh_guard"
+                identity="pending",
+                summary="已有待切换行为表？",
+                expression=pending_exists,
+                yes="wait",
+                no="refresh_guard" if refresh else "blocked",
+            ),
+            *refresh,
+            _condition(
+                identity="wait",
+                summary="待请求要求等待且本帧未获更新许可？",
+                expression=waits,
+                yes="end",
+                no="resource",
             ),
             _condition(
-                "refresh_guard",
-                "当前槽为有效的普通槽（非 STORY）？",
-                resource_refresh,
-                "refresh",
-                "blocked",
-            ),
-            _boundary(
-                "refresh",
-                "没有显式待请求时，检查当前槽的基础/覆盖资源、资源启用状态及资源 GUID 差异；符合条件时将当前槽复制到待请求并更新覆盖标志。资源过滤和自动覆盖刷新仍有未核实 helper",
-                "pending_after_refresh",
-                channel=channel,
-                currentFields=current,
-                pendingFields=pending,
-            ),
-            _condition(
-                "pending_after_refresh",
-                "自动刷新后存在待切换请求？",
-                pending_exists,
-                "wait",
-                "blocked",
-            ),
-            _condition(
-                "wait", "待请求要求等待且本帧未获更新许可？", waits, "end", "resource"
-            ),
-            _condition(
-                "resource",
-                "请求的行为资源可用且通过基础/覆盖资源筛选？",
-                dict(
-                    kind="unknown",
-                    reason=FIELDS["override_story"],
+                identity="resource",
+                summary="请求槽为 STORY？",
+                expression=relation(
+                    key="pending_slot",
+                    value=slots["STORY"],
+                    source=pending + ".ID",
                 ),
-                "install",
-                "blocked",
+                yes="story",
+                no="select_override" if ordinary else "base",
+            ),
+            _condition(
+                identity="story",
+                summary="剧情指定的行为表存在且可用？",
+                expression=combined(
+                    "all",
+                    raw(
+                        key="story_exists",
+                        source=FIELDS["override_story"] + " != null",
+                    ),
+                    ready(
+                        key="story",
+                        source=FIELDS["override_story"],
+                    ),
+                ),
+                yes="install_story",
+                no="blocked",
+            ),
+            install(
+                identity="install_story",
+                label="剧情指定的行为表",
+            ),
+            *ordinary,
+            _condition(
+                identity="base",
+                summary="请求槽在基础表中有资源且当前可用？",
+                expression=combined(
+                    "all",
+                    declared(
+                        key="pending_slot",
+                        names=bindings,
+                    ),
+                    available(
+                        position="pending",
+                        kind="base",
+                    ),
+                ),
+                yes="install",
+                no="blocked",
+            ),
+            install(
+                identity="install",
+                label="基础表",
             ),
             _effect(
-                "install",
-                "切换管理器资源并清除待请求槽",
-                "change_callback",
-                "install_requested_btable",
-                channel=channel,
-                currentFields=current,
-                pendingFields=pending,
-                writes={prefix + "update_eligible": True},
-                reason="复制待请求到当前数据，setupTable(selectedResource,true,true)，仅将待请求ID写为NONE=-1；IsOverride由实际选择的资源确定",
-            ),
-            _effect(
-                "change_callback",
-                "通知实际槽变化 OnBTableChange",
-                "blocked",
-                "emit_btable_callback",
+                identity="change_callback",
+                summary="通知实际槽变化 OnBTableChange",
+                following="dispatch_change",
+                effect="emit_btable_callback",
                 channel=channel,
                 callback="OnBTableChange",
                 slotKey=prefix + "current_slot",
+                targetKey="combat:changed_btable_slot",
+            ),
+            dict(
+                id="dispatch_change",
+                kind="call",
+                targetTable="combat-dispatch-change",
+                resume="blocked",
+                summary="进入已注册的 AIStateManager 槽变化回调，其他订阅者的副作用另计",
             ),
             _condition(
                 "blocked",
@@ -868,26 +1759,37 @@ def build_combat_entries(model, monster):
                 "end",
             ),
             _effect(
-                "end_callback",
-                "发送实际槽的 OnBTableEnd 回调",
-                "end",
-                "emit_btable_callback",
+                identity="end_callback",
+                summary="发送实际槽的 OnBTableEnd 回调",
+                following="dispatch_end",
+                effect="emit_btable_callback",
                 channel=channel,
                 callback="OnBTableEnd",
                 slotKey=prefix + "current_slot",
-                reason="回调由 AIStateManager 按活跃中断或当前 AI 状态路由；不能无条件返回 Combat 根",
+                targetKey="combat:ended_btable_slot",
+            ),
+            dict(
+                id="dispatch_end",
+                kind="call",
+                targetTable="combat-dispatch-end",
+                resume="end",
+                summary="进入已注册的 AIStateManager 表结束回调，其他订阅者的副作用另计",
             ),
             _end(),
         ]
         table(
-            "combat-scheduler-" + channel,
-            ("跳表" if channel == "jump" else "主表") + "请求、等待与执行",
-            METHODS["update_btable"],
-            nodes,
+            identity="combat-scheduler-" + channel,
+            name=("跳表" if channel == "jump" else "主表") + "请求、等待与执行",
+            method=METHODS["update_btable"],
+            nodes=nodes,
             extra_evidence=(
                 METHODS["manager_valid"],
                 METHODS["table_root"],
                 METHODS["update_table"],
+                METHODS["load_slots"],
+                METHODS["base_table"],
+                METHODS["override_table"],
+                METHODS["register_callbacks"],
             ),
         )
 
@@ -959,6 +1861,154 @@ def build_combat_entries(model, monster):
             METHODS["check_update"],
         ),
     )
+    retry_entries = []
+    if has_retry:
+        # The interruption is dispatched independently of Combat. Enter and
+        # completion each query the live area, even within the same frame.
+        pool_evidence = (METHODS["lime_pool"], METHODS["individual_common"])
+        interrupt_id = receipt()["enums"]["app.EnemyDef.AI_INTERRUPT_ID"][RETRY_SLOT]
+
+        def pool_query(callback, yes, no):
+            return _condition(
+                identity="pool",
+                summary="当前区域有可用的石灰池？",
+                expression=compare(
+                    key="combat:lime_pool_count:" + callback,
+                    value=0,
+                    operator="gt",
+                    source=FIELDS["lime_pool_count"],
+                ),
+                yes=yes,
+                no=no,
+            )
+
+        def retry_event(callback, name, nodes, extra_evidence=()):
+            identity = "interrupt-depletion-retry-" + callback
+            method = METHODS["retry_" + callback]
+            event = table(
+                identity=identity,
+                name=name,
+                method=method,
+                nodes=nodes,
+                extra_evidence=extra_evidence,
+            )
+            event["interruptId"] = interrupt_id
+            retry_entries.append(("interrupt", name, identity, method))
+
+        for callback, name in (
+            ("enter", "进入力竭后重新蓄力中断"),
+            ("restart", "重启力竭后重新蓄力中断"),
+            ("return", "返回力竭后重新蓄力中断"),
+        ):
+            nodes = []
+            if callback == "enter":
+                nodes.extend(
+                    [
+                        pool_query(
+                            callback=callback,
+                            yes="clear_retry",
+                            no="end",
+                        ),
+                        _effect(
+                            identity="clear_retry",
+                            summary="清除重新蓄力标志",
+                            following="master",
+                            effect="set_runtime_field",
+                            field=FIELDS["retry_flag"],
+                            value=False,
+                            writes={RETRY_FLAG: False},
+                        ),
+                    ]
+                )
+            elif callback == "restart":
+                nodes.append(
+                    _condition(
+                        identity="restart_arg",
+                        summary="重启回调的第一个参数为真？",
+                        expression=_raw(
+                            key="retry_restart_arg",
+                            source=FIELDS["retry_restart_arg"],
+                        ),
+                        yes="master",
+                        no="end",
+                    )
+                )
+            nodes.extend(
+                [
+                    _condition(
+                        identity="master",
+                        summary="主控制器存在？",
+                        expression=_raw(
+                            key="controller_exists",
+                            source=FIELDS["retry_master"],
+                        ),
+                        yes="request",
+                        no="end",
+                    ),
+                    request(
+                        identity="request",
+                        slot=RETRY_SLOT,
+                        following="end",
+                    ),
+                    _end(),
+                ]
+            )
+            retry_event(
+                callback=callback,
+                name=name,
+                nodes=nodes,
+                extra_evidence=pool_evidence if callback == "enter" else (),
+            )
+        retry_event(
+            callback="complete",
+            name="检查力竭后重新蓄力中断是否结束",
+            nodes=[
+                _condition(
+                    identity="retry_set",
+                    summary="已重新设置蓄力重试标志？",
+                    expression=runtime(
+                        key=RETRY_FLAG,
+                        source=FIELDS["retry_flag"],
+                    ),
+                    yes="complete",
+                    no="pool",
+                ),
+                pool_query(
+                    callback="complete",
+                    yes="active",
+                    no="complete",
+                ),
+                _condition(
+                    identity="active",
+                    summary="能量枯竭状态仍在生效？",
+                    expression=compare(
+                        key="context:Conditions.Depletion._State",
+                        value=receipt()["enums"]["app.cEnemyActivateValueBase.STATE"][
+                            "ACTIVATE"
+                        ],
+                        source=FIELDS["depletion_state"],
+                    ),
+                    yes="continue",
+                    no="complete",
+                ),
+                dict(
+                    id="complete",
+                    kind="return",
+                    value=True,
+                    returnType="System.Boolean",
+                    summary="中断结束",
+                ),
+                dict(
+                    id="continue",
+                    kind="return",
+                    value=False,
+                    returnType="System.Boolean",
+                    summary="中断继续",
+                ),
+            ],
+            extra_evidence=(*pool_evidence, METHODS["charge_cancel"]),
+        )
+
     entries = [
         dict(
             kind=kind,
@@ -985,33 +2035,55 @@ def build_combat_entries(model, monster):
             ),
             (
                 "combat_update",
-                "Combat 收到行为表结束回调",
+                "行为表结束事件分派",
+                "combat-dispatch-end",
+                METHODS["dispatch_end"],
+            ),
+            (
+                "combat_update",
+                "行为表槽变化事件分派",
+                "combat-dispatch-change",
+                METHODS["dispatch_change"],
+            ),
+            (
+                "combat_update",
+                "Combat 已收到行为表结束回调",
                 "combat-table-end",
                 METHODS["on_table_end"],
             ),
             (
                 "combat_update",
-                "Combat 收到槽变化回调",
+                "Combat 已收到槽变化回调",
                 "combat-table-change",
                 METHODS["on_table_change"],
             ),
+            *retry_entries,
         ]
     ]
     scheduler = dict(
         status="partial",
         slotBindings=bindings,
+        resourceSelection=selection,
         requestSemantics="request_btable 排队写入待切换字段；dispatchTarget 是调度器之后可能选择的资源入口，不是同步子表调用",
         updateSemantics="跳表优先；跳表管理器有效时该帧不更新主表；恢复请求使用主表保存位置",
         limits=deepcopy(receipt()["limits"]),
         semanticReviewComplete=False,
     )
+    if has_retry:
+        scheduler["limits"].append(
+            "中断 35 独立接收回调并按本次等待策略请求槽 39。取消充能事件仅记录已核实的标志写入，后续处理和中断压栈时机未展开。"
+        )
     return dict(tables=results, entryPoints=entries, combatScheduler=scheduler)
 
 
-def attach_combat_entries(model, monster, metadata, pe):
+def attach_combat_entries(model, monster, metadata, pe, *, resources):
     """Attach verified-source partial shared events to this monster's native graph."""
     verify_sources(metadata, pe)
-    additions = build_combat_entries(model, monster)
+    additions = build_combat_entries(
+        model=model,
+        monster=monster,
+        resources=resources,
+    )
     identities = {t["tableGuid"] for t in model["tables"]}
     if identities & {t["tableGuid"] for t in additions["tables"]}:
         raise ValueError("模型已含共享 Combat 事件，不能重复附加")

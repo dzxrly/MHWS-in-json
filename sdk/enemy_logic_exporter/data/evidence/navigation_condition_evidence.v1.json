@@ -6,31 +6,122 @@
         "type": "app.btable.EmCommonCommand.cCheckDestinationRelation",
         "method": "onExecute1237110",
         "address": "0x147cc1e50",
-        "end": "0x147cc1ed5"
+        "end": "0x147cc1ed5",
+        "nativeBytes": "564883ec50488b05e4eda60c4831e048894424484d85c0740f498b00488b00483b05cadeac0c740431f6eb44498b41108b5010498b40284c8b4068c5f828055da3b70c4c8d4c2420c4c1782901c5fa100563a3b70cc5fb100d53a3b70cc4c17b114910c4c17a114118e8a2ca97fd89c6488b4c24484831e1e8e3bd460389f04883c4505ec3",
+        "signature": {
+          "params": [
+            "ace.btable.cCommandWork",
+            "app.btable.EmCommonCommand.cCheckDestinationRelationArg"
+          ],
+          "returns": "System.Boolean"
+        }
       },
       {
         "type": "app.EnemyUtil",
         "method": "checkRelation869216",
         "address": "0x14563e960",
-        "end": "0x14563ef45"
+        "end": "0x14563ef45",
+        "nativeBytes": "415741564154565755534881ecb0010000c578298c24a0010000c57829842490010000c5f829bc2480010000c5f829b42470010000488b05a4220f0f4831e048898424680100004d85c00f844a0300004c89c789d34889ce418a29c4c17a107118c4c17b107910488b057234230f4c8b7060498b4018498b4840488b8908010000837954000f95c100c980c102c5fa104018c5fb1048104c8d8c24b0000000c4c17b1109c4c17a114108488b05774f8508488d942428010000488902c7420400002040c602014889542440884c2430c744242800004040c7442420000048424c8d8424e00000004889f14c89f2e86e68000084c00f84a0020000488b47404c8b80000100004d85c00f848c020000c644242000488d8c24300100004889f24531c9e8aa5139014084ed752080bc2430010000000f8461020000c5fb10bc2440010000c5fa10b424480100004c8d8424a0000000c4c1781338c4c17a117008488b4718c5fa104018c5fb1048104c8d8c2490000000c4c17b1109c4c17a1141084c8dbc24300100004c89f94889f2e8ce05ad05c4c17a104708c4c17b100f488d8424d0000000c5fb1108c5fa11400848894424204c8d8424300100004c8d8c24e00000004889f14c89f2e8621dedff84c00f84c4010000f6842454010000080f85b6010000c5fa10842440010000c5f057c9c5f82ec10f829f010000c5fa108c24d8000000c5fa109424d0000000c5fa109c24d4000000c5e259dbc5ea59d2c5ea58d3c5f259c9c5f258cac5f251c9c5f82ec80f82620100004c8d8424400100004c8db424800000004c89f14889f2e87d5c3a00c4c1781006c5f8298424c0000000488b4740488b80080100008b405483f801741285c0750af684245401000020750e31c0eb0cf68424540100004074f2b00183fb01747d85db0f85fb00000084c07552488d9424c00000004889f141b801000000e8c71cad0584c07538488d9424c00000004889f141b808000000e8ad1cad0584c0751e488d9424c00000004889f141b809000000e8931cad0584c00f848b000000c5fa108424d400000040b601c5f057c9c5f82ec10f868b000000e988000000488d9424c00000004889f141b804000000e8561cad0584c0741440b601c5f857c0c5f82e8424d4000000765aeb5a488b4740488b8008010000837854008b842450010000c5fa108424d400000074080fbae00d7208eb2f0fbae008732940b601c5f057c9c5f82ec8771eeb1a488b4740488b80d801000083b8e000000002750683781400744a31f6488b8c24680100004831e1e8a4efae0589f0c5f828b42470010000c5f828bc2480010000c57828842490010000c578288c24a00100004881c4b00100005b5d5f5e415c415e415fc3488b1d3511250f488b4718c5fa107018c5fb107810488d7c2470c5fb113fc5fa117708c5fa10842438010000c5fb108c24300100004c8d442460c4c17b1108c4c17a114008c5fa10842440010000c5fa581da68c3b084c8db424100100004c89f14889f2e87303ad05c4c17b10064c8d4c2450c4c17b1101c4c17a104608c4c17a1141084c8db424100100004c89f14889f24989f8e8b202ad05c4417a104608c4417b100e4889f14889da4531c0e879e80301c4c17b113ec4c17a117608488d8c2400010000c57b1109c57a11410848894c242048c7442428000000004c8d8c24100100004889f14889da4989c0e8899cfe024885c00f84bafeffff4889c74889c1e83565a10585c00f84a7feffff4889f9e82565a10585c00f8497feffff31db4c8db424100100004c8dbc24c0000000c5c857f64889f989dae84d68a1054c8b60404d85e40f849600000049837c2418000f848a000000488b05259e150f48898424100100004889f14c89f2e80affa20549837c24180074514885c07453488b4010488b50384c89e1e82ddda6054885c0744e488378100074474889f14c89fa41b807000000e8f019ad0584c0750a83bc2450010000007928c5fa108424d4000000c5f82ec67619eb2eba46000000eb05ba3c0000004889f14531c0e86a49e305ffc34889f9e85064a10539c30f8241ffffffe9bdfdffff40b601e9b7fdffff",
+        "signature": {
+          "params": [
+            "app.btable.EmCommonCommand.cCheckDestinationRelationArg.RELATION_CHECK_TYPE",
+            "app.cEnemyContextHolder",
+            "System.Nullable`1<via.vec3>"
+          ],
+          "returns": "System.Boolean"
+        }
       },
       {
         "type": "native.helper",
         "method": "attribute_bit_test",
         "address": "0x14b1108e0",
-        "end": "0x14b11090a"
+        "end": "0x14b11090a",
+        "nativeBytes": "4489c1b8010000004183f81f7f0bd3e023420485c00f95c0c3d3e083f93f7705234208ebee23420cebe9"
       },
       {
         "type": "native.helper",
         "method": "vec3_subtract",
         "address": "0x14b10f0c0",
-        "end": "0x14b10f0ee"
+        "end": "0x14b10f0ee",
+        "nativeBytes": "c4c17a104008c4c17a5c41084889c8c4c17b1008c4c17b1011c5f05ccac5f81309c5fa114108c7410c00000000c3"
       },
       {
         "type": "native.helper",
         "method": "wall_attribute_copy",
         "address": "0x1459e4830",
-        "end": "0x1459e484b"
+        "end": "0x1459e484b",
+        "nativeBytes": "4889c88b0da37de80e418b500c4d8b40044c890089500889480cc3"
+      },
+      {
+        "type": "via.vec3",
+        "method": "op_Multiply1756",
+        "address": "0x14b10f120",
+        "end": "0x14b10f147",
+        "nativeBytes": "c4c1625940084889c8c4c17b1008c5fa12d3c5f059cac5f81309c5fa114108c7410c00000000c3",
+        "signature": {
+          "params": [
+            "via.vec3",
+            "System.Single"
+          ],
+          "returns": "via.vec3"
+        }
+      },
+      {
+        "type": "via.vec3",
+        "method": "op_Addition1752",
+        "address": "0x14b10f090",
+        "end": "0x14b10f0be",
+        "nativeBytes": "c4c17a104008c4c17a5841084889c8c4c17b1008c4c17b1011c5f058cac5f81309c5fa114108c7410c00000000c3",
+        "signature": {
+          "params": [
+            "via.vec3",
+            "via.vec3"
+          ],
+          "returns": "via.vec3"
+        }
+      },
+      {
+        "type": "ace.RaycastManager`1<app.RAY_CAST_TYPE>",
+        "method": "createAppQueryInfo1120885",
+        "address": "0x14667d670",
+        "end": "0x14667d738",
+        "nativeBytes": "415741565657534883ec304489c64889d74889cb488b05b5350b0e4831e04889442428488b155e5e0e0e4531c0e8beb49a044989c6c7401400000080488b05bd410e0e488b50384889d9e8a1219af94989c7418b460885c0782e4d397e18742c4d85ff74084c89f9e873ec9804498b4e184889c8f04d0fb17e1875f14885c9740be86a0a9904eb044d897e184c8d7c24204d8937418976144889d94889fa4189f04d89f9e8c7d23400498b37488b4c24284831e1e88705ab044889f04883c4305b5f5e415e415fc3",
+        "signature": {
+          "params": [
+            "System.Int32"
+          ],
+          "returns": "ace.RaycastManagerBase.cQueryInfo"
+        }
+      },
+      {
+        "type": "ace.RaycastManagerBase",
+        "method": "castRayImmediate32835",
+        "address": "0x148628ac0",
+        "end": "0x148628c23",
+        "nativeBytes": "4157415641545657534881ec98000000c578298c2480000000c57829442470c5f8297c2460c5f8297424504c89c34889ce4c8bbc24f8000000488b8424f0000000488b0d3881100c4831e148894c2448c4c17a107108c5fa107808c4417b1001c57b10084889f1e8c47726014889c74c8b70104889f14889da4d89f0e80f548f00488d542430c57b1102c5fa11720831c089420c4c8d442420c4417b1108c4c17a1178084189400c4c89f1e8c017af02488b0d691c1f0c488d5c24304889da4d89f0e8d9e51102488b1b4885db74084889d9e8c9559e024d85ff7440418b47104885c0743748c1e0034c8d34404531e44b8b5427184b8b4427204889f14885d274074989d8ffd0eb054889daffd04983c4184d39e675d94885ff740b4889f14889fae8c9742601488b4c24484831e1e8bc50b0024889d8c5f828742450c5f8287c2460c57828442470c578288c24800000004881c4980000005b5f5e415c415e415fc3",
+        "signature": {
+          "params": [
+            "ace.RaycastManagerBase.cQueryInfo",
+            "via.vec3",
+            "via.vec3",
+            "System.Action`1<via.physics.CastRayResult>"
+          ],
+          "returns": "via.physics.CastRayResult"
+        }
+      },
+      {
+        "type": "native.helper",
+        "method": "resolve_component_type",
+        "address": "0x14b06edc0",
+        "end": "0x14b06edd7",
+        "nativeBytes": "488b02488b0025ffff0700488b0dde2e8909488b04c1c3"
+      },
+      {
+        "type": "native.helper",
+        "method": "find_component",
+        "address": "0x14b0acc00",
+        "end": "0x14b0acc34",
+        "nativeBytes": "66837a0c00782a488b41184885c07421488b4a606666662e0f1f840000000000488b1048390a740b488b40184885c075ef31c0c3"
       }
     ],
     "unfair_active": [
@@ -213,6 +304,52 @@
         "address": "0x14b10f0c0",
         "end": "0x14b10f0ee"
       }
+    ],
+    "near_self_energy_crystal": [
+      {
+        "type": "app.btable.EmCommonCommand.cCheckNearSelfEnergyCrystal",
+        "method": "onExecute1237149",
+        "address": "0x14a399bc0",
+        "end": "0x14a399cb2",
+        "nativeBytes": "564883ec60488b057470390a4831e048894424584d85c0740f498b00488b00483b055a613f0a741731f6488b4c24584831e1e8b940d90089f04883c4605ec34c89ce498b40284c8b4068498b4040488b800801000083784820488b1588db4f0a488b4278488b401041b9d800000041ba300100004d0f44d14a8b04104885c074a74c8b4e10c4c17a1051104d8b4018c4c17a104018c5f8280d93254a0a4c8d4c2430c4c1782909c4c17b104810c4c17b114910c4c17a11411841b00145880144884424284889442420e832b39efe4885c00f8451ffffff488b4e18c5e22a4110c5e22a4818c5f82ec8400f93c6e938ffffff",
+        "signature": {
+          "params": [
+            "ace.btable.cCommandWork",
+            "app.btable.EmCommonCommand.cCheckNearSelfEnergyCrystalArg"
+          ],
+          "returns": "System.Boolean"
+        }
+      },
+      {
+        "type": "app.GimmickManager",
+        "method": "getNearGimmickList436723",
+        "address": "0x148d84fc0",
+        "end": "0x148d852cd",
+        "nativeBytes": "4157415641554154565755534881eca8000000c57829842490000000c5f829bc2480000000c5f829742470c5f828f24889d3488b0547bc9a0b4831e04889442468418a29c4c17a107918c4417b104110488b1509f4a20b48894c24284531c0e83c3b2a024889c74c8b3592fbaa0b8b400885c0782e4c397710742c4d85f674084c89f1e808732802488b4f104889c8f04c0fb1771075f14885c9740be8ff902802eb044c897710488b15b2f3a20b488b4c24284531c0e8e53a2a024889c74c8b353bfbaa0b8b400885c0782e4c397710742c4d85f674084c89f1e8b1722802488b4f104889c8f04c0fb1771075f14885c9740be8a8902802eb044c8977104084ed7543488b1576a3ad0b488b4c2428e83cbd38f74885c00f847d010000488b4010488b48184885c90f84cc0100004c8d7424504c89f2e8856f2802c4417b1006c4c17a107e084c8bac24100100004d85ed750e80bc24180100000074044c8b6b504d85ed0f8430010000418b6d1885ed0f8e26010000c5ca5ac6c5fb59f04531f6488d5c2450418b45184939c60f8345010000498b45104e8b64f020498b4424104885c00f84e2000000488b48184885c90f84d50000004889dae8016f2802c5fa10442458c5fb104c2450c5fb114c2450c5fa11442458c57813442440c5fa117c2448488d4c2430488b5424284989d84c8d4c2440e8069f3802c5fa10442430c5fa104c2434c5fa10542438c5f259c9c5fa59c0c5fa58c1c5ea59cac5f258c0c5fa5ac0c5f92ef07662ff471c4c8b7f1048637718413b771c733a8d4601894718418b470885c0783e4d3964f720743c4c89e1e838712802498b4cf7204889c8f04d0fb164f72075ef4885c9741ee82d8f2802eb17488b4c24284889fa4d89e0e8db04cefbeb054d8964f72049ffc64939ee0f85eefeffffeb0231ff488b4c24684831e1e8478a3a024889f8c5f828742470c5f828bc2480000000c578288424900000004881c4a80000005b5d5f5e415c415d415e415fc3488b1591b09d0b488b7424284889f14531c0e8b1382a024889f14889c2e856d66e02488b4c2428ba460000004531c0e8c4e56e02cc",
+        "signature": {
+          "params": [
+            "System.Single",
+            "System.Nullable`1<via.vec3>",
+            "System.Collections.Generic.List`1<app.GimmickBaseApp>",
+            "System.Boolean"
+          ],
+          "returns": "System.Collections.Generic.List`1<app.GimmickBaseApp>"
+        }
+      },
+      {
+        "type": "via.vec3",
+        "method": "op_Subtraction1754",
+        "address": "0x14b10f0c0",
+        "end": "0x14b10f0ee",
+        "nativeBytes": "c4c17a104008c4c17a5c41084889c8c4c17b1008c4c17b1011c5f05ccac5f81309c5fa114108c7410c00000000c3",
+        "signature": {
+          "params": [
+            "via.vec3",
+            "via.vec3"
+          ],
+          "returns": "via.vec3"
+        }
+      }
     ]
   },
   "queryContracts": {
@@ -286,10 +423,20 @@
           "name": "TERRAIN_CHARACTER",
           "value": 0
         },
-        "componentTypeGlobal": "0x154798cc8",
-        "componentTypeStatus": "unknown",
         "endpointDistanceOffset": 1.0,
-        "scope": "回退的组件身份与查询构造未完整核实，保留unknown"
+        "start": "holder.Transform.Pos",
+        "end": "holder.Transform.Pos + WALL_INFO._RayDir * (WALL_INFO._Data._Dist + 1.0f)",
+        "query": "createAppQueryInfo(TERRAIN_CHARACTER)",
+        "cast": "castRayImmediate(query, start, end, null)",
+        "componentType": "app.Gm013_000",
+        "hits": "destination_terrain_character_ray_hits",
+        "hitFields": {
+          "game_object_present": "hit+0x40 对象非空",
+          "game_object_valid": "对象+0x18 非空",
+          "gm013_000_found": "在该对象上查找 app.Gm013_000 的结果非空",
+          "gm013_000_valid": "该组件+0x10 非空"
+        },
+        "scope": "仅处理原生查询正常返回的快照。空返回或零命中记为空列表。逐项按顺序检查，任一检查为假则跳过该项，任一项全部通过后还需墙属性位匹配且目标位移 Y > 0。"
       },
       "runtimeInputPolicy": "缺少原始字段/位值/查询输出时保持未知；禁止传入整个命令的最终布尔结果"
     },
@@ -334,6 +481,17 @@
       },
       "referenceBoundary": "When the selected point needs Transform.Pos, or the ST103 distance branch reads it, a missing GameObject/Transform calls error handler 0x46 and has no normal Boolean return. The formula retains an explicit unknown on exactly those branches. Other input query results refer only to normal native returns.",
       "unresolvedNames": "The semantic editor labels of NavNodeAttrArray bit10 and bit27 are not established; keep their verified raw member/bit identities."
+    },
+    "near_self_energy_crystal": {
+      "method": "app.GimmickManager.getNearGimmickList",
+      "radius": "_EditType._Value (System.Single)",
+      "minimum": "_EditNum._Value (System.Int32)",
+      "center": "holder.Transform.Pos (Nullable<via.vec3>.HasValue = true)",
+      "selection": "self_basic_enemy_id 取自 cEmModuleBasic.EmID。值为 32 时查询 GimmickManager._GimmickSerch._SearchGimmick[23]，否则查询 [34]。下标来自数组偏移 0xd8 和 0x130，数组首项偏移 0x20，步长 8。",
+      "input": "search_gimmick_distance_squared:<下标> 为所选列表中通过有效性检查、尚未按半径筛选的全部对象的原生三维距离平方列表，保留重复项。缺少输入时结果未知，列表为空引用或查询返回空引用时传 null，结果为假。",
+      "validity": "只纳入对象 +0x10 处的 GameObject 非空，且 GameObject +0x18 处的 Transform 非空的项。",
+      "distanceSquared": "Transform 位置减去中心，各分量相减、平方及 (x² + y²) + z² 的每次运算均按单精度舍入。",
+      "comparison": "距离平方和半径分别转换为双精度，严格小于半径的双精度平方才计数。计数与最低数量各转为单精度，前者大于或等于后者时成立。"
     }
   },
   "unfairConstants": {
@@ -497,5 +655,199 @@
       "scope": "Current caller keeps the reviewed branches and return operands. The collection count and item wrappers keep the guarded fast paths and the virtual tail dispatch on a different receiver implementation.",
       "retainedBoundary": "Missing scene result stays unknown; visible count/item wrappers retain receiver virtual tail dispatch and its unresolved runtime behavior. No fixed area result or complete virtual implementation equivalence is asserted."
     }
-  }
+  },
+  "destinationFieldChecks": [
+    {
+      "type": "app.cEnemyContextHolder",
+      "field": "<Transform>k__BackingField",
+      "fieldType": "app.cContextTransform",
+      "offset": "0x18"
+    },
+    {
+      "type": "app.cContextTransform",
+      "field": "<Position>k__BackingField",
+      "fieldType": "via.vec3",
+      "offset": "0x10"
+    },
+    {
+      "type": "app.cEmModuleArea",
+      "field": "_CurrentStageNo",
+      "fieldType": "System.Int32",
+      "offset": "0x14"
+    },
+    {
+      "type": "app.cEmModuleArea",
+      "field": "_CurrentAreaNo",
+      "fieldType": "System.Int32",
+      "offset": "0xe0"
+    },
+    {
+      "type": "app.VoxelDataManager.WALL_INFO",
+      "field": "_RayDir",
+      "fieldType": "via.vec3",
+      "offset": "0x10"
+    },
+    {
+      "type": "app.VoxelDataManager.WALL_INFO",
+      "field": "_Data",
+      "fieldType": "app.user_data.AppVoxelData.WALL_DATA",
+      "offset": "0x20"
+    },
+    {
+      "type": "app.user_data.AppVoxelData.WALL_DATA",
+      "field": "_Dist",
+      "fieldType": "System.Single",
+      "offset": "0x10"
+    },
+    {
+      "type": "app.user_data.AppVoxelData.WALL_DATA",
+      "field": "_Attribute1",
+      "fieldType": "System.UInt32",
+      "offset": "0x18"
+    },
+    {
+      "type": "app.user_data.AppVoxelData.WALL_DATA",
+      "field": "_MaskBits",
+      "fieldType": "System.UInt32",
+      "offset": "0x20"
+    },
+    {
+      "type": "app.user_data.AppVoxelData.WALL_DATA",
+      "field": "_NaviAttribute",
+      "fieldType": "System.UInt32",
+      "offset": "0x24"
+    }
+  ],
+  "destinationEnumChecks": [
+    {
+      "type": "app.RAY_CAST_TYPE",
+      "field": "TERRAIN_CHARACTER",
+      "value": 0
+    }
+  ],
+  "destinationRipChecks": [
+    {
+      "type": "app.EnemyUtil",
+      "method": "checkRelation",
+      "instructionOffset": "0x432",
+      "operand": 2,
+      "kind": "Single",
+      "value": 1.0
+    },
+    {
+      "type": "app.EnemyUtil",
+      "method": "checkRelation",
+      "instructionOffset": "0x53c",
+      "kind": "class",
+      "classType": "app.Gm013_000"
+    }
+  ],
+  "energyCrystalFieldChecks": [
+    {
+      "type": "app.btable.EmCommonCommand.cCheckNearSelfEnergyCrystalArg",
+      "field": "_EditType",
+      "fieldType": "ace.btable.cEditFieldFloat",
+      "offset": "0x10"
+    },
+    {
+      "type": "app.btable.EmCommonCommand.cCheckNearSelfEnergyCrystalArg",
+      "field": "_EditNum",
+      "fieldType": "ace.btable.cEditFieldInt",
+      "offset": "0x18"
+    },
+    {
+      "type": "ace.btable.cEditFieldFloat",
+      "field": "_Value",
+      "fieldType": "System.Single",
+      "offset": "0x10"
+    },
+    {
+      "type": "ace.btable.cEditFieldInt",
+      "field": "_Value",
+      "fieldType": "System.Int32",
+      "offset": "0x10"
+    },
+    {
+      "type": "app.cEnemyBTableCommandWork",
+      "field": "<Accessor>k__BackingField",
+      "fieldType": "app.EnemyAccessor",
+      "offset": "0x28"
+    },
+    {
+      "type": "app.EnemyAccessor",
+      "field": "<ContextHolder>k__BackingField",
+      "fieldType": "app.cEnemyContextHolder",
+      "offset": "0x68"
+    },
+    {
+      "type": "app.cEnemyContextHolder",
+      "field": "_Em",
+      "fieldType": "app.cEnemyContext",
+      "offset": "0x40"
+    },
+    {
+      "type": "app.cEnemyContextHolder",
+      "field": "<Transform>k__BackingField",
+      "fieldType": "app.cContextTransform",
+      "offset": "0x18"
+    },
+    {
+      "type": "app.cContextTransform",
+      "field": "<Position>k__BackingField",
+      "fieldType": "via.vec3",
+      "offset": "0x10"
+    },
+    {
+      "type": "app.cEnemyContext",
+      "field": "Basic",
+      "fieldType": "app.cEmModuleBasic",
+      "offset": "0x108"
+    },
+    {
+      "type": "app.cEmModuleBasic",
+      "field": "EmID",
+      "fieldType": "app.EnemyDef.ID",
+      "offset": "0x48"
+    },
+    {
+      "type": "app.GimmickManager",
+      "field": "_GimmickSerch",
+      "fieldType": "app.cSearchGimmick",
+      "offset": "0x78"
+    },
+    {
+      "type": "app.cSearchGimmick",
+      "field": "_SearchGimmick",
+      "fieldType": "System.Collections.Generic.List`1[[app.GimmickBaseApp, System.Private.CoreLib, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]][]",
+      "offset": "0x10"
+    },
+    {
+      "type": "System.Collections.Generic.List`1<app.GimmickBaseApp>",
+      "field": "_items",
+      "fieldType": "app.GimmickBaseApp[]",
+      "offset": "0x10"
+    },
+    {
+      "type": "System.Collections.Generic.List`1<app.GimmickBaseApp>",
+      "field": "_size",
+      "fieldType": "System.Int32",
+      "offset": "0x18"
+    }
+  ],
+  "energyCrystalEnumChecks": [
+    {
+      "type": "app.EnemyDef.ID",
+      "field": "EM0164_50_0",
+      "value": 32
+    }
+  ],
+  "energyCrystalRipChecks": [
+    {
+      "type": "app.btable.EmCommonCommand.cCheckNearSelfEnergyCrystal",
+      "method": "onExecute",
+      "instructionOffset": "0x1f",
+      "kind": "class",
+      "classType": "app.cEnemyBTableCommandWork"
+    }
+  ]
 }

@@ -19,6 +19,8 @@ from ..config import (
     VOID_TYPE,
 )
 from ..native.symbols import method_stem
+from ..resources.reader import typed
+from .desire_conversion import desire_conversion
 from .expressions import combined, compare, runtime
 from .values import MissingState, scalar
 
@@ -134,6 +136,114 @@ def _guid(argument, field):
     return value
 
 
+def bind_desire_recovery(node, boundary, table, resources, enemy_id):
+    """Bind getActionID's input without promoting it to a converted request."""
+    location = node["sourceResource"] + "#" + node["sourceBodyPointer"]
+    source = node["requestSource"]
+    if (
+        node["commandType"] != COMMAND
+        or node["argumentType"] != ARGUMENT
+        or source["argumentType"] != ARGUMENT
+        or boundary["kind"] != "unknown"
+        or boundary.get("boundaryKind") != "partial_request_effects"
+        or boundary.get("nativeSite") != node["nativeSite"]
+        or boundary.get("requestSource") != source
+        or boundary.get("convertedActionId") != node["convertedActionId"]
+    ):
+        raise ValueError(f"{location} 的恢复请求与紧邻转换边界不匹配")
+    if any(
+        row not in node["semanticEvidence"]
+        for row in _evidence()
+        if method_stem(name=row["method"]) in {"getActionID", "getActionCategory"}
+    ):
+        raise ValueError(f"{location} 缺少同版 getActionID 或 getActionCategory 证据")
+    selection, _, _ = resources.action_record(
+        table=table,
+        argument=node["argument"],
+        with_category=True,
+    )
+    overrides = desire_conversion(enemy_id=enemy_id)
+    if overrides["rules"]:
+        # Cross-check the native targets only in this holder's cached asset.
+        # A matching class elsewhere cannot establish the same ACTION_ID.
+        path = selection["source"]
+        category = selection["actionCategory"]
+        asset = resources.read(relative=path)
+        records = typed(value=asset["_ActionIDArray"])[1]["_DataArray"]
+        for rule in overrides["rules"]:
+            target = rule["actionId"]
+            index = target["index"]
+            actual = (
+                typed(value=records[index])[1].get("_Class")
+                if 0 <= index < len(records)
+                else "下标越界"
+            )
+            if category != target["category"] or actual != target["actionClass"]:
+                raise ValueError(
+                    f"{enemy_id} 受击转换目标与 {path} 的 _ActionIDArray[{index}] 不一致，"
+                    f"原生证据为类别 {target['category']}、{target['actionClass']}，"
+                    f"资源为类别 {category}、{actual}"
+                )
+    selection.update(
+        sourceResource=node["sourceResource"],
+        sourceBodyPointer=node["sourceBodyPointer"],
+    )
+    for key, value in selection.items():
+        if key in source and source[key] != value:
+            raise ValueError(
+                f"{location} 的恢复请求来源 {key} 不一致：{source[key]} / {value}"
+            )
+    source.update(selection)
+    source["finalActionIdentityKnown"] = False
+    boundary["requestSource"] = deepcopy(x=source)
+
+    # These are intermediate writes inside convertAction, never stateUpdates
+    # or an action to enqueue. Later conversion stages retain their boundary.
+    converted = node["convertedActionId"]
+    converted["combatDamageOverrides"] = overrides
+    boundary["convertedActionId"] = deepcopy(x=converted)
+
+    # The cache belongs to this command argument, not to an action GUID shared
+    # by several arguments. A missing holder bypasses even a populated cache.
+    key = f"desire_action:{location}"
+    node["argumentCacheBoundary"]["selection"] = {
+        "guard": runtime(
+            key=key + ":holder",
+            source="ArgumentSetting.getActionID(_EditAssetIndex) != null",
+        ),
+        "false": dict(
+            source="static_default",
+            cacheWrite=False,
+        ),
+        "true": {
+            "guard": runtime(
+                key=key + ":has_value",
+                source="cSelectActionArgBase._ActionID.HasValue (+0x30)",
+            ),
+            "true": {"source": "argument_cache", "cacheWrite": False},
+            "false": {
+                "source": "holder_lookup",
+                "cacheWrite": True,
+                "categorySource": "holder.getActionCategory()",
+                "guard": runtime(
+                    key=key + ":guid_found",
+                    source="holder._ActionID GUID dictionary.TryGetValue(_EditActionGuid)",
+                ),
+                "true": {"indexSource": "TryGetValue"},
+                "false": {"index": -1},
+            },
+        },
+    }
+    action_class = source["actionClass"]
+    node["summary"] = f"登记部分已核实的动作恢复请求 · {action_class}"
+    boundary["reason"] = node["implementationBoundary"] = (
+        f"{action_class} · 没有动作持有者时使用静态默认值。有持有者时优先读取参数缓存，"
+        "缓存为空才按动作 GUID 查表，连同持有者的类别一起缓存，未命中时下标为 -1。"
+        "受击转换只给出中间结果，后续 SWIM、DYING 和 FieldPitfall 仍可能改写动作。"
+        "最终 ACTION_ID 未知，仅在正常返回后应用尾部写入。"
+    )
+
+
 def desire_recover_effect(bound, evidence, *, metadata=None, pe=None):
     """Return a guarded partial mutation and separately guarded tail writes.
 
@@ -165,7 +275,10 @@ def desire_recover_effect(bound, evidence, *, metadata=None, pe=None):
         kind="resource_action_selection",
         assetIndex=asset,
         actionGuid=_guid(argument, DESIRE_RECOVER_FIELDS["action"]),
-        parameterVariantGuid=_guid(argument, DESIRE_RECOVER_FIELDS["variant"]),
+        # Serialized metadata only. getActionID does not require a variant.
+        parameterVariantGuid=scalar(
+            value=argument.get(DESIRE_RECOVER_FIELDS["variant"])
+        ),
         argumentType=ARGUMENT,
         finalActionIdentityKnown=False,
         branchedParamGuidReadByCommand=False,

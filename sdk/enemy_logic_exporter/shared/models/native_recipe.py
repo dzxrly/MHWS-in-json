@@ -15,6 +15,8 @@ from ..native.evidence import evidence, method_rows
 from ..native.metadata import Il2cppMetadata
 from ..native.pe import PE
 from ..config import (
+    ENEMY_OPERATOR_TYPE,
+    ENEMY_OPERATOR_TYPE_SLOT,
     EXTRA_STATE_ENUM,
     FN_STACK_COOKIE_CHECK,
     POSITION_ROW,
@@ -100,6 +102,8 @@ def request_coverage(tables, bindings, sources):
 class NativeRecipeContext:
     """One bounded, read-only source session for a complete extraction batch."""
 
+    operator_type = None
+
     def __init__(
         self,
         exe,
@@ -143,6 +147,20 @@ class NativeRecipeContext:
         try:
             self.pe = self.stack.enter_context(PE(self.exe))
             self.metadata = self.stack.enter_context(Il2cppMetadata(self.metadata_path))
+            if ENEMY_OPERATOR_TYPE_SLOT is not None:
+                pointer = int(
+                    self.metadata.get(name=ENEMY_OPERATOR_TYPE)["address"],
+                    base=16,
+                )
+                if not pointer or self.pe.read(
+                    address=ENEMY_OPERATOR_TYPE_SLOT,
+                    size=8,
+                ) != pointer.to_bytes(
+                    length=8,
+                    byteorder="little",
+                ):
+                    raise ValueError("敌人行为表操作器的类型指针与 IL2CPP 不一致")
+                self.operator_type = pointer
             from ..workflow.runtime_log import active_run
 
             if (diagnostics := active_run()) is not None:
@@ -165,6 +183,12 @@ class NativeRecipeContext:
             from ..logic.desire_recover import verify_desire_recover
 
             verify_desire_recover(self.pe, self.metadata)
+            from ..logic.desire_conversion import verify_desire_conversion
+
+            verify_desire_conversion(
+                pe=self.pe,
+                metadata=self.metadata,
+            )
             from ..logic.field_checks import verify_recovered_conditions
 
             verify_recovered_conditions(self.pe, self.metadata)
@@ -281,6 +305,7 @@ class NativeRecipeContext:
         from ..native.bindings import pointer
 
         machine = Machine(row, self.native(row), self.pe, {}, [], {}, {})
+        machine.operator_type = self.operator_type
         state = machine.initial(0)
         state["regs"].update(
             r8=pointer("dispatch_position"), r9=pointer("command_work")
@@ -585,6 +610,7 @@ class NativeRecipeContext:
                 imports[row["type"]],
             )
             machine.metadata = self.metadata
+            machine.operator_type = self.operator_type
             machine.reviewed_effects = True
             from ..resources.variables import variable_index
 
@@ -724,7 +750,13 @@ class NativeRecipeContext:
         document["bindEnemyNameFromResources"] = True
         from ..logic.combat_entry import attach_combat_entries
 
-        attach_combat_entries(document, monster, self.metadata, self.pe)
+        attach_combat_entries(
+            model=document,
+            monster=monster,
+            metadata=self.metadata,
+            pe=self.pe,
+            resources=self.resources,
+        )
         from ..logic.scheduler_slots import scheduler_slots
 
         document["schedulerSlots"] = scheduler_slots(document)
