@@ -143,8 +143,19 @@ class ShellCatalog:
             _load_core_ammo_types(enum_maps),
         )
 
-    def get_core_ammo_type_name(self, fixed_name: str) -> str | None:
-        folded = fixed_name.casefold()
+    def get_core_ammo_type_name(self, entry: ShellEntryRecord) -> str | None:
+        # Other weapons reuse the same names and even the same fixed IDs.
+        # Only gun prefabs carry the gun's typed shell parameter. Its type
+        # may cover several items (e.g. ELEMENT), so retain the fixed enum.
+        if entry.target_scope != "Ammo":
+            return None
+        shell_type = entry.mini_param(
+            class_name="app.cShellminiParamPlGun",
+            field_name="_ShellType",
+        )
+        if enum_name(shell_type) in {"", "NONE"}:
+            return None
+        folded = entry.fixed_name.casefold()
         matches = [
             original
             for key, original in self.core_ammo_type_names.items()

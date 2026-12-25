@@ -96,15 +96,6 @@ class MotionSetHit:
 
 
 @dataclass(frozen=True, slots=True)
-class DirectCallHit:
-    caller_type: str
-    caller_method: str
-    caller_function_address: int
-    call_instruction_address: int
-    callee: Il2CppMethod
-
-
-@dataclass(frozen=True, slots=True)
 class RequestSetIdentity:
     scope: str
     rcol: str

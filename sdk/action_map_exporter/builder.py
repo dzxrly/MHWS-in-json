@@ -36,7 +36,6 @@ from .resource_relations import _relation_sort_key as _resource_sort_key
 from .resource_relations import build_resource_relations
 from .shells import _resolve_enums_path
 from .scanners import (
-    DirectCallScanner,
     MotionSetScanner,
     _function_length,
     scan_ammo_item_map,
@@ -192,9 +191,8 @@ def build_action_map(
         f"动作方法: {method_count}"
     )
 
-    report("扫描 EXE 中的 MotionSet 常量、弹种表与直接调用...")
+    report("扫描 EXE 中的 MotionSet 常量和弹种表...")
     hits_by_action = {}
-    handling_calls_by_action = {}
     external_sources = []
 
     with PeImage(settings.executable_path) as image:
@@ -225,17 +223,6 @@ def build_action_map(
             image,
             methods,
             motion_targets,
-            settings.max_function_bytes,
-        )
-        handling_methods = [
-            method
-            for type_name in sorted(handling_type_names)
-            for method in methods.target_methods.get(type_name, [])
-        ]
-        call_scanner = DirectCallScanner(
-            image,
-            methods.function_addresses,
-            handling_methods,
             settings.max_function_bytes,
         )
         external_target = find_external_collision_method(methods.target_methods)
@@ -279,9 +266,6 @@ def build_action_map(
                 targets=motion_targets,
                 image=image,
             )
-            handling_calls_by_action[action] = [
-                hit for method in action_methods for hit in call_scanner.scan(method)
-            ]
             if external_target is not None:
                 external_sources.append(
                     (
@@ -310,9 +294,7 @@ def build_action_map(
                 )
     report(
         f"弹种映射: {ammo_item_map.count}/{len(shells.core_ammo_types)}；"
-        f"MotionSet 命中: {sum(len(items) for items in hits_by_action.values())}；"
-        "直接调用: "
-        f"{sum(len(items) for items in handling_calls_by_action.values())}"
+        f"MotionSet 命中: {sum(len(items) for items in hits_by_action.values())}"
     )
 
     report("构建动作关系并执行 requestSet 消歧...")
@@ -323,7 +305,6 @@ def build_action_map(
         request_sets,
         ammo_item_map,
         actions,
-        handling_calls_by_action,
         resolution=shell_resolution,
     )
     resource_result = build_resource_relations(

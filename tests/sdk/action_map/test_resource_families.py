@@ -44,6 +44,7 @@ class ResourceFamilyTests(unittest.TestCase):
                     )
                     for j, rid in enumerate(ids)
                 ),
+                mini_param_fields=(("app.cShellminiParamPlGun", "_ShellType", name),),
             )
             for i, (name, ids) in enumerate((("PATTERN", (0, 3)), ("FAMILY", (0,))))
         ]
@@ -135,6 +136,9 @@ class ResourceFamilyTests(unittest.TestCase):
                 fixed_id=2,
                 fixed_name="OTHER",
                 ammo_type_name="OTHER",
+                mini_param_fields=(
+                    ("app.cShellminiParamPlGun", "_ShellType", "OTHER"),
+                ),
             )
         )
         self.assertEqual(self.build().derived_family_relations, 0)

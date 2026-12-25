@@ -325,7 +325,6 @@ class ResourceRelationTests(unittest.TestCase):
             RequestSetCatalog([request_set]),
             AmmoItemMapCatalog({}, []),
             [action],
-            {action: []},
         )
 
         action_relation = next(
@@ -350,6 +349,9 @@ class ResourceRelationTests(unittest.TestCase):
                 fixed_name="SPECIAL_LV1",
                 shell_name_hash=5,
                 ammo_type_name="SPECIAL",
+                mini_param_fields=(
+                    ("app.cShellminiParamPlGun", "_ShellType", "SPECIAL"),
+                ),
                 prefab_path=(
                     "GameDesign/Player/ActionData/WpGunCommon/Shell/"
                     f"{scope}Special.pfb"

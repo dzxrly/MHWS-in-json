@@ -87,7 +87,6 @@ class ShellResolutionTests(unittest.TestCase):
                 requests,
                 self.ammo,
                 [self.action],
-                {},
                 resolution=resolution,
             )
             resources = build_resource_relations(
@@ -134,7 +133,7 @@ class ShellResolutionTests(unittest.TestCase):
     def test_unmatched_shell_produces_resources_without_pseudo_actions(self) -> None:
         requests = RequestSetCatalog([self.target])
         actions = build_shell_relations(
-            self.shells, self.prefabs, requests, self.ammo, [], {}
+            self.shells, self.prefabs, requests, self.ammo, []
         )
         resources = build_resource_relations(
             self.shells, self.prefabs, requests, self.ammo
