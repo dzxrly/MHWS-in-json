@@ -289,13 +289,14 @@ def _prepare_site_data(
         )
     setting_path = natives / "STM/GameDesign/Mission/_UserData/QuestSetting.user.3.json"
     settings = json.loads(s=setting_path.read_bytes())[0]["app.user_data.QuestSetting"]
-    counter_order = {
-        row["MissionId"]: row["Index"]
-        for table in ("MainStorySortData", "FreeQuestSortData")
-        for ref in settings["_" + table].values()
-        if ref
-        for row in repository.table(relative_path=f"STM/{ref['path']}.3.json")
-    }
+    counter_order = {}
+    for field in ("_MainStorySortData", "_FreeQuestSortData"):
+        reference = settings[field]
+        if reference is None:
+            continue
+        path = reference["app.user_data.QuestSortData"]["path"]
+        for row in repository.table(relative_path=f"STM/{path}.3.json"):
+            counter_order[row["MissionId"]] = row["Index"]
     # Categories without a counter sort table retain the catalog's mission ID order.
     category_order = {key: index for index, key in enumerate(iterable=QUEST_CATEGORIES)}
     quests.sort(

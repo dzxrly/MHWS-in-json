@@ -255,14 +255,14 @@ class Resources:
     def timer(self, table, guid):
         bank = self.read(self.reference(table["_OrderBank"]))
         sources = set()
-        asset = typed(bank["_VariableAsset"])[1]
-        if asset.get("path"):
-            sources.add(self.reference(bank["_VariableAsset"]))
-        listed = typed(bank["_VariableListAsset"])[1]
-        if listed.get("path"):
-            variable_list = self.read(self.reference(bank["_VariableListAsset"]))
+        asset = bank["_VariableAsset"]
+        if asset is not None:
+            sources.add(self.reference(wrapper=asset))
+        listed = bank["_VariableListAsset"]
+        if listed is not None:
+            variable_list = self.read(relative=self.reference(wrapper=listed))
             for item in variable_list["_VariableList"]:
-                sources.add(self.reference(typed(item)[1]["_Variable"]))
+                sources.add(self.reference(wrapper=typed(value=item)[1]["_Variable"]))
         matches = []
         for source in sorted(sources):
             asset = self.read(source)

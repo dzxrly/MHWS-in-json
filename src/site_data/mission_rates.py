@@ -44,12 +44,11 @@ def load_speed_bounds(natives: Path) -> tuple[float, float]:
     return common["TotalMotionSpeedMin"], upper
 
 
-def _referenced(stm: Path, field: dict, type_name: str) -> dict:
-    ref = field.get(type_name)
-    if not ref:
+def _referenced(stm: Path, field: dict | None, type_name: str) -> dict:
+    if field is None:
         return {}
     return _record(
-        path=stm / (ref["path"] + ".3.json"),
+        path=stm / (field[type_name]["path"] + ".3.json"),
         type_name=type_name,
     )
 
@@ -81,8 +80,8 @@ def load_combat_profile(natives: Path, enemy: str, role: str, rank: int) -> dict
         ("_Stamina", "EmParamStamina"),
     ):
         key = f"app.user_data.{type_name}"
-        source = overrides.get(field + "Param", {})
-        if key not in source:
+        source = overrides.get(field + "Param")
+        if source is None:
             source = pack[
                 "_LegendaryMr" if field == "_Legendary" and rank == 3 else field
             ]
