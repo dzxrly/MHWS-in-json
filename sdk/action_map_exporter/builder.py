@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from pathlib import Path
 from typing import Callable
 
-from .shared.json_io import write_json_atomic
+from jsonschema import Draft202012Validator
+
+from .shared.json_io import normalize_json_value, write_json_atomic
 from .action_data import ActionDataCatalog
 from .action_relations import (
     build_action_relations,
@@ -32,6 +35,7 @@ from .motion_groups import MotionGroupCatalog
 from .motion_filters import FILTER_TYPES, apply_wp03_filters
 from .pe import PeImage
 from .pfb import PfbResourceCatalog, canonical_prefab_path
+from .relation_audit import audit_relations
 from .request_sets import RequestSetCatalog
 from .insect_colliders import build_insect_attack_relations
 from .resource_relations import _relation_sort_key as _resource_sort_key
@@ -106,6 +110,17 @@ class ActionMapBuildResult:
     action_relations: int
     resource_relations: int
     output_path: Path
+
+
+def _validate_schema(*, document: dict) -> None:
+    schema_path = Path(__file__).parent / "data" / "action-map-v2.schema.json"
+    validator = Draft202012Validator(
+        schema=json.loads(s=schema_path.read_text(encoding="utf-8"))
+    )
+    errors = validator.iter_errors(instance=normalize_json_value(value=document))
+    error = next(errors, None)
+    if error is not None:
+        raise ValueError(f"ActionMap 格式错误 {error.json_path}，{error.message}")
 
 
 def build_action_map(
@@ -551,7 +566,19 @@ def build_action_map(
             for item in ammo_item_map.evidence
         ],
     }
-    write_json_atomic(settings.output_path, document)
+    report("校验 ActionMap 格式并核对动作与资源关系...")
+    _validate_schema(document=document)
+    audit_relations(
+        document=document,
+        request_sets=request_sets,
+        actions=actions,
+        output_path=settings.output_path,
+        report=report,
+    )
+    write_json_atomic(
+        target=settings.output_path,
+        document=document,
+    )
     report(
         f"ActionMap 已写入: {settings.output_path} "
         f"(动作关系 {len(action_relations)}，"

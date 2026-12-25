@@ -117,4 +117,4 @@ SDK 需要使用者提供從記憶體 dump 出的遊戲 EXE（如 `MonsterHunter
 
 - `SkillDetails.xlsx`：每列是一個技能在某一等級的一個效果，列出數值、作用對象、計算方式、生效條件和單位。數值按「只裝備該技能」求得；隨情形變化的數值按情形分列列出。
 - `MissionData.xlsx`：每個任務完成條件佔一列。`SoloHealth` 列出可能的初始單人最大血量，計入任務難度、隨機血量檔位和 Legendary 倍率。
-- `WeaponActionValues.xlsx` 需要 `MHWS-in-json/ActionMap.json`，可使用同版本輸入執行 `python -m sdk.action_map_exporter extract` 重新產生，或透過 `MHWS_ACTION_MAP_PATH` 指定其他檔案。`MappingNameSource` 表示顯示名稱取自何處，`MappingConfidence` 表示動作與命中判定之間的對映有何種程度的依據。`MappingCondition` 記錄斬擊方向，以及關聯軌道一致且已核實的條件，如蓄力等級、真・蓄力斬第二段是否強化、蝕攻衣裝是否生效。未對映到的動作 `MappingName` 留空。
+- `WeaponActionValues.xlsx` 需要 `MHWS-in-json/ActionMap.json`。使用同建置輸入執行 `python -m sdk.action_map_exporter extract` 即可重建，也可透過 `MHWS_ACTION_MAP_PATH` 指定其他檔案。對映沿實際播放與觸發階段保留共用判定、條件與證據等級，弱詞法比對不發布為動作。`MappingNameSource` 表示顯示名稱取自何處，`MappingConfidence` 表示對映依據的證據等級。`MappingCondition` 記錄已核實的條件，如斬擊方向、模式與階段、關聯軌道條件（蓄力等級、真・蓄力斬第二段是否強化、蝕攻衣裝是否生效），以及彈體各自的觸發條件。同一條 `shell_path` 中的條件須同時滿足，多條 `shell_path` 表示可選路徑。不要把受條件約束的攻擊當作必定同時命中。未知或未對映項目留空。

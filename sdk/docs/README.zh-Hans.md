@@ -73,7 +73,7 @@ python -B -m sdk.action_map_exporter extract -e <dump 出的 EXE> -i <il2cpp_dum
 
 每次生成只流式读取一次 IL2CPP JSON，原生规则校验和动作方法选择共用这份索引；只保留方法索引和规则所需的类型记录。
 
-ActionMap 按 scope、RCOL 路径、requestSet ID、key hash 和源序号精确匹配碰撞 requestSet，工作簿构建器直接读取这份 JSON。v2 映射保留证据等级、条件、未解析项及原生证据。生成前按方法身份、规范化指令、引用表和元数据核对依赖版本的碰撞规则，游戏更新后规则变化需要复核。Schema 位于 `sdk/action_map_exporter/data`，生成端测试位于 `tests/sdk/action_map`；`src` 独立校验 JSON。游戏更新时依次复制新版 JSON、重建 ActionMap、重新提取技能与怪物 JSON，再构建表格和网站。维护规则见 [AGENTS.md](../action_map_exporter/AGENTS.md)。
+ActionMap 按 scope、RCOL 路径、requestSet ID、key hash 和源序号这五个精确字段匹配碰撞 requestSet，工作簿构建器直接读取这份 JSON。v2 映射保留动作条件、父子弹体路径、共享判定、证据级别、未解析项及原生证据，弱词法匹配不发布为动作。目标路径已存在旧输出时，运行现有命令会自动报告关系差异、有效新增、移除及未解析项变化。写出前按方法身份、规范化指令、引用表和元数据执行原生校验，校验失败时保留旧输出文件。资源结构、元数据布局或已审核原生规则变化时，维护者需复核并更新对应规则。游戏更新后，先复制新版 JSON，再用同构建 dump 按上述命令重建 ActionMap，重新提取技能与怪物 JSON，最后构建表格和网站。Schema 位于 `sdk/action_map_exporter/data`，生成端测试位于 `tests/sdk/action_map`，`src` 独立校验 JSON。维护规则见 [AGENTS.md](../action_map_exporter/AGENTS.md)。
 
 ## 怪物行动逻辑 SDK（`sdk.enemy_logic_exporter`）
 
