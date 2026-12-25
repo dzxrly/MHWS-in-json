@@ -338,11 +338,11 @@ def _main_targets_for_quest(natives_dir: Path, quest_source: Path) -> list[dict]
         layout_sources = []
         for part in selected["_EmSetDataList"]:
             em_set = _typed(part, "app.user_data.MissionData.EmSetDataParts", ms_source)
-            layout_ref = em_set["_EmSet_BossZako"].get(LAYOUT_TYPE, {})
-            path = layout_ref.get("path")
-            if path:
-                relative = path + ".3.json"
-                layout_sources.append(natives_dir / "STM" / relative)
+            layout_ref = em_set["_EmSet_BossZako"]
+            if layout_ref is None:
+                continue
+            relative = layout_ref[LAYOUT_TYPE]["path"] + ".3.json"
+            layout_sources.append(natives_dir / "STM" / relative)
     else:
         # StreamQuestData may have an empty _EmSet_BossZako reference. Its
         # same-stem layout is the available source for target difficulty.

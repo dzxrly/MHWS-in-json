@@ -274,13 +274,16 @@ def _prepare_site_data(
                 "rankRewards": story_rewards.get(mission_id, []),
             }
         )
-    counter_order = {
-        row["MissionId"]: row["Index"]
-        for table in ("MainStorySortData", "FreeQuestSortData")
-        for row in repository.table(
-            relative_path=f"STM/GameDesign/Mission/_UserData/{table}.user.3.json"
-        )
-    }
+    setting_path = natives / "STM/GameDesign/Mission/_UserData/QuestSetting.user.3.json"
+    settings = json.loads(s=setting_path.read_bytes())[0]["app.user_data.QuestSetting"]
+    counter_order = {}
+    for field in ("_MainStorySortData", "_FreeQuestSortData"):
+        reference = settings[field]
+        if reference is None:
+            continue
+        path = reference["app.user_data.QuestSortData"]["path"]
+        for row in repository.table(relative_path=f"STM/{path}.3.json"):
+            counter_order[row["MissionId"]] = row["Index"]
     # Categories without a counter sort table retain the catalog's mission ID order.
     category_order = {key: index for index, key in enumerate(iterable=QUEST_CATEGORIES)}
     quests.sort(

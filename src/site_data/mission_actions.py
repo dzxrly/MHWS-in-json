@@ -11,14 +11,14 @@ def _parameters(stm: Path, source: str, names: dict[str, str]) -> dict:
         path=stm / f"{source}.3.json",
         type_name="ace.user_data.ActionParam",
     )
-    parent = asset["_BaseActionParam"].get("ace.user_data.ActionParam")
+    parent = asset["_BaseActionParam"]
     base = (
         _parameters(
             stm=stm,
-            source=parent["path"],
+            source=parent["ace.user_data.ActionParam"]["path"],
             names=names,
         )
-        if parent
+        if parent is not None
         else {}
     )
     result = {}
@@ -27,7 +27,11 @@ def _parameters(stm: Path, source: str, names: dict[str, str]) -> dict:
         guid = info["_ActionGuid"]
         if guid not in names:
             continue
-        if parent and info["_IsBaseAction"] and not info["_OverrideOwnerAction"]:
+        if (
+            parent is not None
+            and info["_IsBaseAction"]
+            and not info["_OverrideOwnerAction"]
+        ):
             result[guid] = base[guid]
             continue
         classes = [asset["_ActionClassList"][index]]
@@ -80,8 +84,8 @@ def load_action_profiles(natives: Path, enemy: str, legendary: dict) -> list[dic
     main = pack["_ActionDataSetHolder"][0]["app.user_data.ActionDataSetHolder"]
     for wrapper in main["_DataSet"]:
         dataset = wrapper["app.user_data.ActionDataSet"]
-        param = dataset["_Param"].get("ace.user_data.ActionParam")
-        if not param:
+        param = dataset["_Param"]
+        if param is None:
             continue
         source = dataset["_ID"]["ace.cActionIDHolder"]["_ActionID"][
             "ace.user_data.ActionID"
@@ -101,7 +105,7 @@ def load_action_profiles(natives: Path, enemy: str, legendary: dict) -> list[dic
             names[guid] = action["_Class"]
         parameters = _parameters(
             stm=stm,
-            source=param["path"],
+            source=param["ace.user_data.ActionParam"]["path"],
             names=names,
         )
         for guid, rates in parameters.items():
