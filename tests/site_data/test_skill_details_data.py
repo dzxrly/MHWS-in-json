@@ -59,16 +59,22 @@ class SkillWebTests(unittest.TestCase):
 
     def test_empty_internal_skills_link_to_the_code_mapping(self):
         skill = self.skills["HunterSkill_061"]
-        self.assertTrue(skill["name"].startswith("[#Rejected#] "))
-        self.assertTrue(skill["ja"].startswith("[#Rejected#] "))
+        self.assertEqual(
+            first=skill["name"],
+            second=skill["id"],
+        )
+        self.assertEqual(
+            first=skill["ja"],
+            second=skill["id"],
+        )
         self.assertEqual(
             skill["mappedSkill"],
             {"id": "HunterSkill_171", "name": self.skills["HunterSkill_171"]["name"]},
         )
         self.assertIn(skill["name"], self.skills["HunterSkill_171"]["openSkills"])
         self.assertEqual(
-            self.skills["HunterSkill_171"]["explain"],
-            "[#Rejected#] SkillCommon_EXP2107855744",
+            first=self.skills["HunterSkill_171"]["explain"],
+            second="",
         )
         remap = {row["skill"]: row["group"] for row in self.links["remap"]}
         for internal in self.skills.values():

@@ -598,7 +598,7 @@ def localized_battle_text(
             )
     for point in flow["entryPoints"]:
         text.phrase(
-            value=point.get("name"),
+            value=point["label"],
             required=True,
         )
     text.phrase(

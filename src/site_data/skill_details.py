@@ -22,6 +22,7 @@ from src.processed_data.skill_details.exporter import (
     effect_tables,
     load_links,
     over_limit_levels,
+    skill_text,
 )
 from src.processed_data.skill_details.labels import ballistic_applies, ballistic_names
 
@@ -222,9 +223,11 @@ def localized_skill_data(
         return named(key=f"EnemyText_NAME_{key}")
 
     def message(key: str) -> str:
-        raw = text_source.text(
-            key=key,
-            language_id=language_id,
+        raw = skill_text(
+            text=text_source.text(
+                key=key,
+                language_id=language_id,
+            )
         )
         resolved = resolve_refs(
             text=raw,

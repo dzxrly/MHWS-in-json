@@ -1,6 +1,12 @@
 import unittest
 
-from src.processed_data.graphics.exporter import _expand
+from openpyxl import Workbook
+
+from src.processed_data.graphics.exporter import (
+    _create_mesh_limit_sheet,
+    _expand,
+    _names,
+)
 
 
 class GraphicsPresetTests(unittest.TestCase):
@@ -53,23 +59,40 @@ class GraphicsPresetTests(unittest.TestCase):
             expanded["ShadowDistance_CullingScaler"],
             "[1.0, 1.0, 2.0, 4.0]",
         )
-        self.assertEqual(expanded["StreamingMeshLimit_DownVramThresholdMB"], 800)
-        self.assertEqual(expanded["StreamingMeshLimit_UpVramThresholdMB"], 650)
-
-    def test_expand_keeps_legacy_vram_threshold_compatible(self) -> None:
-        expanded = _expand(
-            {"StreamingMeshMinimumLOD": 1},
-            {
-                "_StreamingMeshLimitList": [
-                    {
-                        "StreamingMeshMinimumLodLimit": 1,
-                        "VramThresholdMB": 600,
-                    }
-                ]
-            },
+        self.assertEqual(
+            first=expanded["StreamingMeshMinimumLOD"],
+            second=1,
+        )
+        self.assertFalse(
+            expr=any(key.startswith("StreamingMeshLimit_") for key in expanded)
         )
 
-        self.assertEqual(expanded["StreamingMeshLimit_VramThresholdMB"], 600)
+    def test_mesh_limits_keep_source_order_and_zero_thresholds(self) -> None:
+        limits = [
+            {
+                "StreamingMeshMinimumLodLimit": 2,
+                "StreamingMeshletMinimumLodLimit": 2,
+                "MeshQuality": quality,
+                "DownVramThresholdMB": 0,
+                "UpVramThresholdMB": threshold,
+            }
+            for quality, threshold in ((0, 750), (1, 550), (2, 0))
+        ]
+        wb = Workbook()
+        _create_mesh_limit_sheet(
+            wb=wb,
+            limits=limits,
+            names=_names(),
+        )
+        sheet = wb["StreamingMeshLimit"]
+        self.assertEqual(
+            first=list(sheet.values),
+            second=[tuple(limits[0]), *(tuple(limit.values()) for limit in limits)],
+        )
+        self.assertEqual(
+            first=sheet["C1"].comment.text,
+            second="流式网格限制_网格质量",
+        )
 
 
 if __name__ == "__main__":

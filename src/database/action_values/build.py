@@ -86,12 +86,19 @@ def build_action_value_workbook(
     catalog: ActionValueCatalog,
     resolve_text: Callable[[str], str],
     reference_text: Callable[[str], str] | None = None,
+    *,
+    compressed_names: dict[tuple[str, str], str] | None = None,
+    compressed_reference_names: dict[tuple[str, str], str] | None = None,
 ) -> ActionValueWorkbookData:
     """Build the workbook rows; ``reference_text`` adds the Japanese name column."""
     names = mapping_names(catalog, resolve_text)
     reference_names = (
         mapping_names(catalog, reference_text) if reference_text is not None else None
     )
+    if compressed_names:
+        names.update(compressed_names)
+    if reference_names is not None and compressed_reference_names:
+        reference_names.update(compressed_reference_names)
     sheets: dict[str, list[dict[str, Any]]] = {}
     columns_by_sheet: dict[str, tuple[str, ...]] = {}
     sources_by_sheet: dict[str, tuple[str, ...]] = {}
@@ -158,18 +165,23 @@ def build_action_value_workbook(
             if not ordered_records:
                 continue
             start_row = next_excel_row
+            compressed = (
+                compressed_names is not None
+                and (scope, binding.identity) in compressed_names
+            )
             for edge_binding, record in ordered_records:
                 rows.append(
                     _workbook_row(
-                        mapping_name,
-                        edge_binding,
-                        record,
-                        columns,
-                        (
+                        mapping_name=mapping_name,
+                        binding=edge_binding,
+                        record=record,
+                        columns=columns,
+                        reference_name=(
                             reference_names[(scope, binding.identity)]
                             if reference_names is not None
                             else None
                         ),
+                        compressed=compressed,
                     )
                 )
                 next_excel_row += 1
@@ -267,6 +279,8 @@ def _workbook_row(
     record: RequestSetRecord,
     columns: tuple[str, ...],
     reference_name: str | None = None,
+    *,
+    compressed: bool = False,
 ) -> dict[str, Any]:
     values = {
         REFERENCE_NAME_COLUMN: reference_name,
@@ -281,4 +295,6 @@ def _workbook_row(
         "MappingSource": binding.source if binding else None,
         **record.properties,
     }
+    if compressed:
+        values["MappingNameSource"] += "+compressed_ammo_template"
     return {column: values.get(column) for column in columns}

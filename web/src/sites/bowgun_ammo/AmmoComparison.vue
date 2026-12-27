@@ -5,7 +5,7 @@ import { formatNumber as fmt } from "../../composables/numbers";
 import { interpolate, messages, useLocale } from "../../i18n";
 import DistanceChart from "./DistanceChart.vue";
 import { atDistance, skillRange } from "./range";
-import { modes, type Ammo, type Mode, type Weapon } from "./types";
+import { modes, type Ammo, type Hit, type Mode, type Weapon } from "./types";
 
 const props = defineProps<{ ammo: Ammo; labels: Record<string, string>; name: string; aimRate: number }>();
 const text = messages(useLocale());
@@ -21,10 +21,17 @@ const mode = ref<Mode>("motion");
 const custom = ref(0);
 const distance = ref(0);
 const rawColumns = computed(() => {
-  const keys = ["attack", "fixed", "element", "elementRate", "statusRate", "stun"] as const;
-  return keys.filter((key) => hits.value.some((row) => key === "element" ? !!row.element : row[key] != null));
+  const keys = ["attack", "fixed", "element", "elementRate", "fixedStatus", "statusRate", "stun"] as const;
+  return keys.filter((key) => key === "fixedStatus" ||
+    hits.value.some((row) => key === "element" ? !!row.element : row[key] != null));
 });
 const rawLabels = { ...columns, element: copy.element };
+function formatRaw(key: (typeof rawColumns.value)[number], row: Hit) {
+  const value = row[key];
+  if (value == null) return "—";
+  if (typeof value === "object") return `${props.labels[`status_${value.type}`]} ${fmt(value.value)}`;
+  return (key.endsWith("Rate") ? "×" : "") + fmt(value);
+}
 const availableGuns = computed(() => weapons.flatMap((key) => {
   const gun = hit.value?.[key];
   const name = props.labels[key];
@@ -195,7 +202,7 @@ const cards = computed(() => {
                 <span class="mono">{{ row.request }}</span>
               </th>
               <td v-for="key in rawColumns" :key="key">
-                {{ row[key] == null ? "—" : (key.endsWith("Rate") ? "×" : "") + fmt(row[key]) }}
+                {{ formatRaw(key, row) }}
               </td>
             </tr>
           </tbody>
@@ -237,6 +244,8 @@ th:first-child { text-align: left; }
 .mono { margin-left: 10px; font-size: 13px; font-weight: 400; }
 .active { background: color-mix(in srgb, var(--primary-container) 40%, transparent); }
 @media (max-width: 650px) {
+  th, td { padding: 8px 10px; }
+  thead th { white-space: normal; }
   .surface { padding: 16px; }
   .choices button { padding-inline: 11px; }
   .values div { padding: 10px; }

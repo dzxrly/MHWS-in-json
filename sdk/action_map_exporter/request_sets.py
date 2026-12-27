@@ -117,6 +117,10 @@ class RequestSetCatalog:
 
 
 def canonical_rcol_path(path: str) -> str:
+    return relative_rcol_path(path=path).casefold()
+
+
+def relative_rcol_path(path: str) -> str:
     value = path.replace("\\", "/").lstrip("/")
     prefix = "GameDesign/Player/ActionData/"
     index = value.casefold().find(prefix.casefold())
@@ -124,7 +128,10 @@ def canonical_rcol_path(path: str) -> str:
         value = value[index + len(prefix) :]
     if value.casefold().endswith(".json"):
         value = value[: -len(".json")]
-    return _RCOL_SUFFIX.sub(".rcol", value).casefold()
+    return _RCOL_SUFFIX.sub(
+        repl=".rcol",
+        string=value,
+    )
 
 
 def _eligible_user_data_type(request_set: dict[str, object]) -> str | None:

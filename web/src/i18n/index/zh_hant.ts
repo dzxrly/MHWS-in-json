@@ -475,6 +475,7 @@ export default {
       _BoostGaugeAddRate: "增幅槽充能係數",
       breakRate: "部位破壞倍率",
       elementRate: "屬性倍率",
+      fixedStatus: "基礎異常值",
       statusRate: "異常狀態倍率",
     },
     heading: "{weapon}動作值",

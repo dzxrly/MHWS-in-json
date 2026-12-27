@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, onServerPrefetch, reactive, ref, shallowRef, watch } from "vue";
+import { version as elkVersion } from "elkjs/package.json";
 import { Icon, LoadState, SiteButton, SiteSearch, SiteSelect } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { formatDecimalText } from "../../composables/numbers";
@@ -59,8 +60,10 @@ const hasTree = computed(() => !!graph.value?.playerView);
 const fields = computed(() =>
   Object.entries(graph.value?.playerView?.inputs ?? {}).flatMap(([key, field]) => {
     if (!field.options?.length) return [];
+    const initial = field.options.findIndex(option => option.value === graph.value?.playerView?.scenario.inputs[key]);
     return [{
       key, label: field.label || key, hint: field.hint && formatDecimalText(field.hint),
+      initial: initial < 0 ? "" : String(initial),
       extra: field.group === "timer" || field.group === "variable",
       options: [
         { label: t("any"), value: "" },
@@ -76,7 +79,7 @@ const entryPoints = computed(() => {
   const value = diagram.value;
   if (!value) return [];
   return value.entryPoints.length
-    ? value.entryPoints.map(point => ({ label: point.name || point.kind || point.target, value: point.target }))
+    ? value.entryPoints.map(point => ({ label: point.label, value: point.target }))
     : [{ value: value.entry, label: t("currentEntry") }];
 });
 const scope = computed(() => {
@@ -319,7 +322,7 @@ function toggleHint(key: string) {
               >?</SiteButton>
             </div>
             <SiteSelect :id="`input-${field.key}`" :label="field.label" :options="field.options"
-              :model-value="choices[field.key] ?? ''" @update:model-value="choose(field.key, $event)" />
+              :model-value="choices[field.key] ?? field.initial" @update:model-value="choose(field.key, $event)" />
             <p v-if="field.hint && openHints.has(field.key)" class="input-hint">{{ field.hint }}</p>
           </div>
         </div>
@@ -340,7 +343,7 @@ function toggleHint(key: string) {
                 >?</SiteButton>
               </div>
               <SiteSelect :id="`input-${field.key}`" :label="field.label" :options="field.options"
-                :model-value="choices[field.key] ?? ''" @update:model-value="choose(field.key, $event)" />
+                :model-value="choices[field.key] ?? field.initial" @update:model-value="choose(field.key, $event)" />
               <p v-if="field.hint && openHints.has(field.key)" class="input-hint">{{ field.hint }}</p>
             </div>
           </div>
@@ -472,7 +475,7 @@ function toggleHint(key: string) {
       </details>
       <p>
         {{ t("layoutCredit") }}
-        <a href="https://github.com/kieler/elkjs" target="_blank" rel="noopener noreferrer">elkjs 0.11.1</a>
+        <a href="https://github.com/kieler/elkjs" target="_blank" rel="noopener noreferrer">elkjs {{ elkVersion }}</a>
         {{ t("layoutCreditEnd") }} (<a href="https://www.eclipse.org/legal/epl-2.0/" target="_blank" rel="noopener noreferrer">EPL-2.0</a>).
       </p>
     </details>

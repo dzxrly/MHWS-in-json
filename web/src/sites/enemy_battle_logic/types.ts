@@ -193,7 +193,7 @@ export interface FlowDiagram {
   layout: Omit<ElkNode, "children" | "edges"> & { children: FlowGroup[]; edges: FlowEdge[] };
   details: Record<string, FlowDetail>;
   entry: string;
-  entryPoints: { target: string; kind?: string; name?: string }[];
+  entryPoints: { target: string; kind?: string; label: string }[];
 }
 export interface FlowInspection {
   tableGuid: string;

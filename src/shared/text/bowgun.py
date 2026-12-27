@@ -2,7 +2,9 @@
 
 import re
 
-from .catalog import REJECTED_LABEL, TextPolicy, TextSource, content_at
+from .catalog import REJECTED_LABEL, TextDB, TextPolicy, TextSource, content_at
+
+_COMPRESSED_TEMPLATE = "MsgGUI020007_MR_Heavy_000"
 
 
 def bowgun_message(
@@ -24,16 +26,63 @@ def bowgun_message(
 
 def compressed_ammo_template(*, text_source: TextSource, language_id: int) -> str:
     # Compressed item names are rejected. The game formats the paired ammo name.
-    key = "MsgGUI020007_MR_Heavy_000"
+    return _parse_template(
+        value=bowgun_message(
+            text_source=text_source,
+            language_id=language_id,
+            key=_COMPRESSED_TEMPLATE,
+        ),
+    )
+
+
+def _parse_template(*, value: str) -> str:
     template = re.sub(
         pattern=r"</?COLOR\b[^>]*>",
         repl="",
-        string=bowgun_message(
-            text_source=text_source,
-            language_id=language_id,
-            key=key,
-        ),
+        string=value,
     )
     if template.count("{0}") != 1:
-        raise ValueError(f"Invalid {key} for language {language_id}: {template!r}")
+        raise ValueError(f"Invalid {_COMPRESSED_TEMPLATE}: {template!r}")
     return template
+
+
+def compressed_ammo_symbol(*, ordinary: str) -> str:
+    return "COMP_DRAGON_CHARGE" if ordinary == "DRAGON" else f"COMP_{ordinary}"
+
+
+def compressed_ammo_pairs(*, representatives):
+    ammo = {
+        binding.internal_name: binding
+        for binding in representatives.values()
+        if binding.scope == "Ammo"
+        and binding.resource_role == "ammo"
+        and binding.name_source == "weapon_gun_static_item_table"
+    }
+    ordinary = {
+        compressed_ammo_symbol(ordinary=name): binding.name_guid
+        for name, binding in ammo.items()
+        if not name.startswith("COMP_")
+    }
+    pairs = {}
+    for name, binding in ammo.items():
+        if not name.startswith("COMP_"):
+            continue
+        if not ordinary.get(name):
+            raise ValueError(f"Missing ordinary ammo name GUID for {name}")
+        pairs[binding.scope, binding.identity] = ordinary[name], binding.suffix
+    return pairs
+
+
+def compressed_ammo_names(*, pairs, text: TextDB):
+    if not pairs:
+        return {}
+    template = _parse_template(value=text.name_text[_COMPRESSED_TEMPLATE])
+    names = {}
+    for key, (guid, suffix) in pairs.items():
+        base = (text.get(guid=guid) or "").strip()
+        if not base or base.startswith(REJECTED_LABEL):
+            raise ValueError(
+                f"Missing or rejected ordinary ammo name for {key}: {guid}"
+            )
+        names[key] = f"{template.format(base)} {suffix}".strip()
+    return names

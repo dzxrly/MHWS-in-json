@@ -274,8 +274,8 @@
           0
         ],
         "v1": 1,
-        "v2": "",
-        "v3": "",
+        "Mesh": "",
+        "Material": "",
         "v4": 0,
         "v5": [
           0,
@@ -313,7 +313,7 @@
         "v28": 1,
         "v29": 1,
         "v30": 1,
-        "v31": 0,
+        "UseRayTraceUserShader": false,
         "v32": 0,
         "v33": 0,
         "v34": 0,
@@ -321,33 +321,13 @@
         "v36": 0,
         "v37": 0,
         "v38": 0,
-        "v39": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "BeautyMaskChannel": 0,
         "v40": 1,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v42": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "StreamingPriority": 3,
+        "DrawPriorityBias": 0,
+        "TransparentBias": 0.0,
         "v44": 0,
-        "v45": 0,
+        "StencilValue": 0,
         "v46": [],
         "v47": 0,
         "v48": 0,
@@ -763,8 +743,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "RequestSetGroups": [
           {
             "refInstanceId": 4
@@ -904,8 +888,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": "Art/VFX/EffectProvider/Props/gm/gm400/gm405_000/epvr_gm405_000.pfb"
+        "Standby": true,
+        "Path": "Art/VFX/EffectProvider/Props/gm/gm400/gm405_000/epvr_gm405_000.pfb"
       },
       "userdataPath": null
     },
@@ -1378,58 +1362,18 @@
         ],
         "UseCustomAttenuation": true,
         "v30": "Linear",
-        "v31": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
-        "v33": "",
-        "v34": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v35": 0,
-        "v36": 0,
-        "v37": 0,
-        "v38": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v39": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v40": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v41": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v42": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "AttenuationStartDistance": 0.10000000149011612,
+        "IlluminanceThreshold": 24.79339027404785,
+        "IES": "",
+        "SpecularRadius": 1.0,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
+        "ShadowLodBias": 0.0,
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v43": [
           82,
           73,
@@ -1442,18 +1386,13 @@
           204,
           61
         ],
-        "v45": [
-          0,
-          0,
-          200,
-          66
-        ],
-        "v46": 0,
+        "ShadowOccluderMaxSlopeBias": 100.0,
+        "UseRenderClip": false,
         "v47": {
           "x": 0.0,
           "y": 0.0
         },
-        "v48": "Art/Light/Light_Assets/Texture/ProjectionTexture/sm46_025_00_A_CubeMap.tex",
+        "Cubemap": "Art/Light/Light_Assets/Texture/ProjectionTexture/sm46_025_00_A_CubeMap.tex",
         "v49": 0,
         "v50": 0
       },
@@ -1736,7 +1675,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -2008,58 +1947,18 @@
         ],
         "UseCustomAttenuation": true,
         "v30": "Constant",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
-        "v33": "",
-        "v34": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v35": 0,
-        "v36": 0,
-        "v37": 0,
-        "v38": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v39": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v40": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v41": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v42": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
+        "IES": "",
+        "SpecularRadius": 1.0,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
+        "ShadowLodBias": 0.0,
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v43": [
           82,
           73,
@@ -2072,18 +1971,13 @@
           204,
           61
         ],
-        "v45": [
-          0,
-          0,
-          200,
-          66
-        ],
-        "v46": 0,
+        "ShadowOccluderMaxSlopeBias": 100.0,
+        "UseRenderClip": false,
         "v47": {
           "x": 0.0,
           "y": 0.0
         },
-        "v48": "Art/Light/Light_Assets/Texture/ProjectionTexture/sm46_025_00_A_CubeMap.tex",
+        "Cubemap": "Art/Light/Light_Assets/Texture/ProjectionTexture/sm46_025_00_A_CubeMap.tex",
         "v49": 0,
         "v50": 0
       },
@@ -2366,7 +2260,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -2683,58 +2577,18 @@
         ],
         "UseCustomAttenuation": true,
         "v30": "Linear",
-        "v31": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
-        "v33": "",
-        "v34": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v35": 0,
-        "v36": 0,
-        "v37": 0,
-        "v38": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v39": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v40": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v41": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v42": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "AttenuationStartDistance": 1.0,
+        "IlluminanceThreshold": 24.79339027404785,
+        "IES": "",
+        "SpecularRadius": 1.0,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
+        "ShadowLodBias": 0.0,
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v43": [
           82,
           73,
@@ -2747,18 +2601,13 @@
           204,
           61
         ],
-        "v45": [
-          0,
-          0,
-          200,
-          66
-        ],
-        "v46": 0,
+        "ShadowOccluderMaxSlopeBias": 100.0,
+        "UseRenderClip": false,
         "v47": {
           "x": 0.0,
           "y": 0.0
         },
-        "v48": "Art/Light/Light_Assets/Texture/ProjectionTexture/Hemisphere_LightMask_00.tex",
+        "Cubemap": "Art/Light/Light_Assets/Texture/ProjectionTexture/Hemisphere_LightMask_00.tex",
         "v49": 0,
         "v50": 0
       },
@@ -3041,7 +2890,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -3340,12 +3189,6 @@
       },
       {
         "instanceId": 3,
-        "field": "v31",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
         "field": "v32",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -3395,12 +3238,6 @@
       {
         "instanceId": 3,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v45",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -3567,12 +3404,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 19,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 35,
         "field": "v3",
         "schemaType": "Data",
@@ -3587,30 +3418,6 @@
       {
         "instanceId": 35,
         "field": "v23",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v35",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v36",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v37",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v46",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -3631,12 +3438,6 @@
         "field": "v50",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 52,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 52,
@@ -3682,30 +3483,6 @@
       },
       {
         "instanceId": 57,
-        "field": "v35",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 57,
-        "field": "v36",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 57,
-        "field": "v37",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 57,
-        "field": "v46",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 57,
         "field": "v47",
         "schemaType": "Data",
         "interpretedType": "Vec2"
@@ -3721,12 +3498,6 @@
         "field": "v50",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 74,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 74,
@@ -3772,30 +3543,6 @@
       },
       {
         "instanceId": 81,
-        "field": "v35",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 81,
-        "field": "v36",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 81,
-        "field": "v37",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 81,
-        "field": "v46",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 81,
         "field": "v47",
         "schemaType": "Data",
         "interpretedType": "Vec2"
@@ -3811,12 +3558,6 @@
         "field": "v50",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 98,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 98,

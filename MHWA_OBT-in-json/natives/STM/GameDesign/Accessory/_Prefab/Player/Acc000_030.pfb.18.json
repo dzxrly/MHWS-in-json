@@ -159,8 +159,8 @@
           0
         ],
         "v1": 1,
-        "v2": "@Art/Model/Item/it50/16/0000/it5016_0000_0.mesh",
-        "v3": "Art/Model/Item/it50/16/0000/it5016_0000_0.mdf2",
+        "Mesh": "@Art/Model/Item/it50/16/0000/it5016_0000_0.mesh",
+        "Material": "Art/Model/Item/it50/16/0000/it5016_0000_0.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -198,7 +198,7 @@
         "v28": 0,
         "v29": 1,
         "v30": 1,
-        "v31": 0,
+        "UseRayTraceUserShader": false,
         "v32": 0,
         "v33": 0,
         "v34": 0,
@@ -206,33 +206,13 @@
         "v36": 0,
         "v37": 0,
         "v38": 0,
-        "v39": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "BeautyMaskChannel": 0,
         "v40": 1,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v42": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "StreamingPriority": 3,
+        "DrawPriorityBias": 0,
+        "TransparentBias": 0.0,
         "v44": 0,
-        "v45": 0,
+        "StencilValue": 0,
         "v46": [],
         "v47": 0,
         "v48": 0,
@@ -720,8 +700,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": "Art/VFX/EffectProvider/Player/pl_acc/epvr_acc000_030.pfb"
+        "Standby": true,
+        "Path": "Art/VFX/EffectProvider/Player/pl_acc/epvr_acc000_030.pfb"
       },
       "userdataPath": null
     },
@@ -772,8 +752,8 @@
           128,
           63
         ],
-        "v5": 0,
-        "v6": "",
+        "WorldRotationBlend": false,
+        "Resource": "",
         "v7": [
           0,
           0,
@@ -794,12 +774,7 @@
         ],
         "v10": 0,
         "BaseLayerNo": 0,
-        "v12": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "WrapMode": 0,
         "MirrorSymmetry": false,
         "ShowIntFrame": false,
         "v15": 0,
@@ -809,23 +784,13 @@
           0,
           0
         ],
-        "v17": [
-          0,
-          0,
-          128,
-          63
-        ],
+        "Speed": 1.0,
         "v18": 0,
         "v19": 0,
         "v20": 0,
-        "v21": 0,
-        "v22": 1,
-        "v23": [
-          1,
-          0,
-          0,
-          0
-        ],
+        "ContinueSnapshotFromTransform": false,
+        "ContinueCrossFadeRootBlendType": 1,
+        "InterpolationMode": 1,
         "v24": [
           0,
           0,
@@ -868,46 +833,26 @@
         "ParallelAfterParent": false,
         "ExecuteThread": -1,
         "PlayReset": false,
-        "v9": [
-          2,
-          0,
-          0,
-          0
-        ],
-        "v10": 0,
-        "v11": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v12": 0,
+        "RootMotion": 2,
+        "RootScaleDisabled": false,
+        "ExpressionLOD": 0,
+        "StopAtMotionEnd": false,
         "v13": [
           2,
           0,
           0,
           0
         ],
-        "v14": "Motion/Gimmick/ItemModel/it5016_0000/it5016_0000.motbank",
-        "v15": "",
-        "v16": "",
-        "v17": "",
-        "v18": 1,
-        "v19": 1,
-        "v20": 0,
-        "v21": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v22": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v23": 0,
+        "MotionBankAsset": "Motion/Gimmick/ItemModel/it5016_0000/it5016_0000.motbank",
+        "UserVariables": "",
+        "JointMap": "",
+        "JointLODGroup": "",
+        "JointMapExpressionEnabled": true,
+        "EnabledSkeletonMask": true,
+        "JointLODGroupLevel": 0,
+        "JointLODGroupForceSkips": 0,
+        "TargetBankType": 0,
+        "EnableLayerUpdateOrder": false,
         "v24": [
           [
             11,
@@ -1286,58 +1231,18 @@
         ],
         "UseCustomAttenuation": true,
         "v30": "Default",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
-        "v33": "Art/Light/Light_Assets/IES/IES_Fire_01.ies",
-        "v34": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v35": 0,
-        "v36": 0,
-        "v37": 0,
-        "v38": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v39": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v40": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v41": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v42": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
+        "IES": "Art/Light/Light_Assets/IES/IES_Fire_01.ies",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
+        "ShadowLodBias": 0.0,
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v43": [
           82,
           73,
@@ -1350,18 +1255,13 @@
           204,
           61
         ],
-        "v45": [
-          0,
-          0,
-          200,
-          66
-        ],
-        "v46": 0,
+        "ShadowOccluderMaxSlopeBias": 100.0,
+        "UseRenderClip": false,
         "v47": {
           "x": 0.0,
           "y": 0.0
         },
-        "v48": "",
+        "Cubemap": "",
         "v49": 0,
         "v50": 0
       },
@@ -1644,7 +1544,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -1823,12 +1723,6 @@
       },
       {
         "instanceId": 3,
-        "field": "v31",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
         "field": "v32",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -1878,12 +1772,6 @@
       {
         "instanceId": 3,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v45",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -2044,12 +1932,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 9,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 11,
         "field": "v0",
         "schemaType": "Data",
@@ -2058,12 +1940,6 @@
       {
         "instanceId": 11,
         "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 11,
-        "field": "v5",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -2099,55 +1975,7 @@
       },
       {
         "instanceId": 11,
-        "field": "v21",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 11,
-        "field": "v22",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 11,
         "field": "v27",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 12,
-        "field": "v10",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 12,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 12,
-        "field": "v18",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 12,
-        "field": "v19",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 12,
-        "field": "v20",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 12,
-        "field": "v23",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -2177,30 +2005,6 @@
       },
       {
         "instanceId": 25,
-        "field": "v35",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 25,
-        "field": "v36",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 25,
-        "field": "v37",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 25,
-        "field": "v46",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 25,
         "field": "v47",
         "schemaType": "Data",
         "interpretedType": "Vec2"
@@ -2216,12 +2020,6 @@
         "field": "v50",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 42,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 42,

@@ -47,7 +47,7 @@ _AMMO = {
     "WP13_BOOST",
     "WP13_PARRY",
 }
-_DISCHARGES = {
+DISCHARGES = {
     "SWORD_PARRY_FINISH_HIT",
     "SWORD_BOOST_SLASH_BLAST",
     "SWORD_SWITCH_FOLLOW_SLASH_BLAST",
@@ -155,10 +155,29 @@ def _choices(*, values, allowed):
 
 
 def _valid_gunlance(*, path):
-    if path.get("shellType") not in _GUNLANCE:
-        return False
     fields = path.keys() - {"kind", "trigger", "shellType"}
     phase = path.get("phase")
+    shell = path.get("shellType")
+    if shell in {"PILE_CONST", "PILE_BLAST"}:
+        if path.get("requires") != ["parent_hit_enemy"]:
+            return False
+        if shell == "PILE_CONST":
+            return (
+                path["trigger"] == "enemy_hit"
+                and phase == "child"
+                and fields == {"phase", "requires"}
+            )
+        lifetime = path.get("lifetimeSeconds")
+        return (
+            path["trigger"] == "lifespan"
+            and phase == "blast"
+            and fields == {"phase", "requires", "lifetimeSeconds"}
+            and type(lifetime) in (int, float)
+            and isfinite(lifetime)
+            and lifetime > 0
+        )
+    if shell not in _GUNLANCE:
+        return False
     match path["trigger"]:
         case "shoot":
             return fields == {"mode"} and path["mode"] in _SHOT_MODES
@@ -235,7 +254,7 @@ def _valid_path(*, path, scope):
         return False
     shell = path.get("shellType")
     if "shellType" in path and shell not in {
-        "Wp08": _DISCHARGES,
+        "Wp08": DISCHARGES,
         "Wp11": _ARROWS,
         "Wp13": _AMMO,
     }.get(scope, ()):

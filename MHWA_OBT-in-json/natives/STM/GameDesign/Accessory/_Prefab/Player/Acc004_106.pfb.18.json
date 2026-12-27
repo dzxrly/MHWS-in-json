@@ -429,7 +429,7 @@
           128,
           63
         ],
-        "v36": "",
+        "IES": "",
         "SpecularRadius": 0.10000000149011612,
         "ShadowEnable": false,
         "BackGroundShadowEnable": false,
@@ -453,12 +453,7 @@
           204,
           61
         ],
-        "v50": [
-          0,
-          0,
-          200,
-          66
-        ],
+        "ShadowOccluderMaxSlopeBias": 100.0,
         "v51": [
           0,
           0,
@@ -473,7 +468,7 @@
         },
         "v55": 0,
         "v56": 0,
-        "v57": "",
+        "BakedShadowMap": "",
         "BakedShadowBias": 0.0,
         "v59": [
           16,
@@ -489,7 +484,7 @@
         "v65": 0,
         "v66": 0,
         "v67": 0,
-        "v68": "systems/rendering/NullWhite.tex",
+        "Texture": "systems/rendering/NullWhite.tex",
         "TextureIndex": 0
       },
       "userdataPath": null
@@ -771,7 +766,7 @@
         "Enabled": false,
         "UpdateMode": 0,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -1063,7 +1058,7 @@
           128,
           63
         ],
-        "v36": "",
+        "IES": "",
         "SpecularRadius": 0.10000000149011612,
         "ShadowEnable": false,
         "BackGroundShadowEnable": false,
@@ -1087,12 +1082,7 @@
           204,
           61
         ],
-        "v50": [
-          0,
-          0,
-          200,
-          66
-        ],
+        "ShadowOccluderMaxSlopeBias": 100.0,
         "v51": [
           0,
           0,
@@ -1107,7 +1097,7 @@
         },
         "v55": 1,
         "v56": 0,
-        "v57": "",
+        "BakedShadowMap": "",
         "BakedShadowBias": 0.0,
         "v59": [
           16,
@@ -1462,18 +1452,18 @@
       "crc": "0x9c4d1020",
       "fields": {
         "RenderOutputID": 31,
-        "v1": 1,
+        "v1": true,
         "SmallObjectCullingFactor": 1.0,
-        "v3": 0,
-        "v4": 0,
-        "v5": 1,
-        "v6": 1,
-        "v7": 1,
-        "v8": 1,
-        "v9": 1,
-        "v10": 1,
-        "v11": 1,
-        "v12": 0,
+        "Occluder": false,
+        "OcclusionCulling": false,
+        "DrawDefault": true,
+        "DrawShadowCast": true,
+        "DrawFarCascadeShadowCast": true,
+        "DrawEnvmap": true,
+        "DrawVoxelize": true,
+        "DrawRayTracing": true,
+        "DrawSignedDistanceField": true,
+        "Static": false,
         "Priority": 4,
         "StreamingPriority": 3,
         "v15": [
@@ -1500,14 +1490,14 @@
           32,
           65
         ],
-        "v19": "",
-        "v20": "",
-        "v21": "",
-        "v22": "",
-        "v23": "Art/Light/Light_Assets/Texture/ProjectionTexture/DanceGesture_LightMask_00.tex",
-        "v24": "Art/Light/Light_Assets/Texture/ProjectionTexture/DanceGesture_LightMask_00.tex",
-        "v25": "",
-        "v26": "",
+        "BaseColorMap": "",
+        "NormalMap": "",
+        "RoughnessMap": "",
+        "NormalRoughnessMap": "",
+        "EmissiveMap": "Art/Light/Light_Assets/Texture/ProjectionTexture/DanceGesture_LightMask_00.tex",
+        "AlphaMaskMap": "Art/Light/Light_Assets/Texture/ProjectionTexture/DanceGesture_LightMask_00.tex",
+        "HeightMap": "",
+        "MetallicMap": "",
         "v27": [
           255,
           255,
@@ -1596,7 +1586,7 @@
         ],
         "DepthBias": 0.0,
         "SlopeBias": 0.0,
-        "v47": "",
+        "BakedOcclusionMap": "",
         "v48": 0,
         "v49": [
           255,
@@ -1611,7 +1601,7 @@
           255
         ],
         "UserParamPerInstance": 0,
-        "v52": "",
+        "CustomMaterial": "",
         "v53": [
           49,
           0,
@@ -1780,12 +1770,6 @@
       },
       {
         "instanceId": 24,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 24,
         "field": "v7",
         "schemaType": "Data",
         "interpretedType": "Vec4"
@@ -1859,72 +1843,6 @@
       {
         "instanceId": 29,
         "field": "v56",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v8",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v9",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v10",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v12",
         "schemaType": "Data",
         "interpretedType": "U8"
       },

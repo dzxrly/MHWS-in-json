@@ -5,6 +5,7 @@ from pathlib import Path
 
 from src.shared.text.bowgun import bowgun_message, compressed_ammo_template
 
+from .hit_status import STATUS_MESSAGES
 from .locales import SITE_LANGUAGES
 
 OUTPUT_NAME = "bowgun_ammo/index.json"
@@ -35,6 +36,13 @@ def export_bowgun_text(*, output_dir, representatives, text_source, ammo):
         and binding.name_source == "weapon_gun_static_item_table"
     }
 
+    messages = LABEL_MESSAGES.copy()
+    for row in ammo:
+        for hit in row["hits"]:
+            if "fixedStatus" in hit:
+                symbol = hit["fixedStatus"]["type"]
+                messages[f"status_{symbol}"] = STATUS_MESSAGES[symbol]
+
     localized = {}
     for locale, language_id in SITE_LANGUAGES.items():
         labels = {
@@ -43,7 +51,7 @@ def export_bowgun_text(*, output_dir, representatives, text_source, ammo):
                 language_id=language_id,
                 key=key,
             )
-            for label, key in LABEL_MESSAGES.items()
+            for label, key in messages.items()
         }
         template = compressed_ammo_template(
             text_source=text_source,
