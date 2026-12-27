@@ -165,7 +165,8 @@
 游戏代码直接比较本怪物的两个内部字段（可能带一个常数），按比较结果分支；字段没有官方中文名，按原字段名显示。	The game compares two internal fields of this monster, with an optional constant. Field names are shown as they appear in the game code.	ゲームはこのモンスターの二つの内部フィールドを、場合によっては定数を加減して比較します。フィールド名はコードに従います。	遊戲會比較此魔物的兩個內部欄位，有時會加減常數。欄位名稱依原始程式碼顯示。
 该中断已经生成、正在等待处理。	The interrupt has been created and is awaiting processing.	割り込みが生成済みで、処理を待っています。	此中斷已產生，正在等待處理。
 默认目标是玩家。选择其他目标类型可查看对应分支，选择“任意”则不限制目标类型。	The default target is the player. Choose another target type to see its branches, or select “Any” to include all target types.	既定の対象はプレイヤーです。ほかの種類を選ぶと対応する分岐を確認できます。「指定なし」では対象の種類を限定しません。	預設目標是玩家。選擇其他目標類型可查看對應分支，選擇「任意」則不限制目標類型。
-游戏内部字段 Area._CurrentStageNo 的编号，没有对应的官方名称。	The number comes from the internal field Area._CurrentStageNo.	ゲームの内部フィールド Area._CurrentStageNo の番号です。	編號取自遊戲內部欄位 Area._CurrentStageNo。
+地图编号取自游戏内部字段 Area._CurrentStageNo，选项使用 ST 代号。	Map numbers come from the internal game field Area._CurrentStageNo. The options use ST codes.	マップ番号はゲーム内部のフィールド Area._CurrentStageNo から取得し、選択肢には ST コードを使用しています。	地圖編號取自遊戲內部欄位 Area._CurrentStageNo，選項使用 ST 代號。
+区域编号是各地图的合集，请按所选地图填写实际区域。	The list includes area numbers from all maps. Choose the actual area on the selected map.	すべてのマップのエリア番号をまとめて表示しています。選択したマップで実際にいるエリアを指定してください。	區域編號彙整自所有地圖，請依所選地圖填寫實際區域。
 每个候选有独立跳过列表	Each candidate has a separate skip list	候補ごとに個別のスキップリストがある	每個候選項目都有獨立的略過清單
 非空跳过列表需运行时核对	Nonempty skip lists need runtime verification	空でないスキップリストは実行時に確認が必要	非空的略過清單需要執行時查證
 进入本分支后按候选权重选择	Select by candidate weight in this branch	この分岐で候補の重みを使って抽選	進入此分支後依候選項目權重選擇
@@ -176,3 +177,9 @@
 返回调用方	Return to caller	呼び出し元に戻る	返回呼叫端
 后续由战斗调度器处理	Continuation handled by the combat scheduler	続きは戦闘スケジューラーが処理	後續由戰鬥排程器處理
 结束当前流程	End current flow	現在の処理を終了	結束目前流程
+目标猎人当前基础动作带有绳索摆荡属性	The targeted hunter’s current base action has the rope-swing attribute	対象ハンターの現在の基本アクションにロープを使った振り子移動の属性がある	目標獵人目前的基礎動作帶有繩索擺盪屬性
+第一次查询命中的导航节点仅供动物使用	The first query found an animal-only navigation node	1回目の検索で見つかったナビゲーションノードは動物専用	第一次查詢找到的導航節點僅供動物使用
+第二次查询命中的导航节点属于兽道	The second query found a navigation node on an animal trail	2回目の検索で見つかったナビゲーションノードは獣道上にある	第二次查詢找到的導航節點位於獸道上
+TARZAN_ATTACH（第 29 位）标记特定的绳索悬挂或摆荡动作。仅使用钩索不一定满足条件。	TARZAN_ATTACH (bit 29) marks specific actions that involve hanging or swinging from a rope. Using the hook alone may not meet this condition.	TARZAN_ATTACH（ビット 29）はロープにぶら下がる動作や振り子移動のうち、特定の動作を示します。フックを使うだけでこの条件を満たすとは限りません。	TARZAN_ATTACH（第 29 位元）標記特定的繩索懸掛或擺盪動作。僅使用鉤索不一定符合條件。
+AI_MAP_ANIMAL_ONLY（第 10 位）表示该处仅供动物通行。怪物自身分类为 ANIMAL 时，跳过这项检查。	AI_MAP_ANIMAL_ONLY (bit 10) marks a route for animals only. Monsters in the ANIMAL category skip this check.	AI_MAP_ANIMAL_ONLY（ビット 10）は動物だけが通れる場所を示します。モンスター自身の分類が ANIMAL の場合、この判定は行いません。	AI_MAP_ANIMAL_ONLY（第 10 位元）表示該處僅供動物通行。魔物本身分類為 ANIMAL 時，略過這項檢查。
+AI_MAP_ANIMAL_TRAIL（第 27 位）表示该处是兽道。第二次导航查询找到匹配点时才检查这项标记。	AI_MAP_ANIMAL_TRAIL (bit 27) marks an animal trail. This flag is checked only if the second navigation query finds a match.	AI_MAP_ANIMAL_TRAIL（ビット 27）は獣道を示します。2回目のナビゲーション検索で該当地点が見つかった場合のみ、このフラグを確認します。	AI_MAP_ANIMAL_TRAIL（第 27 位元）表示該處是獸道。第二次導航查詢找到相符地點時才檢查這項標記。

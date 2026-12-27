@@ -203,9 +203,9 @@ function startTree() {
     scene,
     selection: details,
     onStatus: (text) => (treeStatus.value = text),
-    onSelect: () => {
-      selected.value = true;
-      detailsOpen.value = true;
+    onSelect: (hasSelection) => {
+      selected.value = hasSelection;
+      if (hasSelection) detailsOpen.value = true;
     },
   });
 }
@@ -322,6 +322,7 @@ function toggleHint(key: string) {
               >?</SiteButton>
             </div>
             <SiteSelect :id="`input-${field.key}`" :label="field.label" :options="field.options"
+              :searchable="field.key === 'self_current_stage_no' || field.key === 'self_current_area_no'"
               :model-value="choices[field.key] ?? field.initial" @update:model-value="choose(field.key, $event)" />
             <p v-if="field.hint && openHints.has(field.key)" class="input-hint">{{ field.hint }}</p>
           </div>
