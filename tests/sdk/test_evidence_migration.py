@@ -40,14 +40,20 @@ class Image:
 
 
 class Metadata:
-    def __init__(self, owner="app.T", method="f2", address=0x5000):
+    def __init__(self, owner="app.T", method="f2", address=0x5000, *, parameters=()):
         self.owner, self.method, self.address = owner, method, address
+        self.params = [dict(type=kind) for kind in parameters]
 
     def get(self, name):
-        return (
-            dict(methods={self.method: dict(function=hex(self.address)[2:])})
-            if name == self.owner
-            else None
+        if name != self.owner:
+            return None
+        return dict(
+            methods={
+                self.method: dict(
+                    function=hex(self.address)[2:],
+                    params=self.params,
+                )
+            }
         )
 
     def __enter__(self):
@@ -299,7 +305,12 @@ class EvidenceMigrationTests(unittest.TestCase):
         documents = [self.evidence, self.root / "wall.json"]
         for path, row in zip(documents, rows):
             self.write(path, dict(methods=[row]))
-        metadata = Metadata("via.vec3", "op_Addition1752", start)
+        metadata = Metadata(
+            owner="via.vec3",
+            method="op_Addition1752",
+            address=start,
+            parameters=short["parameters"],
+        )
         with patch.object(update, "evidence_documents", return_value=documents):
             digests = update.evidence_digests(
                 Image(start, full["nativeBytes"], function_length=lengths[0]),
@@ -308,7 +319,12 @@ class EvidenceMigrationTests(unittest.TestCase):
             )
         self.write(self.old, dict(digestScheme=DIGEST_SCHEME, evidenceDigests=digests))
         self.write(self.new, dict(digestScheme=DIGEST_SCHEME, evidenceDigests={}))
-        moved = Metadata("via.vec3", "op_Addition999999", start + 0x1000)
+        moved = Metadata(
+            owner="via.vec3",
+            method="op_Addition999999",
+            address=start + 0x1000,
+            parameters=short["parameters"],
+        )
         report = self.migrate(
             code=full["nativeBytes"],
             metadata=moved,

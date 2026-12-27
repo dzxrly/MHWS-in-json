@@ -328,7 +328,7 @@ class BTableMachineTests(unittest.TestCase):
                 self.assertEqual(nodes[mode["next"]]["value"], expected)
                 self.assertEqual(len(nodes), 2)
 
-    def test_unreviewed_unfair_result_branches_without_importing_activation_write(self):
+    def test_unfair_writes_only_on_true_without_enabling_other_effects(self):
         machine = self.machine("e8 00 00 00 00 84 c0 74 06 b8 01 00 00 00 c3 31 c0 c3")
         self.set_command_return(
             machine,
@@ -347,11 +347,29 @@ class BTableMachineTests(unittest.TestCase):
             result = machine.build()
         nodes = {node["id"]: node for node in result["nodes"]}
         condition = nodes[result["entry"]]
-        from sdk.enemy_logic_exporter.shared.logic.expressions import expression_unknown
-
-        self.assertTrue(expression_unknown(condition["expression"]))
-        self.assertTrue(nodes[condition["true"]]["value"])
-        self.assertNotIn("mutation", {n["kind"] for n in nodes.values()})
+        self.assertFalse(machine.reviewed_effects)
+        write = nodes[condition["true"]]
+        self.assertEqual(
+            first=write["effect"],
+            second="write_context_field",
+        )
+        self.assertEqual(
+            first=write["nativeField"],
+            second="app.cEmModuleUnfair.<IsActiveUnfairRoutine>k__BackingField",
+        )
+        self.assertEqual(
+            first=write["nativeOffset"],
+            second="0x44",
+        )
+        self.assertIs(
+            expr1=write["nativeValue"],
+            expr2=True,
+        )
+        self.assertIs(
+            expr1=write["invalidateSnapshot"],
+            expr2=False,
+        )
+        self.assertTrue(nodes[write["next"]]["value"])
         self.assertFalse(nodes[condition["false"]]["value"])
 
     def set_command_return(self, machine, command, return_type):

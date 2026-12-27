@@ -154,11 +154,16 @@ class NativeRecipeContext:
                 diagnostics.set_stage("native_recipe_validation")
             from ..logic.monster_rules import hooks
             from ..logic.command_effects import receipt, verify_command_effects
+            from ..native.unfair import verify_unfair_routine
 
             verify_command_effects(
                 pe=self.pe,
                 metadata=self.metadata,
                 proof=receipt(filename="common_battle.v1.json"),
+            )
+            verify_unfair_routine(
+                pe=self.pe,
+                metadata=self.metadata,
             )
             self.operator_type = None
             if ENEMY_OPERATOR_TYPE_SLOT is not None:
