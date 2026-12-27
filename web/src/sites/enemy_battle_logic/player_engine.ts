@@ -208,12 +208,14 @@ export function step(view: PlayerView, supplied: PlayerState, t: MonsterTranslat
         record.children.push({ label, role: branch, state: next(node[branch], { inputs, assumptions: { ...state.assumptions, [token]: value } }) });
       }
     } else if (node.kind === "weighted_random") {
-      record.children = node.candidates.map(candidate => ({
+      const candidates = node.candidates.filter(candidate => candidate.weight > 0);
+      record.children = candidates.map(candidate => ({
         label: t("weight", candidate.weight) + (candidate.filteringUnknown ? t("maybeExcluded") : ""),
         slot: candidate.id, state: next(candidate.target),
       }));
-      if (node.fallback && node.candidates.some(c => c.filteringUnknown)) record.children.push({ label: t("allExcluded"), state: next(node.fallback) });
-      if (!node.candidates.length && node.fallback) record.children.push({ label: t("noCandidates"), state: next(node.fallback) });
+      if (node.fallback && candidates.every(c => c.filteringUnknown)) {
+        record.children.push({ label: t(candidates.length ? "allExcluded" : "noCandidates"), state: next(node.fallback) });
+      }
     } else if (node.kind === "action") {
       record.children.push({ label: t("afterAction"), role: "resume", state: next(node.resume, { inputs: standing(view, state.inputs), assumptions: {}, afterAction: true }) });
     } else if (node.kind === "mutation" || node.kind === "unknown") {
