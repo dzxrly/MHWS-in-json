@@ -28,7 +28,7 @@ The SDK is not needed to rebuild the pages or workbooks without changing the ext
 ## Set up (Windows)
 
 1. Install Python 3.13 (with the `py` launcher) and Git, and clone the repository.
-2. From the repository root, run the setup script. It creates a virtual environment in `.tmp/sdk-venv`, installs the pinned dependencies (Capstone, iced-x86, ijson, mmh3, PyGhidra, questionary, rich), and runs the environment check:
+2. From the repository root, run the setup script. It creates a virtual environment in `.tmp/sdk-venv`, installs the dependencies pinned in `sdk/requirements.txt` (Capstone 5.0.9, iced-x86, ijson, mmh3, PyGhidra 3.2.0, questionary, rich), and runs the environment check. Rerun this script to upgrade an existing environment:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File sdk/setup_env.ps1 -Exe <dumped EXE> -Il2cpp <il2cpp_dump.json>
@@ -45,7 +45,7 @@ The SDK is not needed to rebuild the pages or workbooks without changing the ext
 | Dumped EXE | The EXE dumped from the running game (e.g. `MonsterHunterWilds_dump.exe`); pass `-e` or set `MHWS_EXE` |
 | IL2CPP dump | `il2cpp_dump.json` written by REFramework from the same game; pass `-i` or set `MHWS_IL2CPP` |
 | Resource exports | `MHWA_OBT-in-json/natives` from the repository, or pass `-n` |
-| Resource line endings | Resource files must keep their exported LF bytes. If the check fails, delete the `MHWA_OBT-in-json` folder and run `git checkout -- MHWA_OBT-in-json` |
+| Resource line endings | Resource files must keep their exported LF bytes. If the check fails, restore only the affected files in `MHWA_OBT-in-json` from the same-build original export |
 | Research caches `--index`, `--helpers`, `--inventory`, `--requests` | Copy the whole `.tmp/enemy-logic-exporter` from an existing machine, or regenerate them as in [After a game update](#after-a-game-update) (needs Ghidra) |
 | Work directory | `.tmp/enemy-logic-exporter` by default; change it with `-w` or `MHWS_SDK_WORK_DIR`, but it must stay inside the project's `.tmp`. To keep caches on another disk, make `.tmp` a directory junction |
 | `GHIDRA_INSTALL_DIR`, `JAVA_HOME` | Only for `decompile` and `analyze`: install Ghidra 12.0.4 and a JDK it supports, then set both variables |
@@ -71,7 +71,7 @@ The default (and only) output is `MHWA_OBT-in-json/ActionMap.json`, with no extr
 
 Native rule checks and action method selection share one streaming read of the IL2CPP JSON during each build; the build retains a method index and only the type records needed by the rules.
 
-ActionMap matches each collision requestSet using the five fields scope, RCOL path, requestSet ID, key hash, and source ordinal. The workbook builder and website read this static mapping directly. They show conditions and frame ranges per judgment path, distinguish projectile trigger frames from hit frames, treat `_Attack` as the source action value, and mark unknown conditions explicitly. The v2 mapping keeps action conditions, parent-child shell paths, shared hit records, confidence levels, unresolved entries, and native evidence. Weak lexical matches are not published as actions. When an output file already exists at the same path, running the existing command automatically reports relation differences, additions, removals, and unresolved entry changes. Before writing, native validation checks method identities, normalized instructions, referenced tables, and metadata. If validation fails, the previous output file stays untouched. When resource formats, metadata layouts, or reviewed native rules change, maintainers must review and update the affected rules. To update after a game patch, copy the new JSON exports, rebuild ActionMap with same-build dumps using the command above, re-extract the skill and monster JSON, then build the workbooks and website. The schema lives in `sdk/action_map_exporter/data`, with producer tests in `tests/sdk/action_map`. `src` validates the JSON independently. See the [maintenance rules](action_map_exporter/AGENTS.md).
+ActionMap matches each collision requestSet using the five fields scope, RCOL path, requestSet ID, key hash, and source ordinal. The workbook builder and website read this static mapping directly. They show conditions and frame ranges per judgment path, distinguish projectile trigger frames from hit frames, treat `_Attack` as the source action value, and mark unknown conditions explicitly. The v2 mapping keeps action conditions, parent-child shell paths, shared hit records, confidence levels, unresolved entries, and native evidence. Weak lexical matches are not published as actions. Shell prefabs are read from `_ShellPrefab["via.Prefab"]["Path"]`, and delayed child links accept `_DelayTime = 0` (scoped child references are validated even without a known firing action). For Wyrmstake shells (`PILE`), the child path follows direct emission: attaching after the parent shell hits an enemy, then detonating when the attachment ends. The attachment time limit can end early. Unresolved entries remain preserved. When an output file already exists at the same path, running the existing command automatically reports relation differences, additions, removals, and unresolved entry changes. Before writing, native validation checks method identities, normalized instructions, referenced tables, and metadata. If validation fails, the previous output file stays untouched. When resource formats, metadata layouts, or reviewed native rules change, maintainers must review and update the affected rules. To update after a game patch, copy the new JSON exports, rebuild ActionMap with same-build dumps using the command above, re-extract the skill and monster JSON, then build the workbooks and website. The schema lives in `sdk/action_map_exporter/data`, with producer tests in `tests/sdk/action_map`. `src` validates the JSON independently. See the [maintenance rules](action_map_exporter/AGENTS.md).
 
 ## Monster battle logic SDK (`sdk.enemy_logic_exporter`)
 
@@ -132,6 +132,8 @@ The common throw-target implementation also serves the checked Doshaguma argumen
 Unfair eligibility uses the verified player action attribute, two navigation queries, raw node-attribute bits and the ST103 area relationship. The TARZAN_ATTACH name and unnamed navigation bits are not translated into an assumed stealth action or terrain category. The normal chain is evaluable from its declared inputs; missing Transform references retain explicit exceptional boundaries.
 
 Large full research models use compact JSON to retain all logic. If the compact file still exceeds 25 MiB, extraction fails and requires deduplication or sharding.
+
+Local table entries recovered without a verified upstream caller remain separated as local entries, without inferring scheduling.
 
 ### Runtime diagnostics
 

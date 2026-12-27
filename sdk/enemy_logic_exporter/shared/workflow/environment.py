@@ -21,8 +21,8 @@ STANDARD_INPUTS = dict(
     inventory="full-run/result/inventory.json",
     requests="full-run/result/action-requests.json",
 )
-REQUIRED_PACKAGES = {"capstone": "5.0.6"}
-OPTIONAL_PACKAGES = {"pyghidra": "3.0.2"}
+REQUIRED_PACKAGES = {"capstone": "5.0.9"}
+OPTIONAL_PACKAGES = {"pyghidra": "3.2.0"}
 
 
 def find_game_exe():
