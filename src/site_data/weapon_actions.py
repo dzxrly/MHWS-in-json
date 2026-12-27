@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from config import ACTION_MAP_ENV_VAR
+from config import ACTION_MAP_ENV_VAR, ENUMS_PATH
 from src.database.action_values.build import SHEET_NAMES, build_action_value_workbook
 from src.shared.action_values.action_map import parse_mapping_conditions
 from src.shared.action_values.catalog import (
@@ -18,9 +18,11 @@ from src.shared.action_values.motion_paths import (
     motion_path_label,
     motion_path_stage,
 )
-from src.shared.action_values.shell_paths import PARENT_HIT_BY_TRIGGER
+from src.shared.action_values.shell_paths import DISCHARGES, PARENT_HIT_BY_TRIGGER
 from src.shared.source.user3 import normalize
+from src.shared.text.bowgun import compressed_ammo_names, compressed_ammo_pairs
 
+from .hit_status import STATUS_MESSAGES, fixed_status, status_types
 from .locales import SITE_LANGUAGES
 
 OUTPUT_NAME = "weapon_actions/actions.json"
@@ -106,9 +108,13 @@ def _shell_number(*, value):
 
 
 class WeaponText:
-    def __init__(self, *, locale, text):
+    def __init__(self, *, locale, text, ammo_pairs):
         self.locale = locale
         self.text = text
+        self.compressed_names = compressed_ammo_names(
+            pairs=ammo_pairs,
+            text=text,
+        )
 
     def label(self, key, **values):
         return _COPY["labels"][key][self.locale].format(**values)
@@ -132,6 +138,8 @@ class WeaponText:
     def group_name(self, binding):
         if binding is None:
             return self.label(key="unmapped")
+        if name := self.compressed_names.get((binding.scope, binding.identity)):
+            return name
         if binding.scope == "Wp11" and binding.kind == "Resource":
             bow_name = self.bow_resource_name(binding=binding)
             if bow_name:
@@ -162,6 +170,22 @@ class WeaponText:
                     return self.label(key="horn_hibiki_damage")
                 case "HIBIKI":
                     return self.game_name(key="RefStatus_0006_000_01")
+        if binding.kind == "Resource" and binding.name_source == "shell_fixed_enum":
+            symbol = binding.internal_name
+            if binding.scope == "Wp08" and symbol in DISCHARGES:
+                return self.label(key=f"shell_{symbol}")
+            if binding.scope == "Ammo" and binding.identity.startswith("shell:Wp13:"):
+                if symbol == "SET_BOMB":
+                    return self.label(key="shell_SET_BOMB")
+                if symbol == "CACTH":
+                    return self.label(key="shell_CATCH")
+                if symbol in {"BOOST", "PARRY"}:
+                    return self.label(key=f"shell_WP13_{symbol}")
+            if symbol == "RIDE_FINISH":
+                if binding.scope == "Wp12":
+                    return self.label(key="shell_EM_RIDE_FINISH")
+                if binding.scope in {"Wp00", "Wp06"}:
+                    return self.label(key="mounted_finisher")
         if binding.name_source == "insect_attack_type_enum":
             attack = binding.internal_name.removeprefix("INSECT_").lower()
             return (
@@ -285,7 +309,9 @@ class WeaponText:
                 )
             )
             trigger = path["trigger"]
-            if trigger == "lifespan" and path.get("shellType") in (
+            if path.get("shellType") == "PILE_BLAST":
+                parts.append(self.label(key="shell_pile_end"))
+            elif trigger == "lifespan" and path.get("shellType") in (
                 "TSUGIYA",
                 "TSUGIYA_BLAST",
                 "EM_RIDE_TSUGIYA",
@@ -297,7 +323,13 @@ class WeaponText:
             ):
                 parts.append(self.label(key=f"shell_{trigger}"))
             if phase := path.get("phase"):
-                role = self.label(key=f"shell_phase_{phase}")
+                role = self.label(
+                    key=(
+                        "shell_pile_attach"
+                        if path.get("shellType") == "PILE_CONST"
+                        else f"shell_phase_{phase}"
+                    )
+                )
                 if phase != "blast" or not any(
                     role.casefold() in part.casefold() for part in parts
                 ):
@@ -363,7 +395,7 @@ class WeaponText:
 
     def shell_requirements(self, *, path, scope, porter_shot):
         shell = path.get("shellType")
-        if shell:
+        if shell and shell not in {"PILE_CONST", "PILE_BLAST"}:
             if porter_shot:
                 yield self.label(key="shell_porter_focus_shot")
             elif scope == "Wp07":
@@ -407,7 +439,7 @@ class WeaponText:
                     yield self.label(key=f"shell_{prefix}{gate}")
         if "lifetimeSeconds" in path:
             yield self.label(
-                key="shell_lifetime",
+                key="shell_pile_limit" if shell == "PILE_BLAST" else "shell_lifetime",
                 seconds=_shell_number(value=path["lifetimeSeconds"]),
             )
 
@@ -557,7 +589,7 @@ def load_catalog(*, repository):
     )
 
 
-def _action_sheets(*, catalog):
+def _action_sheets(*, catalog, types):
     names = mapping_representatives(catalog=catalog)
     workbook = build_action_value_workbook(
         catalog=catalog,
@@ -596,13 +628,17 @@ def _action_sheets(*, catalog):
                         parse_mapping_conditions(cell=row["MappingCondition"]),
                         fixed_element,
                         row["_AttrValue"] if fixed_element != "NONE" else None,
+                        fixed_status(
+                            values=row,
+                            types=types,
+                        ),
                         row["MappingConfidence"],
                     )
                 )
             binding = None if group.unmapped else names[(scope, group.identity)]
             groups.append((binding, rows))
         sheets[scope] = groups
-    return sheets, catalog.boost_modifiers
+    return sheets, catalog.boost_modifiers, compressed_ammo_pairs(representatives=names)
 
 
 def _localized_sheets(*, sheets, modifiers, text):
@@ -632,7 +668,7 @@ def _localized_sheets(*, sheets, modifiers, text):
                     for condition in conditions
                 )
             )
-            for numbers, conditions, element, attr, confidence in rows:
+            for numbers, conditions, element, attr, status, confidence in rows:
                 labels = text.condition_labels(
                     conditions=conditions,
                     scope=scope,
@@ -640,21 +676,24 @@ def _localized_sheets(*, sheets, modifiers, text):
                     confidence=confidence,
                     porter_shot=porter_shot,
                 )
-                localized_rows.append(
-                    {
-                        **numbers,
-                        "condition": text.label(key="named_separator").join(labels)
-                        or None,
-                        "fixedElement": (
-                            {
-                                "name": text.game_name(key=ELEMENT_MESSAGES[element]),
-                                "value": attr,
-                            }
-                            if element != "NONE"
-                            else None
-                        ),
+                localized = {
+                    **numbers,
+                    "condition": text.label(key="named_separator").join(labels) or None,
+                    "fixedElement": (
+                        {
+                            "name": text.game_name(key=ELEMENT_MESSAGES[element]),
+                            "value": attr,
+                        }
+                        if element != "NONE"
+                        else None
+                    ),
+                }
+                if status is not None:
+                    localized["fixedStatus"] = {
+                        "name": text.game_name(key=STATUS_MESSAGES[status["type"]]),
+                        "value": status["value"],
                     }
-                )
+                localized_rows.append(localized)
             localized_groups.append(
                 {
                     "name": group_name,
@@ -704,10 +743,11 @@ def _localized_sheets(*, sheets, modifiers, text):
     return result
 
 
-def _write_locale(*, path, locale, sheets, modifiers, text_source):
+def _write_locale(*, path, locale, sheets, modifiers, text_source, ammo_pairs):
     text = WeaponText(
         locale=locale,
         text=text_source.build(lang_id=SITE_LANGUAGES[locale]),
+        ammo_pairs=ammo_pairs,
     )
     path.parent.mkdir(
         parents=True,
@@ -730,7 +770,13 @@ def _write_locale(*, path, locale, sheets, modifiers, text_source):
 def export_weapon_locales(*, output_dir, repository, text_source, catalog=None):
     if catalog is None:
         catalog = load_catalog(repository=repository)
-    sheets, modifiers = _action_sheets(catalog=catalog)
+    enums = json.loads(
+        s=(repository.root.parent / ENUMS_PATH.name).read_text(encoding="utf-8")
+    )
+    sheets, modifiers, ammo_pairs = _action_sheets(
+        catalog=catalog,
+        types=status_types(enums=enums),
+    )
     for locale in SITE_LANGUAGES:
         _write_locale(
             path=output_dir / locale / OUTPUT_NAME,
@@ -738,4 +784,5 @@ def export_weapon_locales(*, output_dir, repository, text_source, catalog=None):
             sheets=sheets,
             modifiers=modifiers,
             text_source=text_source,
+            ammo_pairs=ammo_pairs,
         )

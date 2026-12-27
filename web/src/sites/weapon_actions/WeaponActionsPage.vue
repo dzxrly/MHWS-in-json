@@ -9,7 +9,8 @@ import { useSeoMeta } from "../../composables/seo";
 import { LOCALES, dataPath, documentTitle, interpolate, messages, useLocale } from "../../i18n";
 
 const columns = [
-  "attack", "fixedElement", "fixed", "stun", "breakRate", "elementRate", "statusRate", "_IsBoostAttack", "_BoostAddDamageRate", "_BoostGaugeAddRate",
+  "attack", "fixedElement", "fixed", "stun", "breakRate", "elementRate", "fixedStatus", "statusRate",
+  "_IsBoostAttack", "_BoostAddDamageRate", "_BoostGaugeAddRate",
 ] as const;
 
 interface Hit {
@@ -24,6 +25,7 @@ interface Hit {
   stun: number | null;
   breakRate: number | null;
   elementRate: number | null;
+  fixedStatus?: { name: string; value: number };
   statusRate: number | null;
 }
 const boostColumns = ["condition", "subject", "move", "level", "channel", "operation", "value", "ordinary", "duration", "note"] as const;
@@ -150,14 +152,15 @@ function closeWeaponPicker(event: MouseEvent) {
   picker.querySelector("summary")?.focus({ preventScroll: true });
 }
 
+function conditionPreview(condition: string) {
+  return `${condition.slice(0, 32).trimEnd()}…`;
+}
+
 function format(column: (typeof columns)[number], row: Hit) {
   if (column === "_IsBoostAttack") return row._IsBoostAttack ? "✓" : "—";
-  if (column === "fixedElement") {
-    const element = row.fixedElement;
-    return element ? `${element.name} ${formatNumber(element.value)}` : "—";
-  }
   const value = row[column];
   if (value == null) return "—";
+  if (typeof value === "object") return `${value.name} ${formatNumber(value.value)}`;
   const text = formatNumber(value);
   return column.endsWith("Rate") ? `×${text}` : text;
 }
@@ -216,27 +219,42 @@ function format(column: (typeof columns)[number], row: Hit) {
         <div class="table-title"><h2>{{ sheet.name }}</h2><output class="count-label">{{ interpolate(count === 1 ? copy.singleHit : copy.count, { hits: formatCount.format(count) }) }}</output></div>
         <SiteSearch v-model="query" small :label="copy.search" />
       </header>
-      <div v-if="count" class="table-scroll" role="region" tabindex="0" :aria-label="pageHeading">
-        <table class="data-table">
+      <div v-if="count" :key="sheet.id" class="table-scroll action-scroll" role="region" tabindex="0" :aria-label="pageHeading">
+        <table class="data-table action-table">
           <thead>
             <tr>
-              <th scope="col">{{ copy.move }}</th>
-              <th scope="col">{{ copy.request }}</th>
-              <th v-for="key in columns" :key="key" scope="col">{{ copy.columns[key] }}</th>
-              <th scope="col" class="condition">{{ copy.condition }}</th>
+              <th scope="col" class="hit-heading">
+                {{ copy.move }} · <span>{{ copy.request }}</span> · <span>{{ copy.condition }}</span>
+              </th>
+              <th v-for="key in columns" :key="key" scope="col" :class="key">{{ copy.columns[key] }}</th>
             </tr>
           </thead>
-          <tbody v-for="(group, index) in groups" :key="index">
+          <tbody v-for="(group, index) in groups" :key="`${index}:${query}`">
+            <tr v-if="group.rows.length > 1" class="move-heading">
+              <th scope="rowgroup" :colspan="columns.length + 1" :title="group.internal || undefined">
+                <span>{{ group.name }}</span>
+              </th>
+            </tr>
             <tr v-for="(row, i) in group.rows" :key="i">
-              <th v-if="i === 0" scope="rowgroup" :rowspan="group.rows.length" class="action-name" :title="group.internal || undefined">{{ group.name }}</th>
-              <td class="record-id">{{ row.request }}</td>
+              <th scope="row" class="hit-heading">
+                <span class="record-id">#{{ row.request }}</span>
+                <strong v-if="group.rows.length === 1" :title="group.internal || undefined">{{ group.name }}</strong>
+                <details v-if="row.condition && row.condition.length > 60" class="condition">
+                  <summary :aria-label="`${conditionPreview(row.condition)} · ${copy.condition} · ${copy.move} ${index + 1} · ${group.name} #${row.request} (${i + 1}/${group.rows.length})`">
+                    <span class="preview">{{ conditionPreview(row.condition) }}</span>
+                    <span class="expanded">{{ copy.condition }}</span>
+                    <Icon name="chevronDown" />
+                  </summary>
+                  {{ row.condition }}
+                </details>
+                <span v-else-if="row.condition" class="condition">{{ row.condition }}</span>
+              </th>
               <td
                 v-for="key in columns"
                 :key="key"
                 :class="{ power: key === 'attack' }"
                 :aria-label="row[key] == null ? copy.noValue : undefined"
               >{{ format(key, row) }}</td>
-              <td class="condition" :aria-label="row.condition ? undefined : copy.noCondition">{{ row.condition || "—" }}</td>
             </tr>
           </tbody>
         </table>
@@ -257,22 +275,86 @@ function format(column: (typeof columns)[number], row: Hit) {
 .table-title h2 { font-size: 21px; }
 .table-bar .search-field { max-width: 240px; }
 .table-scroll { overflow: auto; max-height: 70vh; scrollbar-gutter: stable; }
-table { min-width: 64rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
-th, td { padding: 9px 12px; text-align: right; }
-thead th { position: sticky; top: 0; z-index: 2; }
-thead th:first-child, .action-name { text-align: left; padding-left: 24px; }
-.action-name, td.condition { white-space: normal; overflow-wrap: anywhere; }
-.action-name { width: 21%; min-width: 12rem; font-weight: 650; vertical-align: top; }
-.condition { width: 18%; min-width: 10rem; text-align: left; }
-td.condition { color: var(--on-surface-variant); font-family: var(--font); }
-tbody + tbody tr:first-child > * { border-top: 1px solid var(--divider); }
-@media (hover: hover) {
-  tbody { transition: background-color var(--dur-effects-fast) var(--effects); }
-  tbody:hover { background: var(--surface-hover); }
+.boost-section table { min-width: 64rem; white-space: nowrap; }
+.boost-section :is(th, td) { padding: 9px 12px; text-align: right; }
+.boost-section thead th { position: sticky; top: 0; z-index: 2; }
+.boost-section thead th:first-child { text-align: left; padding-left: 24px; }
+.boost-section td { font-family: var(--mono); font-size: 13px; }
+.boost-section td.condition {
+  width: 18%;
+  min-width: 10rem;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--on-surface-variant);
+  font-family: var(--font);
 }
-td { font-family: var(--mono); font-size: 13px; }
+.action-table {
+  --hit-width: min(30vw, 23rem);
+  --head-height: 3.75rem;
+  min-width: calc(var(--hit-width) + 78rem);
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+.action-table :is(th, td) { padding: 9px 12px; text-align: right; }
+.action-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--head-height);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.action-table .hit-heading {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: var(--hit-width);
+  text-align: left;
+  padding-left: 20px;
+  border-right: 1px solid var(--divider);
+}
+.action-table thead .hit-heading { z-index: 4; }
+.action-table thead .fixedElement { width: 7.5rem; }
+.action-table thead .fixedStatus { width: 9.5rem; }
+.action-table thead :is(._BoostAddDamageRate, ._BoostGaugeAddRate) { width: 9rem; }
+.hit-heading > span:not(.condition) { white-space: nowrap; }
+.action-table tbody { clip-path: inset(0); }
+.action-table tbody .hit-heading { background: var(--surface); font-weight: 400; }
+.action-table .move-heading { position: sticky; top: var(--head-height); z-index: 2; }
+.action-table .move-heading th { padding: 0; text-align: left; background: var(--secondary-container); color: var(--on-secondary-container); }
+.move-heading span {
+  display: inline-block;
+  position: sticky;
+  left: 0;
+  max-width: calc(100vw - 5rem);
+  padding: 7px 20px;
+  font-weight: 700;
+}
+.record-id { margin-right: 8px; color: var(--primary); font: 700 13px var(--mono); }
+.hit-heading .condition { color: var(--on-surface-variant); font-size: 14px; }
+.hit-heading strong + .condition { display: block; margin-top: 3px; }
+details.condition { display: inline; }
+.condition summary {
+  display: inline;
+  list-style: none;
+  cursor: pointer;
+  /* Leave room for both the column headings and a wrapped move name. */
+  scroll-margin-top: calc(var(--head-height) + 6rem);
+}
+.condition summary::-webkit-details-marker { display: none; }
+.condition summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.condition .icon { width: 18px; height: 18px; vertical-align: middle; color: var(--primary); }
+.condition:not([open]) .expanded, .condition[open] .preview { display: none; }
+.condition[open] summary { display: block; font-weight: 600; }
+.condition[open] .icon { transform: rotate(180deg); }
+@media (hover: hover) {
+  .boost-section tbody { transition: background-color var(--dur-effects-fast) var(--effects); }
+  .boost-section tbody:hover { background: var(--surface-hover); }
+  .action-table tbody tr:hover, .action-table tbody tr:hover .hit-heading { background: var(--surface-hover); }
+}
+.action-table td { white-space: nowrap; font-family: var(--mono); font-size: 13px; }
 .power { font-weight: 750; color: var(--primary); }
-.record-id { color: var(--on-surface-variant); }
 .no-results { padding: 28px 24px; }
 @media (max-width: 650px) {
   .weapon-tabs { display: none; }
@@ -310,9 +392,19 @@ td { font-family: var(--mono); font-size: 13px; }
   .table-bar { padding: 14px; align-items: start; flex-wrap: wrap; }
   .table-title { flex-wrap: wrap; gap: 8px; }
   .table-bar .search-field { max-width: none; flex: 1 1 160px; }
-  th, td { padding: 8px 10px; }
-  thead th { white-space: normal; }
-  thead th:first-child, .action-name { padding-left: 14px; }
-  .action-name { width: 10rem; min-width: 10rem; }
+  .boost-section :is(th, td) { padding: 8px 10px; }
+  .boost-section thead th { white-space: normal; }
+  .boost-section thead th:first-child { padding-left: 14px; }
+  .action-scroll { container-type: inline-size; }
+  .action-table { --hit-width: min(47vw, calc(100cqi - 9.5rem)); --head-height: 4rem; min-width: calc(var(--hit-width) + 74rem); }
+  .action-table :is(th, td), .action-table .hit-heading { padding: 8px 10px; }
+  .action-table thead th { font-size: 13px; }
+  .action-table thead .attack { width: 5.5rem; }
+  .action-table thead :is(._BoostAddDamageRate, ._BoostGaugeAddRate) { width: 7.75rem; }
+  .move-heading span { padding: 7px 10px; }
+  .hit-heading .condition { font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .action-table { --head-height: 4.5rem; }
 }
 </style>

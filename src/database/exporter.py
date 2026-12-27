@@ -30,11 +30,13 @@ from src.database.table import TableWorkbook
 from src.shared.action_values.catalog import (
     ActionValueCatalog,
     load_action_value_catalog,
+    mapping_representatives,
 )
 from src.shared.amulets import AmuletCatalog
 from src.shared.excel.writer import write_workbook
 from src.shared.log import info
 from src.shared.source.repository import SourceRepository
+from src.shared.text.bowgun import compressed_ammo_names, compressed_ammo_pairs
 from src.shared.text.catalog import TextDB, TextSource
 from src.shared.log import Timings
 
@@ -56,6 +58,7 @@ class DatabaseCatalog:
     amulets: AmuletCatalog
     missions: MissionCatalog
     actions: ActionValueCatalog
+    ammo_pairs: dict[tuple[str, str], tuple[str, str]]
 
 
 def prepare_database(
@@ -74,7 +77,15 @@ def prepare_database(
     info(
         f"Static ActionMap: {audit.bound_request_sets} mapped requestSets, {audit.bindings} exact bindings"
     )
-    return DatabaseCatalog(tables, amulets, missions, actions)
+    return DatabaseCatalog(
+        tables=tables,
+        amulets=amulets,
+        missions=missions,
+        actions=actions,
+        ammo_pairs=compressed_ammo_pairs(
+            representatives=mapping_representatives(catalog=actions)
+        ),
+    )
 
 
 def export_language(
@@ -87,11 +98,7 @@ def export_language(
     japanese_text_db: TextDB | None = None,
 ) -> list[Path]:
     outputs = []
-    reference_text = (
-        (lambda guid: japanese_text_db.get(guid) or "")
-        if japanese_text_db is not None and language_id != JAPANESE_LANGUAGE_ID
-        else None
-    )
+    reference = japanese_text_db if language_id != JAPANESE_LANGUAGE_ID else None
 
     def export(name, write):
         with timings.measure(f"{output_dir.name}/{name}"):
@@ -121,11 +128,27 @@ def export_language(
     export(
         ACTION_VALUE_WORKBOOK,
         lambda: write_action_value_workbook(
-            output_dir / ACTION_VALUE_WORKBOOK,
-            build_action_value_workbook(
-                catalog.actions,
-                lambda guid: text_db.get(guid) or "",
-                reference_text,
+            path=output_dir / ACTION_VALUE_WORKBOOK,
+            data=build_action_value_workbook(
+                catalog=catalog.actions,
+                resolve_text=lambda guid: text_db.get(guid=guid) or "",
+                reference_text=(
+                    (lambda guid: reference.get(guid=guid) or "")
+                    if reference is not None
+                    else None
+                ),
+                compressed_names=compressed_ammo_names(
+                    pairs=catalog.ammo_pairs,
+                    text=text_db,
+                ),
+                compressed_reference_names=(
+                    compressed_ammo_names(
+                        pairs=catalog.ammo_pairs,
+                        text=reference,
+                    )
+                    if reference is not None
+                    else None
+                ),
             ),
         ),
     )
