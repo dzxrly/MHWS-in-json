@@ -133,10 +133,19 @@ def resolve_profile(exe, metadata_path, previous_path, output=None):
 def _candidates(metadata, row):
     record = metadata.get(row["type"]) or {}
     stem = method_stem(row["method"])
+    # Overloads can have identical machine code. An empty signature still
+    # selects the parameterless overload, unlike a row with no signature.
+    parameters = row.get("parameters", row.get("signature", {}).get("params"))
     return [
         (name, int(details["function"], 16))
         for name, details in record.get("methods", {}).items()
-        if method_stem(name) == stem and details.get("function")
+        if method_stem(name=name) == stem
+        and details.get("function")
+        and (
+            parameters is None
+            or [param.get("type") for param in details.get("params") or ()]
+            == parameters
+        )
     ]
 
 
