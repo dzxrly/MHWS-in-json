@@ -604,6 +604,7 @@ export default {
       stun: "気絶値",
       breakRate: "部位破壊補正",
       elementRate: "属性補正",
+      fixedStatus: "基礎状態異常値",
       statusRate: "状態異常補正",
     },
     heading: "{weapon}のモーション値",

@@ -6,7 +6,7 @@ from functools import cache
 from itertools import pairwise
 from pathlib import Path
 
-from iced_x86 import Code, Decoder, Mnemonic, Register as R, RegisterExt
+from iced_x86 import Code, Decoder, FlowControl, Mnemonic, Register as R, RegisterExt
 
 from . import gunlance_selectors as selectors
 from .gunlance_selectors import (
@@ -23,6 +23,14 @@ from .models import ActionSeed
 from .pe import PeImage
 from .scanners import _function_length, _IMMEDIATE_KINDS
 from .shared.native_validation import _method, _stem
+from .shell_trigger_common import (
+    CALL_CHILD_BASE,
+    CALL_TYPE,
+    find_method_va,
+    make_shell_condition,
+    shell_call_types,
+    written_full_regs,
+)
 from .shells import ShellCatalog
 
 _INFO = "app.Wp07Def.cShellTypeInfo"
@@ -35,6 +43,12 @@ _BOOL = "System.Boolean"
 _INT = "System.Int32"
 
 EXTRA_TYPES: set[str] = selectors.EXTRA_TYPES | {
+    CALL_CHILD_BASE,
+    CALL_TYPE,
+    "app.mcShellColHit",
+    "app.AppShell",
+    "app.cShellminiParamCallEnemyHitChildShell",
+    "app.cShellminiParamCallLifespanChildShell",
     "app.Weapon",
     _INFO,
     _PARAM,
@@ -71,6 +85,148 @@ def _sites(*, code, target):
         for n, i in enumerate(code)
         if i.is_call_near and i.near_branch_target == target
     ]
+
+
+def _pile_trigger(*, records, code_cache, link, owner, method):
+    # The mini-param constructor and the caller must use the same ShellCallType.
+    kind = link.trigger_kind.upper()
+    slot = shell_call_types(
+        records=records,
+        code_cache=code_cache,
+    ).get(kind)
+    ctor = _target(
+        records=records,
+        owner=link.mini_param_type,
+        name=".ctor",
+    )
+    if not any(
+        i.code == Code.MOV_R64_RM64
+        and i.is_ip_rel_memory_operand
+        and i.ip_rel_memory_address == slot
+        for i in code_cache.decode(address=ctor)
+    ):
+        raise ValueError(f"{link.mini_param_type} 未引用 ShellCallType.{kind}")
+    create = _target(
+        records=records,
+        owner=CALL_CHILD_BASE,
+        name="createAllChildShells",
+        args=(CALL_TYPE, "ace.cShellShootingInfoBase"),
+    )
+    caller = find_method_va(
+        records=records,
+        type_name=owner,
+        method_name=method,
+    )
+    code = code_cache.decode(address=caller)
+    calls = []
+    for index, insn in enumerate(code):
+        if (
+            not (insn.is_call_near or insn.is_jmp_short_or_near)
+            or insn.near_branch_target != create
+        ):
+            continue
+        for arg in reversed(code[:index]):
+            if arg.flow_control != FlowControl.NEXT:
+                break
+            if R.R8 in written_full_regs(insn=arg):
+                if (
+                    arg.code == Code.MOV_R64_RM64
+                    and arg.op0_register == R.R8
+                    and arg.is_ip_rel_memory_operand
+                    and arg.ip_rel_memory_address == slot
+                ):
+                    calls.append(hex(insn.ip))
+                break
+    return dict(
+        callType=kind,
+        caller=f"{owner}.{method}",
+        call=_one(
+            items=calls,
+            label=f"{method} {kind}",
+        ),
+        createAllChildShells=hex(create),
+        childTrigger=link.mini_param_type,
+        childHash=link.child_hash,
+    )
+
+
+def pile_children(*, direct_paths, graph, records, code_cache):
+    """Follow the two automatic Wyrmstake stages only from a direct emission."""
+    for path in direct_paths:
+        parent = path["entry"]
+        if (
+            "reason" in path
+            or parent.source_scope != "Wp07"
+            or parent.ammo_type_name != "PILE"
+        ):
+            continue
+        steps = []
+        for trigger, owner, method, shell_type, phase in (
+            (
+                "enemy_hit",
+                "app.mcShellColHit",
+                "callChildShellOnEvAttackPost",
+                "PILE_CONST",
+                "child",
+            ),
+            ("lifespan", "app.AppShell", "doOnLifeEnd", "PILE_BLAST", "blast"),
+        ):
+            info = graph.main_param_info(entry=parent)
+            link = _one(
+                items=info.child_links,
+                label=info.path,
+            )
+            child = graph.resolve_child_hash(
+                source_scope=parent.source_scope,
+                child_hash=link.child_hash,
+                origin=info.path,
+            )
+            limits = graph.attack_param_limits(entry=child)
+            if (
+                link.trigger_kind != trigger
+                or child.target_scope != parent.source_scope
+                or child.ammo_type_name != shell_type
+                or limits is None
+                or limits.battle_riding_attack_type != "NONE"
+                or limits.condition_tokens()
+                or (trigger == "lifespan" and info.life_sec is None)
+            ):
+                raise ValueError(
+                    f"{info.path} 龙杭派生条件变化，需复核 {child.main_param_path}"
+                )
+            step = _pile_trigger(
+                records=records,
+                code_cache=code_cache,
+                link=link,
+                owner=owner,
+                method=method,
+            )
+            steps.append(
+                dict(
+                    **step,
+                    viaEntryIndex=parent.entry_index,
+                    viaMainParam=info.path,
+                    childEntryIndex=child.entry_index,
+                )
+            )
+            yield dict(
+                action=path["action"],
+                entry=child,
+                confidence="derived",
+                conditions=[
+                    make_shell_condition(
+                        trigger=trigger,
+                        phase=phase,
+                        shell_type=shell_type,
+                        requires=["parent_hit_enemy"],
+                        lifetime_seconds=(
+                            info.life_sec if trigger == "lifespan" else None
+                        ),
+                    )
+                ],
+                evidence={**path["evidence"], "childSteps": list(steps)},
+            )
+            parent = child
 
 
 def _trigger(*, records, setter, dispatcher, field, update):

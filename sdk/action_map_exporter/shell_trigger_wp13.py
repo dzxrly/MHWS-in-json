@@ -11,6 +11,8 @@ from .il2cpp_methods import Il2CppMethodCatalog
 from .models import ActionSeed
 from .pe import PeImage
 from .shell_trigger_common import (
+    CALL_CHILD_BASE,
+    CALL_TYPE,
     NativeCodeCache,
     ShellGraph,
     parse_enum_pair,
@@ -23,6 +25,7 @@ from .shell_trigger_common import (
     make_shell_condition,
     method_stem,
     resolve_action_methods,
+    shell_call_types,
     written_full_regs,
 )
 
@@ -33,8 +36,6 @@ WEAK_AMMO_CHARGE_ENUM = "app.Wp13Def.WEAK_AMMO_CHARGE_TYPE"
 WEAPON_GUN_DEF = "app.WeaponGunDef"
 SHELL_TYPE_ENUM = "app.WeaponGunDef.SHELL_TYPE"
 SCAR_SHELL_COMP = "app.mcShellPlGunWeakPointBlastScar"
-CALL_CHILD_BASE = "ace.mcShellCallChildShellBase"
-CALL_TYPE = "ace.ShellDef.ShellCallType"
 CUSTOM_INDEX = "app.AppShellDef.CUSTOM_INDEX"
 
 EXTRA_TYPES_WP13: set[str] = {
@@ -509,30 +510,12 @@ def _writes(*, code, offset, layer):
 
 
 def _scar_calls(*, records, code_cache):
-    # CUSTOM is a static object, not an enum integer. Match its metadata
-    # layout against the complete set of publications in ShellCallType..cctor.
-    cctor = find_method_va(
+    custom = shell_call_types(
         records=records,
-        type_name=CALL_TYPE,
-        method_name=".cctor",
-        impl_flags=None,
-    )
-    fields = {
-        name: int(field["offset_from_base"], 16)
-        for name, field in records[CALL_TYPE]["fields"].items()
-        if field["type"] == CALL_TYPE and "Static" in field["flags"]
-    }
-    stores = {
-        x.ip_rel_memory_address
-        for x in code_cache.decode(address=cctor)
-        if x.mnemonic == Mnemonic.CMPXCHG and x.is_ip_rel_memory_operand
-    }
-    if not stores or not fields:
+        code_cache=code_cache,
+    ).get("CUSTOM")
+    if custom is None:
         return None
-    base = min(stores) - min(fields.values())
-    if {base + n for n in fields.values()} != stores:
-        return None
-    custom = base + fields["CUSTOM"]
     hit = find_method_va(
         records=records,
         type_name=SCAR_SHELL_COMP,

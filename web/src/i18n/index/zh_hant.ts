@@ -604,6 +604,7 @@ export default {
       stun: "昏厥值",
       breakRate: "部位破壞倍率",
       elementRate: "屬性倍率",
+      fixedStatus: "基礎異常值",
       statusRate: "異常狀態倍率",
     },
     heading: "{weapon}動作值",
