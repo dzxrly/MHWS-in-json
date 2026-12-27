@@ -117,8 +117,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/Model/Character/ch05/021/1000/ch05_021_1000.mesh",
-        "v3": "Art/Model/Character/ch05/021/1000/ch05_021_1000.mdf2",
+        "Mesh": "Art/Model/Character/ch05/021/1000/ch05_021_1000.mesh",
+        "Material": "Art/Model/Character/ch05/021/1000/ch05_021_1000.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -168,12 +168,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -637,8 +632,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": ""
+        "Standby": true,
+        "Path": ""
       },
       "userdataPath": null
     },
@@ -741,21 +736,16 @@
       "classHash": "0x05882a4b",
       "crc": "0xe4a745a2",
       "fields": {
-        "v0": 0,
-        "v1": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v2": 0,
+        "EnabledOverrideUpdateTiming": false,
+        "OverrideUpdateTiming": 3,
+        "Pause": false,
         "v3": [
           0,
           0,
           128,
           63
         ],
-        "v4": "Art/Model/Character/ch05/021/1000/ch05_051_1000.jcns"
+        "JointConstraintsAsset": "Art/Model/Character/ch05/021/1000/ch05_051_1000.jcns"
       },
       "userdataPath": null
     },
@@ -811,13 +801,8 @@
           0,
           0
         ],
-        "v3": 0,
-        "v4": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "RequestMipLevel": 0,
+        "Strategy": 0
       },
       "userdataPath": null
     },
@@ -851,7 +836,7 @@
         "ParallelAfterParent": false,
         "ExecuteThread": -1,
         "PlayReset": false,
-        "v9": 0
+        "ControlParentObject": false
       },
       "userdataPath": null
     }
@@ -1168,36 +1153,6 @@
       {
         "instanceId": 3,
         "field": "v81",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 8,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 15,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 15,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 18,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 20,
-        "field": "v9",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

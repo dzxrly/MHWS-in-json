@@ -101,8 +101,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/Model/Character/ch00/810/0000/ch00_810_0000.mesh",
-        "v3": "Art/Model/Character/ch00/810/0000/ch00_810_0000.mdf2",
+        "Mesh": "Art/Model/Character/ch00/810/0000/ch00_810_0000.mesh",
+        "Material": "Art/Model/Character/ch00/810/0000/ch00_810_0000.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -152,12 +152,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -526,21 +521,16 @@
       "classHash": "0x05882a4b",
       "crc": "0xe4a745a2",
       "fields": {
-        "v0": 0,
-        "v1": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v2": 0,
+        "EnabledOverrideUpdateTiming": false,
+        "OverrideUpdateTiming": 3,
+        "Pause": false,
         "v3": [
           0,
           0,
           128,
           63
         ],
-        "v4": "Art/Model/Character/ch00/810/0000/ch00_810_0000.jcns"
+        "JointConstraintsAsset": "Art/Model/Character/ch00/810/0000/ch00_810_0000.jcns"
       },
       "userdataPath": null
     },
@@ -584,7 +574,7 @@
         "ParallelAfterParent": false,
         "ExecuteThread": -1,
         "PlayReset": false,
-        "v9": 0
+        "ControlParentObject": false
       },
       "userdataPath": null
     },
@@ -635,7 +625,7 @@
         "v10": 1,
         "v11": 1,
         "v12": 0,
-        "v13": "",
+        "Resource": "",
         "v14": [
           [
             7,
@@ -655,33 +645,23 @@
           0
         ],
         "v17": 6,
-        "v18": "",
+        "ShellLodSettings": "",
         "v19": [
           0,
           0,
           0,
           0
         ],
-        "v20": 6,
-        "v21": 0,
-        "v22": [
-          0,
-          0,
-          128,
-          63
-        ],
+        "SimulationLodLimit": 6,
+        "Freeze": false,
+        "GravityForce": 1.0,
         "v23": {
           "x": 0.0,
           "y": -1.0,
           "z": 0.0,
           "w": 0.0
         },
-        "v24": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "DirectWindForce": 0.0,
         "v25": {
           "x": 1.0,
           "y": 0.0,
@@ -1068,24 +1048,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 4,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 6,
-        "field": "v9",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 8,
         "field": "v1",
         "schemaType": "Data",
@@ -1160,18 +1122,6 @@
       {
         "instanceId": 8,
         "field": "v17",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 8,
-        "field": "v20",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 8,
-        "field": "v21",
         "schemaType": "Data",
         "interpretedType": "U8"
       },

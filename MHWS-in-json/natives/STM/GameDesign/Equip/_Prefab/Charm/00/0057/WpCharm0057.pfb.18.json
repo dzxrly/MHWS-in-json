@@ -118,8 +118,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/Model/Item/it48/00/0055/it4800_0055_0.mesh",
-        "v3": "Art/Model/Item/it48/00/0057/it4800_0057_0.mdf2",
+        "Mesh": "Art/Model/Item/it48/00/0055/it4800_0055_0.mesh",
+        "Material": "Art/Model/Item/it48/00/0057/it4800_0057_0.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -169,12 +169,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -543,7 +538,7 @@
       "classHash": "0xfdcea1a0",
       "crc": "0x3ba977dd",
       "fields": {
-        "v0": "GameDesign/Wind/Chain2Wind.chainwnd"
+        "WindAsset": "GameDesign/Wind/Chain2Wind.chainwnd"
       },
       "userdataPath": null
     },
@@ -555,62 +550,34 @@
       "fields": {
         "Enabled": true,
         "v1": 0,
-        "v2": [
-          4,
-          0,
-          0,
-          0
-        ],
+        "UpdateTiming": 4,
         "v3": [
           0,
           0,
           0,
           0
         ],
-        "v4": "@Art/Model/Item/it48/00/0055/it4800_0055_0.chain2",
+        "ChainAsset": "@Art/Model/Item/it48/00/0055/it4800_0055_0.chain2",
         "v5": [
           0,
           0,
           128,
           63
         ],
-        "v6": 0,
-        "v7": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v8": [
-          0,
-          0,
-          160,
-          65
-        ],
-        "v9": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v10": [
-          0,
-          0,
-          160,
-          65
-        ],
+        "AutoMotionBlendEnabled": false,
+        "GroupPresetID": 0,
+        "GroupPresetLerpFrame": 20.0,
+        "CollisionPresetID": 0,
+        "CollisionPresetLerpFrame": 20.0,
         "v11": [
           0,
           0,
           0,
           0
         ],
-        "v12": [
-          4,
-          0,
-          0,
-          0
-        ],
+        "EnvWind": {
+          "refInstanceId": 4
+        },
         "v13": [
           0,
           0,
@@ -623,50 +590,20 @@
           0,
           0
         ],
-        "v15": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v16": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v17": [
-          20,
-          0,
-          0,
-          0
-        ],
-        "v18": 1,
-        "v19": 1,
-        "v20": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v21": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v22": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v23": 1,
-        "v24": 1,
-        "v25": 1,
-        "v26": 0,
-        "v27": 0,
-        "v28": "00000000-0000-0000-0000-000000000000",
+        "UpdateIntervalMode": 0,
+        "UpdateInterval": 0,
+        "StabilaizeNum": 20,
+        "EnableWindStabilizing": true,
+        "EnabledVirtualFloor": true,
+        "VirtualGroundTargetHeight": 0.0,
+        "CollisionTarget": 1,
+        "GravityCoord": 0,
+        "EnabledAngleLimit": true,
+        "EnabledCollision": true,
+        "EnabledNoise": true,
+        "EnabledDynamicScaling": false,
+        "EnabledStrictScale": false,
+        "ReduceParentObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v29": [
           0,
           0,
@@ -702,7 +639,7 @@
         "ParallelAfterParent": false,
         "ExecuteThread": -1,
         "PlayReset": false,
-        "v9": 0
+        "ControlParentObject": false
       },
       "userdataPath": null
     },
@@ -1257,66 +1194,6 @@
       {
         "instanceId": 5,
         "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 5,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 5,
-        "field": "v18",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 5,
-        "field": "v19",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 5,
-        "field": "v23",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 5,
-        "field": "v24",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 5,
-        "field": "v25",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 5,
-        "field": "v26",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 5,
-        "field": "v27",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 5,
-        "field": "v28",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 6,
-        "field": "v9",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

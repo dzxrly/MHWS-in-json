@@ -115,8 +115,8 @@
           0
         ],
         "v1": 1,
-        "v2": "@Art/Model/Character/ch02/002/200/2/ch02_002_2002.mesh",
-        "v3": "Art/Model/Character/ch02/002/200/2/ch02_002_2002.mdf2",
+        "Mesh": "@Art/Model/Character/ch02/002/200/2/ch02_002_2002.mesh",
+        "Material": "Art/Model/Character/ch02/002/200/2/ch02_002_2002.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -166,12 +166,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -672,13 +667,8 @@
           0,
           0
         ],
-        "v3": 0,
-        "v4": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "RequestMipLevel": 0,
+        "Strategy": 0
       },
       "userdataPath": null
     },
@@ -719,9 +709,9 @@
       "classHash": "0xaddf3bf7",
       "crc": "0x64134253",
       "fields": {
-        "v0": "",
-        "v1": 1,
-        "v2": 0
+        "Resource": "",
+        "Enabled": true,
+        "Global": false
       },
       "userdataPath": null
     },
@@ -731,12 +721,7 @@
       "classHash": "0x6c00c472",
       "crc": "0x37889ac2",
       "fields": {
-        "v0": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "Priority": 0,
         "v1": [
           [
             12,
@@ -796,19 +781,9 @@
         "ParallelAfterParent": false,
         "ExecuteThread": -1,
         "PlayReset": false,
-        "v9": [
-          2,
-          0,
-          0,
-          0
-        ],
-        "v10": 0,
-        "v11": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "RootMotion": 2,
+        "RootScaleDisabled": false,
+        "ExpressionLOD": 0,
         "v12": 0,
         "v13": [
           2,
@@ -817,25 +792,15 @@
           0
         ],
         "v14": "",
-        "v15": "",
-        "v16": "",
+        "UserVariables": "",
+        "JointMap": "",
         "v17": "",
-        "v18": 1,
-        "v19": 1,
-        "v20": 0,
-        "v21": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v22": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v23": 0,
+        "JointMapExpressionEnabled": true,
+        "EnabledSkeletonMask": true,
+        "JointLODGroupLevel": 0,
+        "JointLODGroupForceSkips": 0,
+        "TargetBankType": 0,
+        "EnableLayerUpdateOrder": false,
         "v24": [],
         "v25": [],
         "v26": [],
@@ -864,21 +829,16 @@
       "classHash": "0x05882a4b",
       "crc": "0xe4a745a2",
       "fields": {
-        "v0": 0,
-        "v1": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v2": 0,
+        "EnabledOverrideUpdateTiming": false,
+        "OverrideUpdateTiming": 3,
+        "Pause": false,
         "v3": [
           0,
           0,
           128,
           63
         ],
-        "v4": "Art/Model/Character/ch02/CommonTextures/inner/03/inner_03_0002_UseSC.jcns"
+        "JointConstraintsAsset": "Art/Model/Character/ch02/CommonTextures/inner/03/inner_03_0002_UseSC.jcns"
       },
       "userdataPath": null
     },
@@ -1219,24 +1179,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 9,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 12,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 12,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 13,
         "field": "v2",
         "schemaType": "Data",
@@ -1262,55 +1204,13 @@
       },
       {
         "instanceId": 16,
-        "field": "v10",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 16,
         "field": "v12",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
       {
         "instanceId": 16,
-        "field": "v18",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 16,
-        "field": "v19",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 16,
-        "field": "v20",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 16,
-        "field": "v23",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 16,
         "field": "v27",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v2",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

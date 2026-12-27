@@ -111,8 +111,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/Model/Character/ch01/001/2/205/ch01_001_2205.mesh",
-        "v3": "@Art/Model/Character/ch01/000/2/205/ch01_000_2205.mdf2",
+        "Mesh": "Art/Model/Character/ch01/001/2/205/ch01_001_2205.mesh",
+        "Material": "@Art/Model/Character/ch01/000/2/205/ch01_000_2205.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -162,12 +162,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -610,7 +605,7 @@
         "ParallelAfterParent": false,
         "ExecuteThread": -1,
         "PlayReset": false,
-        "v9": 0
+        "ControlParentObject": false
       },
       "userdataPath": null
     },
@@ -620,31 +615,11 @@
       "classHash": "0x5ec3103d",
       "crc": "0xf049ebd2",
       "fields": {
-        "v0": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v1": 0,
-        "v2": [
-          0,
-          2,
-          0,
-          0
-        ],
-        "v3": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v4": [
-          1,
-          0,
-          0,
-          0
-        ]
+        "LodType": 1,
+        "FixedSkinning": false,
+        "BakedTextureSize": 512,
+        "BakedTextureUV": 1,
+        "BakedTextureDilationCount": 1
       },
       "userdataPath": null
     },
@@ -752,13 +727,8 @@
           0,
           0
         ],
-        "v3": 0,
-        "v4": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "RequestMipLevel": 0,
+        "Strategy": 0
       },
       "userdataPath": null
     },
@@ -1085,24 +1055,6 @@
       {
         "instanceId": 3,
         "field": "v81",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 5,
-        "field": "v9",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 6,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 14,
-        "field": "v3",
         "schemaType": "Data",
         "interpretedType": "U8"
       }
