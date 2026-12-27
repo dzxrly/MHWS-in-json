@@ -14,6 +14,7 @@ from copy import copy
 from pathlib import Path
 
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.hyperlink import Hyperlink
 
 from config import (
     JAPANESE_LANGUAGE_ID,
@@ -21,6 +22,7 @@ from config import (
     SUPPORT_FILES,
     ZH_HANS_LANGUAGE_ID,
 )
+from src.shared.excel.cells import text_width
 from src.shared.excel.styles import StylePalette
 from src.shared.excel.writer import write_workbook
 from src.shared.source.repository import SourceRepository
@@ -700,11 +702,19 @@ def applies_texts(
     return texts
 
 
+def skill_text(text: str | None) -> str:
+    if text and text.startswith(REJECTED_LABEL):
+        return ""
+    return text or ""
+
+
 def description(text: str | None, dropped: tuple[str, ...] = ()) -> str:
     """In-game text without its hard line breaks and the given remarks."""
-    if text and text.startswith(REJECTED_LABEL):
-        return text
-    text = re.sub(r"\r?\n", "", text or "")
+    text = re.sub(
+        pattern=r"\r?\n",
+        repl="",
+        string=skill_text(text=text),
+    )
     for note in dropped:
         text = text.replace(note, "")
     return text
@@ -863,8 +873,8 @@ def build_sheets(
     ]
     names = {
         row["skillId"]: (
-            ja.get(row["skillName"]) or "",
-            zh.get(row["skillName"]) or "",
+            skill_text(text=ja.get(guid=row["skillName"])) or row["skillId"],
+            skill_text(text=zh.get(guid=row["skillName"])) or row["skillId"],
             description(zh.get(row["skillExplain"]), DROPPED_NOTES),
         )
         for row in common_rows
@@ -1053,8 +1063,12 @@ def build_sheets(
                 {
                     **overview_fields,
                     "技能等级": level_text(data["SkillLv"]) if data else "",
-                    "日文等级名称": ja.get(data["skillName"]) if data else "",
-                    "简体中文等级名称": zh.get(data["skillName"]) if data else "",
+                    "日文等级名称": (
+                        skill_text(text=ja.get(guid=data["skillName"])) if data else ""
+                    ),
+                    "简体中文等级名称": (
+                        skill_text(text=zh.get(guid=data["skillName"])) if data else ""
+                    ),
                     "等级说明": (
                         description(zh.get(data["skillExplain"])) if data else ""
                     ),
@@ -1130,7 +1144,33 @@ def build_sheets(
             }
         )
 
+    remap = {entry["skill"]: entry["group"] for entry in links["remap"]}
+    resource_opens = {
+        target
+        for owner, levels in levels_of.items()
+        for level in levels
+        for target in level["openSkill"]
+        if target not in ("NONE", owner)
+    }
+    for row in overview:
+        skill_id = row["技能ID"]
+        row["映射技能"] = remap.get(skill_id, "")
+        if skill_id in remap and skill_id not in counted:
+            row["效果数值"] = "见映射技能"
+        elif (
+            skill_id in resource_opens
+            and skill_id not in counted
+            and skill_id not in referenced
+        ):
+            row["效果数值"] = "仅资源关联"
+
     remarks = [{"项目": "读法", "内容": text} for text in READING_NOTES]
+    remarks.append(
+        {
+            "项目": "读法",
+            "内容": "“打开技能”来自资源表。“映射技能”列出游戏代码直接映射到的技能，点击可跳转到该技能的首行。",
+        }
+    )
     if over_limits:
         remarks.append(
             {
@@ -1207,6 +1247,36 @@ def format_workbook(workbook) -> None:
                     fill=solid(color=fill),
                     alignment=wrapped if wrap else align,
                 )
+
+    overview = workbook["技能"]
+    columns = {cell.value: cell.column_letter for cell in overview[1]}
+    first_rows = {}
+    for skill in overview[columns["技能ID"]][1:]:
+        first_rows.setdefault(
+            skill.value,
+            skill.row,
+        )
+    link_font = copy(x=palette.default_font)
+    link_font.color = "0563C1"
+    link_font.underline = "single"
+    mapping_column = overview.column_dimensions[columns["映射技能"]]
+    for cell in overview[columns["映射技能"]][1:]:
+        if not cell.value:
+            continue
+        target_row = first_rows[cell.value]
+        name = overview[f"{columns['简体中文名称']}{target_row}"].value
+        if name != cell.value:
+            cell.value = f"{cell.value} {name}"
+        mapping_column.width = max(
+            mapping_column.width,
+            text_width(value=cell.value),
+        )
+        cell.hyperlink = Hyperlink(
+            ref=cell.coordinate,
+            location=f"'技能'!{columns['技能ID']}{target_row}",
+            display=cell.value,
+        )
+        cell.font = link_font
 
 
 def solid(color: str) -> PatternFill:
