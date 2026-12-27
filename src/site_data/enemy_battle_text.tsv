@@ -164,7 +164,7 @@
 括号内是移动目的地类别的内部枚举名；表示在当前场景中能否找到这一类目的地。	The parentheses show the internal destination type. This checks whether such a destination can be found in the current scene.	括弧内は移動先カテゴリの内部列挙名です。現在の場面でこの種類の移動先が見つかるかを示します。	括號內是移動目的地類型的內部列舉名稱，表示目前場景能否找到此類目的地。
 游戏代码直接比较本怪物的两个内部字段（可能带一个常数），按比较结果分支；字段没有官方中文名，按原字段名显示。	The game compares two internal fields of this monster, with an optional constant. Field names are shown as they appear in the game code.	ゲームはこのモンスターの二つの内部フィールドを、場合によっては定数を加減して比較します。フィールド名はコードに従います。	遊戲會比較此魔物的兩個內部欄位，有時會加減常數。欄位名稱依原始程式碼顯示。
 该中断已经生成、正在等待处理。	The interrupt has been created and is awaiting processing.	割り込みが生成済みで、処理を待っています。	此中斷已產生，正在等待處理。
-选“任意”时沿用情境的默认设定：怪物的目标是玩家。改成怪物、随从等，可查看针对其他目标的分支。	“Any” uses the scenario default: the monster targets the player. Select another type to see branches for targets such as monsters or companions.	「指定なし」ではシナリオの既定値であるプレイヤーが対象です。別の種類を選ぶと、モンスターやオトモなどを対象とする分岐を表示します。	選「任意」時沿用情境預設值，魔物以玩家為目標。選擇其他類型可查看以魔物、隨從等為目標的分支。
+默认目标是玩家。选择其他目标类型可查看对应分支，选择“任意”则不限制目标类型。	The default target is the player. Choose another target type to see its branches, or select “Any” to include all target types.	既定の対象はプレイヤーです。ほかの種類を選ぶと対応する分岐を確認できます。「指定なし」では対象の種類を限定しません。	預設目標是玩家。選擇其他目標類型可查看對應分支，選擇「任意」則不限制目標類型。
 游戏内部字段 Area._CurrentStageNo 的编号，没有对应的官方名称。	The number comes from the internal field Area._CurrentStageNo.	ゲームの内部フィールド Area._CurrentStageNo の番号です。	編號取自遊戲內部欄位 Area._CurrentStageNo。
 每个候选有独立跳过列表	Each candidate has a separate skip list	候補ごとに個別のスキップリストがある	每個候選項目都有獨立的略過清單
 非空跳过列表需运行时核对	Nonempty skip lists need runtime verification	空でないスキップリストは実行時に確認が必要	非空的略過清單需要執行時查證

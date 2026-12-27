@@ -168,6 +168,12 @@ class NativeRecipeContext:
                     self.metadata, self.rows, self.monsters, self.resource_records
                 )
                 diagnostics.set_stage("native_recipe_validation")
+            from ..logic.common_conditions import verify_break_parts
+
+            verify_break_parts(
+                pe=self.pe,
+                metadata=self.metadata,
+            )
             from ..logic.compound_conditions import verify_compound_conditions
 
             verify_compound_conditions(self.pe, self.metadata)

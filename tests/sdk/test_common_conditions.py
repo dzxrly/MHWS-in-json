@@ -17,7 +17,25 @@ class ResourcesFixture:
     def enemy_name(self, enemy_id):
         raise ValueError(enemy_id)
 
-    def read(self, path):
+    def reference(self, wrapper):
+        return next(iter(wrapper.values()))["path"]
+
+    def read(self, relative):
+        if relative == "shared-table":
+            return {"_OrderBank": {"bank": {"path": "shared-bank"}}}
+        if relative == "shared-bank":
+            return {
+                "_CommandArgumentSettingList": [
+                    {
+                        PREFIX
+                        + "cPartsArgSetting": {
+                            "_ParamParts": {"parts": {"path": "shared-parts"}}
+                        }
+                    }
+                ]
+            }
+        if relative != "shared-parts":
+            raise KeyError(relative)
         return {
             "_PartsBreakArray": {
                 "parts": {
@@ -37,9 +55,13 @@ class ResourcesFixture:
 class CommonConditionTests(unittest.TestCase):
     def bind(self, command, argument):
         return recover_condition(
-            dict(commandType=PREFIX + command, argument=argument),
-            "EM0002_00_0",
-            ResourcesFixture(),
+            node=dict(
+                commandType=PREFIX + command,
+                argument=argument,
+                sourceResource="shared-table",
+            ),
+            enemy_id="EM0002_00_0",
+            resources=ResourcesFixture(),
         )
 
     def evaluate(self, recovered, context):
@@ -136,6 +158,10 @@ class CommonConditionTests(unittest.TestCase):
             {"_EditType": "[0] BREAK", "_EditBreakPartsGuid": {"guid": "wing-guid"}},
         )
         self.assertEqual(node["summary"], "左翼的破坏次数 > 0")
+        self.assertEqual(
+            first=node["partBinding"]["source"],
+            second="shared-parts",
+        )
         lookup = "parts_lookup:wing-guid:"
         context = dict(enemy_command_work_valid=True, self_parts_break_index_count=3)
         context.update(
@@ -148,6 +174,36 @@ class CommonConditionTests(unittest.TestCase):
         )
         # Runtime lookup index is deliberately different from the label resource's index 0.
         self.assertTrue(self.evaluate(node, context))
+        complete = self.bind(
+            command="cCheckBreakParts",
+            argument={
+                "_EditType": "[1] BREAK_ALL",
+                "_EditBreakPartsGuid": {"guid": "wing-guid"},
+            },
+        )
+        self.assertIsNone(
+            self.evaluate(
+                recovered=complete,
+                context=context,
+            )
+        )
+        for count, maximum, expected in (
+            (0, 0, False),
+            (1, 2, False),
+            (2, 2, True),
+            (3, 2, True),
+        ):
+            state = context | {
+                lookup + "break_count": count,
+                lookup + "max_break_count": maximum,
+            }
+            self.assertIs(
+                expr1=self.evaluate(
+                    recovered=complete,
+                    context=state,
+                ),
+                expr2=expected,
+            )
         for field, value in [
             ("index", 3),
             ("has_value", False),

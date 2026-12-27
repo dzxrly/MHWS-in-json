@@ -90,19 +90,50 @@
         "type": "app.btable.EmCommonCommand.cCheckBreakParts",
         "method": "onExecute1237077",
         "address": "0x1459ed7b0",
-        "end": "0x1459ed890"
+        "end": "0x1459ed890",
+        "signature": {
+          "params": [
+            "ace.btable.cCommandWork",
+            "app.btable.EmCommonCommand.cSelectBreakPartsArg"
+          ],
+          "returns": "System.Boolean"
+        },
+        "nativeBytes": "41565657534883ec38488b058034d40e4831e048894424304d85c074124c89c3498b00488b00483b056325da0e741b31db488b4c24304831e1e8c204740589d84883c4385b5f5e415ec34c89cf4889ce4c8d7424284c89f14889f24d89c8e82d79d700498b0684c074c548c1e820488b4b28488b4968488b4940488b892801000039818c0000007ea6488b4938448b411c4585c07e994531c931db4a8b54c92039422075134c8b5720458b52104183fa0174124585d2741c49ffc14d39c875dbe96cffffff4889f1e813d90cfe89c3e95dffffff837a18000f9fc3e951ffffff"
       },
       {
         "type": "app.btable.EmCommonCommand.cSelectBreakPartsArg",
         "method": "getBreakPartsIndex1237072",
         "address": "0x146765140",
-        "end": "0x1467651f1"
+        "end": "0x1467651f1",
+        "signature": {
+          "params": [],
+          "returns": "System.Nullable`1<System.Int32>"
+        },
+        "nativeBytes": "41565657534883ec484889ce488b05edbafc0d4831e04889442440498b4010488b58104885db74544d89c64889d7488b4b104885c9740f807939007509e8fed28af984c07436498b46188b4810488b50184c8d4c24284189098b401441894104498951084c8d7424384c89f14889fa4989d8e8c960ccff498b06eb18b900ffffff230d3155110e48b801000000ffffffff4809c8488906488b4c24404831e1e8cc8a9c044889f04883c4485b5f5e415ec3"
       },
       {
         "type": "app.user_data.EmParamParts",
         "method": "getPartsBreakIndex579862",
         "address": "0x14642b280",
-        "end": "0x14642b2f9"
+        "end": "0x14642b2f9",
+        "signature": {
+          "params": [
+            "System.Guid"
+          ],
+          "returns": "System.Nullable`1<System.Int32>"
+        },
+        "nativeBytes": "564883ec304d89ca4889d04889ce488b0dab59300e4831e148894c2428498b9090000000490fbaf23f4c8d4c24244889c14d89d0e8e75ca50084c0741c488b0534f4440e8b4c242448c1e1202500ffffff4801c848ffc0eb07488b0518f4440e488906488b4c24284831e1e8c029d0044889f04883c4305ec3"
+      },
+      {
+        "type": "app.cEmModuleParts.cBreakParts",
+        "method": "get_IsBreakAll265864",
+        "address": "0x143abb190",
+        "end": "0x143abb1a1",
+        "signature": {
+          "params": [],
+          "returns": "System.Boolean"
+        },
+        "nativeBytes": "8b421885c07e073942100f9ec0c331c0c3"
       }
     ],
     "unfair_active": [
@@ -275,5 +306,94 @@
         "end": "0x148df6250"
       }
     ]
-  }
+  },
+  "breakPartsRipChecks": [
+    {
+      "type": "app.btable.EmCommonCommand.cCheckBreakParts",
+      "method": "onExecute",
+      "instructionOffset": "0x26",
+      "kind": "class",
+      "classType": "app.cEnemyBTableCommandWork"
+    }
+  ],
+  "breakPartsFieldChecks": [
+    {
+      "type": "ace.btable.cCommandArgument`1<app.btable.EmCommonCommand.cPartsArgSetting>",
+      "field": "<ArgumentSetting>k__BackingField",
+      "fieldType": "app.btable.EmCommonCommand.cPartsArgSetting",
+      "offset": "0x10"
+    },
+    {
+      "type": "app.btable.EmCommonCommand.cPartsArgSetting",
+      "field": "_ParamParts",
+      "fieldType": "app.user_data.EmParamParts",
+      "offset": "0x10"
+    },
+    {
+      "type": "app.btable.EmCommonCommand.cSelectBreakPartsArg",
+      "field": "_EditBreakPartsGuid",
+      "fieldType": "ace.btable.cEditFieldDropBox`1<System.Guid>",
+      "offset": "0x18"
+    },
+    {
+      "type": "app.btable.EmCommonCommand.cSelectBreakPartsArg",
+      "field": "_EditType",
+      "fieldType": "ace.btable.cEditFieldEnum`1<app.btable.EmCommonCommand.cSelectBreakPartsArg.TYPE>",
+      "offset": "0x20"
+    },
+    {
+      "type": "app.user_data.EmParamParts",
+      "field": "_ConvertDict_PartsBreakArray",
+      "fieldType": "System.Collections.Generic.Dictionary`2<System.Guid,System.Int32>",
+      "offset": "0x90"
+    },
+    {
+      "type": "app.cEnemyContext",
+      "field": "Parts",
+      "fieldType": "app.cEmModuleParts",
+      "offset": "0x128"
+    },
+    {
+      "type": "app.cEmModuleParts",
+      "field": "_BreakParts",
+      "fieldType": "app.cEmModuleParts.cBreakParts[]",
+      "offset": "0x38"
+    },
+    {
+      "type": "app.cEmModuleParts",
+      "field": "_BreakPartsNum",
+      "fieldType": "System.Int32",
+      "offset": "0x8c"
+    },
+    {
+      "type": "app.cEmModuleParts.cBreakParts",
+      "field": "_BreakParamIndex",
+      "fieldType": "System.Int32",
+      "offset": "0x20"
+    },
+    {
+      "type": "app.cEmModuleParts.cBreakParts",
+      "field": "_BreakCount",
+      "fieldType": "System.Int32",
+      "offset": "0x18"
+    },
+    {
+      "type": "app.cEmModuleParts.cBreakParts",
+      "field": "_MaxBreakCount",
+      "fieldType": "System.Int32",
+      "offset": "0x10"
+    }
+  ],
+  "breakPartsEnumChecks": [
+    {
+      "type": "app.btable.EmCommonCommand.cSelectBreakPartsArg.TYPE",
+      "field": "BREAK",
+      "value": 0
+    },
+    {
+      "type": "app.btable.EmCommonCommand.cSelectBreakPartsArg.TYPE",
+      "field": "BREAK_ALL",
+      "value": 1
+    }
+  ]
 }

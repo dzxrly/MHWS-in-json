@@ -75,8 +75,17 @@ def recover_compound_condition(node, enemy_id, resources, body, registry, leaves
         predicate = registry.bind(command, argument_type, argument)
         if predicate.get("status") == "verified":
             return dict(kind="predicate", predicate=predicate)
-        child = dict(commandType=command, argumentType=argument_type, argument=argument)
-        recovered = recover_condition(child, enemy_id, resources)
+        child = dict(
+            commandType=command,
+            argumentType=argument_type,
+            argument=argument,
+            sourceResource=node.get("sourceResource"),
+        )
+        recovered = recover_condition(
+            node=child,
+            enemy_id=enemy_id,
+            resources=resources,
+        )
         if recovered is not None:
             evidence.extend(recovered.get("semanticEvidence", []))
             definitions.update(recovered.get("inputDefinitions", {}))
