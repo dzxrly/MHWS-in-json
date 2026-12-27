@@ -153,8 +153,8 @@
           0
         ],
         "v1": 1,
-        "v2": "@Art/Model/Item/it50/17/0008/it5017_0008_0.mesh",
-        "v3": "Art/Model/Item/it50/17/0008/it5017_0008_0.mdf2",
+        "Mesh": "@Art/Model/Item/it50/17/0008/it5017_0008_0.mesh",
+        "Material": "Art/Model/Item/it50/17/0008/it5017_0008_0.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -204,12 +204,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -621,8 +616,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "RequestSetGroups": [
           {
             "refInstanceId": 4
@@ -778,8 +777,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": "Art/VFX/EffectProvider/Props/gm/gm200/gm200_000/gm200_000_07/epvr_gm200_000_07.pfb"
+        "Standby": true,
+        "Path": "Art/VFX/EffectProvider/Props/gm/gm200/gm200_000/gm200_000_07/epvr_gm200_000_07.pfb"
       },
       "userdataPath": null
     },
@@ -977,12 +976,7 @@
         "DevelopDraw": false,
         "Static": false,
         "DependencyHierarchy": false,
-        "v5": [
-          1,
-          0,
-          0,
-          0
-        ],
+        "CalculateTypes": 1,
         "v6": 1,
         "v7": "StaticStates",
         "v8": [
@@ -998,7 +992,7 @@
           238,
           65
         ],
-        "v11": "Art/VFX/Mesh/Props/gm200/gm200_000/gm200_000_07/gm200_000_07_00_r.rbs",
+        "Resource": "Art/VFX/Mesh/Props/gm200/gm200_000/gm200_000_07/gm200_000_07_00_r.rbs",
         "v12": [
           0,
           0,
@@ -1017,13 +1011,8 @@
           255,
           255
         ],
-        "v15": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v16": 0
+        "BlendWeight": 1.0,
+        "DisableScale": false
       },
       "userdataPath": null
     },
@@ -1137,7 +1126,7 @@
         "v10": 1,
         "v11": 1,
         "v12": 0,
-        "v13": "Art/Model/Item/it50/17/0008/it5017_0008_0.sfur",
+        "Resource": "Art/Model/Item/it50/17/0008/it5017_0008_0.sfur",
         "v14": [],
         "v15": {
           "x": 0.0,
@@ -1150,33 +1139,23 @@
           0
         ],
         "v17": 6,
-        "v18": "",
+        "ShellLodSettings": "",
         "v19": [
           0,
           0,
           0,
           0
         ],
-        "v20": 6,
-        "v21": 0,
-        "v22": [
-          0,
-          0,
-          128,
-          63
-        ],
+        "SimulationLodLimit": 6,
+        "Freeze": false,
+        "GravityForce": 1.0,
         "v23": {
           "x": 0.0,
           "y": -1.0,
           "z": 0.0,
           "w": 0.0
         },
-        "v24": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "DirectWindForce": 0.0,
         "v25": {
           "x": 1.0,
           "y": 0.0,
@@ -1509,20 +1488,8 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 21,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 32,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 32,
-        "field": "v16",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -1601,18 +1568,6 @@
       {
         "instanceId": 41,
         "field": "v17",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 41,
-        "field": "v20",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 41,
-        "field": "v21",
         "schemaType": "Data",
         "interpretedType": "U8"
       },

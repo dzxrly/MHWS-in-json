@@ -124,8 +124,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/Model/Character/ch05/021/0000/ch05_021_0000.mesh",
-        "v3": "Art/Model/Character/ch05/021/0000/ch05_021_0000.mdf2",
+        "Mesh": "Art/Model/Character/ch05/021/0000/ch05_021_0000.mesh",
+        "Material": "Art/Model/Character/ch05/021/0000/ch05_021_0000.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -175,12 +175,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -644,8 +639,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": ""
+        "Standby": true,
+        "Path": ""
       },
       "userdataPath": null
     },
@@ -681,25 +676,10 @@
       "classHash": "0x90339e5b",
       "crc": "0xd8fe9863",
       "fields": {
-        "v0": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v1": [
-          0,
-          0,
-          0,
-          66
-        ],
+        "AOIntensity": 1.0,
+        "CullDistanceRatio": 32.0,
         "v2": "Spine_0",
-        "v3": [
-          172,
-          0,
-          0,
-          0
-        ],
+        "JointIndex": 172,
         "v4": [
           202,
           169,
@@ -714,61 +694,24 @@
           82,
           191
         ],
-        "v5": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
+        "OffsetPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
         "v6": "Spine_2",
-        "v7": [
-          171,
-          0,
-          0,
-          0
-        ],
-        "v8": [
-          141,
-          241,
-          157,
-          192,
-          84,
-          161,
-          167,
-          62,
-          95,
-          159,
-          102,
-          191
-        ],
-        "v9": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "v10": [
-          154,
-          153,
-          25,
-          62
-        ]
+        "JointIndex2": 171,
+        "Position2": {
+          "x": -4.935736179351807,
+          "y": 0.3274027109146118,
+          "z": -0.9008693099021912
+        },
+        "OffsetPosition2": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "Radius": 0.15000000596046448
       },
       "userdataPath": null
     },
@@ -778,13 +721,8 @@
       "classHash": "0x66c7b0cc",
       "crc": "0x16114389",
       "fields": {
-        "v0": 1,
-        "v1": [
-          0,
-          0,
-          128,
-          63
-        ],
+        "Enabled": true,
+        "AOIntensityRate": 1.0,
         "v2": [
           [
             10,
@@ -869,21 +807,16 @@
       "classHash": "0x05882a4b",
       "crc": "0xe4a745a2",
       "fields": {
-        "v0": 0,
-        "v1": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v2": 0,
+        "EnabledOverrideUpdateTiming": false,
+        "OverrideUpdateTiming": 3,
+        "Pause": false,
         "v3": [
           0,
           0,
           128,
           63
         ],
-        "v4": "Art/Model/Character/ch05/021/0000/ch05_021_0000.jcns"
+        "JointConstraintsAsset": "Art/Model/Character/ch05/021/0000/ch05_021_0000.jcns"
       },
       "userdataPath": null
     },
@@ -939,13 +872,8 @@
           0,
           0
         ],
-        "v3": 0,
-        "v4": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "RequestMipLevel": 0,
+        "Strategy": 0
       },
       "userdataPath": null
     },
@@ -989,7 +917,7 @@
         "ParallelAfterParent": false,
         "ExecuteThread": -1,
         "PlayReset": false,
-        "v9": 0
+        "ControlParentObject": false
       },
       "userdataPath": null
     },
@@ -1341,42 +1269,6 @@
       {
         "instanceId": 3,
         "field": "v81",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 8,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 11,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 20,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 23,
-        "field": "v9",
         "schemaType": "Data",
         "interpretedType": "U8"
       },

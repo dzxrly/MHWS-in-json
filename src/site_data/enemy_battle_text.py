@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 
+from src.shared.source.user3 import normalize
+
 from .locales import SITE_LANGUAGES
 
 _COLUMNS = {"en": 0, "ja": 1, "zh-hant": 2}
@@ -147,11 +149,14 @@ def part_types(*, tree, tables, repository):
                 {},
             ).get("_EditPartsGuid")
             if binding is not None:
-                result[ref] = (False, binding["definition"]["_PartsType"])
+                result[ref] = (
+                    normalize(value=node["argument"]["_EditType"]),
+                    binding["definition"]["_PartsType"],
+                )
             elif riding and node.get("sceneInput") == "riding_part":
                 guid = next(iter(riding.values()))
                 result[ref] = (
-                    True,
+                    node["sceneInput"],
                     raw_parts.get(
                         guid,
                         guid[:8],
@@ -207,7 +212,7 @@ class BattleText:
         return None
 
     def part_label(self, description):
-        riding, value = description
+        kind, value = description
         number, separator, internal = value.partition("] ")
         name = value
         if separator:
@@ -224,14 +229,22 @@ class BattleText:
                 )
                 or internal
             )
-        if riding:
+        if kind == "riding_part":
             templates = ("Rider mounted on {0}", "乗り手が{0}にいる", "騎乘者位於{0}")
-        else:
+        elif kind == "BREAK":
             templates = (
                 "{0} break count > 0",
                 "{0}の破壊回数 > 0",
                 "{0}的破壞次數 > 0",
             )
+        elif kind == "BREAK_ALL":
+            templates = (
+                "{0} break count > 0 and at its maximum",
+                "{0}の破壊回数 > 0 かつ上限に到達",
+                "{0}的破壞次數 > 0 且達到上限",
+            )
+        else:
+            raise ValueError(f"Unknown part check: {kind}")
         return templates[self.column].format(name)
 
     def required(self, value):
@@ -596,7 +609,7 @@ def localized_battle_text(
             )
     for point in flow["entryPoints"]:
         text.phrase(
-            value=point.get("name"),
+            value=point["label"],
             required=True,
         )
     text.phrase(

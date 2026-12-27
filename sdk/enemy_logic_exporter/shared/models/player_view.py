@@ -135,6 +135,30 @@ AI_STATE_SELECTORS = {0: 1, 1: 2, 2: 3, 3: 6, 9: 7, 11: 4, 13: 10}
 # _ExistInterruptResult[id] instead: resource AI_TYPE -> AI_INTERRUPT_ID.
 AI_INTERRUPT_SELECTORS = {5: 5, 7: 24, 8: 25, 14: 14}
 AI_INTERRUPT_LABELS = {5: "诱导", 14: "骑乘", 24: "登场", 25: "退场"}
+# Field formulas can read these scenario values before a status check registers
+# the corresponding input, or without any such check in the monster's tables.
+AI_INTERRUPT_FIELDS = {
+    "ai_interrupt_next": dict(
+        label="待处理的 AI 中断",
+        options=[
+            dict(
+                label="无",
+                value=-1,
+            ),
+            *(
+                dict(
+                    label=label,
+                    value=key,
+                )
+                for key, label in AI_INTERRUPT_LABELS.items()
+            ),
+        ],
+    ),
+    **{
+        f"ai_interrupt_exists:{key}": dict(label=f"{label}中断已存在")
+        for key, label in AI_INTERRUPT_LABELS.items()
+    },
+}
 SCENARIO_VALUES = dict(
     btable_request_action_mask=False,
     request_actor_net_info_exists=False,
@@ -644,26 +668,24 @@ class PlayerCompiler:
                 selector = enum_number(values["ai"])
                 interrupt = AI_INTERRUPT_SELECTORS.get(selector)
                 if interrupt is not None:
-                    self.choices(
+                    self.inputs.setdefault(
                         "ai_interrupt_next",
-                        "待处理的 AI 中断",
-                        [
-                            dict(label="无", value=-1),
-                            *(
-                                dict(label=label, value=key)
-                                for key, label in AI_INTERRUPT_LABELS.items()
-                            ),
-                        ],
+                        deepcopy(AI_INTERRUPT_FIELDS["ai_interrupt_next"]),
                     )
-                    self.boolean(
-                        f"ai_interrupt_exists:{interrupt}",
-                        f"{AI_INTERRUPT_LABELS[interrupt]}中断已存在",
+                    exists = f"ai_interrupt_exists:{interrupt}"
+                    existing = self.boolean(
+                        key=exists,
+                        label=AI_INTERRUPT_FIELDS[exists]["label"],
                     )
                     return dict(
                         op="any",
                         items=[
-                            comparison("ai_interrupt_next", "eq", interrupt),
-                            comparison(f"ai_interrupt_exists:{interrupt}", "eq", True),
+                            comparison(
+                                key="ai_interrupt_next",
+                                operator="eq",
+                                value=interrupt,
+                            ),
+                            existing,
                         ],
                     )
                 target = AI_STATE_SELECTORS.get(selector)
@@ -988,7 +1010,7 @@ class PlayerCompiler:
                         mapped,
                         dict(
                             label="当前目标类型",
-                            hint="选“任意”时沿用情境的默认设定：怪物的目标是玩家。改成怪物、随从等，可查看针对其他目标的分支。",
+                            hint="默认目标是玩家。选择其他目标类型可查看对应分支，选择“任意”则不限制目标类型。",
                             options=[
                                 dict(label=name, value=value)
                                 for value, name in TARGET_KEY_CATEGORIES.items()
@@ -1130,7 +1152,8 @@ class PlayerCompiler:
                 return (
                     "状态信号：" if expression["operator"] == "eq" else "状态信号不是："
                 ) + text
-            label = self.inputs.get(key, {}).get("label", "距离")
+            field = self.inputs.get(key) or AI_INTERRUPT_FIELDS.get(key, {})
+            label = field.get("label", "条件")
             if key == "distance_horizontal":
                 label = "玩家与怪物的水平距离"
             operator = {
@@ -1153,7 +1176,7 @@ class PlayerCompiler:
             option = next(
                 (
                     o["label"]
-                    for o in self.inputs.get(key, {}).get("options", [])
+                    for o in field.get("options", [])
                     if o.get("value") == value
                 ),
                 None,
@@ -1558,28 +1581,41 @@ def build_player_view(graph):
             )
             covered.update(reachable(nodes, key))
     incoming = {target for n in nodes.values() for target in successors(n)}
-    candidates = [
-        t
-        for t in graph["tables"]
-        if any(part in t.get("resource", "") for part in ("_Combat.", "_CommonAttack."))
-    ]
-    for t in sorted(
-        candidates,
-        key=lambda t: (ref(t["tableGuid"], t["entry"]) in incoming, t["tableGuid"]),
-    ):
-        key = ref(t["tableGuid"], t["entry"])
+    # Keep the original combat branches first. A recovered table method gives
+    # us a local starting point, but does not establish an upstream request.
+    candidates = []
+    for t in graph["tables"]:
+        key = ref(
+            table=t["tableGuid"],
+            node=t["entry"],
+        )
+        combat = any(
+            part in t.get("resource", "") for part in ("_Combat.", "_CommonAttack.")
+        )
+        if not combat and (
+            key not in nodes
+            or not t.get("nativeMethod")
+            or t.get("evidence", {}).get("method") != t["nativeMethod"]
+        ):
+            continue
+        candidates.append((not combat, key in incoming, t["tableGuid"], key))
+    for other, _, _, key in sorted(candidates):
         if key in covered:
             continue
-        branch = reachable(nodes, key)
-        if not any(nodes[n]["kind"] == "action" for n in branch):
-            continue
+        branch = reachable(
+            nodes=nodes,
+            start=key,
+        )
+        visible = branch - covered if other else branch
         names = list(
             dict.fromkeys(
                 nodes[n]["title"]
-                for n in sorted(branch)
+                for n in sorted(visible)
                 if nodes[n]["kind"] == "action"
             )
         )
+        if not names:
+            continue
         entries.append(
             dict(
                 id=key,

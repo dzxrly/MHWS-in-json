@@ -148,8 +148,8 @@
           0
         ],
         "v1": 1,
-        "v2": "",
-        "v3": "",
+        "Mesh": "",
+        "Material": "",
         "v4": 0,
         "v5": [
           0,
@@ -199,12 +199,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -616,8 +611,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "RequestSetGroups": [
           {
             "refInstanceId": 4
@@ -745,8 +744,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": ""
+        "Standby": true,
+        "Path": ""
       },
       "userdataPath": null
     },
@@ -1230,8 +1229,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "Static": false,
         "Colliders": [
           {
@@ -1293,12 +1296,7 @@
       "crc": "0x841c0b42",
       "fields": {
         "v0": "[Pos: 0 0 0, Extent: <0.3, 10.5, 7>]",
-        "v1": [
-          0,
-          0,
-          0,
-          0
-        ]
+        "BoundingOBBType": 0
       },
       "userdataPath": null
     },
@@ -1308,49 +1306,21 @@
       "classHash": "0x16212ad0",
       "crc": "0x1b4118f4",
       "fields": {
-        "v0": 1,
-        "v1": "",
-        "v2": [],
-        "v3": [],
-        "v4": "",
-        "v5": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v6": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v7": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v8": [
-          2,
-          0,
-          0,
-          0
-        ],
-        "v9": [
-          34,
-          0,
-          0,
-          0
-        ],
-        "v10": 1,
-        "v11": 0,
-        "v12": [
-          2,
-          0,
-          0,
-          0
-        ],
+        "Enabled": true,
+        "MapName": "",
+        "MapNames": [],
+        "Attributes": [],
+        "AttributeResource": "",
+        "Attribute0": 0,
+        "Attribute1": 0,
+        "EffectType": 1,
+        "ShapeType": 2,
+        "Shape": {
+          "refInstanceId": 34
+        },
+        "Fixed": true,
+        "AddEdge": false,
+        "EdgeCreate": 2,
         "v13": [
           1,
           0
@@ -1709,12 +1679,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 18,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 30,
         "field": "v1",
         "schemaType": "Data",
@@ -1731,24 +1695,6 @@
         "field": "v0",
         "schemaType": "Data",
         "interpretedType": "OBB"
-      },
-      {
-        "instanceId": 35,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v10",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
       }
     ]
   }

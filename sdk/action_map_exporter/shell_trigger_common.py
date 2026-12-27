@@ -15,6 +15,7 @@ from iced_x86 import (
     Decoder,
     Instruction,
     InstructionInfoFactory,
+    Mnemonic,
     OpAccess,
     OpKind,
     Register,
@@ -24,7 +25,7 @@ from iced_x86 import (
 from .il2cpp_methods import Il2CppMethodCatalog
 from .models import Il2CppMethod, RequestSetIdentity, ShellEntryRecord
 from .pe import PeImage
-from .request_sets import canonical_rcol_path
+from .request_sets import relative_rcol_path
 from .shared.native_validation import _function_ranges
 from .shell_requests import ShellRequestResolution
 from .shells import ShellCatalog, enum_name
@@ -53,8 +54,11 @@ _WRITE_ACCESSES = frozenset(
     }
 )
 _INFO_FACTORY = InstructionInfoFactory()
+CALL_CHILD_BASE = "ace.mcShellCallChildShellBase"
+CALL_TYPE = "ace.ShellDef.ShellCallType"
 
 _CHILD_MINI_PARAM_TRIGGERS = {
+    "app.cShellminiParamCallDelayChildShell": "delay",
     "app.cShellminiParamCallLifespanChildShell": "lifespan",
     "app.cShellminiParamCallEnemyHitChildShell": "enemy_hit",
     "app.cShellminiParamCallGroundHitChildShell": "ground_hit",
@@ -73,6 +77,7 @@ class ChildShellLink:
     mini_param_type: str
     custom_index: int | None = None
     custom_index_name: str | None = None
+    delay_seconds: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -397,6 +402,35 @@ def find_method_va(
     )
 
 
+def shell_call_types(*, records, code_cache):
+    # ShellCallType members are static objects. Check the entire layout against
+    # the RIP-relative publications in the type initializer.
+    cctor = find_method_va(
+        records=records,
+        type_name=CALL_TYPE,
+        method_name=".cctor",
+        impl_flags=None,
+    )
+    fields = {
+        name: int(
+            field["offset_from_base"],
+            base=16,
+        )
+        for name, field in records[CALL_TYPE]["fields"].items()
+        if field["type"] == CALL_TYPE and "Static" in field["flags"]
+    }
+    stores = {
+        x.ip_rel_memory_address
+        for x in code_cache.decode(address=cctor)
+        if x.mnemonic == Mnemonic.CMPXCHG and x.is_ip_rel_memory_operand
+    }
+    if not stores or not fields:
+        return {}
+    base = min(stores) - min(fields.values())
+    slots = {name: base + offset for name, offset in fields.items()}
+    return slots if set(slots.values()) == stores else {}
+
+
 def resolve_action_methods(
     methods: Il2CppMethodCatalog,
     action_class: str,
@@ -571,6 +605,17 @@ class ShellGraph:
             if trigger_kind is not None:
                 custom_idx: int | None = None
                 custom_name: str | None = None
+                delay = None
+                if trigger_kind == "delay":
+                    delay = body["_DelayTime"]
+                    if (
+                        type(delay) not in (int, float)
+                        or not isfinite(delay)
+                        or delay < 0
+                    ):
+                        raise ValueError(
+                            f"{entry.main_param_path} 的 _DelayTime 无效 ({delay!r})"
+                        )
                 if trigger_kind == "custom":
                     custom_idx, custom_name = parse_enum_pair(
                         value=body.get("_ShellIndex")
@@ -587,6 +632,7 @@ class ShellGraph:
                             mini_param_type=mini_type,
                             custom_index=custom_idx,
                             custom_index_name=custom_name or None,
+                            delay_seconds=delay,
                         )
                     )
 
@@ -667,7 +713,7 @@ class ShellGraph:
                 # Candidate selectors include carriers, damage sensors and IDs
                 # absent from this RCOL. Keep the diagnostic, never borrow an ID.
                 for resource in issue.rcol_resources:
-                    path = self._action_data / canonical_rcol_path(path=resource)
+                    path = self._action_data / relative_rcol_path(path=resource)
                     files = list(path.parent.glob(path.name + ".*.json"))
                     if not files:
                         raise FileNotFoundError(f"{label} 缺少必需的 RCOL {resource}")

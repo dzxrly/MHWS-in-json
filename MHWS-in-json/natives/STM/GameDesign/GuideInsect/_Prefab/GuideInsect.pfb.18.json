@@ -155,12 +155,11 @@
           128,
           63
         ],
-        "v3": 0,
-        "v4": {
+        "EnabledAgentOffsetPosition": false,
+        "AgentOffsetPosition": {
           "x": 0.0,
           "y": 0.0,
-          "z": 0.0,
-          "w": 0.0
+          "z": 0.0
         },
         "v5": {
           "x": 0.0,
@@ -186,95 +185,35 @@
         ],
         "v8": [],
         "v9": [],
-        "v10": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v11": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v12": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v13": 1,
-        "v14": 0,
-        "v15": 1,
-        "v16": 1,
-        "v17": 0,
-        "v18": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v19": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v20": [
-          0,
-          0,
-          160,
-          65
-        ],
-        "v21": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v22": [
-          0,
-          0,
-          160,
-          65
-        ],
-        "v23": 0,
-        "v24": 0,
-        "v25": 1,
+        "NavigationFilterTarget": 0,
+        "NavigationFilterGroup": 0,
+        "CostValueType": 1,
+        "EnableAutoFollow": true,
+        "EnableAutoFollowOnPathAdjustment": false,
+        "EnableAutoModify": true,
+        "EnableRecalcPathOut": true,
+        "EnableRecalcPathOutOnPathAdjustment": false,
+        "NoMapAction": 1,
+        "NoStartNodeSearch": 1,
+        "StartNodeSearchRange": 20.0,
+        "NoEndNodeSearch": 1,
+        "EndNodeSearchRange": 20.0,
+        "TryPossibleNearNavigation": false,
+        "ApplySmoothing": false,
+        "CheckAroundTargetBack": true,
         "v26": [
           0,
           0,
           128,
           63
         ],
-        "v27": 0,
-        "v28": 0,
-        "v29": [
-          0,
-          0,
-          32,
-          65
-        ],
-        "v30": [
-          0,
-          0,
-          112,
-          65
-        ],
-        "v31": [
-          0,
-          0,
-          0,
-          64
-        ],
+        "EnabledObstacleAvoidance": false,
+        "IsObstacle": false,
+        "ObstacleAvoidanceRange": 10.0,
+        "ObstacleAvoidanceMaxAccel": 15.0,
+        "ObstacleAvoidanceMinAccel": 2.0,
         "v32": [],
-        "v33": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "NavigationObstacleFilterGroup": 0,
         "v34": [],
         "v35": 0,
         "v36": [
@@ -289,52 +228,17 @@
           0,
           0
         ],
-        "v38": [
-          154,
-          153,
-          153,
-          62
-        ],
-        "v39": [
-          0,
-          0,
-          0,
-          64
-        ],
-        "v40": [
-          0,
-          0,
-          160,
-          64
-        ],
-        "v41": 0,
-        "v42": 0,
-        "v43": [
-          0,
-          0,
-          128,
-          64
-        ],
-        "v44": 0,
-        "v45": [
-          0,
-          0,
-          0,
-          64
-        ],
-        "v46": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v47": 1,
-        "v48": [
-          0,
-          0,
-          128,
-          63
-        ],
+        "AgentRad": 0.30000001192092896,
+        "AgentHeight": 2.0,
+        "UnderSearchLength": 5.0,
+        "IgnoreAgentRotation": false,
+        "IgnoreTargetRotation": false,
+        "AgentDetectRad": 4.0,
+        "UseAgentDetectHeight": false,
+        "AgentDetectHeight": 2.0,
+        "DetectBase": 0,
+        "UseDetectAccuracy": true,
+        "DetectAccuracy": 1.0,
         "v49": [
           1,
           1,
@@ -343,67 +247,22 @@
           1,
           0
         ],
-        "v50": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v51": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v52": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v53": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v54": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v55": 0,
-        "v56": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v57": 1,
-        "v58": 1,
-        "v59": 0,
-        "v60": 0,
-        "v61": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v62": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v63": 0,
-        "v64": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v65": 1
+        "NotifyVerticalEdgeDistance": 0.10000000149011612,
+        "StartNodePickPriority": 0,
+        "EndNodePickPriority": 0,
+        "TraceAlgorithm": 0,
+        "LineOptimizeTiming": 1,
+        "UseCustomCornerCloseRad": false,
+        "CornerCloseRad": 0.0,
+        "CullingBack": true,
+        "UseLowerOnly": true,
+        "AvoidSideSmallNode": false,
+        "DisableUseWallSameLevel": false,
+        "LineAdjustSide": 0,
+        "ObstacleAvoidanceExtendRad": 0.0,
+        "CheckWallNodeStuck": false,
+        "CheckStuckRadRatio": 1.0,
+        "GroundBase": true
       },
       "userdataPath": null
     },
@@ -413,8 +272,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": "Art/VFX/EffectProvider/Common/epvr_guide_insect.pfb"
+        "Standby": true,
+        "Path": "Art/VFX/EffectProvider/Common/epvr_guide_insect.pfb"
       },
       "userdataPath": null
     },
@@ -522,18 +381,6 @@
       },
       {
         "instanceId": 7,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 7,
         "field": "v5",
         "schemaType": "Data",
         "interpretedType": "Vec4"
@@ -546,139 +393,7 @@
       },
       {
         "instanceId": 7,
-        "field": "v13",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v14",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v15",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v16",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v17",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v23",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v24",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v25",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v27",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v28",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
         "field": "v35",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v41",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v42",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v47",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v55",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v57",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v58",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v59",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v60",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v63",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v65",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 8,
-        "field": "v0",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

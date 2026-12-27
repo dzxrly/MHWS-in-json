@@ -174,8 +174,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/VFX/Mesh/Props/gm551/gm551_000/11_gm551_000_r.mesh",
-        "v3": "Art/VFX/Mesh/Props/gm551/gm551_001/11_gm551_001_r.mdf2",
+        "Mesh": "Art/VFX/Mesh/Props/gm551/gm551_000/11_gm551_000_r.mesh",
+        "Material": "Art/VFX/Mesh/Props/gm551/gm551_001/11_gm551_001_r.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -225,12 +225,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -642,8 +637,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "RequestSetGroups": [
           {
             "refInstanceId": 4
@@ -799,8 +798,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": "Art/VFX/EffectProvider/Props/gm/gm551/gm551_001_00/epvr_gm551_001.pfb"
+        "Standby": true,
+        "Path": "Art/VFX/EffectProvider/Props/gm/gm551/gm551_001_00/epvr_gm551_001.pfb"
       },
       "userdataPath": null
     },
@@ -998,12 +997,7 @@
         "DevelopDraw": false,
         "Static": false,
         "DependencyHierarchy": true,
-        "v5": [
-          1,
-          0,
-          0,
-          0
-        ],
+        "CalculateTypes": 1,
         "v6": 1,
         "v7": "StaticStates",
         "v8": [
@@ -1019,7 +1013,7 @@
           238,
           65
         ],
-        "v11": "Art/VFX/Mesh/Props/gm551/gm551_000/11_gm551_000_r.rbs",
+        "Resource": "Art/VFX/Mesh/Props/gm551/gm551_000/11_gm551_000_r.rbs",
         "v12": [
           0,
           0,
@@ -1038,13 +1032,8 @@
           255,
           255
         ],
-        "v15": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v16": 0
+        "BlendWeight": 1.0,
+        "DisableScale": false
       },
       "userdataPath": null
     },
@@ -1137,8 +1126,8 @@
           0
         ],
         "v1": 0,
-        "v2": "Art/VFX/Mesh/Props/gm551/gm551_000/11_gm551_000_rb.mesh",
-        "v3": "Art/VFX/Mesh/Props/gm551/gm551_001/11_gm551_001_r.mdf2",
+        "Mesh": "Art/VFX/Mesh/Props/gm551/gm551_000/11_gm551_000_rb.mesh",
+        "Material": "Art/VFX/Mesh/Props/gm551/gm551_001/11_gm551_001_r.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -1188,12 +1177,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 6,
         "v43": [],
@@ -1567,12 +1551,7 @@
         "DevelopDraw": false,
         "Static": false,
         "DependencyHierarchy": true,
-        "v5": [
-          1,
-          0,
-          0,
-          0
-        ],
+        "CalculateTypes": 1,
         "v6": 1,
         "v7": "StaticStates",
         "v8": [
@@ -1588,7 +1567,7 @@
           238,
           65
         ],
-        "v11": "Art/VFX/Mesh/Props/gm551/gm551_000/11_gm551_000_rb.rbs",
+        "Resource": "Art/VFX/Mesh/Props/gm551/gm551_000/11_gm551_000_rb.rbs",
         "v12": [
           51,
           51,
@@ -1607,13 +1586,8 @@
           255,
           255
         ],
-        "v15": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v16": 0
+        "BlendWeight": 1.0,
+        "DisableScale": false
       },
       "userdataPath": null
     },
@@ -2055,20 +2029,8 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 21,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 33,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 33,
-        "field": "v16",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -2387,12 +2349,6 @@
       {
         "instanceId": 40,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 40,
-        "field": "v16",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

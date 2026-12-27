@@ -384,8 +384,8 @@
           0
         ],
         "v1": 1,
-        "v2": "",
-        "v3": "",
+        "Mesh": "",
+        "Material": "",
         "v4": 0,
         "v5": [
           0,
@@ -435,12 +435,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -852,8 +847,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "RequestSetGroups": [
           {
             "refInstanceId": 4
@@ -981,8 +980,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": ""
+        "Standby": true,
+        "Path": ""
       },
       "userdataPath": null
     },
@@ -1462,18 +1461,8 @@
         ],
         "v29": 1,
         "v30": "Linear",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
         "v33": [
           0,
           0,
@@ -1492,48 +1481,18 @@
           128,
           63
         ],
-        "v36": "",
-        "v37": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v38": 0,
-        "v39": 0,
-        "v40": 0,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
+        "IES": "",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
         "v42": 0,
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "ShadowLodBias": 0.0,
         "v44": 0,
-        "v45": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v46": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v47": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v48": [
           82,
           73,
@@ -1546,33 +1505,23 @@
           204,
           61
         ],
-        "v50": [
-          0,
-          0,
-          200,
-          66
-        ],
+        "ShadowOccluderMaxSlopeBias": 100.0,
         "v51": [
           0,
           0,
           128,
           63
         ],
-        "v52": "00000000-0000-0000-0000-000000000000",
-        "v53": 0,
+        "DetailFocusTarget": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "UseRenderClip": false,
         "v54": {
           "x": 0.0,
           "y": 0.0
         },
         "v55": 0,
         "v56": 0,
-        "v57": "",
-        "v58": [
-          189,
-          55,
-          134,
-          53
-        ],
+        "BakedShadowMap": "",
+        "BakedShadowBias": 9.999999974752427e-07,
         "v59": [
           1,
           0,
@@ -1828,7 +1777,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -2100,58 +2049,18 @@
         ],
         "UseCustomAttenuation": true,
         "v30": "Linear",
-        "v31": [
-          0,
-          0,
-          32,
-          64
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
-        "v33": "",
-        "v34": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v35": 0,
-        "v36": 0,
-        "v37": 0,
-        "v38": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v39": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v40": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v41": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v42": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "AttenuationStartDistance": 2.5,
+        "IlluminanceThreshold": 24.79339027404785,
+        "IES": "",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
+        "ShadowLodBias": 0.0,
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v43": [
           82,
           73,
@@ -2164,18 +2073,13 @@
           204,
           61
         ],
-        "v45": [
-          0,
-          0,
-          200,
-          66
-        ],
-        "v46": 0,
+        "ShadowOccluderMaxSlopeBias": 100.0,
+        "UseRenderClip": false,
         "v47": {
           "x": 0.0,
           "y": 0.0
         },
-        "v48": "",
+        "Cubemap": "",
         "v49": 0,
         "v50": 0
       },
@@ -2458,7 +2362,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -2730,18 +2634,8 @@
         ],
         "v29": 1,
         "v30": "Linear",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
         "v33": [
           0,
           0,
@@ -2760,48 +2654,18 @@
           128,
           63
         ],
-        "v36": "",
-        "v37": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v38": 0,
-        "v39": 0,
-        "v40": 0,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
+        "IES": "",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
         "v42": 0,
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "ShadowLodBias": 0.0,
         "v44": 0,
-        "v45": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v46": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v47": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v48": [
           82,
           73,
@@ -2814,33 +2678,23 @@
           204,
           61
         ],
-        "v50": [
-          0,
-          0,
-          200,
-          66
-        ],
+        "ShadowOccluderMaxSlopeBias": 100.0,
         "v51": [
           0,
           0,
           128,
           63
         ],
-        "v52": "00000000-0000-0000-0000-000000000000",
-        "v53": 0,
+        "DetailFocusTarget": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "UseRenderClip": false,
         "v54": {
           "x": 0.0,
           "y": 0.0
         },
         "v55": 0,
         "v56": 0,
-        "v57": "",
-        "v58": [
-          189,
-          55,
-          134,
-          53
-        ],
+        "BakedShadowMap": "",
+        "BakedShadowBias": 9.999999974752427e-07,
         "v59": [
           1,
           0,
@@ -3096,7 +2950,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -3368,18 +3222,8 @@
         ],
         "v29": 1,
         "v30": "Linear",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
         "v33": [
           0,
           0,
@@ -3398,48 +3242,18 @@
           128,
           63
         ],
-        "v36": "",
-        "v37": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v38": 1,
-        "v39": 0,
-        "v40": 0,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
+        "IES": "",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": true,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
         "v42": 0,
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "ShadowLodBias": 0.0,
         "v44": 0,
-        "v45": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v46": [
-          111,
-          18,
-          3,
-          60
-        ],
-        "v47": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.00800000037997961,
+        "ShadowBias": 2.9999999242136255e-05,
         "v48": [
           82,
           73,
@@ -3452,33 +3266,23 @@
           204,
           61
         ],
-        "v50": [
-          0,
-          0,
-          200,
-          66
-        ],
+        "ShadowOccluderMaxSlopeBias": 100.0,
         "v51": [
           0,
           0,
           128,
           63
         ],
-        "v52": "00000000-0000-0000-0000-000000000000",
-        "v53": 0,
+        "DetailFocusTarget": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "UseRenderClip": false,
         "v54": {
           "x": 0.0,
           "y": 0.0
         },
         "v55": 1,
         "v56": 0,
-        "v57": "",
-        "v58": [
-          189,
-          55,
-          134,
-          53
-        ],
+        "BakedShadowMap": "",
+        "BakedShadowBias": 9.999999974752427e-07,
         "v59": [
           1,
           0,
@@ -3835,7 +3639,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -4107,18 +3911,8 @@
         ],
         "v29": 1,
         "v30": "Linear",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
         "v33": [
           0,
           0,
@@ -4137,48 +3931,18 @@
           128,
           63
         ],
-        "v36": "",
-        "v37": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v38": 0,
-        "v39": 0,
-        "v40": 0,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
+        "IES": "",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
         "v42": 0,
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "ShadowLodBias": 0.0,
         "v44": 0,
-        "v45": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v46": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v47": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v48": [
           82,
           73,
@@ -4191,33 +3955,23 @@
           204,
           61
         ],
-        "v50": [
-          0,
-          0,
-          200,
-          66
-        ],
+        "ShadowOccluderMaxSlopeBias": 100.0,
         "v51": [
           0,
           0,
           128,
           63
         ],
-        "v52": "00000000-0000-0000-0000-000000000000",
-        "v53": 0,
+        "DetailFocusTarget": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "UseRenderClip": false,
         "v54": {
           "x": 0.0,
           "y": 0.0
         },
         "v55": 0,
         "v56": 0,
-        "v57": "",
-        "v58": [
-          189,
-          55,
-          134,
-          53
-        ],
+        "BakedShadowMap": "",
+        "BakedShadowBias": 9.999999974752427e-07,
         "v59": [
           1,
           0,
@@ -4473,7 +4227,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -4804,18 +4558,8 @@
         ],
         "v29": 1,
         "v30": "Linear",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
         "v33": [
           0,
           0,
@@ -4834,48 +4578,18 @@
           128,
           63
         ],
-        "v36": "",
-        "v37": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v38": 0,
-        "v39": 0,
-        "v40": 0,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
+        "IES": "",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
         "v42": 0,
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "ShadowLodBias": 0.0,
         "v44": 0,
-        "v45": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v46": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v47": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v48": [
           82,
           73,
@@ -4888,33 +4602,23 @@
           204,
           61
         ],
-        "v50": [
-          0,
-          0,
-          200,
-          66
-        ],
+        "ShadowOccluderMaxSlopeBias": 100.0,
         "v51": [
           0,
           0,
           128,
           63
         ],
-        "v52": "00000000-0000-0000-0000-000000000000",
-        "v53": 0,
+        "DetailFocusTarget": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "UseRenderClip": false,
         "v54": {
           "x": 0.0,
           "y": 0.0
         },
         "v55": 1,
         "v56": 0,
-        "v57": "",
-        "v58": [
-          189,
-          55,
-          134,
-          53
-        ],
+        "BakedShadowMap": "",
+        "BakedShadowBias": 9.999999974752427e-07,
         "v59": [
           1,
           0,
@@ -5201,7 +4905,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -5473,18 +5177,8 @@
         ],
         "v29": 1,
         "v30": "Linear",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
         "v33": [
           0,
           0,
@@ -5503,48 +5197,18 @@
           0,
           64
         ],
-        "v36": "",
-        "v37": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v38": 0,
-        "v39": 0,
-        "v40": 0,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
+        "IES": "",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
         "v42": 0,
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "ShadowLodBias": 0.0,
         "v44": 0,
-        "v45": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v46": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v47": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v48": [
           82,
           73,
@@ -5557,33 +5221,23 @@
           204,
           61
         ],
-        "v50": [
-          0,
-          0,
-          200,
-          66
-        ],
+        "ShadowOccluderMaxSlopeBias": 100.0,
         "v51": [
           0,
           0,
           128,
           63
         ],
-        "v52": "00000000-0000-0000-0000-000000000000",
-        "v53": 0,
+        "DetailFocusTarget": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "UseRenderClip": false,
         "v54": {
           "x": 0.0,
           "y": 0.0
         },
         "v55": 0,
         "v56": 0,
-        "v57": "",
-        "v58": [
-          189,
-          55,
-          134,
-          53
-        ],
+        "BakedShadowMap": "",
+        "BakedShadowBias": 9.999999974752427e-07,
         "v59": [
           1,
           0,
@@ -5870,7 +5524,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -6142,18 +5796,8 @@
         ],
         "v29": 1,
         "v30": "Linear",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
         "v33": [
           0,
           0,
@@ -6172,48 +5816,18 @@
           64,
           64
         ],
-        "v36": "",
-        "v37": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v38": 0,
-        "v39": 0,
-        "v40": 0,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
+        "IES": "",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
         "v42": 0,
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "ShadowLodBias": 0.0,
         "v44": 0,
-        "v45": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v46": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v47": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v48": [
           82,
           73,
@@ -6226,33 +5840,23 @@
           204,
           61
         ],
-        "v50": [
-          0,
-          0,
-          200,
-          66
-        ],
+        "ShadowOccluderMaxSlopeBias": 100.0,
         "v51": [
           0,
           0,
           128,
           63
         ],
-        "v52": "00000000-0000-0000-0000-000000000000",
-        "v53": 0,
+        "DetailFocusTarget": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "UseRenderClip": false,
         "v54": {
           "x": 0.0,
           "y": 0.0
         },
         "v55": 1,
         "v56": 0,
-        "v57": "",
-        "v58": [
-          189,
-          55,
-          134,
-          53
-        ],
+        "BakedShadowMap": "",
+        "BakedShadowBias": 9.999999974752427e-07,
         "v59": [
           1,
           0,
@@ -6539,7 +6143,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -6811,18 +6415,8 @@
         ],
         "v29": 1,
         "v30": "Constant",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
         "v33": [
           0,
           0,
@@ -6841,48 +6435,18 @@
           128,
           63
         ],
-        "v36": "",
-        "v37": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v38": 0,
-        "v39": 0,
-        "v40": 0,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
+        "IES": "",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
         "v42": 0,
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "ShadowLodBias": 0.0,
         "v44": 0,
-        "v45": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v46": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v47": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v48": [
           82,
           73,
@@ -6895,33 +6459,23 @@
           204,
           61
         ],
-        "v50": [
-          0,
-          0,
-          200,
-          66
-        ],
+        "ShadowOccluderMaxSlopeBias": 100.0,
         "v51": [
           0,
           0,
           128,
           63
         ],
-        "v52": "00000000-0000-0000-0000-000000000000",
-        "v53": 0,
+        "DetailFocusTarget": "Ref<00000000-0000-0000-0000-000000000000 => >",
+        "UseRenderClip": false,
         "v54": {
           "x": 0.0,
           "y": 0.0
         },
         "v55": 0,
         "v56": 0,
-        "v57": "",
-        "v58": [
-          189,
-          55,
-          134,
-          53
-        ],
+        "BakedShadowMap": "",
+        "BakedShadowBias": 9.999999974752427e-07,
         "v59": [
           1,
           0,
@@ -7208,7 +6762,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -7596,12 +7150,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 18,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 35,
         "field": "v3",
         "schemaType": "Data",
@@ -7627,24 +7175,6 @@
       },
       {
         "instanceId": 35,
-        "field": "v38",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v39",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v40",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
         "field": "v42",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -7652,18 +7182,6 @@
       {
         "instanceId": 35,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v52",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 35,
-        "field": "v53",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -7684,12 +7202,6 @@
         "field": "v56",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 50,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 50,
@@ -7730,30 +7242,6 @@
       {
         "instanceId": 55,
         "field": "v23",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 55,
-        "field": "v35",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 55,
-        "field": "v36",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 55,
-        "field": "v37",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 55,
-        "field": "v46",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -7777,12 +7265,6 @@
       },
       {
         "instanceId": 72,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 72,
         "field": "v7",
         "schemaType": "Data",
         "interpretedType": "Vec4"
@@ -7831,24 +7313,6 @@
       },
       {
         "instanceId": 77,
-        "field": "v38",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 77,
-        "field": "v39",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 77,
-        "field": "v40",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 77,
         "field": "v42",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -7856,18 +7320,6 @@
       {
         "instanceId": 77,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 77,
-        "field": "v52",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 77,
-        "field": "v53",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -7888,12 +7340,6 @@
         "field": "v56",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 92,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 92,
@@ -7945,24 +7391,6 @@
       },
       {
         "instanceId": 97,
-        "field": "v38",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 97,
-        "field": "v39",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 97,
-        "field": "v40",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 97,
         "field": "v42",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -7970,18 +7398,6 @@
       {
         "instanceId": 97,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 97,
-        "field": "v52",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 97,
-        "field": "v53",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -8002,12 +7418,6 @@
         "field": "v56",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 115,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 115,
@@ -8059,24 +7469,6 @@
       },
       {
         "instanceId": 120,
-        "field": "v38",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 120,
-        "field": "v39",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 120,
-        "field": "v40",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 120,
         "field": "v42",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -8084,18 +7476,6 @@
       {
         "instanceId": 120,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 120,
-        "field": "v52",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 120,
-        "field": "v53",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -8116,12 +7496,6 @@
         "field": "v56",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 135,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 135,
@@ -8173,24 +7547,6 @@
       },
       {
         "instanceId": 143,
-        "field": "v38",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 143,
-        "field": "v39",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 143,
-        "field": "v40",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 143,
         "field": "v42",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -8198,18 +7554,6 @@
       {
         "instanceId": 143,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 143,
-        "field": "v52",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 143,
-        "field": "v53",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -8230,12 +7574,6 @@
         "field": "v56",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 160,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 160,
@@ -8287,24 +7625,6 @@
       },
       {
         "instanceId": 165,
-        "field": "v38",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 165,
-        "field": "v39",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 165,
-        "field": "v40",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 165,
         "field": "v42",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -8312,18 +7632,6 @@
       {
         "instanceId": 165,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 165,
-        "field": "v52",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 165,
-        "field": "v53",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -8344,12 +7652,6 @@
         "field": "v56",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 182,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 182,
@@ -8401,24 +7703,6 @@
       },
       {
         "instanceId": 187,
-        "field": "v38",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 187,
-        "field": "v39",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 187,
-        "field": "v40",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 187,
         "field": "v42",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -8426,18 +7710,6 @@
       {
         "instanceId": 187,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 187,
-        "field": "v52",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 187,
-        "field": "v53",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -8458,12 +7730,6 @@
         "field": "v56",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 204,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 204,
@@ -8515,24 +7781,6 @@
       },
       {
         "instanceId": 209,
-        "field": "v38",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 209,
-        "field": "v39",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 209,
-        "field": "v40",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 209,
         "field": "v42",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -8540,18 +7788,6 @@
       {
         "instanceId": 209,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 209,
-        "field": "v52",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
-      },
-      {
-        "instanceId": 209,
-        "field": "v53",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -8572,12 +7808,6 @@
         "field": "v56",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 226,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 226,

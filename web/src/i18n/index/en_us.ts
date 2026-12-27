@@ -604,6 +604,7 @@ export default {
       stun: "Stun",
       breakRate: "Part break multiplier",
       elementRate: "Element multiplier",
+      fixedStatus: "Base status",
       statusRate: "Status multiplier",
     },
     heading: "{weapon} Motion Values",

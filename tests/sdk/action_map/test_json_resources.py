@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from config import JSON_ROOT, NATIVES_DIR
 from sdk.action_map_exporter.__main__ import parser
 from sdk.action_map_exporter.builder import (
     ActionMapOptions,
@@ -21,7 +22,9 @@ from types import SimpleNamespace
 from sdk.action_map_exporter.motion_catalogs import MotbankCatalog, MotlistJsonCatalog
 from sdk.action_map_exporter.pfb import PfbResourceCatalog
 from sdk.action_map_exporter.shared.json_io import write_json_atomic
-
+from sdk.action_map_exporter.shell_requests import ShellRequestResolution
+from sdk.action_map_exporter.shell_trigger_common import ShellGraph
+from sdk.action_map_exporter.shells import ShellCatalog
 
 def write(root, relative, document):
     path = root / relative
@@ -31,6 +34,42 @@ def write(root, relative, document):
 
 
 class JsonResourcesTests(unittest.TestCase):
+    def test_shell_catalog_resolves_gun_prefabs(self):
+        catalog = ShellCatalog.load(
+            mhws_json_root=JSON_ROOT,
+            natives_directory=NATIVES_DIR,
+        )
+        shells = {
+            entry.fixed_name: entry
+            for entry in catalog.entries
+            if entry.source_scope == "Wp12"
+        }
+        ride = shells["RIDE_FINISH"]
+        self.assertEqual(
+            first=ride.target_scope,
+            second="Wp12",
+        )
+        self.assertTrue(expr=ride.prefab_path.endswith(".pfb"))
+        self.assertTrue(expr=ride.main_param_path.endswith(".user"))
+        self.assertEqual(
+            first=shells["NORMAL_LV1"].target_scope,
+            second="Ammo",
+        )
+        graph = ShellGraph(
+            shells=catalog,
+            natives_directory=NATIVES_DIR,
+            resolution=ShellRequestResolution(
+                resolved=[],
+                references={},
+                unresolved=[],
+            ),
+        )
+        (delay,) = graph.main_param_info(entry=shells["RYUUGEKI"]).child_links
+        self.assertEqual(
+            first=(delay.trigger_kind, delay.delay_seconds, delay.child_hash),
+            second=("delay", 0.0, shells["RYUUGEKI_CHILD"].shell_name_hash),
+        )
+
     def test_shell_statistic_excludes_extra_weapon_and_player_dependencies(self):
         documents = [
             PfbResourceDocument(

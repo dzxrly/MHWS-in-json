@@ -28,7 +28,7 @@
 ## 建置環境（Windows）
 
 1. 安裝 Python 3.13（勾選 `py` 啟動器）與 Git，複製倉庫。
-2. 在專案根目錄執行安裝腳本。它在 `.tmp/sdk-venv` 建立虛擬環境，安裝固定版本的相依套件（Capstone、iced-x86、ijson、mmh3、PyGhidra、questionary、rich），最後執行環境檢查：
+2. 在專案根目錄執行安裝腳本。它在 `.tmp/sdk-venv` 建立虛擬環境，安裝固定版本的相依套件（Capstone 5.0.9、iced-x86、ijson、jsonschema、mmh3、PyGhidra 3.2.0、questionary、prompt_toolkit、rich），最後執行環境檢查：
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File sdk/setup_env.ps1 -Exe <dump 出的 EXE> -Il2cpp <il2cpp_dump.json>
@@ -45,7 +45,7 @@
 | dump 出的 EXE | 從執行中的遊戲 dump 出的 EXE（如 `MonsterHunterWilds_dump.exe`）；用 `-e` 指定或設環境變數 `MHWS_EXE` |
 | IL2CPP dump | REFramework 對同一遊戲匯出的 `il2cpp_dump.json`；用 `-i` 指定或設環境變數 `MHWS_IL2CPP` |
 | 資源匯出 | 隨倉庫檢出的 `MHWS-in-json/natives`，或用 `-n` 指定 |
-| 資源換行 | 資源檔案必須保持匯出時的 LF 位元組。報錯時刪除 `MHWS-in-json` 目錄，再執行 `git checkout -- MHWS-in-json` |
+| 資源換行 | 資源檔案必須保持匯出時的 LF 位元組。若檢查失敗，請從原始匯出檔案中僅還原 `MHWS-in-json` 內受影響的檔案。 |
 | 研究快取 `--index`、`--helpers`、`--inventory`、`--requests` | 從已有機器複製整個 `.tmp/enemy-logic-exporter`，或按「[遊戲更新後](#遊戲更新後)」重新產生（需要 Ghidra） |
 | 工作目錄 | 預設 `.tmp/enemy-logic-exporter`；可用 `-w` 或環境變數 `MHWS_SDK_WORK_DIR` 修改，但必須位於專案 `.tmp` 內。快取放在其他磁碟時，用目錄連接把 `.tmp` 指過去 |
 | `GHIDRA_INSTALL_DIR`、`JAVA_HOME` | 只有 `decompile`、`analyze` 需要：安裝 Ghidra 12.0.4 及其支援的 JDK 後設定這兩個環境變數 |
@@ -73,7 +73,7 @@ python -B -m sdk.action_map_exporter extract -e <dump 出的 EXE> -i <il2cpp_dum
 
 每次產生只串流讀取一次 IL2CPP JSON，原生規則校驗和動作方法選擇共用這份索引；只保留方法索引和規則所需的型別記錄。
 
-ActionMap 依 scope、RCOL 路徑、requestSet ID、key hash 和來源序號這五個精確欄位比對碰撞 requestSet，工作簿建置器直接讀取這份 JSON。v2 對映保留動作條件、父子彈體路徑、共用判定、證據等級、未解析項及原生證據，弱詞法比對不發布為動作。目標路徑已存在舊輸出時，執行現有命令會自動報告關係差異、有效新增、移除及未解析項變化。寫出前按方法身分、正規化指令、引用表和中繼資料執行原生校驗，校驗失敗時保留舊輸出檔案。資源結構、中繼資料配置或已審核原生規則變化時，維護者須複核並更新對應規則。遊戲更新後，先複製新版 JSON，再用同建置 dump 按上述命令重建 ActionMap，重新提取技能與魔物 JSON，最後建置表格和網站。Schema 位於 `sdk/action_map_exporter/data`，產生端測試位於 `tests/sdk/action_map`，`src` 獨立驗證 JSON。維護規則見 [AGENTS.md](../action_map_exporter/AGENTS.md)。
+ActionMap 依 scope、RCOL 路徑、requestSet ID、key hash 和來源序號這五個精確欄位比對碰撞 requestSet，工作簿建置器直接讀取這份 JSON。v2 對映保留動作條件、父子彈體路徑、共用判定、證據等級、未解析項及原生證據，弱詞法比對不發布為動作。彈體 PFB 路徑取自 `_ShellPrefab["via.Prefab"]["Path"]`，延遲子彈關聯允許 `_DelayTime = 0`（即使未找到發射動作，仍在同作用域內校驗子引用）。龍杭（`PILE`）僅從直接發射繼續追蹤：父彈命中敵人後附著，再於附著結束時爆炸，附著時限可提前結束。未解析項繼續保留。目標路徑已存在舊輸出時，執行現有命令會自動報告關係差異、有效新增、移除及未解析項變化。寫出前按方法身分、正規化指令、引用表和中繼資料執行原生校驗，校驗失敗時保留舊輸出檔案。資源結構、中繼資料配置或已審核原生規則變化時，維護者須複核並更新對應規則。遊戲更新後，先複製新版 JSON，再用同建置 dump 按上述命令重建 ActionMap，重新提取技能與魔物 JSON，最後建置表格和網站。Schema 位於 `sdk/action_map_exporter/data`，產生端測試位於 `tests/sdk/action_map`，`src` 獨立驗證 JSON。維護規則見 [AGENTS.md](../action_map_exporter/AGENTS.md)。
 
 ## 魔物行動邏輯 SDK（`sdk.enemy_logic_exporter`）
 
@@ -132,6 +132,8 @@ python -B -m unittest discover -s tests/sdk -t .
 共通投擲目標實作也用於已核對的闢獸參數佈局，保留兩次獨立 Nullable 位置查詢、按陣列順序選擇首個合格物件、Character setter 的不寫入前提，以及其後仍未完整恢復的偵測器與持有請求。闢獸牆面目標命令保留 void 回傳、獨占點申請、備用牆面狀態，以及早於最終目標 setter 的方向寫入；未閉合的候選集合、管理器副作用和幾何運算仍明確保留。這些邊界僅在正常回傳後繼續。兩種專用抓取檢查保留不同條件；毒怪鳥在命令主體正常回傳的真假兩側更新捕獲標誌，外層 guard 失敗時不寫。
 
 Unfair 資格使用已核實的玩家動作屬性、兩次導航查詢、原始節點屬性位和 ST103 區域關係。TARZAN_ATTACH 名稱和未命名導航位不被翻譯為假定的偷襲動作或地形類別。正常資格鏈可由宣告的輸入求值；缺失 Transform 引用仍保留明確的例外邊界。
+
+尚未證實上游排程的局部表入口分開保留，不推斷排程關係。`cCheckBreakParts` 區分 `BREAK`（破壞次數 > 0）與 `BREAK_ALL`（破壞次數 > 0 且達到上限）；其他未核實模式繼續保留為未解析。
 
 較大的完整研究模型會以緊湊格式寫出以保留全部邏輯；緊湊後仍超過 25 MiB 時會報錯，要求去重或分片。
 

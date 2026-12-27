@@ -199,8 +199,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/Model/Item/it80/41/0000/it8041_0000_0.mesh",
-        "v3": "Art/Model/Item/it80/41/0000/it8041_0000_0_B.mdf2",
+        "Mesh": "Art/Model/Item/it80/41/0000/it8041_0000_0.mesh",
+        "Material": "Art/Model/Item/it80/41/0000/it8041_0000_0_B.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -250,12 +250,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -667,8 +662,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "RequestSetGroups": [
           {
             "refInstanceId": 4
@@ -816,8 +815,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": "Art/VFX/EffectProvider/Props/gm/gm000/gm000_005/epvr_gm000_005.pfb"
+        "Standby": true,
+        "Path": "Art/VFX/EffectProvider/Props/gm/gm000/gm000_005/epvr_gm000_005.pfb"
       },
       "userdataPath": null
     },
@@ -1020,7 +1019,7 @@
         "v10": 1,
         "v11": 1,
         "v12": 0,
-        "v13": "",
+        "Resource": "",
         "v14": [
           [
             29,
@@ -1040,33 +1039,23 @@
           0
         ],
         "v17": 6,
-        "v18": "",
+        "ShellLodSettings": "",
         "v19": [
           0,
           0,
           0,
           0
         ],
-        "v20": 6,
-        "v21": 0,
-        "v22": [
-          0,
-          0,
-          128,
-          63
-        ],
+        "SimulationLodLimit": 6,
+        "Freeze": false,
+        "GravityForce": 1.0,
         "v23": {
           "x": 0.0,
           "y": -1.0,
           "z": 0.0,
           "w": 0.0
         },
-        "v24": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "DirectWindForce": 0.0,
         "v25": {
           "x": 1.0,
           "y": 0.0,
@@ -1487,58 +1476,18 @@
         ],
         "UseCustomAttenuation": true,
         "v30": "Linear",
-        "v31": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v32": [
-          221,
-          88,
-          198,
-          65
-        ],
-        "v33": "",
-        "v34": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v35": 0,
-        "v36": 0,
-        "v37": 0,
-        "v38": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v39": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v40": [
-          205,
-          204,
-          204,
-          61
-        ],
-        "v41": [
-          10,
-          215,
-          35,
-          59
-        ],
-        "v42": [
-          130,
-          168,
-          251,
-          55
-        ],
+        "AttenuationStartDistance": 0.0,
+        "IlluminanceThreshold": 24.79339027404785,
+        "IES": "",
+        "SpecularRadius": 0.10000000149011612,
+        "ShadowEnable": false,
+        "BackGroundShadowEnable": false,
+        "ForceShadowCacheEnable": false,
+        "ShadowCastFlag": 3,
+        "ShadowLodBias": 0.0,
+        "ShadowNearPlane": 0.10000000149011612,
+        "ShadowVariance": 0.0024999999441206455,
+        "ShadowBias": 2.9999999242136255e-05,
         "v43": [
           82,
           73,
@@ -1551,18 +1500,13 @@
           204,
           61
         ],
-        "v45": [
-          0,
-          0,
-          200,
-          66
-        ],
-        "v46": 0,
+        "ShadowOccluderMaxSlopeBias": 100.0,
+        "UseRenderClip": false,
         "v47": {
           "x": 0.0,
           "y": 0.0
         },
-        "v48": "",
+        "Cubemap": "",
         "v49": 0,
         "v50": 0
       },
@@ -1923,7 +1867,7 @@
         "Enabled": false,
         "UpdateMode": 1,
         "UpdateTiming": 1,
-        "v3": "00000000-0000-0000-0000-000000000000",
+        "TargetGameObject": "Ref<00000000-0000-0000-0000-000000000000 => >",
         "v4": "",
         "v5": "",
         "v6": "",
@@ -2311,12 +2255,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 20,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 30,
         "field": "v1",
         "schemaType": "Data",
@@ -2396,18 +2334,6 @@
       },
       {
         "instanceId": 30,
-        "field": "v20",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 30,
-        "field": "v21",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 30,
         "field": "v23",
         "schemaType": "Data",
         "interpretedType": "Vec4"
@@ -2438,30 +2364,6 @@
       },
       {
         "instanceId": 49,
-        "field": "v35",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 49,
-        "field": "v36",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 49,
-        "field": "v37",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 49,
-        "field": "v46",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 49,
         "field": "v47",
         "schemaType": "Data",
         "interpretedType": "Vec2"
@@ -2477,12 +2379,6 @@
         "field": "v50",
         "schemaType": "Data",
         "interpretedType": "U8"
-      },
-      {
-        "instanceId": 67,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "Guid"
       },
       {
         "instanceId": 67,

@@ -41,6 +41,7 @@ export interface Hit {
   fixed: number;
   element?: number;
   elementRate: number;
+  fixedStatus?: { type: string; value: number };
   statusRate: number;
   stun: number;
   heavy?: Gun;

@@ -203,7 +203,7 @@
 
 面向使用者的同一套步骤写在 `sdk/README.md`、`sdk/docs/README.zh-Hans.md`、`sdk/docs/README.ja.md` 和 `sdk/docs/README.zh-Hant.md`。本节修改后同步这四份文档。
 
-只考虑 Windows。网站构建（`npm --prefix web run build`）只需要 Node.js 与已提交的网站 JSON；下面的研究依赖只在重新提取时需要。已验证组合：Python 3.13、Capstone 5.0.6、PyGhidra 3.0.2、Ghidra 12.0.4 及其支持的 JDK。JVM 只是 Ghidra 的运行依赖，本项目不写 Java。
+只考虑 Windows。网站构建（`npm --prefix web run build`）只需要 Node.js 与已提交的网站 JSON；下面的研究依赖只在重新提取时需要。当前 SDK 使用 Python 3.13、Capstone 5.0.9 和 PyGhidra 3.2.0。此前已验证的组合为 Python 3.13、Capstone 5.0.6、PyGhidra 3.0.2、Ghidra 12.0.4 及其支持的 JDK。JVM 只是 Ghidra 的运行依赖，本项目不写 Java。
 
 ### 换机步骤
 
@@ -218,7 +218,7 @@
 2. 按 `check-env` 列出的 `missing` 逐项补齐，再运行一次 `check-env`：
    - **游戏 EXE**：从运行中的游戏 dump 出的 EXE（如 `MonsterHunterWilds_dump.exe`；生成 il2cpp dump 前本来就会得到），不使用原版 EXE。用 `-e/--exe` 指定或设环境变量 `MHWS_EXE`，SDK 不猜测路径。
    - **IL2CPP dump**：REFramework 对同一游戏导出的 `il2cpp_dump.json`，由使用者提供，仓库不保存副本。用 `-i/--il2cpp` 指定或设环境变量 `MHWS_IL2CPP`。
-   - **资源导出**：`MHWS-in-json/natives`，随仓库检出。`.gitattributes` 对它设了 `-text`，Git 不再改换行；若检出早于这条规则（`check-env` 报“资源换行”），删除 `MHWS-in-json` 目录后执行 `git checkout -- MHWS-in-json` 重新取出。
+   - **资源导出**：`MHWS-in-json/natives`，随仓库检出。`.gitattributes` 对它设了 `-text`，Git 不再改换行。若 `check-env` 报“资源换行”，请从原始导出仅还原 `MHWS-in-json` 中受影响的文件。
    - **研究缓存**（`--index`、`--helpers`、`--inventory`、`--requests`）：位于工作目录的标准位置（见 `environment.STANDARD_INPUTS`），`extract`/`extract-all` 省略这些参数时自动使用。新机器可以从旧机器复制整个 `.tmp/enemy-logic-exporter`，或按“导出流程”用 `analyze`、`requests`、`recover` 重新生成（需要 Ghidra）。
    - **工作目录**：默认 `.tmp/enemy-logic-exporter`，可用 `MHWS_SDK_WORK_DIR` 或 `--work-dir` 改变，但必须位于项目 `.tmp` 之内。缓存放在其他磁盘时，将 `$cacheRoot` 设置为本机缓存目录，再用目录联接接入 `.tmp`：`New-Item -ItemType Junction -Path .tmp -Target $cacheRoot`（路径检查按解析后的真实路径比较，`config.in_tmp`）。
    - **Ghidra**（只有 `decompile`、`analyze` 需要）：设 `GHIDRA_INSTALL_DIR` 与 `JAVA_HOME`。
@@ -419,4 +419,4 @@ $w = '.tmp/enemy-logic-exporter/fix'
 
 ## 技术图绘制约定
 
-技术图由工具栏切换，用于核对原始子表。一个怪物的全部已恢复子表出现在同一张图中，以子表分组，共享子表只画一次。用固定版本的 elkjs（`web/package.json` 锁定 0.11.1）分层布局，先排列每个子表，再排列子表之间的调用关系；库随网站一起构建，打开技术图时才加载，不调用 CDN。跨表调用线从分组边框引出，标明实际调用节点和目标入口；精确节点 ID 仍保留在图数据中。普通实线为条件、调用与后续逻辑；虚线表示调用/动作保存的恢复位置。它是继续执行位置的说明，不是绕过被调用逻辑的执行边。不能将共享子表的所有结束节点连接到所有调用方，这会制造不存在的路径；实际返回由调用栈决定。
+技术图由工具栏切换，用于核对原始子表。一个怪物的全部已恢复子表出现在同一张图中，以子表分组，共享子表只画一次。用固定版本的 elkjs（`web/package.json` 锁定 0.12.2）分层布局，先排列每个子表，再排列子表之间的调用关系；库随网站一起构建，打开技术图时才加载，不调用 CDN。跨表调用线从分组边框引出，标明实际调用节点和目标入口；精确节点 ID 仍保留在图数据中。普通实线为条件、调用与后续逻辑；虚线表示调用/动作保存的恢复位置。它是继续执行位置的说明，不是绕过被调用逻辑的执行边。不能将共享子表的所有结束节点连接到所有调用方，这会制造不存在的路径；实际返回由调用栈决定。

@@ -16,6 +16,7 @@ from src.shared.action_values.catalog import (
 )
 
 from .bowgun_text import export_bowgun_text
+from .hit_status import fixed_status, status_types
 from .weapon_actions import decode_mapping_conditions
 
 OUTPUT_NAME = "bowgun_ammo/data.json"
@@ -191,6 +192,7 @@ def _build_ammo(*, repository, catalog, names):
     root = repository.root
     enums = json.loads(s=(root.parent / ENUMS_PATH.name).read_text(encoding="utf-8"))
     types = enums["app.WeaponGunDef.SHELL_TYPE"]
+    conditions = status_types(enums=enums)
     skills = _ballistics(
         root=root,
         types=types,
@@ -261,6 +263,12 @@ def _build_ammo(*, repository, catalog, names):
                 "statusRate": values["_StatusConditionRate"],
                 "stun": values["_StunDamage"],
             }
+            status = fixed_status(
+                values=values,
+                types=conditions,
+            )
+            if status is not None:
+                hit["fixedStatus"] = status
             if values["_AttrValue"] != 0:
                 hit["element"] = values["_AttrValue"]
             # All Normal levels use one collision. Pierce selects one by level.

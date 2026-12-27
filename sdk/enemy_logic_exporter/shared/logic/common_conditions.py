@@ -14,6 +14,7 @@ from ..config import (
     ENEMY_TARGET_STATUS,
     ENEMY_TARGET_STATUS_FALSE,
     EVIDENCE_DIR,
+    EVIDENCE_KEYS,
     HUNTER_BAD_CONDITION_INDEX,
     HUNTER_BAD_CONDITION_SOURCE,
     HUNTER_STATUS_BITS,
@@ -24,10 +25,11 @@ from ..config import (
     COMMON_COMMAND_PREFIX,
     CONDITION_FIELDS as FIELDS,
 )
+from ..native.symbols import Method, direct_callees, find_method, method_stem
 from ..resources.reader import typed
 from .expressions import runtime, compare, combined
 from .values import enum_number, scalar
-from .navigation_conditions import recover_navigation_condition
+from .navigation_conditions import _verify_chain, recover_navigation_condition
 
 
 @lru_cache(maxsize=1)
@@ -35,6 +37,40 @@ def receipt():
     return json.loads(
         Path(EVIDENCE_DIR / "condition_evidence.v1.json").read_text(encoding="utf-8")
     )
+
+
+def verify_break_parts(pe, metadata):
+    """Verify both branches of the part check and its GUID lookup chain."""
+    document = receipt()
+    methods = {}
+    for row in document["evidence"]["break_parts"]:
+        stem = method_stem(name=row["method"])
+        name, address = find_method(
+            metadata=metadata,
+            spec=Method(
+                type=row["type"],
+                name=stem,
+                params=tuple(row["signature"]["params"]),
+            ),
+        )
+        if name != row["method"] or address != int(row["address"], base=16):
+            raise ValueError(f"部位破坏条件的方法身份变化：{row['type']}.{stem}")
+        methods[stem] = address
+    _verify_chain(
+        pe=pe,
+        metadata=metadata,
+        document=document,
+        key="break_parts",
+        prefix="breakParts",
+    )
+    if not {methods["getBreakPartsIndex"], methods["get_IsBreakAll"]} <= direct_callees(
+        pe=pe,
+        start=methods["onExecute"],
+    ) or methods["getPartsBreakIndex"] not in direct_callees(
+        pe=pe,
+        start=methods["getBreakPartsIndex"],
+    ):
+        raise ValueError("部位破坏条件的索引查询或完整破坏判定调用变化")
 
 
 @lru_cache(maxsize=1)
@@ -476,9 +512,21 @@ def recover_condition(node, enemy_id, resources):
         name = _part_name(resources, enemy_id, guid) or guid[:8]
         summary = f"有骑乘者骑在{name}上"
         extra["sceneInput"] = "riding_part"
-    elif key == "cCheckBreakParts" and enum_number(argument["_EditType"]) == 0:
+    elif key == "cCheckBreakParts":
         evidence = "break_parts"
-        guid = scalar(argument["_EditBreakPartsGuid"])
+        mode = enum_number(value=argument["_EditType"])
+        modes = {
+            row["field"]: row["value"] for row in receipt()["breakPartsEnumChecks"]
+        }
+        if mode not in modes.values():
+            return None
+        check_all = mode == modes["BREAK_ALL"]
+        extra["semanticEvidence"] = [
+            {field: row[field] for field in EVIDENCE_KEYS}
+            for row in receipt()["evidence"][evidence]
+            if check_all or method_stem(name=row["method"]) != "get_IsBreakAll"
+        ]
+        guid = scalar(value=argument["_EditBreakPartsGuid"])
         lookup = f"parts_lookup:{guid}"
         expression = combined(
             "all",
@@ -509,26 +557,49 @@ def recover_condition(node, enemy_id, resources):
                 source=FIELDS["parts_record_break_count"],
             ),
         )
-        summary = "指定部位的破坏次数 > 0"
-        owner = "Em" + enemy_id[2:9]
-        path = f"STM/GameDesign/Enemy/{owner[:6]}/{owner[7:]}/Data/{owner}_Param_Parts.user.3.json"
-        try:
-            body = resources.read(path)
-        except FileNotFoundError:
-            body = None
-        if body is not None:
-            matches = [
-                (i, typed(item)[1])
-                for i, item in enumerate(
-                    typed(body["_PartsBreakArray"])[1]["_DataArray"]
+        if check_all:
+            expression["items"].append(
+                dict(
+                    kind="compare",
+                    operator="ge",
+                    left=runtime(
+                        key=lookup + ":break_count",
+                        source=FIELDS["parts_record_break_count"],
+                    ),
+                    right=runtime(
+                        key=lookup + ":max_break_count",
+                        source="匹配破坏记录的 _MaxBreakCount",
+                    ),
                 )
-                if typed(item)[1]["_InstanceGuid"] == guid
+            )
+        # A variant can import a base monster's table and its argument settings.
+        table = resources.read(relative=node["sourceResource"])
+        bank_path = resources.reference(wrapper=table["_OrderBank"])
+        bank = resources.read(relative=bank_path)
+        settings = [
+            setting
+            for kind, setting in map(typed, bank["_CommandArgumentSettingList"])
+            if kind == "app.btable.EmCommonCommand.cPartsArgSetting"
+        ]
+        if len(settings) != 1:
+            raise ValueError(
+                f"{bank_path} 的 cPartsArgSetting 匹配到 {len(settings)} 项"
+            )
+        parts = settings[0]["_ParamParts"]
+        name = "指定部位"
+        if parts is not None:
+            path = resources.reference(wrapper=parts)
+            body = resources.read(relative=path)
+            records = typed(value=body["_PartsBreakArray"])[1]["_DataArray"]
+            matches = [
+                (i, definition)
+                for i, (_, definition) in enumerate(iterable=map(typed, records))
+                if definition["_InstanceGuid"] == guid
             ]
             if len(matches) != 1:
                 return None
             index, definition = matches[0]
-            name = resources.part_name(definition["_PartsType"])
-            summary = f"{name}的破坏次数 > 0"
+            name = resources.part_name(parts_type=definition["_PartsType"])
             extra["partBinding"] = dict(
                 source=path,
                 guid=guid,
@@ -536,6 +607,7 @@ def recover_condition(node, enemy_id, resources):
                 definition=definition,
                 scope="名称绑定来自本怪物资源；判断索引仍由运行时 PartsParam 的 GUID 查询确定",
             )
+        summary = f"{name}的破坏次数 > 0" + (" 且达到上限" if check_all else "")
     else:
         return None
     return dict(

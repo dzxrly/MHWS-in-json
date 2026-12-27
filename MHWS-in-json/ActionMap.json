@@ -21,7 +21,7 @@
     "motionGroupExtendChecks": 5430,
     "motionGroupHits": 91,
     "shellEntries": 289,
-    "shellEntriesWithActionRelations": 85,
+    "shellEntriesWithActionRelations": 87,
     "unresolvedShellEntries": 66,
     "shellEntriesWithDirectResourceRelations": 237,
     "shellPrefabs": 141,
@@ -29,7 +29,7 @@
     "coreAmmoItemMappings": 20,
     "actionsWithMotionSets": 649,
     "actionsWithMappedRequestSets": 546,
-    "actionRelations": 1359,
+    "actionRelations": 1361,
     "resourceRelations": 328,
     "derivedResourceVariantRelations": 0,
     "derivedResourceFamilyRelations": 2,
@@ -110386,6 +110386,233 @@
     },
     {
       "scope": "Wp07",
+      "actionIdentity": "guide:Wp07:-2111931264",
+      "actionOrder": 47,
+      "actionInternalName": "WP07_AIM_STUB_FINISH",
+      "actionNameGuid": "ee06800b-1853-4dca-95a6-7856f326e3fa",
+      "actionJapaneseName": "集中竜杭穿ち",
+      "fallbackName": "WP07_AIM_STUB_FINISH",
+      "source": "native_shell_path+static_shell_prefab",
+      "resolutionMethods": [
+        "native_shell_path",
+        "shell_list_prefab_rcol"
+      ],
+      "confidence": "derived",
+      "conditions": [
+        {
+          "kind": "shell_path",
+          "trigger": "enemy_hit",
+          "phase": "child",
+          "shellType": "PILE_CONST",
+          "requires": [
+            "parent_hit_enemy"
+          ]
+        }
+      ],
+      "rcol": "Wp07/Collision/Collider/Wp07_Shell.rcol.38.json",
+      "requestSetId": 36,
+      "keyHash": 884622577,
+      "sourceRequestSetOrdinal": 25,
+      "evidence": [],
+      "shellEvidence": [
+        {
+          "sourceScope": "Wp07",
+          "shellListPath": "STM/GameDesign/Player/ActionData/Wp07/Shell/Wp07ShellList.user.3.json",
+          "entryIndex": 26,
+          "fixedId": 37,
+          "fixedName": "AIM_DRILL_PILE_CONST",
+          "prefabPath": "GameDesign/Player/ActionData/Wp07/Shell/_Prefab/Wp07Shell.pfb",
+          "prefabTraversal": [
+            "GameDesign/Player/ActionData/Wp07/Shell/_Prefab/Wp07Shell.pfb"
+          ],
+          "prefabArchivePaths": [
+            "natives/STM/GameDesign/Player/ActionData/Wp07/Shell/_Prefab/Wp07Shell.pfb.18"
+          ],
+          "rcolResourcePath": "GameDesign/Player/ActionData/Wp07/Collision/Collider/Wp07_Shell.rcol",
+          "shellNameHash": 1937583239,
+          "ammoTypeName": "PILE_CONST",
+          "prefabArchivePath": "natives/STM/GameDesign/Player/ActionData/Wp07/Shell/_Prefab/Wp07Shell.pfb.18",
+          "mainParamPath": "GameDesign/Player/ActionData/Wp07/Shell/MainParam/Wp07_AimDrillPileConst.user",
+          "collisionId": 36,
+          "nameResolution": "native_shell_path",
+          "ammoLevel": null,
+          "collisionReferences": [
+            {
+              "role": "primary",
+              "sourceField": "_AttackCollisionID",
+              "sourcePath": "STM/GameDesign/Player/ActionData/Wp07/Shell/Wp07ShellList.user.3.json",
+              "listIndex": null,
+              "enabledByDefault": null
+            }
+          ],
+          "nativePath": {
+            "actionClass": "app.Wp07Action.cAimDrillFinish",
+            "confidence": "derived",
+            "evidence": {
+              "producerType": "app.cHunterWp07Handling",
+              "producerMethod": "shootDrillPileShell821959",
+              "functionAddress": "0x14818aff0",
+              "indexInstructionAddress": "0x14818b10b",
+              "indexInstruction": "mov r8d,19h",
+              "entryIndex": 25,
+              "createShellCall": "0x14818b114",
+              "createShellTarget": "0x146067650",
+              "actionMethod": "doUpdate1051705",
+              "actionFunctionAddress": "0x1471ba620",
+              "handlingCall": "0x1471ba855",
+              "childSteps": [
+                {
+                  "callType": "ENEMY_HIT",
+                  "caller": "app.mcShellColHit.callChildShellOnEvAttackPost",
+                  "call": "0x14470c4a0",
+                  "createAllChildShells": "0x1438a7330",
+                  "childTrigger": "app.cShellminiParamCallEnemyHitChildShell",
+                  "childHash": 1937583239,
+                  "viaEntryIndex": 25,
+                  "viaMainParam": "GameDesign/Player/ActionData/Wp07/Shell/MainParam/Wp07_AimDrillPileShot.user",
+                  "childEntryIndex": 26
+                }
+              ]
+            }
+          },
+          "conditions": [
+            {
+              "kind": "shell_path",
+              "trigger": "enemy_hit",
+              "phase": "child",
+              "shellType": "PILE_CONST",
+              "requires": [
+                "parent_hit_enemy"
+              ]
+            }
+          ]
+        }
+      ],
+      "actionGuideId": -2111931264,
+      "actionNameHash": 2107854652
+    },
+    {
+      "scope": "Wp07",
+      "actionIdentity": "guide:Wp07:-2111931264",
+      "actionOrder": 47,
+      "actionInternalName": "WP07_AIM_STUB_FINISH",
+      "actionNameGuid": "ee06800b-1853-4dca-95a6-7856f326e3fa",
+      "actionJapaneseName": "集中竜杭穿ち",
+      "fallbackName": "WP07_AIM_STUB_FINISH",
+      "source": "native_shell_path+static_shell_prefab",
+      "resolutionMethods": [
+        "native_shell_path",
+        "shell_list_prefab_rcol"
+      ],
+      "confidence": "derived",
+      "conditions": [
+        {
+          "kind": "shell_path",
+          "trigger": "lifespan",
+          "phase": "blast",
+          "shellType": "PILE_BLAST",
+          "lifetimeSeconds": 1.5,
+          "requires": [
+            "parent_hit_enemy"
+          ]
+        }
+      ],
+      "rcol": "Wp07/Collision/Collider/Wp07_Shell.rcol.38.json",
+      "requestSetId": 37,
+      "keyHash": 1838516862,
+      "sourceRequestSetOrdinal": 26,
+      "evidence": [],
+      "shellEvidence": [
+        {
+          "sourceScope": "Wp07",
+          "shellListPath": "STM/GameDesign/Player/ActionData/Wp07/Shell/Wp07ShellList.user.3.json",
+          "entryIndex": 27,
+          "fixedId": 38,
+          "fixedName": "AIM_DRILL_PILE_BLAST",
+          "prefabPath": "GameDesign/Player/ActionData/Wp07/Shell/_Prefab/Wp07Shell.pfb",
+          "prefabTraversal": [
+            "GameDesign/Player/ActionData/Wp07/Shell/_Prefab/Wp07Shell.pfb"
+          ],
+          "prefabArchivePaths": [
+            "natives/STM/GameDesign/Player/ActionData/Wp07/Shell/_Prefab/Wp07Shell.pfb.18"
+          ],
+          "rcolResourcePath": "GameDesign/Player/ActionData/Wp07/Collision/Collider/Wp07_Shell.rcol",
+          "shellNameHash": 536523239,
+          "ammoTypeName": "PILE_BLAST",
+          "prefabArchivePath": "natives/STM/GameDesign/Player/ActionData/Wp07/Shell/_Prefab/Wp07Shell.pfb.18",
+          "mainParamPath": "GameDesign/Player/ActionData/Wp07/Shell/MainParam/Wp07_PileBlast.user",
+          "collisionId": 37,
+          "nameResolution": "native_shell_path",
+          "ammoLevel": null,
+          "collisionReferences": [
+            {
+              "role": "primary",
+              "sourceField": "_AttackCollisionID",
+              "sourcePath": "STM/GameDesign/Player/ActionData/Wp07/Shell/Wp07ShellList.user.3.json",
+              "listIndex": null,
+              "enabledByDefault": null
+            }
+          ],
+          "nativePath": {
+            "actionClass": "app.Wp07Action.cAimDrillFinish",
+            "confidence": "derived",
+            "evidence": {
+              "producerType": "app.cHunterWp07Handling",
+              "producerMethod": "shootDrillPileShell821959",
+              "functionAddress": "0x14818aff0",
+              "indexInstructionAddress": "0x14818b10b",
+              "indexInstruction": "mov r8d,19h",
+              "entryIndex": 25,
+              "createShellCall": "0x14818b114",
+              "createShellTarget": "0x146067650",
+              "actionMethod": "doUpdate1051705",
+              "actionFunctionAddress": "0x1471ba620",
+              "handlingCall": "0x1471ba855",
+              "childSteps": [
+                {
+                  "callType": "ENEMY_HIT",
+                  "caller": "app.mcShellColHit.callChildShellOnEvAttackPost",
+                  "call": "0x14470c4a0",
+                  "createAllChildShells": "0x1438a7330",
+                  "childTrigger": "app.cShellminiParamCallEnemyHitChildShell",
+                  "childHash": 1937583239,
+                  "viaEntryIndex": 25,
+                  "viaMainParam": "GameDesign/Player/ActionData/Wp07/Shell/MainParam/Wp07_AimDrillPileShot.user",
+                  "childEntryIndex": 26
+                },
+                {
+                  "callType": "LIFESPAN",
+                  "caller": "app.AppShell.doOnLifeEnd",
+                  "call": "0x147585940",
+                  "createAllChildShells": "0x1438a7330",
+                  "childTrigger": "app.cShellminiParamCallLifespanChildShell",
+                  "childHash": 536523239,
+                  "viaEntryIndex": 26,
+                  "viaMainParam": "GameDesign/Player/ActionData/Wp07/Shell/MainParam/Wp07_AimDrillPileConst.user",
+                  "childEntryIndex": 27
+                }
+              ]
+            }
+          },
+          "conditions": [
+            {
+              "kind": "shell_path",
+              "trigger": "lifespan",
+              "phase": "blast",
+              "shellType": "PILE_BLAST",
+              "lifetimeSeconds": 1.5,
+              "requires": [
+                "parent_hit_enemy"
+              ]
+            }
+          ]
+        }
+      ],
+      "actionGuideId": -2111931264,
+      "actionNameHash": 2107854652
+    },
+    {
+      "scope": "Wp07",
       "actionIdentity": "guide:Wp07:-289223072",
       "actionGuideId": -289223072,
       "actionOrder": 53,
@@ -182952,17 +183179,17 @@
       "scope": "Wp12",
       "resourceIdentity": "shell:Wp12:62",
       "resourceOrder": 1120052,
-      "resourceInternalName": "Wp12RideFinish",
+      "resourceInternalName": "RIDE_FINISH",
       "resourceNameGuid": "",
       "resourceJapaneseName": "",
-      "resourceNameSource": "main_param_stem",
+      "resourceNameSource": "shell_fixed_enum",
       "resourceNameSuffix": "",
-      "fallbackName": "Wp12RideFinish",
+      "fallbackName": "RIDE_FINISH",
       "resourceRole": "shell",
       "confidence": "proven",
       "source": "static_shell_list_pfb_rcol",
       "resolutionMethods": [
-        "main_param_stem",
+        "shell_fixed_enum",
         "shell_list_prefab_rcol_request_set"
       ],
       "conditions": [
@@ -182984,7 +183211,7 @@
           "shellListPath": "STM/GameDesign/Player/ActionData/Wp12/Shell/Wp12ShellList.user.3.json",
           "entryIndex": 52,
           "fixedId": 62,
-          "fixedName": "",
+          "fixedName": "RIDE_FINISH",
           "prefabPath": "GameDesign/Player/ActionData/Wp12/Shell/_Prefab/Wp12Shell_RideFinish.pfb",
           "prefabTraversal": [
             "GameDesign/Player/ActionData/Wp12/Shell/_Prefab/Wp12Shell_RideFinish.pfb"
@@ -182997,7 +183224,7 @@
           "ammoTypeName": "",
           "mainParamPath": "GameDesign/Player/ActionData/Wp12/Shell/MainParam/Wp12RideFinish.user",
           "collisionId": 0,
-          "nameResolution": "main_param_stem",
+          "nameResolution": "shell_fixed_enum",
           "ammoLevel": null,
           "collisionReferences": [
             {
@@ -204835,7 +205062,7 @@
     {
       "sourceScope": "Wp12",
       "entryIndex": 53,
-      "fixedName": "",
+      "fixedName": "MAX",
       "prefabPath": "",
       "collisionId": -1,
       "reason": "prefab_path_missing",

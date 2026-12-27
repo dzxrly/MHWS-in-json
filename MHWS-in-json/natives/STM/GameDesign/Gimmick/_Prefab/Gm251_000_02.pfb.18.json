@@ -146,8 +146,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/Model/Item/it50/17/0006/it5017_0006_0.mesh",
-        "v3": "Art/Model/Item/it50/17/0006/it5017_0006_0.mdf2",
+        "Mesh": "Art/Model/Item/it50/17/0006/it5017_0006_0.mesh",
+        "Material": "Art/Model/Item/it50/17/0006/it5017_0006_0.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -197,12 +197,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -614,8 +609,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "RequestSetGroups": [
           {
             "refInstanceId": 4
@@ -771,8 +770,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": "Art/VFX/EffectProvider/Props/gm/gm251/gm251_000/epvr_gm251_000_02.pfb"
+        "Standby": true,
+        "Path": "Art/VFX/EffectProvider/Props/gm/gm251/gm251_000/epvr_gm251_000_02.pfb"
       },
       "userdataPath": null
     },
@@ -991,12 +990,7 @@
         "DevelopDraw": false,
         "Static": false,
         "DependencyHierarchy": true,
-        "v5": [
-          1,
-          0,
-          0,
-          0
-        ],
+        "CalculateTypes": 1,
         "v6": 1,
         "v7": "StaticStates",
         "v8": [
@@ -1012,7 +1006,7 @@
           238,
           65
         ],
-        "v11": "Art/VFX/Mesh/Props/gm251/gm251_000/gm251_000_02_00_r.rbs",
+        "Resource": "Art/VFX/Mesh/Props/gm251/gm251_000/gm251_000_02_00_r.rbs",
         "v12": [
           31,
           133,
@@ -1031,13 +1025,8 @@
           255,
           255
         ],
-        "v15": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v16": 0
+        "BlendWeight": 1.0,
+        "DisableScale": false
       },
       "userdataPath": null
     },
@@ -1386,20 +1375,8 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 21,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 35,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 35,
-        "field": "v16",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

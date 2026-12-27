@@ -228,8 +228,8 @@
           0
         ],
         "v1": 1,
-        "v2": "",
-        "v3": "",
+        "Mesh": "",
+        "Material": "",
         "v4": 0,
         "v5": [
           0,
@@ -279,12 +279,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -696,8 +691,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "RequestSetGroups": [
           {
             "refInstanceId": 4
@@ -837,8 +836,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": "Art/VFX/EffectProvider/Props/gm/gm300/gm301_004/epvr_gm301_004.pfb"
+        "Standby": true,
+        "Path": "Art/VFX/EffectProvider/Props/gm/gm300/gm301_004/epvr_gm301_004.pfb"
       },
       "userdataPath": null
     },
@@ -1096,8 +1095,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/Model/Item/it82/20/0000/it8220_0000_0.mesh",
-        "v3": "Art/Model/Item/it82/20/0000/it8220_0000_0_A.mdf2",
+        "Mesh": "Art/Model/Item/it82/20/0000/it8220_0000_0.mesh",
+        "Material": "Art/Model/Item/it82/20/0000/it8220_0000_0_A.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -1147,12 +1146,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -1633,8 +1627,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/Model/Item/it55/02/0007/it5502_0007_0.mesh",
-        "v3": "Art/Model/Item/it55/02/0007/it5502_0007_0.mdf2",
+        "Mesh": "Art/Model/Item/it55/02/0007/it5502_0007_0.mesh",
+        "Material": "Art/Model/Item/it55/02/0007/it5502_0007_0.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -1684,12 +1678,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -2283,8 +2272,8 @@
           0
         ],
         "v1": 0,
-        "v2": "Art/Model/Item/it82/20/0000/it8220_0000_rb.mesh",
-        "v3": "Art/Model/Item/it82/20/0000/it8220_0000_rb.mdf2",
+        "Mesh": "Art/Model/Item/it82/20/0000/it8220_0000_rb.mesh",
+        "Material": "Art/Model/Item/it82/20/0000/it8220_0000_rb.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -2334,12 +2323,7 @@
         "v37": 1,
         "StreamingPriority": 3,
         "DrawPriorityBias": 0,
-        "v40": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "TransparentBias": 0.0,
         "v41": 0,
         "v42": 0,
         "v43": [],
@@ -2713,12 +2697,7 @@
         "DevelopDraw": false,
         "Static": false,
         "DependencyHierarchy": false,
-        "v5": [
-          1,
-          0,
-          0,
-          0
-        ],
+        "CalculateTypes": 1,
         "v6": 1,
         "v7": "StaticStates",
         "v8": [
@@ -2734,7 +2713,7 @@
           0,
           0
         ],
-        "v11": "Art/Model/Item/it82/20/0000/it8220_0000_rb.rbs",
+        "Resource": "Art/Model/Item/it82/20/0000/it8220_0000_rb.rbs",
         "v12": [
           205,
           204,
@@ -2753,13 +2732,8 @@
           255,
           255
         ],
-        "v15": [
-          0,
-          0,
-          128,
-          63
-        ],
-        "v16": 0
+        "BlendWeight": 1.0,
+        "DisableScale": false
       },
       "userdataPath": null
     },
@@ -3193,12 +3167,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 19,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 32,
         "field": "v1",
         "schemaType": "Data",
@@ -4137,12 +4105,6 @@
       {
         "instanceId": 48,
         "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 48,
-        "field": "v16",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

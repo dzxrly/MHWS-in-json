@@ -91,7 +91,7 @@ export function localizeFlow(diagram: FlowDiagram, text: BattleText, locale: Loc
       id, { ...detail, table: names.get(detail.tableGuid) ?? detail.table },
     ])),
     entryPoints: diagram.entryPoints.map(point => ({
-      ...point, name: point.name && phrase(point.name),
+      ...point, label: phrase(point.label),
     })),
   };
 }

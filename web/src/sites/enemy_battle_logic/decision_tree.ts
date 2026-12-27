@@ -505,6 +505,7 @@ export function createDecisionTree({ t, graph, viewport, canvas, scene, selectio
   function setInput(key: string, index: number | null) {
     const option = index === null ? undefined : view.inputs?.[key]?.options?.[index];
     if (option) inputs[key] = option.value;
+    else if (key in view.scenario.inputs) inputs[key] = null;
     else delete inputs[key];
     matches = []; lastQuery = "";
     build(); draw(); fit();
