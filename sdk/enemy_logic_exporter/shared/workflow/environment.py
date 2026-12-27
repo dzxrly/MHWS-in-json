@@ -21,8 +21,8 @@ STANDARD_INPUTS = dict(
     inventory="full-run/result/inventory.json",
     requests="full-run/result/action-requests.json",
 )
-REQUIRED_PACKAGES = {"capstone": "5.0.6"}
-OPTIONAL_PACKAGES = {"pyghidra": "3.0.2"}
+REQUIRED_PACKAGES = {"capstone": "5.0.9"}
+OPTIONAL_PACKAGES = {"pyghidra": "3.2.0"}
 
 
 def find_game_exe():
@@ -107,8 +107,8 @@ def check_environment(exe=None, il2cpp=None, natives=None, work=None):
             (
                 "保持导出时的 LF 字节"
                 if original
-                else "被改成了 CRLF，摘要会与研究缓存不符；删除 MHWS-in-json 后执行"
-                " git checkout -- MHWS-in-json 重新取出（.gitattributes 已设 -text）"
+                else "被改成了 CRLF，摘要会与研究缓存不符；"
+                "请从原始导出还原 MHWS-in-json 中受影响的文件（.gitattributes 已设 -text）"
             ),
         )
     work = Path(work or default_work_dir())
