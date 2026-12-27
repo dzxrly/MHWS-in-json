@@ -3,11 +3,13 @@ from pathlib import Path
 from typing import Any
 
 from openpyxl import Workbook
+from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 from src.shared.source.user3 import load_user3_table, normalize
 from src.shared.log import file_size, info
+from src.shared.tables import columns
 
 GRAPHICS_PATH = "STM/System/SystemSetting/GraphicsPreset.user.3.json"
 NAMES_PATH = Path(__file__).resolve().parent / "data" / "graphics_names_zh_hans.json"
@@ -47,6 +49,11 @@ def export_graphic_preset(output_dir: Path, natives_dir: Path) -> None:
     wb.remove(wb.active)
     _create_sheet(wb, "基础设置", presets, attrs, names, filtered=True)
     _create_sheet(wb, "未经过Usage筛选", presets, attrs, names, filtered=False)
+    _create_mesh_limit_sheet(
+        wb=wb,
+        limits=_wrapped(rows=root["_StreamingMeshLimitList"]),
+        names=names,
+    )
     path = output_dir / "graphic_preset.xlsx"
     wb.save(path)
     info(f"    Saved workbook: {path} ({file_size(path)})")
@@ -74,7 +81,52 @@ def _create_sheet(
         for col_idx, value in zip((col for col, _ in columns), values):
             ws.cell(row_idx, col_idx, _cell_value(value))
         _color_row(ws, row_idx, values)
-    _style(ws)
+    _style(
+        ws=ws,
+        header_rows=3,
+    )
+    ws.freeze_panes = "C4"
+    ws.column_dimensions["A"].width = 30
+    ws.column_dimensions["B"].width = 40
+    for col in range(3, ws.max_column + 1):
+        ws.column_dimensions[get_column_letter(col_idx=col)].width = 20
+    for row in ws.iter_rows(
+        min_row=4,
+        max_col=2,
+    ):
+        for cell in row:
+            cell.alignment = Alignment(
+                horizontal="left",
+                vertical="center",
+                wrap_text=True,
+            )
+
+
+def _create_mesh_limit_sheet(
+    wb: Workbook,
+    limits: list[dict],
+    names: dict[str, str],
+) -> None:
+    # Multiple limits can share a preset's minimum LOD and mesh quality.
+    ws = wb.create_sheet(title="StreamingMeshLimit")
+    fields = columns(frame=limits)
+    ws.append(iterable=fields)
+    for cell in ws[1]:
+        cell.comment = Comment(
+            text=_cn_name(
+                attr=f"StreamingMeshLimit_{cell.value}",
+                names=names,
+            ),
+            author="MHWS",
+        )
+        ws.column_dimensions[cell.column_letter].width = len(cell.value) + 5
+    for limit in limits:
+        ws.append(iterable=[limit[field] for field in fields])
+    ws.freeze_panes = "A2"
+    _style(
+        ws=ws,
+        header_rows=1,
+    )
 
 
 def _root(path: Path) -> dict:
@@ -118,13 +170,6 @@ def _expand(row: dict, root: dict) -> dict:
         "ShadowDistance",
     )
     _expand_match(out, "StreamingTextureQuality", _wrapped(root.get("_StreamingTextureSettingList")), "Quality", "StreamingTexture")
-    _expand_match(
-        out,
-        "StreamingMeshMinimumLOD",
-        _wrapped(root.get("_StreamingMeshLimitList")),
-        "StreamingMeshMinimumLodLimit",
-        "StreamingMeshLimit",
-    )
     return out
 
 
@@ -238,12 +283,7 @@ def _color_row(ws, row_idx: int, values: list) -> None:
         )
 
 
-def _style(ws) -> None:
-    ws.freeze_panes = "C4"
-    ws.column_dimensions["A"].width = 30
-    ws.column_dimensions["B"].width = 40
-    for col in range(3, ws.max_column + 1):
-        ws.column_dimensions[get_column_letter(col)].width = 20
+def _style(ws, header_rows: int) -> None:
     header_fill = PatternFill(start_color="D9EAF7", end_color="D9EAF7", fill_type="solid")
     border = Border(
         left=Side(style="thin", color="808080"),
@@ -255,9 +295,6 @@ def _style(ws) -> None:
         for cell in row:
             cell.border = border
             cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-            if cell.row <= 3:
+            if cell.row <= header_rows:
                 cell.font = Font(bold=True)
                 cell.fill = header_fill
-    for row in ws.iter_rows(min_row=4, max_col=2):
-        for cell in row:
-            cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)

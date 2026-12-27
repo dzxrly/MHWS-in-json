@@ -14,6 +14,7 @@ from copy import copy
 from pathlib import Path
 
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.hyperlink import Hyperlink
 
 from config import (
     JAPANESE_LANGUAGE_ID,
@@ -21,10 +22,11 @@ from config import (
     SUPPORT_FILES,
     ZH_HANS_LANGUAGE_ID,
 )
+from src.shared.excel.cells import text_width
 from src.shared.excel.styles import StylePalette
 from src.shared.excel.writer import write_workbook
 from src.shared.source.repository import SourceRepository
-from src.shared.text.catalog import TextSource
+from src.shared.text.catalog import TextDB, TextSource
 
 from .labels import (
     DIMENSION_NAMES,
@@ -86,6 +88,7 @@ READING_NOTES = [
     "时间、距离等数值保留游戏内部单位，未换算",
     "动作、射击类型或效果名称中尚未核实的术语保留游戏内部名称",
     "只列出从游戏参数读取到的数值；只有发动条件、没有数值的技能在“技能”表中标为“未提取到”",
+    "“打开技能”来自资源表。“映射技能”列出游戏代码直接映射到的技能，点击可跳转到该技能的首行。",
     "“代码名称”是游戏中读取该数值的函数名，便于核对",
     "“作用于”“计算”“条件”“单位”来自数值含义表（SDK 中每个技能的模块 sdk/skill_effect_exporter/skills/<技能ID>.py），是对照代码中数值的用途写出的；标注“游戏说明”的内容取自技能说明，标注“推测”“未核实”的内容尚无代码证据，空白表示该效果还没有整理",
     "效果以“写入”开头的行，是技能发动等处理写入运行时字段的数值（如持续时间），名称保留代码中的字段名；同一字段按情形写入不同数据时，括号中注明数据字段",
@@ -651,20 +654,45 @@ def build_sheets(
         for row in repository.table(SUPPORT_FILES["skill_common"])
         if row["skillId"] != "NONE"
     ]
+
+    def message(view: TextDB, guid: str) -> str:
+        return "" if view.is_rejected(guid=guid) else view.get(guid=guid) or ""
+
     names = {
         row["skillId"]: (
-            ja.get(row["skillName"]) or "",
-            zh.get(row["skillName"]) or "",
-            description(zh.get(row["skillExplain"]), DROPPED_NOTES),
+            message(
+                view=ja,
+                guid=row["skillName"],
+            )
+            or row["skillId"],
+            message(
+                view=zh,
+                guid=row["skillName"],
+            )
+            or row["skillId"],
+            description(
+                text=message(
+                    view=zh,
+                    guid=row["skillExplain"],
+                ),
+                dropped=DROPPED_NOTES,
+            ),
         )
         for row in common_rows
     }
     levels_of = {}
+    opened = set()
     for row in repository.table(SKILL_DATA):
         if row["skillId"] != "NONE":
             levels_of.setdefault(row["skillId"], []).append(row)
+            opened.update(row["openSkill"])
     level_explain = {
-        (skill_id, row["SkillLv"]): description(zh.get(row["skillExplain"]))
+        (skill_id, row["SkillLv"]): description(
+            text=message(
+                view=zh,
+                guid=row["skillExplain"],
+            )
+        )
         for skill_id, rows in levels_of.items()
         for row in rows
     }
@@ -735,12 +763,31 @@ def build_sheets(
         effects += rows
 
     counted = {row["技能ID"] for row in effects}
+    remap = {entry["skill"]: entry["group"] for entry in links["remap"]}
     notes = links["notes"]["skills"]
     overview = []
     for row in common_rows:
         skill_id = row["skillId"]
         ja_name, zh_name, explain = names[skill_id]
         info = skills.get(skill_id, {})
+        target = remap.get(skill_id)
+        status = "见技能效果表" if skill_id in counted else "未提取到"
+        if (
+            skill_id not in levels_of
+            and skill_id not in counted
+            and not text_source.text(
+                key=row["skillName"],
+                language_id=None,
+            )
+            and not text_source.text(
+                key=row["skillExplain"],
+                language_id=None,
+            )
+        ):
+            if target:
+                status = "见映射技能"
+            elif skill_id in opened:
+                status = "仅资源关联"
         for data in sorted(levels_of.get(skill_id, []), key=lambda r: r["SkillLv"]) or [
             None
         ]:
@@ -753,13 +800,14 @@ def build_sheets(
                     "技能说明": explain,
                     "技能等级": level_text(data["SkillLv"]) if data else "",
                     "等级说明": (
-                        description(zh.get(data["skillExplain"])) if data else ""
+                        level_explain[skill_id, data["SkillLv"]] if data else ""
                     ),
                     "打开技能": "、".join(
                         names.get(s, ("", s, ""))[1] or s
                         for s in info.get("openSkills", [])
                     ),
-                    "效果数值": "见技能效果表" if skill_id in counted else "未提取到",
+                    "映射技能": target or "",
+                    "效果数值": status,
                     "说明": "\n".join(notes.get(skill_id, [])),
                 }
             )
@@ -820,6 +868,36 @@ def format_workbook(workbook) -> None:
                     fill=solid(color=fill),
                     alignment=wrapped if wrap else align,
                 )
+
+    overview = workbook["技能"]
+    columns = {cell.value: cell.column_letter for cell in overview[1]}
+    first_rows = {}
+    for skill in overview[columns["技能ID"]][1:]:
+        first_rows.setdefault(
+            skill.value,
+            skill.row,
+        )
+    link_font = copy(x=palette.default_font)
+    link_font.color = "0563C1"
+    link_font.underline = "single"
+    mapping_column = overview.column_dimensions[columns["映射技能"]]
+    for cell in overview[columns["映射技能"]][1:]:
+        if not cell.value:
+            continue
+        target_row = first_rows[cell.value]
+        name = overview[f"{columns['简体中文名称']}{target_row}"].value
+        if name != cell.value:
+            cell.value = f"{cell.value} {name}"
+        mapping_column.width = max(
+            mapping_column.width,
+            text_width(value=cell.value),
+        )
+        cell.hyperlink = Hyperlink(
+            ref=cell.coordinate,
+            location=f"'技能'!{columns['技能ID']}{target_row}",
+            display=cell.value,
+        )
+        cell.font = link_font
 
 
 def solid(color: str) -> PatternFill:
