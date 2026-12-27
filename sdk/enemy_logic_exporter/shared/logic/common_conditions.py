@@ -188,7 +188,10 @@ def recover_condition(node, enemy_id, resources):
             if recovered is not None:
                 return recovered
         return None
-    navigation = recover_navigation_condition(node)
+    navigation = recover_navigation_condition(
+        node=node,
+        resources=resources,
+    )
     if navigation is not None:
         return navigation
     argument = node["argument"]

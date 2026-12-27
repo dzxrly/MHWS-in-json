@@ -54,14 +54,32 @@ def verify_navigation_conditions(pe, metadata):
 
 def _verify_chain(pe, metadata, document, key, prefix):
     from capstone import CS_OP_MEM
-    from ..native.symbols import instructions, method_stem
+    from ..native.symbols import Method, find_method, instructions, method_stem
 
     by_method = {}
     for row in document["evidence"][key]:
-        start, end = int(
-            row["address"],
-            base=16,
-        ), int(
+        if key == "unfair_active":
+            name, start = find_method(
+                metadata=metadata,
+                spec=Method(
+                    type=row["type"],
+                    name=method_stem(name=row["method"]),
+                    params=tuple(row["signature"]["params"]),
+                ),
+            )
+            if name != row["method"] or start != int(
+                row["address"],
+                base=16,
+            ):
+                raise ValueError(
+                    f"{key} 方法身份变化：" + row["type"] + "." + row["method"]
+                )
+        else:
+            start = int(
+                row["address"],
+                base=16,
+            )
+        end = int(
             row["end"],
             base=16,
         )
@@ -97,7 +115,7 @@ def _verify_chain(pe, metadata, document, key, prefix):
             "params"
         ] or method.get("returns", {}).get("type") != signature["returns"]:
             raise ValueError(f"{key} 方法签名变化：" + row["method"])
-        by_method[row["type"], method_stem(row["method"])] = row
+        by_method[row["type"], method_stem(name=row["method"])] = start
     for check in document[prefix + "FieldChecks"]:
         field = metadata.fields(check["type"]).get(check["field"], {})
         if (
@@ -116,8 +134,11 @@ def _verify_chain(pe, metadata, document, key, prefix):
         if field.get("default") != check["value"]:
             raise ValueError(f"{key} 枚举变化：" + check["type"] + "." + check["field"])
     for check in document[prefix + "RipChecks"]:
-        row = by_method[check["type"], check["method"]]
-        pc = int(row["address"], 16) + int(check["instructionOffset"], 16)
+        start = by_method[check["type"], check["method"]]
+        pc = start + int(
+            check["instructionOffset"],
+            base=16,
+        )
         decoded, _ = instructions(pe, pc, pc + 16)
         if not decoded:
             raise ValueError(f"{key} 常量读取指令缺失")
@@ -427,8 +448,8 @@ def unfair_qualification():
                     "all",
                     category(2, "ne"),
                     runtime(
-                        "unfair_voxel_first_nav_attr:10",
-                        "第一次查询命中体素的 _NavNodeAttrArray[_IndexNavNodeAttr] bit10",
+                        key="unfair_voxel_first_nav_attr:10",
+                        source="首次命中节点的 AI_MAP_ANIMAL_ONLY（第 10 位，掩码 1024）",
                     ),
                 ),
                 combined(
@@ -438,8 +459,8 @@ def unfair_qualification():
                         "本次 getDataInfoForNav 第二次查询的返回值（同位置，参数10、5、1）",
                     ),
                     runtime(
-                        "unfair_voxel_second_nav_attr:27",
-                        "第二次查询命中体素的 _NavNodeAttrArray[_IndexNavNodeAttr] bit27",
+                        key="unfair_voxel_second_nav_attr:27",
+                        source="第二次命中节点的 AI_MAP_ANIMAL_TRAIL（第 27 位，掩码 134217728）",
                     ),
                 ),
                 combined(
@@ -464,8 +485,8 @@ def unfair_qualification():
                 "当前动作通过 cHunterActionBase 类型检查",
             ),
             runtime(
-                "selected_hunter_action_attr:29",
-                "当前动作 _Attr 中 TARZAN_ATTACH（bit29），不是ContinueFlag294",
+                key="selected_hunter_action_attr:29",
+                source="当前基础动作 cHunterActionBase._Attr 中的 ACTION_ATTR.TARZAN_ATTACH（位序 29）",
             ),
         ),
         combined(
@@ -477,26 +498,56 @@ def unfair_qualification():
     )
 
 
-def unfair_inputs():
+def unfair_inputs(resources=None):
     definitions = {
         "selected_target_key_unique_high_bit_clear": "所选玩家访问键的UniqueIndex高位为0",
         "self_permanent_flag:129": "自身永久标志DISABLE_CHECK_UNFAIR已设置",
         "self_continue_flag:129": "自身持续标志DISABLE_CHECK_UNFAIR已设置",
         "selected_hunter_base_action_exists": "目标玩家存在当前基础动作",
         "selected_hunter_base_action_is_hunter_action": "目标玩家基础动作属于 cHunterActionBase",
-        "selected_hunter_action_attr:29": "目标玩家当前基础动作具有 TARZAN_ATTACH 属性",
+        "selected_hunter_action_attr:29": "目标猎人当前基础动作带有绳索摆荡属性",
         "selected_hunter_ground_info_exists": "目标玩家存在当前GroundInfo",
         "selected_hunter_transform_valid": "目标玩家存在有效的GameObject.Transform",
         "unfair_voxel_first_query_succeeded": "目标位置的第一次导航体素查询成功",
-        "unfair_voxel_first_nav_attr:10": "第一次命中体素的导航节点属性 bit10",
+        "unfair_voxel_first_nav_attr:10": "第一次查询命中的导航节点仅供动物使用",
         "unfair_voxel_second_query_succeeded": "目标位置的第二次导航体素查询成功",
-        "unfair_voxel_second_nav_attr:27": "第二次命中体素的导航节点属性 bit27",
+        "unfair_voxel_second_nav_attr:27": "第二次查询命中的导航节点属于兽道",
         "selected_hunter_combat_area_bit_current": "目标玩家的合并战斗区域位包含自身当前区域",
         "selected_hunter_combat_area_bit_special": "目标玩家的合并战斗区域位包含特殊区域17",
     }
     result = {
         key: dict(label=label, boolean=True) for key, label in definitions.items()
     }
+    result["self_current_stage_no"] = dict(
+        label="怪物所在地图编号",
+        options=[
+            dict(
+                label=check["field"],
+                value=check["value"],
+            )
+            for check in receipt()["unfairEnumChecks"]
+            if check["type"] == "app.FieldDef.STAGE"
+        ],
+    )
+    if resources is not None:
+        areas = resources.read(
+            relative="STM/GameDesign/Stage/Common/AreaData/AreaPackages.user.3.json"
+        )["_DataList"]
+        result["self_current_area_no"] = dict(
+            label="怪物所在区域编号",
+            options=[
+                dict(
+                    label=str(value),
+                    value=value,
+                )
+                for value in sorted(
+                    {
+                        area["app.user_data.AreaPackages.cData"]["_AreaNo"]
+                        for area in areas
+                    }
+                )
+            ],
+        )
     result["self_basic_category"] = dict(
         label="自身怪物分类",
         options=[
@@ -534,8 +585,8 @@ def unfair_guard():
             FIELDS["unique_index_mask"],
         ),
         runtime(
-            "selected_hunter_lookup_found",
-            FIELDS["hunter_lookup"],
+            key="selected_hunter_lookup_found",
+            source="TargetAccessKeyUtil.getPlayerManageInfo 按首个目标键查到玩家管理对象",
         ),
         runtime(
             "selected_hunter_character_valid",
@@ -810,7 +861,7 @@ def occlusion_hits(context):
     return False
 
 
-def recover_navigation_condition(node):
+def recover_navigation_condition(node, resources=None):
     command = node.get("commandType", node.get("expectedCommandType", ""))
     if not command.startswith(COMMON_COMMAND_PREFIX):
         return None
@@ -883,12 +934,12 @@ def recover_navigation_condition(node):
     if name == "cCheckUnfairRoutineActive":
         return dict(
             expression=combined("all", guard, unfair_guard()),
-            summary="目标通过有效性与不公平行为资格检查",
+            summary="目标猎人是否需要特殊应对",
             semanticStatus="reviewed_partial_native_semantics",
             semanticEvidence=deepcopy(receipt()["evidence"]["unfair_active"]),
-            inputDefinitions=unfair_inputs(),
+            inputDefinitions=unfair_inputs(resources=resources),
             queryContract=deepcopy(receipt()["queryContracts"]["unfair_active"]),
-            detail="有效玩家及禁用标志、Stage/Area守卫通过后，按TARZAN_ATTACH动作属性、两次体素查询的实际返回和节点属性、ST103区域关系判断；真分支才写IsActiveUnfairRoutine=true。查询输入只表示具体查询的正常返回，缺失引用导致原生错误时不提供查询结果。",
+            detail="先检查目标猎人是否有效、是否禁用特殊应对以及所在地图和区域。再检查猎人的绳索摆荡动作属性、两次导航查询的结果和 ST103 的战斗区域关系。只有判定成立时才开启特殊应对状态。需要读取猎人位置但引用失效时，结果未知。",
         )
     if name == "cCheckOccludedToDest":
         selected = (

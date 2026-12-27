@@ -550,7 +550,6 @@ class Machine:
                 reason="此无参数命令的布尔判断尚未恢复：" + bound["commandType"],
             )
             node["summary"] = {
-                "cCheckUnfairRoutineActive": "当前是否满足启动不公平行为流程的条件",
                 "cCheckOccludedToDest": "目标是否被遮挡",
             }.get(
                 bound["commandType"].split(".")[-1], bound["commandType"].split(".")[-1]
@@ -559,19 +558,12 @@ class Machine:
         node["true"] = self.walk(after, self.complete_call(s, event, 1))
         node["false"] = self.walk(after, self.complete_call(s, event, 0))
         if bound["commandType"] == UNFAIR_ROUTINE_COMMAND:
-            node["expression"] = dict(
-                kind="unknown",
-                reason="目标有效性及 checkTargetCharaUnfair 的完整资格条件尚未核实；不能把该命令当作读取已激活标志",
-            )
-            node["semanticEvidence"] = copy.deepcopy(
-                receipt()["evidence"]["unfair_active"]
-            )
             effect = key + "-activate"
             self.nodes[effect] = dict(
                 id=effect,
                 kind="mutation",
                 effect="write_context_field",
-                summary="启动不公平行为流程",
+                summary="开启特殊应对状态",
                 nativeField=UNFAIR_ACTIVE_FIELD,
                 nativeOffset=UNFAIR_ACTIVE_OFFSET,
                 nativeValue=True,

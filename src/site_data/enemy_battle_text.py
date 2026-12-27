@@ -8,6 +8,7 @@ import re
 from src.shared.source.user3 import normalize
 
 from .locales import SITE_LANGUAGES
+from .missions import STAGE_TEXT
 
 _COLUMNS = {"en": 0, "ja": 1, "zh-hant": 2}
 _GROUPS = {
@@ -367,6 +368,14 @@ class BattleText:
                 self.monster_names.get(value) if key == "selected_enemy_id" else None
             )
             label = label or self.translate(phrase=option.get("label"))
+            if key == "self_current_stage_no" and label in STAGE_TEXT:
+                name = self.text_source.text(
+                    key=STAGE_TEXT[label],
+                    language_id=SITE_LANGUAGES[self.locale],
+                    named=True,
+                )
+                if name:
+                    label = f"{label} · {name}"
             if label is None:
                 if isinstance(
                     value,
@@ -575,6 +584,15 @@ def localized_battle_text(
                     for field, value in override.items()
                     if value is not None
                 }
+    elif stage := view.get(
+        "inputs",
+        {},
+    ).get("self_current_stage_no"):
+        inputs["self_current_stage_no"] = text.input(
+            key="self_current_stage_no",
+            field=stage,
+            part_label=None,
+        )
     # Names are the only slice prerendered for details, so no tree needs to be loaded for SEO.
     for node in view.get(
         "nodes",
