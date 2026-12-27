@@ -271,11 +271,25 @@ class NavigationConditionTests(unittest.TestCase):
         other = self.unfair_context()
         other.update(
             {
-                "selected_hunter_action_attr:26": True,
+                "selected_hunter_base_action_exists": True,
+                "selected_hunter_base_action_is_hunter_action": True,
+                "selected_hunter_action_attr:27": True,
                 "selected_hunter_continue_flag:294": True,
             }
         )
-        self.assertFalse(self.evaluate(node, other))
+        self.assertFalse(
+            expr=self.evaluate(
+                node=node,
+                context=other,
+            ),
+        )
+        del other["selected_hunter_action_attr:29"]
+        self.assertIsNone(
+            obj=self.evaluate(
+                node=node,
+                context=other,
+            ),
+        )
 
     def test_unfair_voxel_failures_and_raw_bits_follow_distinct_branches(self):
         node, context = self.bind("cCheckUnfairRoutineActive"), self.unfair_context()

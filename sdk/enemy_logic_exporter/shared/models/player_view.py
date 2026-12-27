@@ -30,6 +30,7 @@ from ..config import (
     SLOT_GROUPS,
     STATE_SIGN_LABELS,
     UNFAIR_ACTIVE_FIELD,
+    UNFAIR_ROUTINE_COMMAND,
 )
 
 UNATTACHED_GROUP = "接入位置待核查的局部分支"
@@ -190,8 +191,11 @@ REFERENCE_HINT = (
 )
 # Hints for inputs whose label has to keep an internal name or number.
 INPUT_HINTS = {
-    "self_current_stage_no": "游戏内部字段 Area._CurrentStageNo 的编号，没有对应的官方名称。",
-    "self_current_area_no": "游戏内部字段 Area._CurrentAreaNo 的编号，没有对应的官方名称。",
+    "self_current_stage_no": "地图编号取自游戏内部字段 Area._CurrentStageNo，选项使用 ST 代号。",
+    "self_current_area_no": "区域编号是各地图的合集，请按所选地图填写实际区域。",
+    "selected_hunter_action_attr:29": "TARZAN_ATTACH（第 29 位）标记特定的绳索悬挂或摆荡动作。仅使用钩索不一定满足条件。",
+    "unfair_voxel_first_nav_attr:10": "AI_MAP_ANIMAL_ONLY（第 10 位）表示该处仅供动物通行。怪物自身分类为 ANIMAL 时，跳过这项检查。",
+    "unfair_voxel_second_nav_attr:27": "AI_MAP_ANIMAL_TRAIL（第 27 位）表示该处是兽道。第二次导航查询找到匹配点时才检查这项标记。",
     "self_hostility": "游戏内部字段 Hostility.IsHostility。",
     "self_state_sign": "怪物内部的状态信号（StateSign），同一时刻只有一个。",
     "ai_interrupt_next": "已经请求、尚未切换过去的 AI 中断。",
@@ -319,6 +323,34 @@ def missing_state():
 
 def comparison(key, operator, value):
     return dict(op="compare", key=key, operator=operator, value=value)
+
+
+def unfair_intervals(*, field, threshold, separate_equal):
+    """Keep the actual numeric domains when offering the ST103 comparisons."""
+    ranges = [("<", field["min"], threshold, True, False)]
+    if separate_equal:
+        ranges.append(("=", threshold, threshold, True, True))
+    ranges.append(
+        (
+            ">" if separate_equal else "≥",
+            threshold,
+            field["max"],
+            not separate_equal,
+            field["max"] is not None,
+        )
+    )
+    return [
+        {
+            "label": f"{symbol} {threshold:g}",
+            "value": {
+                "min": lower,
+                "max": upper,
+                "minClosed": lower_closed,
+                "maxClosed": upper_closed,
+            },
+        }
+        for symbol, lower, upper, lower_closed, upper_closed in ranges
+    ]
 
 
 def distance_intervals(thresholds, *, maximum=None, unit="游戏距离值"):
@@ -848,6 +880,19 @@ class PlayerCompiler:
                         dict(label="是", value=True),
                         dict(label="否", value=False),
                     ]
+                elif (
+                    key
+                    in (
+                        "unfair_ground_transform_distance_squared",
+                        "unfair_point_combat_area_no",
+                    )
+                    and right.get("kind") == "constant"
+                ):
+                    definition["options"] = unfair_intervals(
+                        field=definition,
+                        threshold=right["value"],
+                        separate_equal=key == "unfair_point_combat_area_no",
+                    )
                 self.inputs.setdefault(key, definition)
                 if right.get("kind") == "constant":
                     return comparison(
@@ -1311,7 +1356,29 @@ class PlayerCompiler:
             result["executionGuard"] = node.get("summary", "").startswith(
                 ("有效命令工作", "当前 actor")
             )
-            if result["presentation"]["compact"]:
+            if (
+                (node.get("commandType") or node.get("expectedCommandType"))
+                == UNFAIR_ROUTINE_COMMAND
+                and node.get("queryContract")
+                and node.get("semanticEvidence")
+                and result["condition"]["op"] == "all"
+            ):
+                result["title"] = "目标猎人是否需要特殊应对"
+                result["presentation"].update(
+                    title=result["title"],
+                    category="state",
+                    compact=False,
+                    trueLabel="需要特殊应对",
+                    falseLabel="无需特殊应对",
+                )
+                result["checks"] = (
+                    "目标猎人做出特定的绳索悬挂或摆荡动作、首次导航查询未找到匹配点、"
+                    "脚下有动物专用地形或兽道标记，或在特定地图上与怪物被指定战斗区边界隔开时，都可能触发特殊应对。"
+                    "只有判定成立时才开启特殊应对状态，后续行动由怪物自己的行为表决定。"
+                    "计时到期时，怪物会请求返回区域中心，"
+                    "切换成功后才进入返回流程。退出战斗可重置状态。（cCheckUnfairRoutineActive）"
+                )
+            elif result["presentation"]["compact"]:
                 # What this internal check reads, for the node and its panel.
                 result["checks"] = checked_subject(node)
         elif kind == "action":
@@ -1437,6 +1504,7 @@ class PlayerCompiler:
                 effect == "write_context_field"
                 and node.get("nativeField") == UNFAIR_ACTIVE_FIELD
             ):
+                result["title"] = node["summary"]
                 result["invalidateSnapshot"] = False
             if node.get("dispatchTarget"):
                 target = next(

@@ -81,7 +81,7 @@ Combat 已收到槽变化回调	Combat received the slot change callback	Combat 
 蘑菇类型相等，或当前类型为 5 且要求类型不为 0	The mushroom types match, or the current type is 5 and the requested type is different from 0	キノコの種類が一致、または現在の種類が 5 で要求された種類が 0 以外	蘑菇類型相等，或目前類型為 5 且要求類型不為 0
 目标命令距离 > 9 × 倍率 + 偏移	Command distance to the target > 9 × multiplier + offset	対象までのコマンド距離 > 9 × 倍率 + オフセット	目標命令距離 > 9 × 倍率 + 偏移
 有骑乘者骑在头部上	Rider mounted on the head	頭部に乗り手がいる	有騎乘者騎在頭部上
-目标通过有效性与不公平行为资格检查	Target passes validity and eligibility checks for the unfair-behavior routine	対象が有効性と不公平行動ルーチンの適用条件を満たす	目標通過有效性與不公平行為流程的適用條件檢查
+目标猎人是否需要特殊应对	Does the targeted hunter require a special response?	対象のハンターに特殊対応が必要か	目標獵人是否需要特殊應對
 当前为上位	Current rank is High Rank	現在は上位	目前為上位
 当前目标处于冻结	Current target is frozen	現在の対象が凍結状態	目前目標處於凍結
 自身站立状态检查：[2] UNIQUE / 2034132480	Own stance check: [2] UNIQUE / 2034132480	自身の姿勢を確認：[2] UNIQUE / 2034132480	自身站立狀態檢查：[2] UNIQUE / 2034132480
@@ -404,7 +404,7 @@ LOW 要求目标位移Y严格小于0；墙属性位或按大型/其他怪物分�
 XYZ 空间距离；基准：自身；命令单位	XYZ spatial distance from the monster, in command units	XYZ の三次元距離。基準は自身。コマンドの単位	XYZ 空間距離；基準：自身；命令單位
 资源默认值：50；运行时计时状态另行提供	Resource default: 50. Runtime timer state is supplied separately	リソースの既定値：50。実行時のタイマー状態は別途指定	資源預設值：50；執行時計時狀態另行提供
 资源默认值：150；运行时计时状态另行提供	Resource default: 150. Runtime timer state is supplied separately	リソースの既定値：150。実行時のタイマー状態は別途指定	資源預設值：150；執行時計時狀態另行提供
-有效玩家及禁用标志、Stage/Area守卫通过后，按TARZAN_ATTACH动作属性、两次体素查询的实际返回和节点属性、ST103区域关系判断；真分支才写IsActiveUnfairRoutine=true。查询输入只表示具体查询的正常返回，缺失引用导致原生错误时不提供查询结果。	After the valid-player, disable-flag, and Stage/Area guards pass, evaluate the TARZAN_ATTACH action attribute, the actual returns and node attributes from both voxel queries, and the ST103 area relationship. Only the true branch writes IsActiveUnfairRoutine=true. Inputs represent normal returns from the corresponding queries. A native error caused by a missing reference yields no query result	有効なプレイヤー、無効化フラグ、Stage/Area のガードを通過後、TARZAN_ATTACH アクション属性、2回のボクセル照会の実際の戻り値とノード属性、ST103 のエリア関係で判定する。真の分岐でのみ IsActiveUnfairRoutine=true を書き込む。照会入力は該当する照会の正常な戻り値だけを表す。参照欠落によるネイティブエラー時は照会結果を与えない	通過有效玩家、停用旗標及 Stage/Area 的檢查後，依 TARZAN_ATTACH 動作屬性、兩次體素查詢的實際傳回值與節點屬性、ST103 區域關係判定。只有真分支會寫入 IsActiveUnfairRoutine=true。查詢輸入僅代表個別查詢正常傳回的結果，缺少參照導致原生錯誤時不提供查詢結果
+先检查目标猎人是否有效、是否禁用特殊应对以及所在地图和区域。再检查猎人的绳索摆荡动作属性、两次导航查询的结果和 ST103 的战斗区域关系。只有判定成立时才开启特殊应对状态。需要读取猎人位置但引用失效时，结果未知。	First check that the targeted hunter is valid, whether special responses are disabled, and which map and area the monster is in. Then check the hunter’s rope-swing action attribute, the results of both navigation queries, and the combat area relationship on ST103. The special response state activates only if the check passes. If the hunter’s position is required but its reference is invalid, the result is unknown.	まず対象のハンターが有効か、特殊対応が無効化されているか、モンスターがどのマップとエリアにいるかを確認します。次にハンターのロープを使った振り子移動のアクション属性、2回のナビゲーション検索の結果、ST103 の戦闘エリアの位置関係を確認します。判定が成立した場合のみ特殊対応状態に入ります。ハンターの位置が必要なときに参照が無効なら、結果は不明です。	先檢查目標獵人是否有效、是否停用特殊應對，以及魔物所在的地圖和區域。再檢查獵人的繩索擺盪動作屬性、兩次導航查詢的結果和 ST103 的戰鬥區域關係。只有判定成立時才會啟用特殊應對狀態。需要讀取獵人的位置但參照失效時，結果未知。
 目标与自身的高度差须不小于参数 CheckHeight；Stage 1 Area 6 恒为假。体素管理器或体素查询不可用时为真；否则只有头顶净空大于 0 且小于高度差时为假。距离单位未核实。	The height difference between the target and the monster must be at least CheckHeight. Stage 1 Area 6 is always false. The result is true if the voxel manager or voxel query is unavailable. Otherwise it is false only when overhead clearance is above 0 and below the height difference. Distance units remain unverified	対象と自身の高低差はパラメーター CheckHeight 以上である必要がある。Stage 1 Area 6 は常に偽。ボクセルマネージャーまたは照会を利用できなければ真。それ以外では、頭上の空きが 0 より大きく高低差より小さい場合に限り偽。距離の単位は未確認	目標與自身的高度差須不小於參數 CheckHeight。Stage 1 Area 6 一律為假。體素管理器或體素查詢無法使用時為真。其餘情況只有頭頂淨空大於 0 且小於高度差時為假。距離單位尚未核實
 资源默认值：12；运行时计时状态另行提供	Resource default: 12. Runtime timer state is supplied separately	リソースの既定値：12。実行時のタイマー状態は別途指定	資源預設值：12；執行時計時狀態另行提供
 资源默认值：80；运行时计时状态另行提供	Resource default: 80. Runtime timer state is supplied separately	リソースの既定値：80。実行時のタイマー状態は別途指定	資源預設值：80；執行時計時狀態另行提供
@@ -452,7 +452,7 @@ Combat 阶段设为 UPDATE	Set Combat phase to UPDATE	Combat のフェーズを 
 本次随机余数落在 81–99	Current random remainder falls within 81–99	今回の乱数の剰余が 81–99 の範囲内	本次隨機餘數落在 81–99
 更新随机数状态	Update the random number state	乱数状態を更新	更新隨機數狀態
 本次随机余数落在 31–99	Current random remainder falls within 31–99	今回の乱数の剰余が 31–99 の範囲内	本次隨機餘數落在 31–99
-启动不公平行为流程	Start the unfair-behavior routine	不公平行動ルーチンを開始	啟動不公平行為流程
+开启特殊应对状态	Activate the special response state	特殊対応状態に入る	啟用特殊應對狀態
 排队请求 COMBAT 行为表	Queue a request for the COMBAT behavior table	COMBAT 行動テーブルの要求をキューに入れる	排隊要求 COMBAT 行為表
 排队请求 STATE_SIGN 行为表	Queue a request for the STATE_SIGN behavior table	STATE_SIGN 行動テーブルの要求をキューに入れる	排隊要求 STATE_SIGN 行為表
 取消已有主表待处理请求（存在时）	Cancel any existing pending request for the main table	メインテーブルに処理待ちの要求があれば取り消す	取消已有主表待處理要求（存在時）

@@ -59,7 +59,7 @@ interface DecisionTreeOptions {
   scene: SVGGElement;
   selection: HTMLElement;
   onStatus: (text: string) => void;
-  onSelect: () => void;
+  onSelect: (hasSelection: boolean) => void;
 }
 
 function html<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, text?: string, className?: string) {
@@ -78,7 +78,7 @@ function svg<Tag extends keyof SVGElementTagNameMap>(tag: Tag, attrs?: Record<st
 /**
  * Draw the tree of `graph.playerView` into `viewport` (holding `canvas` and
  * its `scene` group) and the selected node's details into `selection`.
- * `onStatus(text)` and `onSelect()` report back to the page.
+ * `onStatus(text)` and `onSelect(hasSelection)` report back to the page.
  */
 export function createDecisionTree({ t, graph, viewport, canvas, scene, selection, onStatus, onSelect }: DecisionTreeOptions) {
   const view = graph.playerView;
@@ -261,6 +261,9 @@ export function createDecisionTree({ t, graph, viewport, canvas, scene, selectio
 
   function build() {
     uid = 0; shown = new Map(); records.clear(); selected = null;
+    selection.replaceChildren();
+    selection.className = "selection";
+    onSelect(false);
     root = make("root", graph.enemyName || graph.enemyId, { subtitle: t("tableEntries", view.entries.length) });
     root.expanded = true;
     let budget = INITIAL_BUDGET;
@@ -430,6 +433,10 @@ export function createDecisionTree({ t, graph, viewport, canvas, scene, selectio
     if (rec) {
       if (rec.kind === "action" && rec.nameStatus === "unresolved") note(t("actionNameHelp"));
       if (rec.presentation?.compact) note(t("compactCheck"));
+      if (rec.kind === "condition" && !rec.presentation?.compact && rec.checks) {
+        note(rec.checks);
+        if (rec.truth === null) note(t("missingSceneInputs"));
+      }
       const checks = (rec.via || []).filter(n => n.kind === "check");
       if (checks.length) {
         const passed = html("details"), list = html("ul");
@@ -457,7 +464,7 @@ export function createDecisionTree({ t, graph, viewport, canvas, scene, selectio
       });
       selection.append(details);
     }
-    onSelect();
+    onSelect(true);
   }
   function reveal(node: TreeNode) {
     for (let n = node.parent; n; n = n.parent) n.expanded = true;
@@ -481,7 +488,8 @@ export function createDecisionTree({ t, graph, viewport, canvas, scene, selectio
         const node = queue.shift();
         if (!node) break;
         visited++;
-        if (node !== root && [node.title, node.label, node.subtitle].some(value => (value || "").toLowerCase().includes(query.toLowerCase()))) matches.push(node);
+        const checks = node.record?.kind === "condition" ? node.record.checks : undefined;
+        if (node !== root && [node.title, node.label, node.subtitle, checks].some(value => (value || "").toLowerCase().includes(query.toLowerCase()))) matches.push(node);
         if (expandable(node) && node.kind !== "ref") for (const child of children(node)) queue.push(child);
       }
     }

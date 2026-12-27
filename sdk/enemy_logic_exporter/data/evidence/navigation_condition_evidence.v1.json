@@ -255,6 +255,42 @@
           ],
           "returns": "System.Int32"
         }
+      },
+      {
+        "type": "app.VoxelDataManager",
+        "method": "checkVoxelNavAttrBit338313",
+        "address": "0x1456457e0",
+        "end": "0x145645828",
+        "nativeBytes": "488b426849634818488d0c4948c1e1044801c14883c1208b4008480fbaf13f488b4118488b4820488b4038488b89800000004963501448c1e2040fb64c112a4c854cc8200f95c0c3",
+        "signature": {
+          "params": [
+            "ace.voxel.cVoxelBufferBase.DATA_INFO",
+            "app.AIMapAttribute.ATTR_BIT"
+          ],
+          "returns": "System.Boolean"
+        }
+      },
+      {
+        "type": "app.PlayerCommonAction.cTarzanSwingStart",
+        "method": ".ctor1076205",
+        "address": "0x1458bf0b0",
+        "end": "0x1458bf113",
+        "nativeBytes": "564883ec204889d6c5f8280560333b08c5f8298260010000c5fa100588adf80ec5fb100d78adf80ec5fb118a50010000c5fa11825801000048b89a99193fffffffff48898270010000e8d2cc05fe488b4670488b4010814820000000204883c4205ec3",
+        "signature": {
+          "params": [],
+          "returns": "System.Void"
+        }
+      },
+      {
+        "type": "app.PlayerCommonAction.cRopeHookSwing",
+        "method": ".ctor1076037",
+        "address": "0x14b66e0f0",
+        "end": "0x14b66e137",
+        "nativeBytes": "564883ec204889d6c782000100000000003fe83936c3f4488b4670488b401081482000000008488b4670488b401081482000000020488b4670488b4010834824044883c4205ec3",
+        "signature": {
+          "params": [],
+          "returns": "System.Void"
+        }
       }
     ],
     "occluded": [
@@ -441,7 +477,7 @@
       "runtimeInputPolicy": "缺少原始字段/位值/查询输出时保持未知；禁止传入整个命令的最终布尔结果"
     },
     "unfair_active": {
-      "scope": "cCheckUnfairRoutineActive onExecute call to EnemyUtil.checkTargetCharaUnfair only; no identification with a stealth/surprise attack",
+      "scope": "cCheckUnfairRoutineActive.onExecute calls EnemyUtil.checkTargetCharaUnfair for the first target. Only true writes cEmModuleUnfair.IsActiveUnfairRoutine = true. Both outcomes keep the caller's own successors.",
       "arguments": {
         "nullablePositionHasValue": false,
         "checkUnfairZone": false,
@@ -459,7 +495,7 @@
         ],
         "byteArgument": "2 for BOSS(0), otherwise 4",
         "failureResult": true,
-        "attribute": "AppVoxelData._NavNodeAttrArray[VOXEL_DATA._IndexNavNodeAttr], UInt64 bit10; used only for non-ANIMAL category"
+        "attribute": "For non-ANIMAL only, AI_MAP_ANIMAL_ONLY (UInt64 mask 1024, bit 10, byte 1 & 0x04) succeeds."
       },
       "secondQuery": {
         "method": "app.VoxelDataManager.getDataInfoForNav",
@@ -469,7 +505,7 @@
           5
         ],
         "byteArgument": 1,
-        "attribute": "same lookup in the second returned DATA_INFO, UInt64 bit27",
+        "attribute": "On success, AI_MAP_ANIMAL_TRAIL (UInt64 mask 134217728, bit 27, byte 3 & 0x08) succeeds. Otherwise continue to the ST103 check.",
         "failureResult": "continue to stage-specific region relation"
       },
       "areaRelation": {
@@ -480,7 +516,9 @@
         "bits": "cCharacterContext.FieldAreaInfo._MergedAreaBit_EnemyCombatArea, UInt64; area17 shares the same bit in both reads"
       },
       "referenceBoundary": "When the selected point needs Transform.Pos, or the ST103 distance branch reads it, a missing GameObject/Transform calls error handler 0x46 and has no normal Boolean return. The formula retains an explicit unknown on exactly those branches. Other input query results refer only to normal native returns.",
-      "unresolvedNames": "The semantic editor labels of NavNodeAttrArray bit10 and bit27 are not established; keep their verified raw member/bit identities."
+      "guards": "Require cEnemyBTableCommandWork, a valid slot 0 PLAYER key with the UniqueIndex high bit clear, getPlayerManageInfo and a live HunterCharacter. Reject DISABLE_CHECK_UNFAIR (129) in either _PermanentFlag or ContinueFlag, ST405, and ST402 area 4 before any positive test.",
+      "action": "A current cHunterActionBase with _Attr[TARZAN_ATTACH] (index 29) succeeds before the position query. The cTarzanSwingStart and cRopeHookSwing constructors both set 0x20000000 in the first UInt32. cRopeHookSwing also sets USE_ROPE (index 27), which is not tested here.",
+      "navigationAttributes": "VoxelDataManager.checkVoxelNavAttrBit(DATA_INFO, app.AIMapAttribute.ATTR_BIT) tests a UInt64 mask. Both inlined tests in checkTargetCharaUnfair use the same DATA_INFO._UserDataIndex and _VoxelDataIndex lookup, then AppVoxelData._NavNodeAttrArray[VOXEL_DATA._IndexNavNodeAttr] with an 8-byte stride."
     },
     "near_self_energy_crystal": {
       "method": "app.GimmickManager.getNearGimmickList",
@@ -535,13 +573,115 @@
       "field": "_IndexNavNodeAttr",
       "fieldType": "System.Byte",
       "offset": "0x1a"
+    },
+    {
+      "type": "ace.voxel.cVoxelBufferBase.DATA_INFO",
+      "field": "_UserDataIndex",
+      "fieldType": "System.Int32",
+      "offset": "0x28"
+    },
+    {
+      "type": "ace.voxel.cVoxelBufferBase.DATA_INFO",
+      "field": "_VoxelDataIndex",
+      "fieldType": "System.UInt32",
+      "offset": "0x24"
+    },
+    {
+      "type": "ace.Bitset",
+      "field": "_Value",
+      "fieldType": "System.UInt32[]",
+      "offset": "0x10"
+    },
+    {
+      "type": "app.cEnemyContext",
+      "field": "_PermanentFlag",
+      "fieldType": "ace.Bitset",
+      "offset": "0x2e8"
+    },
+    {
+      "type": "app.cEnemyContext",
+      "field": "<ContinueFlag>k__BackingField",
+      "fieldType": "ace.cSafeContinueFlagGroup",
+      "offset": "0x2d8"
+    },
+    {
+      "type": "app.cEnemyContext",
+      "field": "Unfair",
+      "fieldType": "app.cEmModuleUnfair",
+      "offset": "0x278"
+    },
+    {
+      "type": "app.cEmModuleUnfair",
+      "field": "<IsActiveUnfairRoutine>k__BackingField",
+      "fieldType": "System.Boolean",
+      "offset": "0x44"
     }
   ],
   "unfairEnumChecks": [
     {
       "type": "app.FieldDef.STAGE",
+      "field": "ST101",
+      "value": 0
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST102",
+      "value": 1
+    },
+    {
+      "type": "app.FieldDef.STAGE",
       "field": "ST103",
       "value": 2
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST104",
+      "value": 3
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST105",
+      "value": 4
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST201",
+      "value": 5
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST202",
+      "value": 6
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST203",
+      "value": 7
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST204",
+      "value": 8
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST401",
+      "value": 9
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST402",
+      "value": 10
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST403",
+      "value": 11
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST404",
+      "value": 12
     },
     {
       "type": "app.FieldDef.STAGE",
@@ -550,8 +690,13 @@
     },
     {
       "type": "app.FieldDef.STAGE",
-      "field": "ST402",
-      "value": 10
+      "field": "ST502",
+      "value": 14
+    },
+    {
+      "type": "app.FieldDef.STAGE",
+      "field": "ST503",
+      "value": 15
     },
     {
       "type": "app.EnemyDef.CATEGORY",
@@ -567,6 +712,31 @@
       "type": "app.cFieldAreaInfo",
       "field": "AREA_BIT_NUM",
       "value": 64
+    },
+    {
+      "type": "app.AIMapAttribute.ATTR_BIT",
+      "field": "AI_MAP_ANIMAL_ONLY",
+      "value": 1024
+    },
+    {
+      "type": "app.AIMapAttribute.ATTR_BIT",
+      "field": "AI_MAP_ANIMAL_TRAIL",
+      "value": 134217728
+    },
+    {
+      "type": "app.HunterDef.ACTION_ATTR",
+      "field": "USE_ROPE",
+      "value": 27
+    },
+    {
+      "type": "app.EnemyDef.CONTINUE_FLAG",
+      "field": "DISABLE_CHECK_UNFAIR",
+      "value": 129
+    },
+    {
+      "type": "app.TARGET_ACCESS_KEY.CATEGORY",
+      "field": "PLAYER",
+      "value": 0
     }
   ],
   "unfairRipChecks": [
@@ -648,6 +818,13 @@
       "instructionOffset": "0x107",
       "kind": "Byte",
       "value": 0
+    },
+    {
+      "type": "app.btable.EmCommonCommand.cCheckUnfairRoutineActive",
+      "method": "onExecute",
+      "instructionOffset": "0x27",
+      "kind": "class",
+      "classType": "app.cEnemyBTableCommandWork"
     }
   ],
   "nativeUpdateReview": {
