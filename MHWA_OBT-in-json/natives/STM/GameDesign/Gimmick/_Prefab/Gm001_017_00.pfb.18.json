@@ -142,8 +142,8 @@
           0
         ],
         "v1": 1,
-        "v2": "Art/Model/Item/it82/00/0000/it8200_0000_2.mesh",
-        "v3": "Art/Model/Item/it82/00/0000/it8200_0000_2_A.mdf2",
+        "Mesh": "Art/Model/Item/it82/00/0000/it8200_0000_2.mesh",
+        "Material": "Art/Model/Item/it82/00/0000/it8200_0000_2_A.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -181,7 +181,7 @@
         "v28": 1,
         "v29": 1,
         "v30": 1,
-        "v31": 0,
+        "UseRayTraceUserShader": false,
         "v32": 0,
         "v33": 0,
         "v34": 0,
@@ -189,33 +189,13 @@
         "v36": 0,
         "v37": 0,
         "v38": 0,
-        "v39": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "BeautyMaskChannel": 0,
         "v40": 1,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v42": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "StreamingPriority": 3,
+        "DrawPriorityBias": 0,
+        "TransparentBias": 0.0,
         "v44": 0,
-        "v45": 0,
+        "StencilValue": 0,
         "v46": [],
         "v47": 0,
         "v48": 0,
@@ -631,8 +611,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "RequestSetGroups": [
           {
             "refInstanceId": 4
@@ -780,8 +764,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": "Art/VFX/EffectProvider/Props/gm/gm001/gm001_017/epvr_gm001_017_00.pfb"
+        "Standby": true,
+        "Path": "Art/VFX/EffectProvider/Props/gm/gm001/gm001_017/epvr_gm001_017_00.pfb"
       },
       "userdataPath": null
     },
@@ -1582,8 +1566,12 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
+        "DependencyResources": [],
         "Static": false,
         "Colliders": [
           {
@@ -1617,13 +1605,8 @@
         "DevelopDraw": false,
         "Static": false,
         "DependencyHierarchy": false,
-        "v5": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v6": 0,
+        "CalculateTypes": 1,
+        "EditHeightFieldShape": false,
         "v7": [
           "Art/Model/Item/it82/00/0000/it8200_0000_2_r.rmesh"
         ],
@@ -1770,12 +1753,6 @@
       },
       {
         "instanceId": 3,
-        "field": "v31",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
         "field": "v32",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -1825,12 +1802,6 @@
       {
         "instanceId": 3,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v45",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -1997,12 +1968,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 20,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 31,
         "field": "v1",
         "schemaType": "Data",
@@ -2017,12 +1982,6 @@
       {
         "instanceId": 36,
         "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 38,
-        "field": "v6",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

@@ -92,33 +92,13 @@
       "classHash": "0x04a26743",
       "crc": "0x64562846",
       "fields": {
-        "v0": [
-          0,
-          0,
-          32,
-          66
-        ],
-        "v1": [
-          205,
-          204,
-          204,
-          61
-        ],
+        "FOV": 40.0,
+        "NearClipPlane": 0.10000000149011612,
         "FarClipPlane": 10.0,
         "VerticalEnable": true,
         "AspectRatio": 1.7777777910232544,
-        "v5": [
-          131,
-          121,
-          167,
-          64
-        ],
-        "v6": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "LookAtDistance": 5.233582973480225,
+        "ProjectionType": 0,
         "v7": 0
       },
       "userdataPath": null
@@ -225,8 +205,8 @@
           0,
           63
         ],
-        "v2": "systems/rendering/VolumeNoise_LIN.tex",
-        "v3": "systems/rendering/NullWhite.tex",
+        "VolumeNoiseTexture": "systems/rendering/VolumeNoise_LIN.tex",
+        "HazeSrc": "systems/rendering/NullWhite.tex",
         "v4": 0,
         "v5": {
           "x": -0.0,
@@ -565,21 +545,11 @@
       "crc": "0x883c5397",
       "fields": {
         "Enabled": true,
-        "v1": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v2": "Art/Library/Light/LightPostLibrary/ColorGradingConfig/DefLUT/CommonHDR.tex",
-        "v3": "Art/Library/Light/LightPostLibrary/ColorGradingConfig/DefLUT/CommonHDR.tex",
-        "v4": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v5": "Art/Library/Light/LightPostLibrary/ColorGradingConfig/DefLUT/CommonHDR.tex",
+        "ColorCubeBlendRate": 0.0,
+        "ColorCube0": "Art/Library/Light/LightPostLibrary/ColorGradingConfig/DefLUT/CommonHDR.tex",
+        "ColorCube1": "Art/Library/Light/LightPostLibrary/ColorGradingConfig/DefLUT/CommonHDR.tex",
+        "ColorCube2BlendRate": 0.0,
+        "ColorCube2": "Art/Library/Light/LightPostLibrary/ColorGradingConfig/DefLUT/CommonHDR.tex",
         "v6": [],
         "v7": [
           0,
@@ -680,8 +650,8 @@
       "crc": "0xe09df40e",
       "fields": {
         "Enabled": false,
-        "v1": 0,
-        "v2": 0,
+        "DebugViewOccludeRadius": false,
+        "DebugViewFadeByAngle": false,
         "v3": 0,
         "v4": [
           0,
@@ -854,7 +824,7 @@
       "crc": "0xcf98f4c1",
       "fields": {
         "Enabled": true,
-        "v1": 1,
+        "ExposureEnable": true,
         "v2": [
           205,
           204,
@@ -867,18 +837,8 @@
           0,
           0
         ],
-        "v4": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v5": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "EyeAdaptation": 1,
+        "ExposureCompensation": 0,
         "v6": [
           21,
           0,
@@ -963,9 +923,9 @@
           0,
           0
         ],
-        "v20": "systems/rendering/NullWhite.tex",
+        "MultiZoneMeteringTexture": "systems/rendering/NullWhite.tex",
         "v21": "00000000-0000-0000-0000-000000000000",
-        "v22": 0,
+        "ShowClippedPixel": false,
         "v23": [
           4,
           0,
@@ -996,7 +956,7 @@
           51,
           63
         ],
-        "v28": 1,
+        "TonemapEnable": true,
         "v29": [
           205,
           204,
@@ -1040,32 +1000,17 @@
           0,
           64
         ],
-        "v37": 1,
-        "v38": 0,
+        "DynamicRangeConversionEnable": true,
+        "HuePreserveEnable": false,
         "v39": [
           0,
           0,
           0,
           63
         ],
-        "v40": [
-          205,
-          204,
-          204,
-          62
-        ],
-        "v41": [
-          0,
-          0,
-          160,
-          66
-        ],
-        "v42": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "ExposureScale": 0.4000000059604645,
+        "KneeStartNitPoint": 80.0,
+        "Knee": 0.0,
         "v43": [
           1,
           0,
@@ -1159,71 +1104,21 @@
           0,
           0
         ],
-        "v61": 0,
+        "BoostLocalContrast": false,
         "v62": 0,
-        "v63": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v64": [
-          0,
-          0,
-          0,
-          64
-        ],
-        "v65": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v66": [
-          5,
-          0,
-          0,
-          0
-        ],
-        "v67": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "Exposure": 0.0,
+        "Shadows": 2.0,
+        "Highlights": 0.0,
+        "SigmaSquare": 5,
+        "Mips": 0,
         "v68": 0,
         "v69": 0,
-        "v70": 0,
-        "v71": [
-          102,
-          102,
-          102,
-          63
-        ],
-        "v72": [
-          205,
-          204,
-          76,
-          63
-        ],
-        "v73": [
-          0,
-          0,
-          192,
-          63
-        ],
-        "v74": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v75": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "VisualizeWeight": false,
+        "HighlightContrast": 0.8999999761581421,
+        "ShadowContrast": 0.800000011920929,
+        "DetailStrength": 1.5,
+        "MiddleGreyBias": 0.0,
+        "BlurredLogDownsampleSize": 0,
         "v76": [
           0,
           0,
@@ -1236,10 +1131,10 @@
           160,
           193
         ],
-        "v78": 0,
-        "v79": 1,
-        "v80": 1,
-        "v81": 0,
+        "VisualizeLocalExposure": false,
+        "ApplyDuringTonemapPass": true,
+        "ExecuteBeforeUpscaler": true,
+        "ForceEarlyExecution": false,
         "v82": [
           0,
           0,
@@ -1357,18 +1252,6 @@
       },
       {
         "instanceId": 19,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 19,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 19,
         "field": "v3",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -1417,43 +1300,13 @@
       },
       {
         "instanceId": 22,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
         "field": "v21",
         "schemaType": "Data",
         "interpretedType": "Guid"
       },
       {
         "instanceId": 22,
-        "field": "v22",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
-        "field": "v28",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
         "field": "v35",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
-        "field": "v37",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
-        "field": "v38",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -1477,12 +1330,6 @@
       },
       {
         "instanceId": 22,
-        "field": "v61",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
         "field": "v62",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -1496,36 +1343,6 @@
       {
         "instanceId": 22,
         "field": "v69",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
-        "field": "v70",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
-        "field": "v78",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
-        "field": "v79",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
-        "field": "v80",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 22,
-        "field": "v81",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

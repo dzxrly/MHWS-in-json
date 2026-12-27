@@ -87,7 +87,7 @@
       "crc": "0xd8e3657b",
       "fields": {
         "v0": 1,
-        "v1": "GUI/ui010000/ui010100/ui010102.gui",
+        "Asset": "GUI/ui010000/ui010100/ui010102.gui",
         "v2": [
           0,
           0,
@@ -113,7 +113,7 @@
           0,
           0
         ],
-        "v7": "",
+        "RenderTarget": "",
         "v8": 1,
         "v9": [
           0,
@@ -150,14 +150,11 @@
       "classHash": "0xd325314c",
       "crc": "0x3bc88d42",
       "fields": {
-        "v0": "",
-        "v1": "",
-        "v2": 1,
-        "v3": 1,
-        "v4": [
-          0,
-          0
-        ],
+        "Name": "",
+        "Tag": "",
+        "Visible": true,
+        "HitVisible": true,
+        "Priority": 0,
         "v5": {
           "x": 0.0,
           "y": 0.0,
@@ -195,8 +192,8 @@
           0,
           0
         ],
-        "v12": 0,
-        "v13": 0,
+        "SafeAreaAdjust": false,
+        "CoordCorrectionTarget": false,
         "v14": [
           0,
           0,
@@ -416,31 +413,11 @@
         ],
         "v64": 0,
         "v65": 0,
-        "v66": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v67": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "ButtonForSelectingPrev": 0,
+        "ButtonForSelectingNext": 0,
         "v68": 0,
-        "v69": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v70": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "KeyForSelectingPrev": 0,
+        "KeyForSelectingNext": 0,
         "v71": [
           0,
           0,
@@ -469,12 +446,7 @@
         ],
         "v77": 0,
         "v78": 0,
-        "v79": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "MouseButtonForSelection": 0,
         "v80": [
           0,
           0,
@@ -537,18 +509,6 @@
       },
       {
         "instanceId": 6,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 6,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 6,
         "field": "v5",
         "schemaType": "Data",
         "interpretedType": "Vec4"
@@ -568,18 +528,6 @@
       {
         "instanceId": 6,
         "field": "v8",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 6,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 6,
-        "field": "v13",
         "schemaType": "Data",
         "interpretedType": "U8"
       },

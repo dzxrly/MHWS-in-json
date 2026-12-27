@@ -88,33 +88,13 @@
       "classHash": "0xdf3fe39c",
       "crc": "0x87caaa0b",
       "fields": {
-        "v0": [
-          28,
-          7,
-          14,
-          65
-        ],
-        "v1": [
-          205,
-          204,
-          204,
-          61
-        ],
+        "FOV": 8.87673568725586,
+        "NearClipPlane": 0.10000000149011612,
         "FarClipPlane": 1000.0,
         "VerticalEnable": true,
         "AspectRatio": 1.0,
-        "v5": [
-          214,
-          156,
-          42,
-          65
-        ],
-        "v6": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "LookAtDistance": 10.663290023803711,
+        "ProjectionType": 0,
         "v7": 0
       },
       "userdataPath": null
@@ -140,8 +120,8 @@
           128,
           63
         ],
-        "v5": 0,
-        "v6": "",
+        "WorldRotationBlend": false,
+        "Resource": "",
         "v7": [
           0,
           0,
@@ -162,12 +142,7 @@
         ],
         "v10": 0,
         "BaseLayerNo": 0,
-        "v12": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "WrapMode": 0,
         "MirrorSymmetry": false,
         "ShowIntFrame": false,
         "v15": 0,
@@ -177,23 +152,13 @@
           0,
           0
         ],
-        "v17": [
-          0,
-          0,
-          128,
-          63
-        ],
+        "Speed": 1.0,
         "v18": 0,
         "v19": 0,
         "v20": 0,
-        "v21": 0,
-        "v22": 1,
-        "v23": [
-          1,
-          0,
-          0,
-          0
-        ],
+        "ContinueSnapshotFromTransform": false,
+        "ContinueCrossFadeRootBlendType": 1,
+        "InterpolationMode": 1,
         "v24": [
           0,
           0,
@@ -222,7 +187,7 @@
       "classHash": "0xd36cbdc7",
       "crc": "0xf545aa3f",
       "fields": {
-        "v0": "",
+        "MotionList": "",
         "BankID": 0,
         "BankType": 0,
         "BankTypeMaskBit": 0
@@ -249,7 +214,7 @@
         "ParallelAfterParent": false,
         "ExecuteThread": -1,
         "PlayReset": false,
-        "v9": "",
+        "MotionCameraBankAsset": "",
         "TargetBankType": 0,
         "v11": [
           [
@@ -299,18 +264,8 @@
       "fields": {
         "Enabled": true,
         "v1": 0,
-        "v2": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v3": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "UpdateTiming": 3,
+        "Priority": 0,
         "AutoPlayMotionState": false,
         "Layer": [
           {
@@ -354,12 +309,6 @@
       },
       {
         "instanceId": 4,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
         "field": "v10",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -385,18 +334,6 @@
       {
         "instanceId": 4,
         "field": "v20",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v21",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v22",
         "schemaType": "Data",
         "interpretedType": "U8"
       },

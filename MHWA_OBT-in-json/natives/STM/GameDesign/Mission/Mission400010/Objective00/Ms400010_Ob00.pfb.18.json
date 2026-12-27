@@ -95,7 +95,7 @@
       "crc": "0x9ba73e98",
       "fields": {
         "Enabled": true,
-        "v1": "GameDesign/Mission/Mission400010/Objective00/_Fsm/Ms400010_Ob00_RestoreFsm.fsmv2",
+        "Resource": "GameDesign/Mission/Mission400010/Objective00/_Fsm/Ms400010_Ob00_RestoreFsm.fsmv2",
         "DynamicReference": false,
         "ReferenceTreeReleaseTime": 0,
         "v4": [
@@ -134,7 +134,7 @@
       "crc": "0x9ba73e98",
       "fields": {
         "Enabled": true,
-        "v1": "GameDesign/Mission/Mission400010/Objective00/_Fsm/Ms400010_Ob00_Fsm00.fsmv2",
+        "Resource": "GameDesign/Mission/Mission400010/Objective00/_Fsm/Ms400010_Ob00_Fsm00.fsmv2",
         "DynamicReference": false,
         "ReferenceTreeReleaseTime": 0,
         "v4": [
@@ -173,7 +173,7 @@
       "crc": "0x9ba73e98",
       "fields": {
         "Enabled": true,
-        "v1": "GameDesign/Mission/Mission400010/Objective00/_Fsm/Ms400010_Ob00_Fsm01.fsmv2",
+        "Resource": "GameDesign/Mission/Mission400010/Objective00/_Fsm/Ms400010_Ob00_Fsm01.fsmv2",
         "DynamicReference": false,
         "ReferenceTreeReleaseTime": 0,
         "v4": [
@@ -212,7 +212,7 @@
       "crc": "0x9ba73e98",
       "fields": {
         "Enabled": true,
-        "v1": "GameDesign/Mission/Mission400010/Objective00/_Fsm/Ms400010_Ob00_Fsm02.fsmv2",
+        "Resource": "GameDesign/Mission/Mission400010/Objective00/_Fsm/Ms400010_Ob00_Fsm02.fsmv2",
         "DynamicReference": false,
         "ReferenceTreeReleaseTime": 0,
         "v4": [
@@ -278,20 +278,10 @@
           ]
         ],
         "v2": "",
-        "v3": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "v4": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v5": 0,
-        "v6": 0,
+        "ExecLine": 1,
+        "ExecGroup": 0,
+        "PuppetMode": false,
+        "PuppetKeepActivation": false,
         "v7": [
           0,
           0,
@@ -310,10 +300,14 @@
         "Enabled": true,
         "v1": 1,
         "v2": [
-          ""
+          1,
+          0,
+          0,
+          0
         ],
-        "v3": 1,
-        "v4": "GameDesign/Mission/Mission400010/Objective00/_Zone/Ms400010_Ob00_Col.cset"
+        "DependencyResources": [],
+        "Static": true,
+        "Resource": "GameDesign/Mission/Mission400010/Objective00/_Zone/Ms400010_Ob00_Col.cset"
       },
       "userdataPath": null
     },
@@ -344,26 +338,8 @@
     "nativeDataInference": false,
     "interpretedFields": [
       {
-        "instanceId": 7,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 7,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 8,
         "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 8,
-        "field": "v3",
         "schemaType": "Data",
         "interpretedType": "U8"
       }

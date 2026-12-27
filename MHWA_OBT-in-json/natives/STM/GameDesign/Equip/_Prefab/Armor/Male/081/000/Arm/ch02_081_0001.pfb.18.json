@@ -116,8 +116,8 @@
           0
         ],
         "v1": 1,
-        "v2": "@Art/Model/Character/ch02/081/000/1/ch02_081_0001.mesh",
-        "v3": "@Art/Model/Character/ch02/081/000/1/ch02_081_0001.mdf2",
+        "Mesh": "@Art/Model/Character/ch02/081/000/1/ch02_081_0001.mesh",
+        "Material": "@Art/Model/Character/ch02/081/000/1/ch02_081_0001.mdf2",
         "v4": 0,
         "v5": [
           0,
@@ -155,7 +155,7 @@
         "v28": 0,
         "v29": 1,
         "v30": 1,
-        "v31": 0,
+        "UseRayTraceUserShader": false,
         "v32": 0,
         "v33": 0,
         "v34": 0,
@@ -163,33 +163,13 @@
         "v36": 0,
         "v37": 0,
         "v38": 0,
-        "v39": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "BeautyMaskChannel": 0,
         "v40": 1,
-        "v41": [
-          3,
-          0,
-          0,
-          0
-        ],
-        "v42": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "v43": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "StreamingPriority": 3,
+        "DrawPriorityBias": 0,
+        "TransparentBias": 0.0,
         "v44": 0,
-        "v45": 0,
+        "StencilValue": 0,
         "v46": [],
         "v47": 0,
         "v48": 0,
@@ -743,9 +723,9 @@
       "classHash": "0xaddf3bf7",
       "crc": "0x64134253",
       "fields": {
-        "v0": "Art/Model/Character/ch02/081/000/1/ch02_081_0001.clsp",
-        "v1": 1,
-        "v2": 0
+        "Resource": "Art/Model/Character/ch02/081/000/1/ch02_081_0001.clsp",
+        "Enabled": true,
+        "Global": false
       },
       "userdataPath": null
     },
@@ -764,10 +744,10 @@
             0
           ]
         ],
-        "v2": 0,
-        "v3": 0,
-        "v4": 1,
-        "v5": 0
+        "DebugDraw": false,
+        "ToolDebugDraw": false,
+        "Enabled": true,
+        "UseGlobalShape": false
       },
       "userdataPath": null
     },
@@ -830,19 +810,19 @@
       "crc": "0xe7620b2d",
       "fields": {
         "RenderOutputID": 31,
-        "v1": 1,
+        "v1": true,
         "SmallObjectCullingFactor": 1.0,
-        "v3": 0,
-        "v4": 0,
-        "v5": 1,
-        "v6": 1,
-        "v7": 1,
-        "v8": 1,
-        "v9": 1,
-        "v10": 1,
-        "v11": 1,
-        "v12": 0,
-        "v13": "",
+        "Occluder": false,
+        "OcclusionCulling": false,
+        "DrawDefault": true,
+        "DrawShadowCast": true,
+        "DrawFarCascadeShadowCast": true,
+        "DrawEnvmap": true,
+        "DrawVoxelize": true,
+        "DrawRayTracing": true,
+        "DrawSignedDistanceField": true,
+        "Static": false,
+        "Resource": "",
         "v14": [
           [
             16,
@@ -862,33 +842,23 @@
           0
         ],
         "v17": 6,
-        "v18": "",
+        "ShellLodSettings": "",
         "v19": [
           0,
           0,
           0,
           0
         ],
-        "v20": 6,
-        "v21": 0,
-        "v22": [
-          0,
-          0,
-          128,
-          63
-        ],
+        "SimulationLodLimit": 6,
+        "Freeze": false,
+        "GravityForce": 1.0,
         "v23": {
           "x": 0.0,
           "y": -1.0,
           "z": 0.0,
           "w": 0.0
         },
-        "v24": [
-          0,
-          0,
-          0,
-          0
-        ],
+        "DirectWindForce": 0.0,
         "v25": {
           "x": 1.0,
           "y": 0.0,
@@ -904,8 +874,8 @@
       "classHash": "0xf53c28f9",
       "crc": "0xa0e05e19",
       "fields": {
-        "v0": 1,
-        "v1": "Art/VFX/EffectProvider/Player/pl_equip/epvr_ch02_081_0003.pfb"
+        "Standby": true,
+        "Path": "Art/VFX/EffectProvider/Player/pl_equip/epvr_ch02_081_0003.pfb"
       },
       "userdataPath": null
     },
@@ -1049,12 +1019,6 @@
       },
       {
         "instanceId": 3,
-        "field": "v31",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
         "field": "v32",
         "schemaType": "Data",
         "interpretedType": "U8"
@@ -1104,12 +1068,6 @@
       {
         "instanceId": 3,
         "field": "v44",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 3,
-        "field": "v45",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -1270,108 +1228,6 @@
         "interpretedType": "U8"
       },
       {
-        "instanceId": 12,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 12,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 13,
-        "field": "v2",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 13,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 13,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 13,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v8",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v9",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v10",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
         "instanceId": 17,
         "field": "v15",
         "schemaType": "Data",
@@ -1380,18 +1236,6 @@
       {
         "instanceId": 17,
         "field": "v17",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v20",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 17,
-        "field": "v21",
         "schemaType": "Data",
         "interpretedType": "U8"
       },
@@ -1406,12 +1250,6 @@
         "field": "v25",
         "schemaType": "Data",
         "interpretedType": "Vec4"
-      },
-      {
-        "instanceId": 18,
-        "field": "v0",
-        "schemaType": "Data",
-        "interpretedType": "U8"
       }
     ]
   }

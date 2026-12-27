@@ -95,18 +95,18 @@
       "crc": "0x9c4d1020",
       "fields": {
         "RenderOutputID": 31,
-        "v1": 1,
+        "v1": true,
         "SmallObjectCullingFactor": 1.0,
-        "v3": 0,
-        "v4": 0,
-        "v5": 1,
-        "v6": 1,
-        "v7": 1,
-        "v8": 1,
-        "v9": 1,
-        "v10": 1,
-        "v11": 1,
-        "v12": 0,
+        "Occluder": false,
+        "OcclusionCulling": false,
+        "DrawDefault": true,
+        "DrawShadowCast": true,
+        "DrawFarCascadeShadowCast": true,
+        "DrawEnvmap": true,
+        "DrawVoxelize": true,
+        "DrawRayTracing": true,
+        "DrawSignedDistanceField": true,
+        "Static": false,
         "Priority": 4,
         "StreamingPriority": 3,
         "v15": [
@@ -133,14 +133,14 @@
           32,
           65
         ],
-        "v19": "",
-        "v20": "",
-        "v21": "",
-        "v22": "",
-        "v23": "",
-        "v24": "",
-        "v25": "",
-        "v26": "",
+        "BaseColorMap": "",
+        "NormalMap": "",
+        "RoughnessMap": "",
+        "NormalRoughnessMap": "",
+        "EmissiveMap": "",
+        "AlphaMaskMap": "",
+        "HeightMap": "",
+        "MetallicMap": "",
         "v27": [
           255,
           255,
@@ -229,7 +229,7 @@
         ],
         "DepthBias": 0.0,
         "SlopeBias": 0.0,
-        "v47": "",
+        "BakedOcclusionMap": "",
         "v48": 0,
         "v49": [
           255,
@@ -244,7 +244,7 @@
           255
         ],
         "UserParamPerInstance": 0,
-        "v52": "Art/VFX/Decal/Prints/EM/em0008/11_em0008_FootStep_L.mdf2",
+        "CustomMaterial": "Art/VFX/Decal/Prints/EM/em0008/11_em0008_FootStep_L.mdf2",
         "v53": [
           3,
           0,
@@ -258,72 +258,6 @@
   "diagnostics": {
     "nativeDataInference": false,
     "interpretedFields": [
-      {
-        "instanceId": 4,
-        "field": "v1",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v3",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v4",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v5",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v6",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v7",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v8",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v9",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v10",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v11",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
-      {
-        "instanceId": 4,
-        "field": "v12",
-        "schemaType": "Data",
-        "interpretedType": "U8"
-      },
       {
         "instanceId": 4,
         "field": "v31",
