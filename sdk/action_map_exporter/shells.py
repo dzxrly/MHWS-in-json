@@ -8,13 +8,12 @@ from typing import Any
 from .action_data import load_japanese_names
 from .models import AmmoNameRecord, ShellCollisionReference, ShellEntryRecord
 from .collision_references import additional_collision_references
-from .utils import murmur3_utf16
+from .utils import murmur3_utf16, normalize_path
 
 _ENUM_PATTERN = re.compile(r"^\[(-?\d+)\]\s*(.*)$")
 _LEVEL_PATTERN = re.compile(r"(?:^|_)LV(\d+)(?:_|$)", re.IGNORECASE)
 _PLAYER_MINI_PARAM_PREFIX = "app.cShellminiParamPl"
 _TARGET_SCOPE = re.compile(r"/(Wp(?:0[0-9]|1[0-3]))/", re.IGNORECASE)
-_INT_MAX = 2_147_483_647
 
 
 class AmmoNameCatalog:
@@ -47,7 +46,10 @@ class ShellCatalog:
     @classmethod
     def load(cls, mhws_json_root: Path, natives_directory: Path) -> "ShellCatalog":
         enum_maps = _load_enum_maps(
-            _resolve_enums_path(mhws_json_root, natives_directory)
+            path=_resolve_enums_path(
+                root=mhws_json_root,
+                natives_directory=natives_directory,
+            )
         )
         action_data = natives_directory / "STM" / "GameDesign" / "Player" / "ActionData"
         entries: list[ShellEntryRecord] = []
@@ -61,59 +63,85 @@ class ShellCatalog:
             )
             if not path.is_file():
                 continue
-            rows: list[dict[str, Any]] = []
-            _find_shell_rows(json.loads(path.read_text(encoding="utf-8")), rows)
-            for entry_index, row in enumerate(rows):
-                package = _find_object_with_property(row, "_AttackCollisionID")
-                if package is None:
-                    continue
-                prefab_path = _find_string(package, "v1", ".pfb")
-                target_scope = _get_target_scope(prefab_path) or source_scope
-                main_param_path = _find_string(package, "path", ".user")
+            (document,) = json.loads(s=path.read_text(encoding="utf-8"))
+            rows = document["ace.user_data.ShellList"]["_DataList"]
+            shell_list_path = path.relative_to(natives_directory).as_posix()
+            for entry_index, item in enumerate(rows):
+                row = item["ace.user_data.ShellList.cData"]
+                package = row["_ShellPackage"]["ace.cShellPackage"]
+                prefab_path = normalize_path(
+                    value=package["_ShellPrefab"]["via.Prefab"]["Path"]
+                )
+                target_scope = (
+                    _get_target_scope(prefab_path=prefab_path) or source_scope
+                )
+                main_param = package["_MainParam"]
+                main_param_path = ""
                 collision_ids: set[int] = set()
                 collision_references: list[ShellCollisionReference] = []
-                collision_id = _get_int(package, "_AttackCollisionID", -1)
+                collision_id = package["_AttackCollisionID"]
                 if collision_id >= 0:
                     collision_ids.add(collision_id)
                     collision_references.append(
                         ShellCollisionReference(
-                            collision_id,
-                            "primary",
-                            "_AttackCollisionID",
-                            path.relative_to(natives_directory).as_posix(),
+                            collision_id=collision_id,
+                            role="primary",
+                            source_field="_AttackCollisionID",
+                            source_path=shell_list_path,
                         )
                     )
                 ammo_type_name = ""
                 mini_param_fields: tuple[tuple[str, str, object], ...] = ()
-                if main_param_path.strip():
-                    main_path = (
-                        natives_directory
-                        / "STM"
-                        / Path(main_param_path.replace("/", "\\") + ".3.json")
+                if main_param is not None:
+                    main_param_path = normalize_path(
+                        value=main_param["ace.user_data.ShellMainParam"]["path"]
                     )
-                    if main_path.is_file():
-                        main_document = json.loads(
-                            main_path.read_text(encoding="utf-8")
+                    main_path = natives_directory / "STM" / f"{main_param_path}.3.json"
+                    if not main_path.is_file():
+                        raise FileNotFoundError(
+                            f"{shell_list_path}[{entry_index}] _MainParam 缺少资源: {main_path}"
                         )
-                        additional = additional_collision_references(
-                            main_document, main_param_path
-                        )
-                        collision_references.extend(additional)
-                        collision_ids.update(ref.collision_id for ref in additional)
-                        ammo_type_name = _find_enum_name(main_document, "_ShellType")
-                        mini_param_fields = _player_mini_param_fields(main_document)
+                    (main_document,) = json.loads(
+                        s=main_path.read_text(encoding="utf-8")
+                    )
+                    mini_params = main_document["ace.user_data.ShellMainParam"][
+                        "_ShellMiniParams"
+                    ]
+                    additional = additional_collision_references(
+                        document=mini_params,
+                        source_path=main_param_path,
+                    )
+                    collision_references.extend(additional)
+                    collision_ids.update(ref.collision_id for ref in additional)
+                    mini_param_fields = _player_mini_param_fields(
+                        mini_params=mini_params
+                    )
+                    ammo_type_name = next(
+                        (
+                            enum_name(value=value)
+                            for _, name, value in mini_param_fields
+                            if name == "_ShellType"
+                        ),
+                        "",
+                    )
 
-                fixed_id = _get_int(row, "_FixedID", -1)
+                fixed_id = row["_FixedID"]
                 fixed_name = _resolve_fixed_name(
-                    enum_maps, source_scope, target_scope, fixed_id
+                    maps=enum_maps,
+                    source_scope=source_scope,
+                    target_scope=target_scope,
+                    fixed_id=fixed_id,
                 )
-                shell_name_hash = _get_int(package, "_ShellNameHash", -1)
+                shell_name_hash = package["_ShellNameHash"]
                 if shell_name_hash >= 0 and (
                     not fixed_name.strip()
-                    or murmur3_utf16(fixed_name) != shell_name_hash
+                    or murmur3_utf16(value=fixed_name) != shell_name_hash
                 ):
                     hashed_name = _resolve_name_hash(
-                        enum_maps, source_scope, target_scope, shell_name_hash
+                        maps=enum_maps,
+                        source_scope=source_scope,
+                        target_scope=target_scope,
+                        name_hash=shell_name_hash,
                     )
                     if hashed_name.strip():
                         fixed_name = hashed_name
@@ -121,15 +149,15 @@ class ShellCatalog:
                 entries.append(
                     ShellEntryRecord(
                         source_scope=source_scope,
-                        shell_list_path=path.relative_to(natives_directory).as_posix(),
+                        shell_list_path=shell_list_path,
                         entry_index=entry_index,
                         target_scope=target_scope,
                         fixed_id=fixed_id,
                         fixed_name=fixed_name,
                         shell_name_hash=shell_name_hash,
                         ammo_type_name=ammo_type_name,
-                        prefab_path=prefab_path.replace("\\", "/"),
-                        main_param_path=main_param_path.replace("\\", "/"),
+                        prefab_path=prefab_path,
+                        main_param_path=main_param_path,
                         collision_ids=tuple(sorted(collision_ids)),
                         collision_references=tuple(collision_references),
                         ammo_level=int(level.group(1)) if level else None,
@@ -138,9 +166,12 @@ class ShellCatalog:
                 )
         entries.sort(key=lambda entry: (entry.source_scope, entry.entry_index))
         return cls(
-            entries,
-            _load_ammo_names(natives_directory, enum_maps),
-            _load_core_ammo_types(enum_maps),
+            entries=entries,
+            ammo_names=_load_ammo_names(
+                natives_directory=natives_directory,
+                enum_maps=enum_maps,
+            ),
+            core_ammo_types=_load_core_ammo_types(maps=enum_maps),
         )
 
     def get_core_ammo_type_name(self, entry: ShellEntryRecord) -> str | None:
@@ -209,7 +240,10 @@ def _enum_types(source_scope: str, target_scope: str) -> tuple[str, ...]:
         f"app.{source_scope}Shell.FixedID",
         f"ace.{source_scope}Shell.FixedID",
     )
-    return (*base, "app.WpGunShell.FixedID") if target_scope == "Ammo" else base
+    # Wp12 uses the gun enum even when its prefab has a weapon-specific RCOL.
+    if source_scope == "Wp12" or target_scope == "Ammo":
+        return (*base, "app.WpGunShell.FixedID")
+    return base
 
 
 def _resolve_fixed_name(
@@ -257,20 +291,20 @@ def _load_ammo_names(
                     path=design / "Text/Excel_Data" / f"Item{suffix}.msg.23.json",
                 )
             )
-            _find_objects_with_property(
-                element=json.loads(path.read_text(encoding="utf-8")),
-                property_name="_ItemId",
-                output=rows,
+            (document,) = json.loads(s=path.read_text(encoding="utf-8"))
+            rows.extend(
+                item["app.user_data.ItemData.cData"]
+                for item in document["app.user_data.ItemData"]["_Values"]
             )
     item_values = {
         name: value for value, name in enum_maps.get("app.ItemDef.ID", {}).items()
     }
     names: list[AmmoNameRecord] = []
     for row in rows:
-        if _find_enum_name(row, "_Type") != "SHELL":
+        if enum_name(value=row["_Type"]) != "SHELL":
             continue
-        item_id = _find_enum_name(row, "_ItemId")
-        name_guid = row.get("_RawName", "")
+        item_id = enum_name(value=row["_ItemId"])
+        name_guid = row["_RawName"]
         japanese_name = messages.get(str(name_guid).casefold(), "")
         if (
             not item_id.strip()
@@ -284,10 +318,10 @@ def _load_ammo_names(
             AmmoNameRecord(
                 item_id=item_id,
                 item_value=item_values[item_id],
-                order=_get_int(row, "_SortId", _INT_MAX),
+                order=row["_SortId"],
                 name_guid=name_guid,
                 japanese_name=japanese_name,
-                japanese_name_hash=murmur3_utf16(japanese_name),
+                japanese_name_hash=murmur3_utf16(value=japanese_name),
             )
         )
     distinct: dict[str, AmmoNameRecord] = {}
@@ -298,91 +332,17 @@ def _load_ammo_names(
     )
 
 
-def _find_shell_rows(element: Any, output: list[dict[str, Any]]) -> None:
-    if isinstance(element, dict):
-        if "_ShellPackage" in element and "_FixedID" in element:
-            output.append(element)
-        for value in element.values():
-            _find_shell_rows(value, output)
-    elif isinstance(element, list):
-        for value in element:
-            _find_shell_rows(value, output)
-
-
-def _find_objects_with_property(
-    element: Any,
-    property_name: str,
-    output: list[dict[str, Any]],
-) -> None:
-    if isinstance(element, dict):
-        if property_name in element:
-            output.append(element)
-        for value in element.values():
-            _find_objects_with_property(value, property_name, output)
-    elif isinstance(element, list):
-        for value in element:
-            _find_objects_with_property(value, property_name, output)
-
-
-def _find_object_with_property(
-    element: Any,
-    property_name: str,
-) -> dict[str, Any] | None:
-    if isinstance(element, dict):
-        if property_name in element:
-            return element
-        for value in element.values():
-            found = _find_object_with_property(value, property_name)
-            if found is not None:
-                return found
-    elif isinstance(element, list):
-        for value in element:
-            found = _find_object_with_property(value, property_name)
-            if found is not None:
-                return found
-    return None
-
-
-def _find_string(element: Any, property_name: str, suffix: str) -> str:
-    if isinstance(element, dict):
-        value = element.get(property_name)
-        if isinstance(value, str) and value.casefold().endswith(suffix.casefold()):
-            return value
-        for child in element.values():
-            found = _find_string(child, property_name, suffix)
-            if found:
-                return found
-    elif isinstance(element, list):
-        for child in element:
-            found = _find_string(child, property_name, suffix)
-            if found:
-                return found
-    return ""
-
-
 def _player_mini_param_fields(
-    element: Any,
+    mini_params: list[dict[str, Any]],
 ) -> tuple[tuple[str, str, object], ...]:
-    output: list[tuple[str, str, object]] = []
-
-    def visit(value: Any) -> None:
-        if isinstance(value, dict):
-            for key, child in value.items():
-                if key.startswith(_PLAYER_MINI_PARAM_PREFIX) and isinstance(
-                    child, dict
-                ):
-                    output.extend(
-                        (key, name, field)
-                        for name, field in child.items()
-                        if isinstance(field, (str, int, float, bool))
-                    )
-                visit(child)
-        elif isinstance(value, list):
-            for child in value:
-                visit(child)
-
-    visit(element)
-    return tuple(output)
+    return tuple(
+        (owner, name, value)
+        for item in mini_params
+        for owner, fields in item.items()
+        if owner.startswith(_PLAYER_MINI_PARAM_PREFIX)
+        for name, value in fields.items()
+        if isinstance(value, (str, int, float, bool))
+    )
 
 
 def enum_name(value: object) -> str:
@@ -393,29 +353,10 @@ def enum_name(value: object) -> str:
     return match.group(2).strip() if match else value
 
 
-def _find_enum_name(element: Any, property_name: str) -> str:
-    if isinstance(element, dict):
-        value = element.get(property_name)
-        if isinstance(value, str):
-            match = _ENUM_PATTERN.match(value)
-            return match.group(2).strip() if match else value
-        for child in element.values():
-            found = _find_enum_name(child, property_name)
-            if found:
-                return found
-    elif isinstance(element, list):
-        for child in element:
-            found = _find_enum_name(child, property_name)
-            if found:
-                return found
-    return ""
-
-
 def _get_target_scope(prefab_path: str) -> str | None:
-    normalized = prefab_path.replace("\\", "/")
-    if "/wpguncommon/" in normalized.casefold():
+    if "/wpguncommon/" in prefab_path.casefold():
         return "Ammo"
-    match = _TARGET_SCOPE.search(normalized)
+    match = _TARGET_SCOPE.search(prefab_path)
     return f"Wp{int(match.group(1)[2:]):02d}" if match else None
 
 
@@ -428,8 +369,3 @@ def _resolve_enums_path(root: Path, natives_directory: Path) -> Path:
     if path is None:
         raise FileNotFoundError("在输出根目录下未找到 Enums_Internal.json")
     return path
-
-
-def _get_int(element: dict[str, Any], name: str, fallback: int) -> int:
-    value = element.get(name)
-    return value if isinstance(value, int) and not isinstance(value, bool) else fallback

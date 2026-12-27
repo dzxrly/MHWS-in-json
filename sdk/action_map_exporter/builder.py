@@ -276,9 +276,14 @@ def build_action_map(
             shells=shells,
             natives_directory=action_catalog.natives_directory,
         )
+        direct_paths = direct_shells.scan(
+            resolution=shell_resolution,
+            **shell_inputs,
+        )
         native_paths = [
             *gunlance_shells.scan(**shell_inputs),
             *shell_triggers.scan(
+                direct_paths=direct_paths,
                 code_cache=code_cache,
                 pipeline=pipeline,
                 resolution=shell_resolution,
@@ -287,10 +292,7 @@ def build_action_map(
                 request_sets=request_sets,
                 **shell_inputs,
             ),
-            *direct_shells.scan(
-                resolution=shell_resolution,
-                **shell_inputs,
-            ),
+            *direct_paths,
         ]
         scanner = MotionSetScanner(
             image,
