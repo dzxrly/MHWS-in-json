@@ -133,7 +133,7 @@
 
 ## 用户文档与 Git 协作
 
-- 数据库 Release 和网站共用 `Publish database and website` 工作流。仅在默认分支手动运行 `workflow_dispatch`。同一次运行完成回归测试、数据库导出和前端构建，上传 `web/dist/` 到[发布工作流](.github/workflows/release.yml)中指定的 Cloudflare Pages 项目。默认（`stage_only=false`）随后发布同一提交的数据库压缩包。勾选 `stage_only` 时仍部署网站，数据库压缩包和 `release.json` 仅作为一个 Actions artifact 保留 3 天，不创建或更新 GitHub Release。推送、标签和 PR 不触发构建。
+- 数据库 Release 和网站共用 `Publish database and website` 工作流。仅在默认分支手动运行 `workflow_dispatch`。同一次运行完成回归测试、数据库导出和前端构建，上传 `web/dist/` 到[发布工作流](.github/workflows/release.yml)中指定的 Cloudflare Pages 项目后，再发布同一提交的数据库压缩包。推送、标签和 PR 不触发构建。
 - 切换到手动发布时，在仓库 Actions 配置中添加 `CLOUDFLARE_API_TOKEN`（Secret，所属账户的 Cloudflare Pages 编辑权限）和 `CLOUDFLARE_ACCOUNT_ID`（Variable）。同时在 Pages 项目的 **Build → Branch control** 关闭生产分支自动部署，并把预览分支设为 **None**。GitHub 工作流和 Pages 的 Git 集成各自控制触发方式。[Cloudflare 分支控制说明](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
 - 根 `README.md` 和 `sdk/README.md` 默认英文。各自的日语、繁体中文和简体中文版本分别放在对应 `docs/` 目录下的 `README.ja.md`、`README.zh-Hant.md` 和 `README.zh-Hans.md`。每组四语互链，顶部导航按游戏语言顺序排列为日本語、English、繁體中文、简体中文，当前语种使用纯文本。改动影响用户的功能、配置、命令或产物时，同批更新对应文档的各语言版本。
 - 根 README 面向下载数据或运行导出的用户，目录树与当前代码对应，简洁说明网站、数据用途和运行方式，保留既有 PyREUser3 品牌区块。工作簿文档应解释 `MappingNameSource` 表示名称从哪里获得，`MappingConfidence` 表示映射依据的确定程度。Cloudflare 部署教程不放进根 README。公开文档和 PR 说明避免披露私有上游项目的名称和地址。

@@ -69,7 +69,7 @@ The build writes prerendered pages in multiple languages, `sitemap.xml` and `rob
 
 ## Release archives
 
-Maintainers publish both the database archives and the website from the same commit. To publish, open **Actions → Publish database and website → Run workflow** and select `main`. `stage_only` defaults to `false`; when set to `true`, the website is still deployed, while the database archives and `release.json` are kept only as an Actions artifact for 3 days.
+Maintainers publish both the database archives and the website from the same commit. To publish, open **Actions → Publish database and website → Run workflow** and select `main`.
 
 `DATABASE_<language>_<version>.zip` contains the database workbooks for one language:
 

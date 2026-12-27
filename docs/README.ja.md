@@ -69,7 +69,7 @@ tests/
 
 ## 配布用アーカイブ
 
-データベースのアーカイブとサイトは同じコミットから公開します。公開するには、メンテナーが **Actions → Publish database and website → Run workflow** で `main` を選んでワークフローを実行します。`stage_only` の既定値は `false` です。`true` にした場合もサイトはデプロイされますが、データベースのアーカイブと `release.json` は Actions のアーティファクトとして 3 日間のみ保持されます。
+データベースのアーカイブとサイトは同じコミットから公開します。公開するには、メンテナーが **Actions → Publish database and website → Run workflow** で `main` を選んでワークフローを実行します。
 
 `DATABASE_<言語>_<バージョン>.zip` は言語ごとに用意し、次のデータベースブックを収録します。
 

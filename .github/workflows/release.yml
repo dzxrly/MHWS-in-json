@@ -2,11 +2,6 @@ name: Publish database and website
 
 on:
   workflow_dispatch:
-    inputs:
-      stage_only:
-        description: Still deploy the website. Save database ZIPs only as an Actions artifact without creating or updating a release.
-        type: boolean
-        default: false
 
 permissions:
   actions: read
@@ -98,27 +93,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4.177.0 pages deploy web/dist --project-name=mhws-in-json --branch=$env:GITHUB_REF_NAME --commit-hash=$env:GITHUB_SHA
 
-      - name: Prepare release metadata
-        if: inputs.stage_only
-        shell: pwsh
-        env:
-          PYTHONUTF8: "1"
-        run: python .github/scripts/release_notes.py --format json --output output/release.json
-
-      - name: Stage database archives
-        if: inputs.stage_only
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: database-${{ env.RELEASE_VERSION }}
-          path: |
-            output/*.zip
-            output/release.json
-          retention-days: 3
-          compression-level: 0
-          if-no-files-found: error
-
       - name: Publish release
-        if: ${{ !inputs.stage_only }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
