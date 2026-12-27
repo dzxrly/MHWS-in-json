@@ -302,6 +302,7 @@ export default {
     checkReference: "This check is expanded elsewhere in the tree.",
     actionNameHelp: "Actions without a verified localized name use their ActionID class name. Parameter variants are numbered separately.",
     compactCheck: "This internal check keeps both branches when its input is unverified or the current scenario leaves it unresolved.",
+    missingSceneInputs: "The conditions are known. Both branches remain visible because the scenario lacks information or a required position reference is invalid.",
     passedChecks: "Internal checks along this path ({0} resolved for this scenario)",
     checkResult: "{0}: {1}",
     reevaluate: "Conditions are evaluated again after an action or state change.",

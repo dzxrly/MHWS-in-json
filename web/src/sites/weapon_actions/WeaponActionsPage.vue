@@ -230,7 +230,7 @@ function format(column: (typeof columns)[number], row: Hit) {
             </tr>
           </thead>
           <tbody v-for="(group, index) in groups" :key="`${index}:${query}`">
-            <tr v-if="group.rows.length > 1" class="move-heading">
+            <tr class="move-heading">
               <th scope="rowgroup" :colspan="columns.length + 1" :title="group.internal || undefined">
                 <span>{{ group.name }}</span>
               </th>
@@ -238,7 +238,6 @@ function format(column: (typeof columns)[number], row: Hit) {
             <tr v-for="(row, i) in group.rows" :key="i">
               <th scope="row" class="hit-heading">
                 <span class="record-id">#{{ row.request }}</span>
-                <strong v-if="group.rows.length === 1" :title="group.internal || undefined">{{ group.name }}</strong>
                 <details v-if="row.condition && row.condition.length > 60" class="condition">
                   <summary :aria-label="`${conditionPreview(row.condition)} · ${copy.condition} · ${copy.move} ${index + 1} · ${group.name} #${row.request} (${i + 1}/${group.rows.length})`">
                     <span class="preview">{{ conditionPreview(row.condition) }}</span>
@@ -333,7 +332,6 @@ function format(column: (typeof columns)[number], row: Hit) {
 }
 .record-id { margin-right: 8px; color: var(--primary); font: 700 13px var(--mono); }
 .hit-heading .condition { color: var(--on-surface-variant); font-size: 14px; }
-.hit-heading strong + .condition { display: block; margin-top: 3px; }
 details.condition { display: inline; }
 .condition summary {
   display: inline;

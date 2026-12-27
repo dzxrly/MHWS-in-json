@@ -13,7 +13,7 @@ from ..native.bindings import register, pointer, add, dereference
 from ..workflow.semantic_recovery import command_binding
 from .predicates import RuleRegistry
 from .values import enum_number
-from .common_conditions import receipt
+from ..native.unfair import unfair_receipt
 from ..config import (
     ARRAY_LENGTH,
     BOOLEAN_TYPE,
@@ -50,7 +50,6 @@ from ..config import (
     STACK_SIZE,
     STACK_VERSION,
     UNFAIR_ACTIVE_FIELD,
-    UNFAIR_ACTIVE_OFFSET,
     UNFAIR_ROUTINE_COMMAND,
     VOID_TYPE,
     ARRAY_ELEMENTS,
@@ -556,7 +555,6 @@ class Machine:
                 reason="此无参数命令的布尔判断尚未恢复：" + bound["commandType"],
             )
             node["summary"] = {
-                "cCheckUnfairRoutineActive": "当前是否满足启动不公平行为流程的条件",
                 "cCheckOccludedToDest": "目标是否被遮挡",
             }.get(
                 bound["commandType"].split(".")[-1], bound["commandType"].split(".")[-1]
@@ -564,29 +562,26 @@ class Machine:
         self.nodes[key] = node
         node["true"] = self.walk(after, self.complete_call(s, event, 1))
         node["false"] = self.walk(after, self.complete_call(s, event, 0))
-        if self.reviewed_effects and bound["commandType"] == UNFAIR_ROUTINE_COMMAND:
-            node["expression"] = dict(
-                kind="unknown",
-                reason="目标有效性及 checkTargetCharaUnfair 的完整资格条件尚未核实；不能把该命令当作读取已激活标志",
-            )
-            node["semanticEvidence"] = copy.deepcopy(
-                receipt()["evidence"]["unfair_active"]
-            )
+        if bound["commandType"] == UNFAIR_ROUTINE_COMMAND:
+            # The parameterless predicate is bound with its resource table in
+            # builder. Only the true continuation performs the onExecute write.
+            proof = unfair_receipt()
             effect = key + "-activate"
             self.nodes[effect] = dict(
                 id=effect,
                 kind="mutation",
                 effect="write_context_field",
-                summary="启动不公平行为流程",
+                summary="开启特殊应对状态",
                 nativeField=UNFAIR_ACTIVE_FIELD,
-                nativeOffset=UNFAIR_ACTIVE_OFFSET,
+                nativeOffset=hex(proof["constants"]["activeOffset"]),
                 nativeValue=True,
                 nativeSite=site,
-                evidence=copy.deepcopy(receipt()["evidence"]["unfair_active"][0]),
+                evidence=copy.deepcopy(x=proof["evidence"][0]),
+                invalidateSnapshot=False,
                 next=node["true"],
             )
             node["true"] = effect
-        if self.reviewed_effects and bound.get("argumentIndex") is None:
+        elif self.reviewed_effects and bound.get("argumentIndex") is None:
             from .navigation_conditions import recover_navigation_condition
 
             recovered = recover_navigation_condition(node)

@@ -1,0 +1,1362 @@
+{
+  "commands": {
+    "app.btable.EmCommonCommand.cCheckUnfairRoutineActive": {
+      "type": "app.btable.EmCommonCommand.cCheckUnfairRoutineActive",
+      "method": "onExecute1460733",
+      "address": "0x140f86000",
+      "end": "0x140f8614d",
+      "nativeBytes": "5657534881ec80000000488b05ef46dd144831e048894424784d85c0745a4c89c6498b00488b00483b055254e41475484889cf488b4628488b4068488b40404c8b8000010000c744242000000000488d5c24504889d94889fa41b101e8cf8164ff488b03488944244048b9ffffffff000000804885c8741c31db488b4c24784831e1e8797e780489d84881c4800000005b5f5ec331db488d5424404889f94531c04531c9e837d480ff4885c074cc4c8b40184d85c074c1498378100074ba488b4628488b5068c5f82805a2857e0e4c8d4c2450c4c1782901c5fa1005a8857e0e488b050113720e488d4c2448488901c5fb100d89857e0ec4c17b114910c4c17a11411841c7411c0000000031db885c243048894c2428885c2420c6442438014889f9e8b9506eff84c00f844bffffff488b4628488b4068488b4040488b8078020000c6404401b301e92dffffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "ace.btable.cCommandWork"
+      ],
+      "slot": 6,
+      "references": {
+        "0x5c": {
+          "target": "target"
+        },
+        "0xa4": {
+          "target": "player"
+        },
+        "0x122": {
+          "target": "qualification"
+        }
+      },
+      "ripChecks": [
+        {
+          "instructionOffset": "0x27",
+          "mnemonic": "cmp",
+          "operand": 1,
+          "classType": "app.cEnemyBTableCommandWork"
+        },
+        {
+          "instructionOffset": "0xc6",
+          "mnemonic": "vmovaps",
+          "operand": 1,
+          "valueBytes": "00000000000000000000000000000000"
+        },
+        {
+          "instructionOffset": "0xd8",
+          "mnemonic": "vmovss",
+          "operand": 1,
+          "valueBytes": "00000000"
+        },
+        {
+          "instructionOffset": "0xe0",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "0000000000000000"
+        },
+        {
+          "instructionOffset": "0xef",
+          "mnemonic": "vmovsd",
+          "operand": 1,
+          "valueBytes": "0000000000000000"
+        }
+      ]
+    }
+  },
+  "helpers": {
+    "qualification": {
+      "type": "app.EnemyUtil",
+      "method": "checkTargetCharaUnfair1042432",
+      "address": "0x14066b1e0",
+      "end": "0x14066bd87",
+      "nativeBytes": "4157415641554154565755534881ecc8010000c57829a424b0010000c578299c24a0010000c57829942490010000c578298c2480010000c57829842470010000c5f829bc2460010000c5f829b424500100004c89c34889d64889cf488b842438020000488b0db6f46e154831e148898c2448010000458a21c4c17a107118c4c17b107910440fb628c57a1040044c8b7240498b96200300004889f941b890000000e8baffb70484c07519498b96100300004889f941b890000000e851ffb70484c0746731ed488b8c24480100004831e1e84b2c0a0589e8c5f828b42450010000c5f828bc2460010000c57828842470010000c578288c2480010000c57828942490010000c578289c24a0010000c57828a424b00100004881c4c80100005b5d5f5e415c415d415e415fc380bc2448020000000f84f2000000488b4640488b8000010000488b4014488d9424c80000004889024889f94531c0e85329c9044885c00f84c4000000488b48104885c90f84b700000048837918000f84ac00000048837830000f84a1000000488b40184885c00f849400000048837810000f84890000008b48084805f0030000480fbaf03f488b4070488b4058488b4058488b80080100004c8b781041837f1c007e5d31ed4d8b74ef20498b46108b50104889f94c8d8424c4000000e8f541f90484c0742f488b4640488b80d80100008b48143b8c24c40000007518418b4e1885c90f88b1feffff3988e00000000f84a5feffff48ffc54963471c4839c57ca541b7014885db0f847c03000048837b10000f8471030000488b83e0000000488b50204889f9e8cca2e1044885c074364989c6488b00488b08488b15cf437515e8e247b80484c0741d498b56704889f941b81d000000e8dcfdb70440b50184c00f8536feffff80bc2430020000000f8412030000488b4640488b80780200004885c00f84fe020000807810000f84f4020000807813000f84ea020000488b8bb8030000488b4958488b49104823482048894c24580f84cc0200004c8b7818418b473c40b501413b47340f8ecdfdffff488b15e10679154889f94531c0e886bcc7044989c64d85ff7431418b460885c078484d397e1074464c89f9e8f8cad204498b4e104889c8f04d0fb17e1075f14885c9742ae8bfd1d204eb23488b15ae0172154889f94531c0e83bbcc7044889f94889c2e860a24005eb044d897e1048bdffffffffffffff7f4d8b46104c8db424f00000004889f94c89f2e889c5e1ff498b46104c8dbc24a000000049894710c4c1781006c4c17829074c8d75f94d21feb00189442454c46279180d4debff0ec57a1015e1ae000f4889f94c89fae8a67d820784c00f84cf010000498b6e10488b4640488b8078020000488b50184889f94989e8e8f031a6054885c0741848b9ffffffffffffff7f4821c8c57a105808c57b1020eb27488b15fc0372154889f94531c0e871bbc7044889f94889c2e896a14005c4411857e4c4412057db48856c24587484488b6b104885ed75104889f9ba460000004531c0e85cde4205488b6d184885ed75104889f9ba460000004531c0e843de42054889e9488dac24f00000004889eae88010c204c5fa108424f8000000c5fb108c24f0000000c5fb118c2480000000c5fa11842488000000c57813a424d0000000c57a119c24d800000031c0898424dc0000004889e94889fa4c8d8424800000004c8d8c24d0000000e896b0c204c5fb108424f0000000c5fb11442470c5fa108424f8000000c5fa11442478488b4618c5fa104018c5fb104810c5fb114c2460c5fa11442468c57813a424d0000000c57a119c24d800000031c0898424dc0000004889e94889fa4c8d4424604c8d8c24d0000000e82bb0c204c5fa108424f8000000c5fb108c24f0000000c5fb118c24f0000000c5fa118424f8000000c74424540000000031c0898424fc0000004889f9488d5424704989e8e806dfec04c5b054c040b501c4c1782ec20f8223feffffe924fbffff40b501f6442454010f8516fbffff4531ff488b4640488b800801000083785400400f95c5488b0524be7f154c8b70604584e40f843d0300004000ed488b0d55048a1531c083b9d00100000d0f94c14585ed750e88c8488d0d73c6070fc57a1004814080c5024584ff740ac5fa10056dedff0eeb1931c04883bb10010000000f94c0488d0d4fc6070fc5fa1004814c8da4249800000049c7042400000000488b05c3bb030f488d8c24300100004889014c8d8c24d0000000c4c1781339c4c17a11710841c7410c0000000048894c24404c8964243840886c2430c57a11442428c5fa114424204c8d8424f00000004889f94c89f2e8d73bc2ff40b50184c00f8421faffff488b464080bc243002000000750a80bc244002000000743c488b880801000083794827742f488b88d80100008379140075224c8d8424f00000004889f94c89f2e857a2c604480fbae0350f82d1f9ffff488b4640488b800801000083785402741d4c8d8424f00000004889f94c89f2e828a2c6040fbae00a0f82a3f9ffff488b05c7bc7f15488b50604c8d8424f00000004889f9e80332c3048038000f887ff9ffff48c784249800000000000000488b05afba030f488d8c24200100004889014c8d8c2430010000c4c1781339c4c17a11710841c7410c0000000048894c24404c89642438c644243001c74424280000a040c7442420000020414c8d8424d00000004889f94c89f2e8bf3ac2ff84c0741d4c8d8424d00000004889f94c89f2e878a1c6040fbae01b0f82f3f8ffff488b4640488b80d80100008b401483f8110f84ac01000083f8020f85d1f8ffff4584ff0f85ea0200004c8b73104d85f675104889f9ba460000004531c0e89cda42054d8b76184d85f675104889f9ba460000004531c0e883da42054c8dbc24300100004c89f14c89fae8c00cc204c4c17a104708c4c17b100f4c8d8c2420010000c4c17b1109c4c17a11410831c04189410c4c8d842410010000c4c1781338c4c17a1170084189400c4c8db424300100004c89f14889fae8e2acc204c4c17a1006c4c17a104e04c4c17a105608c5f259c9c5fa59c0c5fa58c1c5ea59cac5f258c0c5fa100d0debff0ec5f82ec80f8620020000488b93d0000000488b02488b40e84889f9ff10488b4018488b4e40488b89d80100008b91e0000000448b05c0038c1585d278134139d07e0e488b4820480fa3d10f82b8f7ffff8b0d93038c15e99e0100004584ff0f85a4f7ffff488b83100100004885c0740fc5fa107018c5fb107810e99ffcffff4c8b63104d85e475104889f9ba460000004531c0e85dd942054d8b6424184d85e475104889f9ba460000004531c0e843d94205488d9424f00000004c89e14989d4e8800bc2044c89e0c4c17b103c24c4c17a10742408e944fcffff4584ff0f85980100004c8b73104d85f675104889f9ba460000004531c0e8f9d842054d8b76184d85f675104889f9ba460000004531c0e8e0d842054c8dbc24300100004c89f14c89fae81d0bc204c4c17a104708c4c17b100f4c8d8c2420010000c4c17b1109c4c17a11410831c04189410c4c8d842410010000c4c1781338c4c17a1170084189400c4c8db424300100004c89f14889fae83fabc204c4c17a1006c4c17a104e04c4c17a105608c5f259c9c5fa59c0c5fa58c1c5ea59cac5f258c0c5fa100d6ae9ff0ec5f82ec80f86ce000000488b93d0000000488b02488b40e84889f9ff10488b4018488b4e40488b89d80100008b91e0000000448b051d028c1585d278134139d07e0e488b4820480fa3d10f8215f6ffff8b0df8018c1585c90f88de0000004139c80f8ed500000041b80100000049d3e039ca0f84eff5ffff4c2340200f84e3f5ffffe9e0f5ffff488b157c5e8c154c8d842430010000c4c1781338c4c17a11700841c7400c000000004889f941b902000000e88b622b00488b4e40488b89d80100008b89e000000039c80f8495f5ffff8b1570018c15eb4f488b152b5e8c154c8d842430010000c4c1781338c4c17a11700841c7400c000000004889f941b911000000e83a622b00488b4e40488b89d80100008b89e000000039c80f8444f5ffff8b1527018c1539d00f8438f5ffff39d10f852ef5ffffe92bf5ffff39ca0f8521f5ffffe91ef5ffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.cEnemyContextHolder",
+        "app.HunterCharacter",
+        "System.Nullable`1<via.vec3>",
+        "System.Boolean",
+        "System.Nullable`1<System.Single>",
+        "System.Boolean",
+        "System.Boolean"
+      ],
+      "references": {
+        "0xa1": {
+          "target": "bit"
+        },
+        "0xba": {
+          "target": "continueFlag"
+        },
+        "0x158": {
+          "target": "enemy"
+        },
+        "0x1e6": {
+          "target": "stageFromFixed"
+        },
+        "0x24f": {
+          "target": "action"
+        },
+        "0x269": {
+          "target": "class_hierarchy_check"
+        },
+        "0x27f": {
+          "target": "bit"
+        },
+        "0x5c5": {
+          "target": "voxelManager",
+          "operand": 1
+        },
+        "0x694": {
+          "target": "query"
+        },
+        "0x713": {
+          "target": "node"
+        },
+        "0x722": {
+          "target": "voxelManager",
+          "operand": 1
+        },
+        "0x738": {
+          "target": "rw"
+        },
+        "0x7ac": {
+          "target": "query"
+        },
+        "0x7c3": {
+          "target": "node"
+        },
+        "0x80f": {
+          "target": "nullReference"
+        },
+        "0x828": {
+          "target": "nullReference"
+        },
+        "0x83b": {
+          "target": "positionBody"
+        },
+        "0x889": {
+          "target": "difference"
+        },
+        "0x8ed": {
+          "target": "InvalidAreaNo",
+          "operand": 1
+        },
+        "0x90b": {
+          "target": "areaSequence",
+          "operand": 1
+        },
+        "0x94e": {
+          "target": "nullReference"
+        },
+        "0x968": {
+          "target": "nullReference"
+        },
+        "0x97b": {
+          "target": "positionBody"
+        },
+        "0x9b2": {
+          "target": "nullReference"
+        },
+        "0x9cb": {
+          "target": "nullReference"
+        },
+        "0x9de": {
+          "target": "positionBody"
+        },
+        "0xa2c": {
+          "target": "difference"
+        },
+        "0xa90": {
+          "target": "InvalidAreaNo",
+          "operand": 1
+        },
+        "0xaae": {
+          "target": "areaSequence",
+          "operand": 1,
+          "add": -8
+        },
+        "0xae5": {
+          "target": "enemyManager",
+          "operand": 1
+        },
+        "0xb10": {
+          "target": "areaAtPoint"
+        },
+        "0xb2e": {
+          "target": "areaSequence",
+          "operand": 1
+        },
+        "0xb36": {
+          "target": "enemyManager",
+          "operand": 1
+        },
+        "0xb61": {
+          "target": "areaAtPoint"
+        },
+        "0xb7f": {
+          "target": "areaSequence",
+          "operand": 1,
+          "add": -8
+        }
+      },
+      "ripChecks": [
+        {
+          "instructionOffset": "0x262",
+          "mnemonic": "mov",
+          "operand": 1,
+          "classType": "app.cHunterActionBase"
+        },
+        {
+          "instructionOffset": "0x5f6",
+          "mnemonic": "lea",
+          "operand": 1,
+          "valueBytes": "0000404000002041"
+        },
+        {
+          "instructionOffset": "0x622",
+          "mnemonic": "lea",
+          "operand": 1,
+          "valueBytes": "000070410000a041"
+        },
+        {
+          "instructionOffset": "0x63e",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "0000000000000000"
+        },
+        {
+          "instructionOffset": "0x752",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "0000000000000000"
+        },
+        {
+          "instructionOffset": "0x8b3",
+          "mnemonic": "vmovss",
+          "operand": 1,
+          "valueBytes": "0000803e",
+          "constant": "distanceSquared"
+        },
+        {
+          "instructionOffset": "0x8ed",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "ff000000",
+          "constant": "InvalidAreaNo"
+        },
+        {
+          "instructionOffset": "0x90b",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "11000000",
+          "constant": "CHAMPION_NEST_AREA_NO"
+        },
+        {
+          "instructionOffset": "0xa56",
+          "mnemonic": "vmovss",
+          "operand": 1,
+          "valueBytes": "0000803e"
+        },
+        {
+          "instructionOffset": "0xa90",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "ff000000"
+        },
+        {
+          "instructionOffset": "0xaae",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "04000000",
+          "constant": "EM0167_AREA_MOVE_NEST_AREA_NO"
+        },
+        {
+          "instructionOffset": "0xb2e",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "11000000"
+        },
+        {
+          "instructionOffset": "0xb7f",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "04000000"
+        }
+      ]
+    },
+    "target": {
+      "type": "app.cEmModuleTarget",
+      "method": "getTarget595327",
+      "address": "0x1405ce230",
+      "end": "0x1405ce260",
+      "nativeBytes": "4889c848634c2428498b5038488b4cca204584c9740683797801750b4883c160488b09488908c3488d0d1aeb8815ebf0",
+      "returns": "app.TARGET_ACCESS_KEY",
+      "parameters": [
+        "System.Boolean",
+        "app.cEmModuleTarget.TARGET_ORDER"
+      ],
+      "references": {
+        "0x27": {
+          "target": "invalid",
+          "operand": 1
+        }
+      },
+      "ripChecks": [
+        {
+          "instructionOffset": "0x27",
+          "mnemonic": "lea",
+          "operand": 1,
+          "valueBytes": "ffffffffffffffff"
+        }
+      ]
+    },
+    "invalidKey": {
+      "type": "app.TARGET_ACCESS_KEY",
+      "method": ".cctor9789",
+      "address": "0x146301ea0",
+      "end": "0x146301eac",
+      "nativeBytes": "48c705cdaeb50fffffffffc3",
+      "returns": "System.Void",
+      "parameters": [],
+      "references": {
+        "0x0": {
+          "target": "invalid",
+          "operand": 0
+        }
+      }
+    },
+    "player": {
+      "type": "app.TargetAccessKeyUtil",
+      "method": "getPlayerManageInfo1449611",
+      "address": "0x1407934e0",
+      "end": "0x140793550",
+      "nativeBytes": "565755534883ec28833a00755f4489cb4489c54889cf488b059b366e15448b42044889c241b902000000e801b2eaff4885c074384889c64084ed7510488b46104885c074274883781800742084db7510488b56184889f9e8b4efe00484c0740c4889f04883c4285b5d5f5ec331f6ebf0",
+      "returns": "app.cPlayerManageInfo",
+      "parameters": [
+        "app.TARGET_ACCESS_KEY",
+        "System.Boolean",
+        "System.Boolean"
+      ],
+      "references": {
+        "0x2a": {
+          "target": "member"
+        },
+        "0x57": {
+          "target": "setUp"
+        }
+      }
+    },
+    "member": {
+      "type": "app.PlayerManager",
+      "method": "findPlayerInfo_StableMemberIndex558503",
+      "address": "0x14063e710",
+      "end": "0x14063e780",
+      "nativeBytes": "488b4a508b511c4183f902753385d27e5c4531c94a8b44c920488b401080783c0074134c8b50304d8b52484d8b5240453942287501c349ffc14c39ca75d6eb2d85d27e294531c94a8b44c920488b40104c8b50304d8b52484539425c74d749ffc1b8000000004c39ca75dcebc831c0c3",
+      "returns": "app.cPlayerManageInfo",
+      "parameters": [
+        "System.Int32",
+        "app.net_session_manager.SESSION_TYPE"
+      ]
+    },
+    "setUp": {
+      "type": "app.HunterCharacter",
+      "method": "get_IsSetUp872127",
+      "address": "0x1455a24f0",
+      "end": "0x1455a2556",
+      "nativeBytes": "56574883ec2880baf708000000744f4889d7488b92b00300004885d274404889ce488b02488b40e0ff104883785000742d488b97b00300004885d27425488b02488b40e04889f1ff10488b405080b8b9000000000f95c04883c4285f5ec331c0ebf531c0ebe7",
+      "returns": "System.Boolean",
+      "parameters": []
+    },
+    "enemy": {
+      "type": "app.TargetAccessKeyUtil",
+      "method": "getEnemyManageInfo1449613",
+      "address": "0x1452fdc90",
+      "end": "0x1452fdd93",
+      "nativeBytes": "41574156565755534883ec28833a010f85e30000004489c34989d64889cf8b72044531ff31d241b80a00000041b904000000e81901000081e6ff030000418b6e044889f9ba0a00000041b80800000041b904000000e8f6000000c1ed0a488b05543ec310488b80c00000004885c074434c8d78208b480885c97838488b4010b90000001c23482c81f900000014756d488b400848c1e82625ffff0300488b0d1dedc310488d044048c1e00448837c012000754941382c37753f488b15f83dc31084db75174889f94189f04883c4285b5d5f5e415e415fe935000000488b82d0000000488b4018488b44f0204883c4285b5d5f5e415e415fc331c0ebef490fbaef3febb0",
+      "returns": "app.cEnemyManageInfo",
+      "parameters": [
+        "app.TARGET_ACCESS_KEY",
+        "System.Boolean"
+      ],
+      "references": {
+        "0x5d": {
+          "target": "enemyManager",
+          "operand": 1
+        }
+      }
+    },
+    "paramHolder": {
+      "type": "app.EnemyCharacter",
+      "method": "get_ParamHolder892454",
+      "address": "0x14ca74c60",
+      "end": "0x14ca74c74",
+      "nativeBytes": "8b42084881c2f0030000480fbaf23f488b4270c3",
+      "returns": "app.EnemyParamHolder",
+      "parameters": []
+    },
+    "common": {
+      "type": "app.EnemyParamHolder",
+      "method": "get_Common836197",
+      "address": "0x148da7d40",
+      "end": "0x148da7d49",
+      "nativeBytes": "488b4258488b4058c3",
+      "returns": "app.user_data.EmParamCommon",
+      "parameters": []
+    },
+    "stageFromFixed": {
+      "type": "app.FieldDef",
+      "method": "getSTAGEFromFixed1206",
+      "address": "0x1455ff5c0",
+      "end": "0x1455ff919",
+      "nativeBytes": "b00181fa215000000f8fb000000081faaf0900007f3181fa0052eab67f5f81fa800894900f86d700000031c981fa0052eab6743881fa00046eb50f85e8000000b902000000eb2581fa4d330000775a81fa7c2000000f8663010000b91200000081fa4d3300000f854102000048baffffffffffffff7f4921d0418908c381fa98fdd6fa0f8f77010000b90100000081fac00cc0cc74d681fa98fdd6fa0f8586000000b921000000ebc381fa543e00000f87e20000007560b911000000ebae81fa80b77220766b81fac01dfa350f864401000081fa80ce73460f8681010000b90300000081fa80617746748181fa80c3805b0f854c020000b905000000e96bffffff81fa805c91850f853c010000b90f000000e955ffffffb90d00000081fa0c3600000f8444ffffff31c931c0e93bffffff81faf4670000763381fa5b7c00000f868f000000b90400000081fa40c183130f8416ffffff81fa80b772200f8561010000b90a000000e900ffffff81fa785a00007676b91c00000081fab46000000f84e7feffff81faf4670000759bb91f000000e9d5feffffb91b00000081fa2b4d00000f84c4feffff81fa944c00000f8551010000b91e000000e9aefeffff81fac30a00000f850f010000b91a000000e998feffff81fa026a00000f85a1000000b91d000000e982feffff81fa1b5300000f85a1000000b918000000e96cfeffff81fad90500000f85e3000000b916000000e956feffff81fa00e6fe210f86f9000000b90600000081fa00c28f2f0f8439feffff81fac01dfa350f85e9feffffb90b000000e923feffffb90e00000081fa800894900f8412feffffe9c9feffff750ab909000000e901feffffb9ffffffff81fa40eb3b3e0f84f0fdffffe9a7feffff81fa5b7c00000f859bfeffffb917000000e9d5fdffff81fa785a00000f8585feffffb915000000e9bffdffff81faf93000000f856ffeffffb914000000e9a9fdffff81fac036e9130f8559feffffb908000000e993fdffffb91900000081fa7c2000000f8482fdffffe939feffffb91300000081faaf0900000f846cfdffffe923feffff81fa215000000f8517feffffb920000000e951fdffff81fa00f3ad20741681fa00e6fe210f85f9fdffffb910000000e933fdffffb907000000e929fdffff81fa8049c7770f85d9fdffffb90c000000e913fdffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.FieldDef.STAGE_Fixed",
+        "app.FieldDef.STAGE"
+      ]
+    },
+    "continueFlag": {
+      "type": "ace.cSafeContinueFlagGroup",
+      "method": "check2542",
+      "address": "0x1451eb1f0",
+      "end": "0x1451eb235",
+      "nativeBytes": "48b8ffffffffffffff7f4d63c04c8b4a104c8b52184b6354c120478b44c12448c1e2054c01d24883c220458b4a084585c978074c8d48014c09ca4821c2488b12e90b000000",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.UInt32"
+      ],
+      "references": {
+        "0x40": {
+          "target": "bit"
+        }
+      }
+    },
+    "controller": {
+      "type": "app.CharacterBase",
+      "method": "get_BaseActionController886070",
+      "address": "0x1472b7860",
+      "end": "0x1472b786c",
+      "nativeBytes": "488b82e0000000488b4020c3",
+      "returns": "ace.cActionController",
+      "parameters": []
+    },
+    "action": {
+      "type": "ace.cActionController",
+      "method": "get_CurrentAction53846",
+      "address": "0x145485700",
+      "end": "0x145485764",
+      "nativeBytes": "5657534883ec204889cf8b4a3485c9782b4889d68b423885c07821488b5620394a18761c488b5210488b5cca204898488b44c3204883c4205b5f5ec331c0ebf4488b15995f901031db4889f94531c0e81c1ae6ff4889f94889c2e841005f008b4638ebc9",
+      "returns": "ace.cActionBase",
+      "parameters": []
+    },
+    "ground": {
+      "type": "app.CharacterBase",
+      "method": "get_GroundInfo886080",
+      "address": "0x1462c7f90",
+      "end": "0x1462c7f98",
+      "nativeBytes": "488b8210010000c3",
+      "returns": "app.cGroundInfo",
+      "parameters": []
+    },
+    "gameObject": {
+      "type": "via.Component",
+      "method": "get_GameObject2808",
+      "address": "0x14af7ef60",
+      "end": "0x14af7ef84",
+      "nativeBytes": "564883ec20488b72104885f6750dba460000004531c0e815a5b1fa4889f04883c4205ec3",
+      "returns": "via.GameObject",
+      "parameters": [],
+      "references": {
+        "0x16": {
+          "target": "nullReference"
+        }
+      }
+    },
+    "transform": {
+      "type": "via.GameObject",
+      "method": "get_Transform919168",
+      "address": "0x14692e9d0",
+      "end": "0x14692e9f4",
+      "nativeBytes": "564883ec20488b72184885f6750dba460000004531c0e8a5aa16ff4889f04883c4205ec3",
+      "returns": "via.Transform",
+      "parameters": [],
+      "references": {
+        "0x16": {
+          "target": "nullReference"
+        }
+      }
+    },
+    "position": {
+      "type": "via.Transform",
+      "method": "get_Position5184",
+      "address": "0x14bdf6970",
+      "end": "0x14bdf698c",
+      "nativeBytes": "564883ec204889ce4c89c14889f2e85d5d49f94889f04883c4205ec3",
+      "returns": "via.vec3",
+      "parameters": [],
+      "references": {
+        "0xe": {
+          "target": "positionBody"
+        }
+      }
+    },
+    "contextHolder": {
+      "type": "app.CharacterBase",
+      "method": "get_CharacterContextHolder886027",
+      "address": "0x146358f30",
+      "end": "0x146358f38",
+      "nativeBytes": "488b82d0000000c3",
+      "returns": "app.ICharacterContextHolder",
+      "parameters": []
+    },
+    "chara": {
+      "type": "app.cPlayerContextHolder",
+      "method": "get_Chara125752",
+      "address": "0x1456c1160",
+      "end": "0x1456c1165",
+      "nativeBytes": "488b4238c3",
+      "returns": "app.cCharacterContext",
+      "parameters": [],
+      "slot": 9
+    },
+    "stage": {
+      "type": "app.MasterFieldManager",
+      "method": "get_CurrentStage937225",
+      "address": "0x14635f430",
+      "end": "0x14635f437",
+      "nativeBytes": "8b82d0010000c3",
+      "returns": "app.FieldDef.STAGE",
+      "parameters": []
+    },
+    "query": {
+      "type": "app.VoxelDataManager",
+      "method": "getDataInfoForNav483384",
+      "address": "0x14028f450",
+      "end": "0x14028f83e",
+      "nativeBytes": "4157415641554154565755534881ecb8010000c578298424a0010000c5f829bc2490010000c5f829b424800100004c89c64889d74889cb8a842430020000488b8c2440020000488b1563b2ac154831e2488994247801000041bc00000080c4c17a107108c4c17b1039c57a104104803900488d0d28c53d0f48898c242001000048898c24f000000048898c24c000000048898c2490000000488b0d4172b515c5f857c0c5fc11842450010000c784245801000000000080488b494048898c2450010000888424680100004889bc24600100000f85e5000000c57a10842420020000488b05a8a1bc15488b0d090db0154c8db424c00000004d896608488b494049890e41c7461001000000498946288b4808c5f877e8a734ff04498946204c8dbc24500100004d897e18488d4424704c89304531ed44896c2440c744244000000080c4c17a2cc84c8d4c2460c4c1781339c4c17a1171084589690c4889442428894c24204889d94889fa4989f0e84f631e0540b50184c00f84a7010000488b8c24780100004831e1e824e9470589e8c5f828b42480010000c5f828bc2490010000c578288424a00100004881c4b80100005b5d5f5e415c415d415e415fc3488b05cca0bc15488b0d2d0cb0154c8db424200100004d896608488b494049890e41c7461001000000498946288b4808c5f877e8cb33ff04498946204c8dbc24500100004d897e18488d4424704c89304531ed44896c2450c744245000000080c4c17a2cc84c8d4c2460c4c1781339c4c17a1171084589690c4889442428894c24204889d94889fa4989f0e873621e0540b50184c00f8524ffffff4c8d442460c4c1781338c4c17a1170084589680c488d5424504889d9e8b7141205488b0510a0bc15488b0d710bb0154c8db424f00000004d896608488b494049890e41c7461001000000498946288b4808e81233ff04498946204d897e18488d4424404c8930488d5424508b4a08894c2478488b0a48894c24704489ac2488000000c7842488000000000000808b4c2478488d542460894a08488b4c247048890ac57a11420c48894424204c8d4c24604889d94889fa4989f0e88adb2e0084c00f84bafdffffe959feffffc57a108424280200004c8d742460c4c178133ec4c17a11760845896e0c488d5424404889d94d89f0e8e0131205488b05399fbc15488b0d9a0ab015488dac24900000004c896508488b494048894d00c7451001000000488945288b4808e83b32ff04488945204c897d18488d842488000000488928488d5424408b4a08894c2478488b0a48894c247044896c2438c7442438000000808b4c247841894e08488b4c247049890ec4417a11460c48894424204c8d4c24604889d94889fa4989f0e8b9da2e0089c5e98efdffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "ace.voxel.cVoxelBufferBase.DATA_INFO",
+        "via.vec3",
+        "System.Single",
+        "System.Single",
+        "System.Byte",
+        "System.Func`2<ace.voxel.cVoxelBufferBase.DATA_INFO,System.Boolean>",
+        "System.Nullable`1<System.Single>"
+      ]
+    },
+    "node": {
+      "type": "app.VoxelDataManager",
+      "method": "getNavNodeAttr483359",
+      "address": "0x1452d5b20",
+      "end": "0x1452d5b78",
+      "nativeBytes": "48b8ffffffffffffff7f488b526849634818488d0c4948c1e1044801d14883c1208b520885d27807488d50014809d14821c1488b4118488b4820488b4038488b89900000004963501448c1e2040fb64c112a488b44c820c3",
+      "returns": "System.UInt64",
+      "parameters": [
+        "ace.voxel.cVoxelBufferBase.DATA_INFO"
+      ]
+    },
+    "nodeMask": {
+      "type": "app.VoxelDataManager",
+      "method": "checkVoxelNavAttrBit483361",
+      "address": "0x1484044e0",
+      "end": "0x148404528",
+      "nativeBytes": "488b426849634818488d0c4948c1e1044801c14883c1208b4008480fbaf13f488b4118488b4820488b4038488b89900000004963501448c1e2040fb64c112a4c854cc8200f95c0c3",
+      "returns": "System.Boolean",
+      "parameters": [
+        "ace.voxel.cVoxelBufferBase.DATA_INFO",
+        "app.AIMapAttribute.ATTR_BIT"
+      ]
+    },
+    "rw": {
+      "type": "ace.voxel.VoxelDataManagerBaseRW`3<app.user_data.AppVoxelData,app.user_data.AppVoxelData.VOXEL_DATA,app.VOXEL_DATA_RW>",
+      "method": "getVoxelDataRW483196",
+      "address": "0x14529eb20",
+      "end": "0x14529eb77",
+      "nativeBytes": "4889d048b9ffffffffffffff7f4c8b4a6849635018488d145248c1e2044c01ca4883c220458b49084585c978074c8d49014c09ca4821ca8b4a20413b481c7510488b4210496348104801c84883c020c34805b0000000c3",
+      "returns": "app.VOXEL_DATA_RW",
+      "parameters": [
+        "ace.voxel.cVoxelBufferBase.DATA_INFO"
+      ]
+    },
+    "difference": {
+      "type": "via.vec3",
+      "method": "op_Subtraction2096",
+      "address": "0x145296750",
+      "end": "0x14529677e",
+      "nativeBytes": "c4c17a104008c4c17a5c41084889c8c4c17b1008c4c17b1011c5f05ccac5f81309c5fa114108c7410c00000000c3",
+      "returns": "via.vec3",
+      "parameters": [
+        "via.vec3",
+        "via.vec3"
+      ]
+    },
+    "areaAtPoint": {
+      "type": "app.EnemyManager",
+      "method": "getAreaNoNearPoint747362",
+      "address": "0x140921f80",
+      "end": "0x140922284",
+      "nativeBytes": "4157415641554154565755534881ec38010000c578298c2420010000c57829842410010000c5f829bc2400010000c5f829b424f00000004489cf48895424284989ce488b05378743154831e048898424e8000000c4c17a107008c4c17b10388b35af9e60154c8dbc2490000000c4c17b113fc4c17a11770831db41895f0c4c8da424d00000004c89e24d89f8e86feba804488b0528ac4615488b50384c89f1e8dc469d04c7401022000000c7402002000000418b4c240841894f08498b0c2449890f488b0d6ff9531541895f0c48894424204c8d7c24404c8d8424900000004c89fa41b901000000e803caaeff4d8b3f4d85ff74084c89f9e86366a7044c89f9e80b54d20485c00f84ad0100004c89f9e8fb53d20485c00f849d010000c1e70831edc57a1005c67fd40e4c8da424900000004c8d6c2440c4413057c94c89f989eae8fa53d204c5f82800c5f829442440c5f8284010c5f829442450c5f8284020c5f829442460c5f8284030c5f8294424704c89e14c89eae8f42f9904c5fa108424b4000000c4c1782ec177274c89f989eae84adf9d044885c07418488b58384885db740f488b03488b00483b05cfcf4c157417ffc54c89f9e85353d20439c50f8277ffffffe9f0000000448b83a40000004109f8488b442428488b8018020000488b50104c89f14d89e9e8a10f9d04488b4c2440488d51104c8d41184883c11484c0488d058fde55154c0f44c0488d0580de5515480f44c8488d0571de5515480f44d0c5fa1002c5fa1009c4c17a1010c5fa11842480000000c5fa118c2484000000c5fa11942488000000c5f8137c2430c5fa11742438c744243c000000004c89e94c89f24c8d8424800000004c8d4c2430e859459704c5fa10442440c5fa104c2444c5fa10542448c5f259c9c5fa59c0c5fa58c1c5ea59cac5f258c0c5fa51c0c5782ec00f8608ffffff8bb3a4000000c57828c0e9f9feffff488b8c24e80000004831e1e8b6bcde0489f0c5f828b424f0000000c5f828bc2400010000c57828842410010000c578288c24200100004881c4380100005b5d5f5e415c415d415e415fc3",
+      "returns": "System.Int32",
+      "parameters": [
+        "via.vec3",
+        "app.FieldDef.STAGE"
+      ],
+      "references": {
+        "0x5f": {
+          "target": "InvalidAreaNo",
+          "operand": 1
+        }
+      },
+      "ripChecks": [
+        {
+          "instructionOffset": "0x5f",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "ff000000"
+        }
+      ]
+    },
+    "areaInit": {
+      "type": "app.cEmModuleArea",
+      "method": ".cctor174977",
+      "address": "0x14d46fa30",
+      "end": "0x14d46fd3f",
+      "nativeBytes": "5657534883ec304889cfc70550c4ab08ff00000048c70501c4ab0800000100c5f8280509d13802c5f8110501c4ab08c5f8280509d13802c5f8110501c4ab08c70507c4ab0800007042c5f82805ffd03802c5f81105fbc3ab08488b15108098084531c0e8d876e7f74889c64889f94889c24531c04531c9e834474dfeb302885c24204889f94889f24531c04531c9e83d4b4dfe885c24204889f94889f241b8010000004531c9e8254b4dfe885c24204889f94889f241b80200000041b909000000e80a4b4dfe885c24204889f94889f241b80300000041b909000000e8ef4a4dfe885c24204889f94889f241b80400000041b909000000e8d44a4dfe885c24204889f94889f241b80500000041b909000000e8b94a4dfe885c24204889f94889f241b80600000041b909000000e89e4a4dfe885c24204889f94889f241b80700000041b909000000e8834a4dfe885c24204889f94889f241b80800000041b909000000e8684a4dfe885c24204889f94889f241b80900000041b909000000e84d4a4dfe885c24204889f94889f241b80a00000041b909000000e8324a4dfe885c24204889f94889f241b80b00000041b909000000e8174a4dfe885c24204889f94889f241b80e00000041b906000000e8fc494dfe885c24204889f94889f241b80d00000041b904000000e8e1494dfe885c24204889f94889f241b80c00000041b903000000e8c6494dfe885c24204889f94889f241b80f0000004531c9e8ae494dfe885c24204889f94889f241b8100000004531c9e896494dfe885c24204889f94889f241b8110000004531c9e87e494dfe885c24204889f94889f241b8120000004531c9e866494dfe885c24204889f94889f241b8130000004531c9e84e494dfe885c24204889f94889f241b8140000004531c9e836494dfe885c24204889f94889f241b8150000004531c9e81e494dfe885c24204889f94889f241b8160000004531c9e806494dfe48393557c1ab0874334885f674084889f1e8f082f2f7488b0d41c1ab084889c8f0480fb13535c1ab0875eb4885c9740c4883c4305b5f5ee9aa89f2f7904883c4305b5f5ec3",
+      "returns": "System.Void",
+      "parameters": [],
+      "references": {
+        "0xa": {
+          "target": "InvalidAreaNo",
+          "operand": 0
+        },
+        "0x51": {
+          "target": "areaSequence",
+          "operand": 0
+        }
+      },
+      "ripChecks": [
+        {
+          "instructionOffset": "0x49",
+          "mnemonic": "vmovaps",
+          "operand": 1,
+          "valueBytes": "11000000130000000400000003000000"
+        }
+      ]
+    },
+    "activeGetter": {
+      "type": "app.cEmModuleUnfair",
+      "method": "get_IsActiveUnfairRoutine879647",
+      "address": "0x14632f3b0",
+      "end": "0x14632f3b4",
+      "nativeBytes": "8a4244c3",
+      "returns": "System.Boolean",
+      "parameters": []
+    },
+    "activeSetter": {
+      "type": "app.cEmModuleUnfair",
+      "method": "set_IsActiveUnfairRoutine879648",
+      "address": "0x14632f3c0",
+      "end": "0x14632f3c5",
+      "nativeBytes": "44884244c3",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Boolean"
+      ]
+    },
+    "initialize": {
+      "type": "app.cEmModuleUnfair",
+      "method": "onInitialize879653",
+      "address": "0x145f23610",
+      "end": "0x145f2371d",
+      "nativeBytes": "565755534883ec28490fbaf03f498b4018488b4040488b80080100008b685483fd020f84c00000004889d64889cfc6423f01498b4010498b4818488b4940488b890801000083795400488b4058488b40280f84a00000004883e880c5fa1000c5fa114638c5fa104e34c5f82ec80f934642c746140000c842498b4018488b4040488b80d8010000488b58484c8b0d66f3f10f488b153f43ed0fc6442420004889f94989f0e8a7a148ff4889f94889da4989c0e8590000004889c78b460885c0783f48397e2874214885ff74084889f9e81c4947ff488b4e284889c8f0480fb17e2875f14885c9751e83fd020f95c04883c4285b5d5f5ec34883c07ce95bffffff48897e28ebe2e8c54f47ffebdb",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.EnemyDef.INITIALIZE_PACK"
+      ],
+      "slot": 6
+    },
+    "update": {
+      "type": "app.cEmModuleUnfair",
+      "method": "update879656",
+      "address": "0x145457850",
+      "end": "0x1454578d4",
+      "nativeBytes": "5657534883ec204c89c74889d64889cbc6424500807a4400750e807e1100754f4883c4205b5f5ec3488d5634488b0575a0a010c5fa108060030000488b053ea1a010488b8090000000c5fa5950204889d9e8fabde8ff84c074c031c0884644c6461201c7463400000000884642ebab4889d94989f8e8167bed0084c074a2c6461100eb9c",
+      "returns": "System.Void",
+      "parameters": [
+        "app.cEnemyContextHolder"
+      ],
+      "references": {
+        "0x2c": {
+          "target": "elapsedBase",
+          "operand": 1
+        },
+        "0x3b": {
+          "target": "elapsedRate",
+          "operand": 1
+        },
+        "0x51": {
+          "target": "timerBody"
+        }
+      }
+    },
+    "elapsed": {
+      "type": "ace.WorkRate",
+      "method": "getAppElapsedSecond1211579",
+      "address": "0x1461eb9a0",
+      "end": "0x1461eb9c3",
+      "nativeBytes": "488b05515fc70fc5fa108060030000488b051a60c70f488b8090000000c5fa594020c3",
+      "returns": "System.Single",
+      "parameters": [],
+      "references": {
+        "0x0": {
+          "target": "elapsedBase",
+          "operand": 1
+        },
+        "0xf": {
+          "target": "elapsedRate",
+          "operand": 1
+        }
+      }
+    },
+    "timer": {
+      "type": "ace.TIMER",
+      "method": "update6496",
+      "address": "0x1474781e0",
+      "end": "0x1474781e9",
+      "nativeBytes": "4883c210e9b7b4e6fd",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Single"
+      ],
+      "references": {
+        "0x4": {
+          "target": "timerBody"
+        }
+      }
+    },
+    "combatUpdate": {
+      "type": "app.cEmAIStateCombat",
+      "method": "onUpdate713059",
+      "address": "0x1406b3f50",
+      "end": "0x1406b487b",
+      "nativeBytes": "415741565657534883ec704889d74889ce488b0598676a154831e04889442468488d05797afb0e4889442438488b15556671154531c0e8e531c3044889c348897810488b471048894318488b4040488b90100300004889f141b84d000000e86d06dc04488b472848837820000f845d030000488b4318488b4040488b887801000080b9fe000000000f85e6060000488b57204889f141b80100000041b101e8edf6e90484c00f853e0300004c8b4318498b4040488b90d80100004889f1e82e0b0000837f3c010f8503030000488b4318488b4040488b8078010000488b0dcecc100f8b401448c1e02081e100ffffff4801c848ffc0488b5710488b4f304c8d4c243049890148894c24204889f141b813000000e80850e20484c00f85af020000488b4318488b4040488b807801000080b8f3000000007470488b0d69d87a15c5fa108160030000488b0d32d97a15488b8990000000c5fa594120c5fa5888e8000000c5fa1188e8000000c5fa1080ec000000c5f82ec80f82b2020000c680f60000000180b8f5000000000f850605000080b8f4000000007408c5fa1180e8000000c680f300000000488b4710488b4040488b8020010000488b401880782a000f840a020000488b4318488b40404c8b80e80100004180b8930000000074614c8bb010020000488b0534e27815488b0dd5387415ba000000804c8d7c243849895708488b494049890f41c7471001000000498947288b4808e8a4e8bc044989472049895f184889f14c89f24d89f8e80e0d000084c00f84c1000000e990010000488b15b2d987154889f1e85282c4044885c00f84910000004989c64981c6d00000004889f14c89f24531c0e8d19ac4044885c074744889f14c89f24531c0e8be9ac404488b4030488b4040488b80e80000008b88f400000083f91b0f859a010000488b4318488b4040488b80e0010000c6401301488b05f6ca100f488b5710488b4f304c8d7c243049890748894c24204889f141b8200000004d89f9e8404ee20484c00f8565020000488b4318488b4040488b80e0010000c64013004889f14889fae8da07000084c00f85c1000000488b4318488b4040488b90d801000080baef000000000f8507050000488b4318488b5040488b8a08010000488b82d00100008b4954ffc983f9020f8212010000807812000f8508010000488b82d801000080b8f3000000000f8536010000488b8278010000c780d800000000000000c680e600000000488b4318488b4040488b90780100004889f1e89505000084c00f859c0200004c8b4318498b4040488b907801000080bae6000000000f85800200004889f1e83906000084c00f8570020000488b4c24684831e1e8d49b0505904883c4705b5f5e415e415fc3488b472083b8f400000005740983b8f00000000575d04889f14889fae8d606000084c074c1488b4710488b4040488b80900100004885c074ad8078100074a7c6401101eba1c680f600000000e96efdffff83f9200f845dfeffff8b80f000000083f8200f844efeffff83f81b0f8445feffffe988feffff807811000f8565ffffff4889f14889c2e86b0d0000488b4b18488b4940488b897801000084c00f8525010000c781c800000000000000c681d600000000e92dffffff4889f1e876b2e404488b4b18488b514084c00f85b2feffff488b827801000080b8fa000000000f850b04000080b8e3000000000f84a9feffff488b0dc6d47a15c5fa108160030000488b0d8fd57a15488b8990000000c5fa594120c5fa5888d8000000c5fa1188d8000000c5fa1080dc000000c5f82ec80f825efeffffc680e60000000180b8e5000000000f85d801000080b8e4000000000f8444feffffc5fa1180d8000000e937feffff488b4318488b4040488b98e00100004889f14c89f24531c0e8d697c404488b4030488b4040488b80e00100008b4014894314488b052ac8100f488b57104c8b47184c8b4f3048894424304c897c2428c74424200b0000004889f1e8a45ce204e91efeffff80b9d3000000007469488b05e7d37a15c5fa108060030000488b05b0d47a15488b8090000000c5fa594020c5fa5889c8000000c5fa1189c8000000c5fa1081cc000000c5f82ec80f8201010000c681d60000000180b9d5000000000f85b601000080b9d4000000007408c5fa1181c8000000488b4318488b4040488b807801000080b8d6000000000f8490fdffff488b056ac7100f488b5710488b4f30488d5c243048890348894c24204889f141b8200000004989d9e8b44ae20484c00f845bfdffff488b0535c7100f488b57104c8b47184c8b4f30488944243048895c2428e906ffffffc5fa1015f25afb0ec5f82ed00f8347020000c5fa5ac0c5f25ac9c5f35ed0c5fb2ccabaff00000039d10f4cd18890f20000000fb790f000000001cab9ffff000039ca0f4dd1668990f0000000c5f9e6d2c5f85bd2c5ea5ad2c5fb59c2c5f35cc0c5fb5ac0e99afaffffc681d600000000e918ffffffc5fa10157d5afb0ec5f82ed00f83e2010000c5fa5ac0c5f25ac9c5f35ed0c5fb2ccabaff00000039d10f4cd18890e20000000fb790e000000001cab9ffff000039ca0f4dd1c5f9e6d2668990e0000000c5f85bd2c5ea5ad2c5fb59c2c5f35cc0c5fb5ac0e9ccfdffff488b8808010000488b90d801000048634148488b0d6bd48715488b89c8000000488b4930488b4928488b44c120448a40464889f1e813836405488b4318488b4040488b8078010000c680fe00000000e9c6f8ffffc5fa1015c059fb0ec5f82ed00f833b010000c5fa5ac0c5f25ac9c5f35ed0c5fb2cc2baff00000039d00f4cd08891d20000000fb791d000000001c2b8ffff000039c20f4dd0c5f9e6d2668991d0000000c5f85bd2c5ea5ad2c5fb59c2c5f35cc0c5fb5ac0e9eafdffff4c8b47104889f1e8b3b81d0084c00f85e5faffff488b05acd387154c8b47108b48084805e8020000480fbaf03f488b50084889f1e8f65db5ff84c00f84b8faffff488b0537c5100f488b5710488b4f304c8d74243049890648894c24204889f141b8200000004d89f1e88148e20484c00f8483faffff488b0502c5100f488b57104c8b47184c8b4f3048894424304c89742428c74424200b0000004889f1e87c59e204e951faffff488b8ad8010000807911000f859afaffffe9dffbffffc680f200000001c5f857c0e99af8ffffc680e200000001c780d800000000000000e96ffaffffc681d200000001c781c800000000000000e9f8fcffff",
+      "returns": "System.Void",
+      "parameters": [],
+      "slot": 20,
+      "references": {
+        "0x301": {
+          "target": "combatTransition"
+        },
+        "0x405": {
+          "target": "combatTransition"
+        }
+      }
+    },
+    "combatTransition": {
+      "type": "app.cEmAIStateCombat",
+      "method": "tryCheckTransitionUnfair713062",
+      "address": "0x1406b4a30",
+      "end": "0x1406b4b31",
+      "nativeBytes": "5657534883ec404889d7488b05bf5c6a154831e04889442438488b5210488b4240488b80780200004885c0740c80781000740680781200751931f6488b4c24384831e1e88894050589f04883c4405b5f5ec34889ce488b0574c2100f488b4f30488d5c243048890348894c24204889f141b8200000004989d9e8c245e20484c074b7488b4710488b4040488b88780200004885c9741280791000740cc6411200488b4710488b4040488b80e0010000c7401401000000488b0513c2100f488b57104c8b47184c8b4f30488944243048895c2428c74424200b0000004889f1e88d56e204488b4720488b50684889f141b841000000e83794e70440b601e93affffff",
+      "returns": "System.Boolean",
+      "parameters": [],
+      "references": {
+        "0x79": {
+          "target": "interrupt"
+        },
+        "0xde": {
+          "target": "signal"
+        }
+      },
+      "ripChecks": [
+        {
+          "instructionOffset": "0x55",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "0000000000000000"
+        },
+        {
+          "instructionOffset": "0xb6",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "0000000000000000"
+        }
+      ]
+    },
+    "lifeUpdate": {
+      "type": "app.cEmAIStateLife",
+      "method": "onUpdate713045",
+      "address": "0x1455911e0",
+      "end": "0x14559130e",
+      "nativeBytes": "41565657534883ec684889d64889cf488b050a957c104831e04889442460488b522041b80100000041b101e8d024fcff84c00f85b1000000488b462848837820000f848a000000488b05d2fa220a488b5610488b4e304c8d4c243049890148894c24204889f941b816000000e81f7ef4ff84c0755c488b4610488b4040488b9810020000488b0525118b10488b0dc6678610ba000000804c8d74243049895608488b494049890e41c7461001000000498946288b4808e87517cfff49894620498976184889f94889da4d89f0e85f000000488b4c24604831e1e842cc1700904883c4685b5f5e415ec3488b462083b8f400000005740983b8f00000000575d24889f94889f2e82625b80384c074c3488b4610488b4040488b80900100004885c074af8078100074a9c6401101eba3",
+      "returns": "System.Void",
+      "parameters": [],
+      "slot": 20,
+      "references": {
+        "0x105": {
+          "target": "lifeTransition"
+        }
+      }
+    },
+    "lifeTransition": {
+      "type": "app.cEmAIStateLife",
+      "method": "tryCheckTransitionUnfair713049",
+      "address": "0x149113810",
+      "end": "0x14911390f",
+      "nativeBytes": "5657534883ec404889d7488b05df6ec40c4831e04889442438488b5210488b4240488b80780200004885c00f84b5000000807810000f84ab000000807812000f84a10000004889ce488b05a1d46a06488b4f30488d5c243048890348894c24204889f141b8200000004989d9e8ef573cfc84c07471488b4710488b4040488b8078020000c6401200488b4710488b4040488b80e0010000c7401401000000488b054bd46a06488b57104c8b47184c8b4f30488944243048895c2428c74424200b0000004889f1e8c5683cfc488b4720488b50684889f141b841000000e86fa641fc40b601eb0231f6488b4c24384831e1e8fba55ffc89f04883c4405b5f5ec3",
+      "returns": "System.Boolean",
+      "parameters": [],
+      "references": {
+        "0x6c": {
+          "target": "interrupt"
+        },
+        "0xc6": {
+          "target": "signal"
+        }
+      },
+      "ripChecks": [
+        {
+          "instructionOffset": "0x48",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "0000000000000000"
+        },
+        {
+          "instructionOffset": "0x9e",
+          "mnemonic": "mov",
+          "operand": 1,
+          "valueBytes": "0000000000000000"
+        }
+      ]
+    },
+    "reset": {
+      "type": "app.cEmModuleUnfair",
+      "method": "resetUnfairParam879658",
+      "address": "0x14632f440",
+      "end": "0x14632f453",
+      "nativeBytes": "31c0884244884212c7423400000000884242c3",
+      "returns": "System.Void",
+      "parameters": []
+    },
+    "combatExit": {
+      "type": "app.cEmAIStateCombat",
+      "method": "onExit713060",
+      "address": "0x145ce1530",
+      "end": "0x145ce1604",
+      "nativeBytes": "56574883ec284889d64889cf488b4220488b50704531c0e824ef70fa488b4620488b50684889f941b810000000e80eef70fa488b4620488b50684889f941b812000000e8f8ee70fa488b4620488b50684889f941b847000000e8e2ee70fa488b4620488b50684889f941b80d000000e8ccee70fa488b4620488b50784889f941b808000000e8b6ee70fa488b4610488b4040488b90780100004889f9e8dfce19fb488b4610488b4040488b80780200004885c0741880781000741231c9884844884812c74034000000008848424883c4285f5ec3",
+      "returns": "System.Void",
+      "parameters": [],
+      "slot": 18
+    },
+    "bit": {
+      "type": "ace.Bitset",
+      "method": "isOn1766",
+      "address": "0x1451eb240",
+      "end": "0x1451eb260",
+      "nativeBytes": "4489c0c1f805488b4a103b411c7d0e48988b448120440fa3c00f92c0c331c0c3",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Int32"
+      ]
+    },
+    "interrupt": {
+      "type": "app.EnemyUtil.AI",
+      "method": "requestInterrupt1396646",
+      "address": "0x1454d9070",
+      "end": "0x1454da0e0",
+      "nativeBytes": "415741564154565755534883ec704889ce488b05781688104831e048894424684963c0488d0dded0a00a83bc81cc140000ff0f856e0100004489c34989d64d8b394584ff750a448bbc81bc180000eb0449c1ef20498b7e4080bc08a2210000007425488b8fe80000003999f40000000f8431010000488b89d0000000807c0120000f851f01000083fb020f8436010000488b97200300004889f141b809000000e82b21d1ff84c00f85d2060000488b97100300004889f141b809000000e8be20d1ff8b8f0804000083f906750e488b8f18030000488b49108b491883c1fe83f905771731ed488d158c16240a4c63048a4901d031c931d241ffe084c00f8584060000488b97200300004889f141b894000000e8b920d1ff84c07522488b97100300004889f141b894000000e85020d1ff84c0750941ffcf4183ff03764383fb230f873b0c0000498b46404c8ba02001000089d9488d15b616240a48630c8a4801d1ffe1498b442418807833007438488b873002000080781100742be9010c0000488d057916240a4a630cb84801c1ffe1488b87200100008078120075a083fb200f84ab09000031ed488b4c24684831e1e8db4c230089e84883c4705b5d5f5e415c415e415fc3488b97e80000004889f1e89b0e000089c5488b97e80000004889f141b802000000e8d40e000039c50f8e9cfeffffebb0488b8740030000807854000f8536ffffff488b8720010000807811007489e924ffffff498b442418807828007482488b87a8010000488b80800000004885c00f846bffffff807838000f8461ffffffc6403800e9330b0000488b8740030000807854000f8431ffffffe9d9feffff488b8700020000488b50204889f1e8e92fe3ff84c00f8427ffffff488b97200300004889f141b805000000e83c1fd1ff84c00f850affffff488b97100300004889f141b805000000e8cf1ed1ffe9b8060000498b442418807837000f84e1feffff488b97e8000000448b82f00000004183f8ff0f85a9060000488b87f8010000488b0d55749c10488d54245048890a488b80880000004c8d4424604989004889f1e8c64b050084c00f8494feffffe96a0a0000498b44241880783a000f8480feffff488b8718020000488b4830837918000f8f460a0000488b4018837818000f8e5dfeffffe9330a0000498b442418807836000f8449feffff488b87e800000083b8f4000000ff0f8535feffff80b803010000000f8528feffff488b87c8010000488b4814390d79399810751048c1e920390d713998100f8405feffff83781cff0f84fbfdffff837878000f85cc090000e9ecfdffff498b44241880783f000f84ddfdffff488b8758010000807810000f84ccfdffff488b4014488d542450488902488b0553739c10e908ffffff498b442418807835000f84a5fdffff488b87f0010000488b4014488d542450488902488b0525739c104c8d4424604989004889f1e8a54a050084c00f8473fdffff488b87e80000008b80f000000083f8050f8f6c09000083f8ff0f848409000083f8050f854bfdffffe976090000498b44241880783e000f8437fdffff488b87e800000083b8f4000000110f8423fdffff83b8f0000000110f8416fdffff488b8728020000837814010f84e008000048837828000f85d5080000e9f5fcffff498b44241880783d000f84e6fcffff488b8700020000488b4018837838000f84d1fcffff807844000f85a2080000e9c2fcffff498b442418807838000f84b3fcffff488b87f801000083b89c000000ff0f849ffcffff488b0d32729c10488d54245048890a488b80b8000000e9d8fdffff488b8720010000807841000f8473fcffff807845000f8444080000488b87e8000000c780f800000002000000e92e080000488b87900100004885c00f8443fcffff807810000f8439fcffff498b4c2418807921000f842afcffff837838ff0f8420fcffff488b054b85a5108b48084805e8020000480fbaf03f488b500831ed4889f14d89f04531c9e8b1d4fafa4885c00f84f0fbffff488b97d8010000488b42588378501775234889f14d89f0e8fc693bfb84c07414488b87e800000083b8ec000000ff0f84bafbffff498b4640488b80d801000080781100740e488b4058837850200f849bfbffff488b97900100004889f14d89f0e813fe2001488b979001000084c00f8454090000488b05d5369810c74238ffffffff48894240488b8708010000837848000f84bc0900004889f14889fa41b80a00000041b903000000e85ac38200e93bfbffff498b442418807834000f842cfbffff488b8740020000e9effaffff488b87900100004885c00f8410fbffff807810000f8406fbffff488b8fe800000083b9f4000000060f84f2faffff488b89d0000000807926000f85e1faffff488b4018837854000f84d3faffffe9a9060000488b87500100008a48130a48110f84bbfaffff80b8f7000000000f84aefaffff488b97200300004889f141b85b000000e8c31ad1ff84c00f8591faffff488b97100300004889f141b85b000000e8561ad1ff84c00f8574faffff488b97e8000000488b87d8010000488b4058837850190f84030900004889f1e8aa67020084c00f8423060000488b87d8010000488b50584885d20f840f0600004889f1e8662f0afbe9ef010000b001e93cf9ffff31ed31c931d283fb077e268d53f183fa1377624c8d051010240a496314904c01c2ffe24084ed0f85f4f9ffffe94bf9ffff774b89d94c8d05ce0f240a49630c884c01c1ffe14084ed0f842ef9ffff488b87f80100008b401431ed3d9a0000000f84bdf9ffff3d9f0000000f84b2f9ffffe907f9ffff83fb090f84bc0100004183ff020f94c184c10f8493f9ffffe9eaf8ffff488b15b982a510488b8008010000448b40484889f1e86e78cbfa4885c00f846bf9ffff4989c7488b48104885c9740a807939000f84fe060000498b47284885c00f8448f9ffff488b48104885c9740a807939000f84f0060000498b442418807845000f8426f9ffff488b87e800000083b8f4000000ff0f8512f9ffff80b803010000000f8505f9ffff8b88ec00000083f904741983f90174148b80fc00000083f804740983f8010f85e1f8ffff4c8b87e80100004180b890000000000f85ccf8ffff418b407c83f8ff0f85550300004180b893000000000f85b1f8ffff488b15dc81a5104889f1e87c2ae2ff4885c00f8499f8ffff498b4e18c5fa104118c5fb1049104c8d442450c4c17b1108c4c17a114008498b4e40488b89e8010000448b49644889f14889c2e8abc1fdfa84c00f8459f8ffff488b8424d00000004885c00f8423040000488b5010488b024889f1ff90d806000084c00f8530f8ffffe906040000b20131ed31c9e906feffff4889f1e83207000089c5488b97e80000004889f141b802000000e81b07000039c50f8e30f9ffffe9f4f7ffff4084ed0f8449feffffe942f7ffff488b8f380100004885c90f8432f7ffff807910000f8428f7ffff488b491880b994000000000f8419feffffe912f7ffff498b442418807840000f84a7f7ffff488b8758020000837814040f8596f7ffff4c8b4068488b8700010000488b40144c8d4c24604989014c8d7c24484c89f94889f2e8290f26fb498b0748894424503905c332981075134889c148c1e920390db83298100f844cf7ffff31ed83f8ff0f8443f7ffff4885c00f883af7ffff488b0d6380a510488b970801000048635214488b89d0000000488b4918488b4cd1204885c90f840df7ffff488b4938488b5110488b0a4c8b89d80400004c8d4424484989004889f141ffd185c00f84e5f6ffff4189c7488b97800100004889f14d89f04531c9e807708c0185c00f85a0020000488d5424504889f14531c0e82f41e2ff4885c00f84870200004c8b48304d85c90f847a020000498b4140488b8040030000807827000f8465020000488b978001000031ed40886c243840886c243040886c242844897c24204889f14d89f0e87ccc700084c00f845cf6ffffe930020000488b877801000080b803010000000f8441f6ffff498b46404c8ba020010000498b44241880782a000f8427f6ffff488b8778010000488b8fe801000080b993000000008a88f30000000f85a501000084c90f858a040000488b87e0010000807813000f85c4010000488b1570198f1031ed4889f14531c0e833d5e0ff4889c34889f14889c24d89f041b101e82f235e00488b9710020000c5fb100590639a104c8d4c2450c4c17b1101c5fa100586639a10c4c17a114108488b05592ea6104c8b80080f000048895c24204889f1e89d77cbfae980f5ffff498b44241880783c000f846ff5ffffe945010000488b0d957ea510488b91780100004889f14189c0e8abaaf9ff4885c00f8448f5ffff4989c7488b15707ea5104c8b87e80100004889f1e80927e2ff4885c00f84c4030000488b4070c5fa104014c5fa581d7f03190a498b4618c5fa104018c5fb1048104c8d442450c4c17b1108c4c17a1140084889f14c89fae8767fcbfae986fcffff498b442418807823000f84d8f4ffff488b97780100004889f1e8a3470ffb84c00f84c1f4ffff488b97200300004889f141b848000000e8d614d1ff84c00f85a4f4ffff488b97100300004889f141b848000000e86914d1ff84c00f8587f4ffff488b87e800000083b8f4000000200f8473f4ffff488b80d0000000807840007441e961f4ffff84c9743880b8f6000000000f8450f4ffffeb29488b87500100008a48120a48110f843bf4ffff488b8740030000807838007409e929f4ffffc6401300488b97e80000004889f14189d8e87d75cbfa40b501e90df4ffff84c90f8461faffffe9fef3ffff84d20f8552f3ffffe94ffaffff31ed83f8230f87e8f3ffff89c048b980c04e070b000000480fa3c10f83d2f3ffff488b87a80100004885c0749f8078100074998b80bc00000083f806744e83c0fc83f8027386e9a6f3ffff498b442418807823000f8497f3ffff488b97200300004889f141b848000000e8ac13d1ff84c00f857af3ffff488b97100300004889f141b848000000e96bf4ffff488b87080100008b404883f84e0f842dffffff31ed83c0d883f82e0f8746f3ffff48b90100000000420000480fa3c10f8332f3ffffe906ffffff498b442418807846000f841cf3ffff488b87e80000008b88f000000083f90f0f84e1feffff83f9ff0f85fdf2ffff8b80fc00000083e0fe83f8020f85ebf2ffffe9c1feffff488b80e800000083b8f4000000ff0f85d2f2ffff80b803010000000f85c5f2ffff8b88ec00000083f9030f84b6f2ffff8b80fc00000083f8030f84a7f2ffff31ed85c90f849ff2ffff83f90c0f8496f2ffff31ed85c00f848cf2ffff83f80c0f8483f2ffff31ed83f90a0f8478f2ffff83f80a0f8548feffffe96af2ffffb10131ede943f8ffff40b501e939f8ffffe88ce2f3fa84c00f85f5f8ffffe945f2ffffe87ae2f3fa84c00f8438f2ffffe9fef8ffff84c90f852bf2ffffe982f1ffff4889f14d89f0e885f5200184c07451488b8790010000488b0d6b2d9810c74038ffffffff48894840488b8708010000837848000f85edf1ffff488b87e8000000488b50684885d20f84d9f1ffff4889f141b83b000000e8153f0500e9c6f1ffff488b87a0010000488b407883781c0c0f858cfdffff488b8790010000837838010f84a0f1ffffe976fdffff488b87e8000000488b50684885d20f8430f6ffff4889f141b83b000000e8c33e0500e91df6ffff80b8f6000000000f8569fbffffe962f1ffffc5fa101dc4ff180ae940fcffff83baec000000080f8448f1ffff83bafc000000080f843bf1ffffe9def6ffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.cEnemyContextHolder",
+        "app.EnemyDef.AI_INTERRUPT_ID",
+        "System.Nullable`1<app.EnemyDef.AI_TRANSITION_TIMING>",
+        "app.cEnemyExtendHolder"
+      ]
+    },
+    "signal": {
+      "type": "app.EnemyUtil.AI",
+      "method": "requestInterrupt1396647",
+      "address": "0x1454da1a0",
+      "end": "0x1454da926",
+      "nativeBytes": "4157415641554154565755534883ec284889ce4863842490000000488b0dae849c1048637c81204883ffff0f849c0100004d89cc4d89c74989d6488b8424980000004c8b28488d058cbfa00a4584ed750a448bacb8bc180000eb0449c1ed20498b5e4080bc07a2210000007425488b83e800000039b8f40000000f844d010000488b80d0000000807c3820000f853b01000083ff020f8445010000488b93200300004889f141b809000000e8f00fd1ff84c00f8591010000488b93100300004889f141b809000000e8830fd1ff89c18b930804000083fa06750e488b8318030000488b40108b501883c2fe83fa05771831c04c8d057706240a4d630c904d01c131d24531c041ffe184c90f8530020000488b93200300004889f141b894000000e87b0fd1ff84c07522488b93100300004889f141b894000000e8120fd1ff84c0750941ffcd4183fd03765c83ff0d0f85fc000000488b83380100004885c0746d807810007467488b402880786000745d488b4038488b401083781801744f488b93e80000004889f1e8435c020084c0753c4c896424204889f14c89fa41b804000000e92b050000488d054a06240a4a630ca84801c1ffe1488b832001000080781200758783ff1b0f848f05000031c04883c4285b5d5f5e415c415d415e415fc3488b93e80000004889f1e851fdffff89c5488b93e80000004889f141b802000000e88afdffff39c50f8e8dfeffffebbd488b8340030000807854000f852affffff488b8320010000807811007496e918ffffff488b8340030000807854000f8473ffffffe902ffffffb101e97ffeffff8d47f783f8030f8789010000488d0da505240a486304814801c8ffe0488b83380100004885c00f8451ffffff807810000f8447ffffff488b4018807860000f8439ffffff488b4038488b4010837818010f8427ffffff4889f14889dae88f52020084c00f8514ffffff4889f14889dae89c42f9fa84c00f8501ffffff488b93e800000083baf40000000c0f84edfeffff488b82d000000080782c000f85dcfeffff4889f1e8d75a020084c00f85ccfeffff4c896424204889f14c89fa4531c04d89f1e8196ecbfa488b8b38010000488b511884c0740d80ba94000000000f84af0300004889f1e8b58b43fbe9b403000031c031d24531c083ff077e28448d47f14183f81377664c8d0d4b04240a4f6304814d01c841ffe084c00f855efeffffe99cfdffff83ff07774c89fa4c8d0d0604240a496314914c01caffe284c00f847dfdffff488b83f80100008b481431c081f99a0000000f8424feffff81f99f0000000f8418feffffe954fdffff83ff090f84cc0200004183fd020f94c084c80f84f9fdffffe937fdffff41b00131c031d2e962ffffff8d47e583f8090f87f1020000488d0d2004240a486304814801c8ffe0488b83380100004885c00f84bcfdffff807810000f84b2fdffff488b90c0000000807a61000f84a1fdffff488b024889f1ff909000000084c00f848dfdffff488b93e80000004889f1e88159020084c00f8576fdffff4c896424204889f14c89fa41b8130000004d89f1e8c06ccbfa84c00f856a020000488b8338010000488bb8c00000004889f14889fae8af1363fb488b4720c5fa104010c5fa114014e929fdffff488b83380100004885c00f8419fdffff807810000f840ffdffff488b5018807a61000f8401fdffff488b024889f1ff909000000084c00f84edfcffff488b93e80000004889f1e8e158020084c00f85d6fcffff4c896424204889f14c89fa41b8010000004d89f1e8206ccbfa488b8b380100004c8b711884c0740e4180be95000000000f84b50100004889f14c89f2e8081363fb498b4620c5fa104010c5fa114014e9a9010000488b83380100004885c00f8472fcffff807810000f8468fcffff488b4020807860000f845afcffff488b4038488b4010837818010f8448fcffff4889f14889dae8404f020084c00f8535fcffff488b93e800000083baf40000000a0f8421fcffff488b82d000000080782a000f8510fcffff4889f1e80b58020084c00f8500fcffff4c896424204889f14c89fa41b8020000004d89f1e84a6bcbfa488b8b38010000488b5120e92cfdffff488b83380100004885c00f84c7fbffff807810000f84bdfbffff488b5020807a61000f84affbffff488b024889f1ff909000000084c00f849bfbffff488b93e80000004889f1e88f57020084c00f8584fbffff4c896424204889f14c89fa41b8030000004d89f1e8ce6acbfa488b8b38010000488b512084c0740980ba950000000074684889f1e87e1d8600eb7084c00f8439fdffffe97ffaffff488b83380100004885c00f846ffaffff807810000f8465faffff488b401880b894000000000f8409fdffffe94ffaffff4c896424204889f14c89fa41b8080000004d89f1e8566acbfa84c00f84ebfaffff488b93e80000004889f14189f8e8ec6acbfab001e9d4faffff4c896424204889f14c89fa41b809000000ebc4488b837801000080b8030100000075524c896424204889f14c89fa41b80b000000eba184d20f848cfcffffe98ffaffff4584c00f85c9f9ffffe979fcffffb001e9effbffffb20131c0e9e8fbffff488b837801000080b803010000000f845dfaffffc6800301000000eba584d20f854cfaffffe98af9ffff",
+      "returns": "System.Boolean",
+      "parameters": [
+        "app.cEnemyContextHolder",
+        "app.EnemyParamHolder",
+        "app.cEnemyExtendHolder",
+        "app.EnemyDef.STATE_SIGN_ACTION_TYPE",
+        "System.Nullable`1<app.EnemyDef.AI_TRANSITION_TIMING>"
+      ]
+    }
+  },
+  "timerBody": {
+    "nativeBytes": "807a0b00742ec5ea580ac5fa110ac5fa104204c5f82ec87217c6420e01807a0d007514b001807a0c00740bc5fa1102c3c6420e0031c0c3c5fa1015016a380ac5f82ed07350c5fa5ac0c5f25ac9c5f35ed0c5fb2cc2b9ff00000039c80f4cc8884a0a0fb74a0801c1b8ffff000039c10f4dc866894a08c5f9e6d2c5f85bd2c5ea5ad2c5fb59c2c5f35cc0c5fb5ac0c5fa1102b001c3c6420a01c70200000000ebf1",
+    "ripChecks": [
+      {
+        "instructionOffset": "0x37",
+        "mnemonic": "vmovss",
+        "operand": 1,
+        "valueBytes": "00000034"
+      }
+    ]
+  },
+  "layouts": {
+    "app.cEnemyBTableCommandWork": {
+      "<Accessor>k__BackingField": {
+        "type": "app.EnemyAccessor",
+        "offset": "0x28"
+      }
+    },
+    "app.EnemyAccessor": {
+      "<ContextHolder>k__BackingField": {
+        "type": "app.cEnemyContextHolder",
+        "offset": "0x68"
+      }
+    },
+    "app.cEnemyContextHolder": {
+      "_Em": {
+        "type": "app.cEnemyContext",
+        "offset": "0x40"
+      }
+    },
+    "app.cEnemyContext": {
+      "Target": {
+        "type": "app.cEmModuleTarget",
+        "offset": "0x100"
+      },
+      "Basic": {
+        "type": "app.cEmModuleBasic",
+        "offset": "0x108"
+      },
+      "Area": {
+        "type": "app.cEmModuleArea",
+        "offset": "0x1d8"
+      },
+      "Unfair": {
+        "type": "app.cEmModuleUnfair",
+        "offset": "0x278"
+      },
+      "ReturnAreaCenter": {
+        "type": "app.cEmModuleReturnAreaCenter",
+        "offset": "0x1e0"
+      },
+      "_PermanentFlag": {
+        "type": "ace.Bitset",
+        "offset": "0x320"
+      },
+      "<ContinueFlag>k__BackingField": {
+        "type": "ace.cSafeContinueFlagGroup",
+        "offset": "0x310"
+      }
+    },
+    "app.cEmModuleBase": {
+      "_Enable": {
+        "type": "System.Boolean",
+        "offset": "0x10"
+      }
+    },
+    "app.cEmModuleBasic": {
+      "Category": {
+        "type": "app.EnemyDef.CATEGORY",
+        "offset": "0x54"
+      }
+    },
+    "app.cEmModuleTarget": {
+      "_This": {
+        "type": "app.TARGET_ACCESS_KEY",
+        "offset": "0x14"
+      },
+      "_Targets": {
+        "type": "app.cEmModuleTarget.cTarget[]",
+        "offset": "0x38"
+      }
+    },
+    "app.cEmModuleTarget.cTarget": {
+      "Chara": {
+        "type": "app.TARGET_ACCESS_KEY",
+        "offset": "0x60"
+      },
+      "CurrentTargetType": {
+        "type": "app.cEmModuleTarget.TARGET_TYPE",
+        "offset": "0x78"
+      }
+    },
+    "app.TARGET_ACCESS_KEY": {
+      "Category": {
+        "type": "app.TARGET_ACCESS_KEY.CATEGORY",
+        "offset": "0x10"
+      },
+      "UniqueIndex": {
+        "type": "System.Int32",
+        "offset": "0x14"
+      },
+      "INVALID": {
+        "type": "app.TARGET_ACCESS_KEY",
+        "offset": "0x10"
+      }
+    },
+    "app.cPlayerManageInfo": {
+      "<Object>k__BackingField": {
+        "type": "via.GameObject",
+        "offset": "0x10"
+      },
+      "<Character>k__BackingField": {
+        "type": "app.HunterCharacter",
+        "offset": "0x18"
+      }
+    },
+    "app.cEnemyManageInfo": {
+      "<Object>k__BackingField": {
+        "type": "via.GameObject",
+        "offset": "0x10"
+      },
+      "<Context>k__BackingField": {
+        "type": "app.cEnemyContextHolder",
+        "offset": "0x30"
+      },
+      "<Character>k__BackingField": {
+        "type": "app.EnemyCharacter",
+        "offset": "0x18"
+      }
+    },
+    "app.EnemyCharacter": {
+      "_ComponentHolder": {
+        "type": "app.EnemyCharacter.COMPONENT_HOLDER",
+        "offset": "0x3f0"
+      }
+    },
+    "app.EnemyCharacter.COMPONENT_HOLDER": {
+      "_ParamHolder": {
+        "type": "app.EnemyParamHolder",
+        "offset": "0x80"
+      }
+    },
+    "app.EnemyParamHolder": {
+      "_EmPackage": {
+        "type": "app.user_data.EnemyPackage",
+        "offset": "0x58"
+      }
+    },
+    "app.user_data.EnemyPackage": {
+      "_Common": {
+        "type": "app.user_data.EmParamCommon",
+        "offset": "0x58"
+      }
+    },
+    "app.user_data.EmParamCommon": {
+      "Insurance": {
+        "type": "app.user_data.EmParamCommon.cInsuranceParam",
+        "offset": "0x108"
+      },
+      "Combat": {
+        "type": "app.user_data.EmParamCommon.cCombat",
+        "offset": "0x28"
+      }
+    },
+    "app.user_data.EmParamCommon.cInsuranceParam": {
+      "UnfairDisableArea": {
+        "type": "app.user_data.EmParamCommon.cInsuranceParam.cUnfair[]",
+        "offset": "0x10"
+      }
+    },
+    "app.user_data.EmParamCommon.cInsuranceParam.cUnfair": {
+      "_Stage": {
+        "type": "app.FieldDef.STAGE_Serializable",
+        "offset": "0x10"
+      },
+      "_Area": {
+        "type": "System.Int32",
+        "offset": "0x18"
+      }
+    },
+    "app.FieldDef.STAGE_Serializable": {
+      "_Value": {
+        "type": "System.Int32",
+        "offset": "0x10"
+      }
+    },
+    "app.cEmModuleArea": {
+      "_CurrentStageNo": {
+        "type": "System.Int32",
+        "offset": "0x14"
+      },
+      "_CurrentAreaNo": {
+        "type": "System.Int32",
+        "offset": "0xe0"
+      },
+      "InvalidAreaNo": {
+        "type": "System.Int32",
+        "offset": "0x54"
+      },
+      "CHAMPION_NEST_AREA_NO": {
+        "type": "System.Int32",
+        "offset": "0x44"
+      },
+      "EM0167_AREA_MOVE_NEST_AREA_NO": {
+        "type": "System.Int32",
+        "offset": "0x4c"
+      }
+    },
+    "app.CharacterBase": {
+      "_ActionController": {
+        "type": "ace.cActionController[]",
+        "offset": "0xd8"
+      },
+      "_GroundInfo": {
+        "type": "app.cGroundInfo",
+        "offset": "0x108"
+      },
+      "<CharacterContextHolder>k__BackingField": {
+        "type": "app.ICharacterContextHolder",
+        "offset": "0xc8"
+      }
+    },
+    "app.cHunterActionBase": {
+      "_Attr": {
+        "type": "ace.Bitset`1<app.HunterDef.ACTION_ATTR>",
+        "offset": "0x70"
+      }
+    },
+    "app.cGroundInfo": {
+      "Pos": {
+        "type": "via.vec3",
+        "offset": "0x10"
+      }
+    },
+    "app.MasterFieldManager": {
+      "_CurrentStage": {
+        "type": "app.FieldDef.STAGE",
+        "offset": "0x1d0"
+      }
+    },
+    "app.VoxelManager2": {
+      "_VoxelDataManager": {
+        "type": "app.VoxelDataManager",
+        "offset": "0x60"
+      }
+    },
+    "app.VOXEL_DATA_RW": {
+      "_Attr": {
+        "type": "System.Byte",
+        "offset": "0x10"
+      }
+    },
+    "app.cPlayerContextHolder": {
+      "<Chara>k__BackingField": {
+        "type": "app.cCharacterContext",
+        "offset": "0x38"
+      }
+    },
+    "app.cCharacterContext": {
+      "<FieldAreaInfo>k__BackingField": {
+        "type": "app.cFieldAreaInfo",
+        "offset": "0x18"
+      }
+    },
+    "app.cFieldAreaInfo": {
+      "_MergedAreaBit_EnemyCombatArea": {
+        "type": "ace.BIT_FLAG64",
+        "offset": "0x20"
+      }
+    },
+    "ace.BIT_FLAG64": {
+      "_Value": {
+        "type": "System.UInt64",
+        "offset": "0x10"
+      }
+    },
+    "app.cEmModuleUnfair": {
+      "<IsActiveUnfairRoutine>k__BackingField": {
+        "type": "System.Boolean",
+        "offset": "0x44"
+      },
+      "<IsReturnAreaCenterReserved>k__BackingField": {
+        "type": "System.Boolean",
+        "offset": "0x12"
+      },
+      "ReturnAreaCenterTimer": {
+        "type": "ace.TIMER",
+        "offset": "0x34"
+      }
+    },
+    "app.EnemyDef.INITIALIZE_PACK": {
+      "Package": {
+        "type": "app.user_data.IReadOnlyPackage",
+        "offset": "0x20"
+      },
+      "Context": {
+        "type": "app.cEnemyContextHolder",
+        "offset": "0x28"
+      }
+    },
+    "app.user_data.EmParamCommon.cCombat": {
+      "UnfairRoutineReturnCenterTimeBoss": {
+        "type": "System.Single",
+        "offset": "0x7c"
+      },
+      "UnfairRoutineReturnCenterTimeZako": {
+        "type": "System.Single",
+        "offset": "0x80"
+      }
+    },
+    "ace.TIMER": {
+      "_Timer": {
+        "type": "System.Single",
+        "offset": "0x10"
+      },
+      "_Limit": {
+        "type": "System.Single",
+        "offset": "0x14"
+      },
+      "_Enabled": {
+        "type": "System.Boolean",
+        "offset": "0x1b"
+      },
+      "_IsTimeOut": {
+        "type": "System.Boolean",
+        "offset": "0x1e"
+      },
+      "_Repeat": {
+        "type": "System.Boolean",
+        "offset": "0x1d"
+      },
+      "_NoOver": {
+        "type": "System.Boolean",
+        "offset": "0x1c"
+      }
+    },
+    "app.cEmAIState": {
+      "_Context": {
+        "type": "app.cEnemyContextHolder",
+        "offset": "0x10"
+      },
+      "_ParamHolder": {
+        "type": "app.EnemyParamHolder",
+        "offset": "0x18"
+      },
+      "_Extend": {
+        "type": "app.cEnemyExtendHolder",
+        "offset": "0x30"
+      }
+    },
+    "app.cEmModuleReturnAreaCenter": {
+      "_Type": {
+        "type": "app.cEmModuleReturnAreaCenter.TYPE",
+        "offset": "0x14"
+      }
+    }
+  },
+  "enums": {
+    "app.cEmModuleTarget.TARGET_ORDER": {
+      "FIRST": 0,
+      "MAX": 2,
+      "SECOND": 1
+    },
+    "app.cEmModuleTarget.TARGET_TYPE": {
+      "CHARA": 1,
+      "MAX": 4,
+      "NONE": 0,
+      "POINT": 2,
+      "ROUTE": 3
+    },
+    "app.EnemyDef.CATEGORY": {
+      "ANIMAL": 2,
+      "BOSS": 0,
+      "INVALID": 4294967295,
+      "MAX": 3,
+      "ZAKO": 1
+    },
+    "app.cEmModuleReturnAreaCenter.TYPE": {
+      "DEFAULT": 0,
+      "FIND_END": 2,
+      "MAX": 3,
+      "UNFAIR": 1
+    }
+  },
+  "enumMembers": {
+    "app.TARGET_ACCESS_KEY.CATEGORY": {
+      "PLAYER": 0,
+      "ENEMY": 1
+    },
+    "app.net_session_manager.SESSION_TYPE": {
+      "QUEST": 2
+    },
+    "app.EnemyDef.CONTINUE_FLAG": {
+      "DISABLE_CHECK_UNFAIR": 144
+    },
+    "app.HunterDef.ACTION_ATTR": {
+      "TARZAN_ATTACH": 29
+    },
+    "app.AIMapAttribute.ATTR_BIT": {
+      "AI_MAP_ANIMAL_ONLY": 1024,
+      "AI_MAP_ANIMAL_TRAIL": 134217728
+    },
+    "app.VOXEL_DATA_RW.RW_ATTR": {
+      "PQS_HILL_AND_EM_NAVI_NG": 128
+    },
+    "app.FieldDef.STAGE": {
+      "ST103": 2,
+      "ST106": 17,
+      "ST405": 13
+    },
+    "app.EnemyDef.AI_INTERRUPT_ID": {
+      "RETURN_CENTER": 32
+    },
+    "app.EnemyDef.STATE_SIGN_ACTION_TYPE": {
+      "RETURN_CENTER_BEGIN": 11
+    }
+  },
+  "areaFields": {
+    "ST103": "CHAMPION_NEST_AREA_NO",
+    "ST106": "EM0167_AREA_MOVE_NEST_AREA_NO"
+  },
+  "queryContract": {
+    "target": "getTarget(true, FIRST) requires CHARA. The key must be PLAYER with a nonnegative UniqueIndex. getPlayerManageInfo(key, false, false) requires a valid object and HunterCharacter.get_IsSetUp. The command also checks the hunter and its GameObject.",
+    "checkTargetCharaUnfair": [
+      "ContextHolder",
+      "HunterCharacter",
+      null,
+      false,
+      null,
+      false,
+      true
+    ],
+    "disabled": "Permanent or continuing DISABLE_CHECK_UNFAIR rejects first. With valid self enemy management data, convert each Insurance.UnfairDisableArea stage via getSTAGEFromFixed and reject the current stage on a negative area or a matching area.",
+    "action": "BaseActionController.CurrentAction must be a cHunterActionBase with TARZAN_ATTACH set for immediate success.",
+    "point": "CharacterBase.get_GroundInfo().Pos if available, otherwise GameObject.Transform.Position. A missing Transform when read is an exception boundary.",
+    "firstQuery": {
+      "method": "VoxelDataManager.getDataInfoForNav",
+      "point": "point",
+      "args": [
+        "GroundInfo present ? 15 : 20",
+        "MasterFieldManager._CurrentStage == ST405 ? 10 : 3",
+        "BOSS ? 2 : 4",
+        null,
+        null
+      ],
+      "onFailure": true,
+      "onSuccess": [
+        "Non-ANIMAL only: getNavNodeAttr & AI_MAP_ANIMAL_ONLY",
+        "All categories: getVoxelDataRW._Attr & PQS_HILL_AND_EM_NAVI_NG"
+      ]
+    },
+    "secondQuery": {
+      "method": "VoxelDataManager.getDataInfoForNav",
+      "point": "point",
+      "args": [
+        10,
+        5,
+        1,
+        null,
+        null
+      ],
+      "onFailure": "continue",
+      "onSuccess": "All categories: getNavNodeAttr & AI_MAP_ANIMAL_TRAIL"
+    },
+    "areas": "ST103 and ST106 only. When squared 3D distance from point to the hunter Transform.Position is below 0.25, reject a set current area bit and otherwise check the special area against the current area or its bit in _MergedAreaBit_EnemyCombatArea. Valid indices satisfy 0 <= area < InvalidAreaNo and use the low 6 bits. Otherwise getAreaNoNearPoint(point, stage) must differ from the current area and one of these areas must be the special area.",
+    "write": "Only true writes IsActiveUnfairRoutine = true. A false return leaves it unchanged."
+  },
+  "review": {
+    "hunterLayout": "The native CharacterBase getters select the base controller array, GroundInfo and CharacterContextHolder at 0xe0, 0x110 and 0xd0 respectively. Their reflected offsets are 8 bytes lower. The native paths follow the getters.",
+    "navigation": "getNavNodeAttr and checkVoxelNavAttrBit read the same UInt64 entry. The latter accepts AIMapAttribute.ATTR_BIT. RW uses the high bit of the first byte. The optional zone and bit 53 branches are skipped for this command.",
+    "areas": "cEmModuleArea..cctor writes InvalidAreaNo and copies four Int32 values to consecutive static fields beginning at CHAMPION_NEST_AREA_NO. The second relevant field is two Int32 slots later.",
+    "initialization": "ANIMAL skips initialization. BOSS selects Combat.UnfairRoutineReturnCenterTimeBoss, otherwise UnfairRoutineReturnCenterTimeZako. The selected limit is copied into ReturnAreaCenterTimer.",
+    "timer": "When active, update passes the same product as ace.WorkRate.getAppElapsedSecond to the unboxed ace.TIMER.update. A true return clears active, sets IsReturnAreaCenterReserved and clears the timer value and timeout flag.",
+    "transition": "Combat and Life onUpdate can call tryCheckTransitionUnfair. With an enabled module and a reservation, they request AI_INTERRUPT_ID.RETURN_CENTER. On success they consume the reservation (Combat rechecks module validity), set ReturnAreaCenter.TYPE.UNFAIR and request STATE_SIGN_ACTION_TYPE.RETURN_CENTER_BEGIN. The second request result is not tested.",
+    "exit": "Combat.onExit clears active, reservation, timer value and timeout flag for an enabled module, matching resetUnfairParam. No Life exit reset is assumed."
+  }
+}

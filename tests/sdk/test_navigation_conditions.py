@@ -1,27 +1,32 @@
 """Native navigation branch boundaries, field identity and unknown fallback."""
 
 import unittest
-import struct
-from types import SimpleNamespace
-from unittest.mock import patch
+from config import NATIVES_DIR
 
 from sdk.enemy_logic_exporter.shared.logic.expressions import expression_unknown
 from sdk.enemy_logic_exporter.shared.logic.expressions import evaluate_expression
 from sdk.enemy_logic_exporter.shared.logic.navigation_conditions import (
     recover_navigation_condition,
-    verify_navigation_conditions,
 )
 from sdk.enemy_logic_exporter.shared.logic.predicates import RuleRegistry
+from sdk.enemy_logic_exporter.shared.resources.reader import Resources
 
 PREFIX = "app.btable.EmCommonCommand."
 
 
 class NavigationConditionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.resources = Resources(natives=NATIVES_DIR)
+
     def bind(self, command="cCheckDestinationRelation", relation=1):
         node = dict(commandType=PREFIX + command)
         if command == "cCheckDestinationRelation":
             node["argument"] = dict(_EditType=relation)
-        return recover_navigation_condition(node)
+        return recover_navigation_condition(
+            node=node,
+            resources=self.resources,
+        )
 
     def evaluate(self, node, context):
         return evaluate_expression(
@@ -131,11 +136,12 @@ class NavigationConditionTests(unittest.TestCase):
             selected_target_key_unique_high_bit_clear=True,
             selected_hunter_lookup_found=True,
             selected_hunter_character_valid=True,
+            unfair_disable_area_manager_valid=True,
             self_current_stage_no=0,
             self_current_area_no=0,
         )
         context.update(
-            {"self_permanent_flag:129": False, "self_continue_flag:129": False}
+            {"self_permanent_flag:144": False, "self_continue_flag:144": False}
         )
         self.assertIsNone(self.evaluate(node, context))
         self.assertFalse(self.evaluate(node, dict(context, selected_target_key_type=1)))
@@ -151,7 +157,7 @@ class NavigationConditionTests(unittest.TestCase):
             )
         )
         self.assertFalse(
-            self.evaluate(node, dict(context, **{"self_continue_flag:129": True}))
+            self.evaluate(node, dict(context, **{"self_continue_flag:144": True}))
         )
         self.assertIsNone(
             self.evaluate(node, dict(context, is_active_unfair_routine=True))
@@ -165,6 +171,7 @@ class NavigationConditionTests(unittest.TestCase):
             selected_target_key_unique_high_bit_clear=True,
             selected_hunter_lookup_found=True,
             selected_hunter_character_valid=True,
+            unfair_disable_area_manager_valid=True,
             self_current_stage_no=0,
             self_current_area_no=5,
             self_basic_category=0,
@@ -173,6 +180,7 @@ class NavigationConditionTests(unittest.TestCase):
             selected_hunter_ground_info_exists=True,
             selected_hunter_transform_valid=True,
             unfair_voxel_first_query_succeeded=True,
+            unfair_voxel_hill_and_em_navi_ng=False,
             unfair_voxel_second_query_succeeded=False,
             unfair_ground_transform_distance_squared=0.0,
             unfair_point_combat_area_no=5,
@@ -181,8 +189,8 @@ class NavigationConditionTests(unittest.TestCase):
         )
         context.update(
             {
-                "self_permanent_flag:129": False,
-                "self_continue_flag:129": False,
+                "self_permanent_flag:144": False,
+                "self_continue_flag:144": False,
                 "selected_hunter_action_attr:29": False,
                 "unfair_voxel_first_nav_attr:10": False,
                 "unfair_voxel_second_nav_attr:27": False,
@@ -204,6 +212,36 @@ class NavigationConditionTests(unittest.TestCase):
         self.assertTrue(self.evaluate(node, context))
         self.assertFalse(self.evaluate(node, dict(context, selected_target_key_type=1)))
         self.assertFalse(self.evaluate(node, dict(context, self_current_stage_no=13)))
+        # ST103 uses a negative fixed value. A valid manager gates area 19
+        # even on the action fast path. No manager skips just this lookup.
+        disabled = {**context, "self_current_stage_no": 2, "self_current_area_no": 19}
+        self.assertFalse(
+            self.evaluate(
+                node=node,
+                context=disabled,
+            )
+        )
+        del disabled["unfair_disable_area_manager_valid"]
+        self.assertIsNone(
+            self.evaluate(
+                node=node,
+                context=disabled,
+            )
+        )
+        disabled["unfair_disable_area_manager_valid"] = False
+        self.assertTrue(
+            self.evaluate(
+                node=node,
+                context=disabled,
+            )
+        )
+        disabled["self_permanent_flag:144"] = True
+        self.assertFalse(
+            self.evaluate(
+                node=node,
+                context=disabled,
+            )
+        )
         self.assertIsNone(
             self.evaluate(
                 node, dict(context, selected_hunter_base_action_is_hunter_action=False)
@@ -230,6 +268,26 @@ class NavigationConditionTests(unittest.TestCase):
                 self.evaluate(node, dict(context, self_basic_category=category))
             )
         self.assertFalse(self.evaluate(node, dict(context, self_basic_category=2)))
+        animal = {
+            **context,
+            "self_basic_category": 2,
+            "unfair_voxel_hill_and_em_navi_ng": True,
+        }
+        self.assertTrue(
+            self.evaluate(
+                node=node,
+                context=animal,
+            )
+        )
+        animal["unfair_voxel_hill_and_em_navi_ng"] = False
+        animal["unfair_voxel_second_query_succeeded"] = True
+        animal["unfair_voxel_second_nav_attr:27"] = True
+        self.assertTrue(
+            self.evaluate(
+                node=node,
+                context=animal,
+            )
+        )
         context["unfair_voxel_first_nav_attr:10"] = False
         context["unfair_voxel_second_nav_attr:27"] = True
         self.assertFalse(self.evaluate(node, context))
@@ -306,6 +364,41 @@ class NavigationConditionTests(unittest.TestCase):
         context["self_current_stage_no"] = 3
         context["unfair_point_combat_area_no"] = 17
         self.assertFalse(self.evaluate(node, context))
+        context["self_current_stage_no"] = 17  # ST106
+        self.assertFalse(
+            self.evaluate(
+                node=node,
+                context=context,
+            )
+        )
+        context["unfair_point_combat_area_no"] = 4
+        self.assertTrue(
+            self.evaluate(
+                node=node,
+                context=context,
+            )
+        )
+        context["self_current_area_no"] = 4
+        self.assertFalse(
+            self.evaluate(
+                node=node,
+                context=context,
+            )
+        )
+        context["unfair_ground_transform_distance_squared"] = 0.249999
+        self.assertTrue(
+            self.evaluate(
+                node=node,
+                context=context,
+            )
+        )
+        context["selected_hunter_combat_area_bit_special"] = True
+        self.assertFalse(
+            self.evaluate(
+                node=node,
+                context=context,
+            )
+        )
 
     def test_unfair_missing_transform_is_only_a_boundary_when_read(self):
         node, context = self.bind("cCheckUnfairRoutineActive"), self.unfair_context()
@@ -448,71 +541,6 @@ class NavigationConditionTests(unittest.TestCase):
             {"key_category": 1},
         ]
         self.assertTrue(self.evaluate(node, context))
-
-
-class NavigationEvidenceTests(unittest.TestCase):
-    def fixture(self, *, value=255, moved=False, changed_bytes=False):
-        code = bytes.fromhex("8b0d1a000000c3")
-        document = dict(
-            evidence={
-                "unfair_active": [
-                    dict(
-                        type="fixture",
-                        method="check1",
-                        address="0x1000",
-                        end="0x1007",
-                        nativeBytes=code.hex(),
-                        signature=dict(params=[], returns="System.Boolean"),
-                    )
-                ]
-            },
-            unfairConstants={"limit": 255},
-            unfairFieldChecks=[],
-            unfairEnumChecks=[],
-            unfairRipChecks=[
-                dict(
-                    type="fixture",
-                    method="check",
-                    instructionOffset="0x0",
-                    kind="Int32",
-                    constant="limit",
-                )
-            ],
-        )
-
-        def read(address, size):
-            if address == 0x1020:
-                return struct.pack("<i", value)[:size]
-            raw = (b"\x90" + code[1:]) if changed_bytes else code
-            return (raw + b"\x90" * 16)[:size]
-
-        metadata = SimpleNamespace(
-            get=lambda owner: dict(
-                methods={
-                    "check1": dict(
-                        function="1001" if moved else "1000",
-                        params=[],
-                        returns=dict(type="System.Boolean"),
-                    )
-                }
-            )
-        )
-        return document, SimpleNamespace(read=read), metadata
-
-    def test_unfair_constants_are_read_from_matched_instruction_targets(self):
-        document, pe, metadata = self.fixture()
-        with patch(
-            "sdk.enemy_logic_exporter.shared.logic.navigation_conditions.receipt",
-            return_value=document,
-        ):
-            verify_navigation_conditions(pe, metadata)
-        for change in ({"value": 254}, {"moved": True}, {"changed_bytes": True}):
-            document, pe, metadata = self.fixture(**change)
-            with self.subTest(change=change), patch(
-                "sdk.enemy_logic_exporter.shared.logic.navigation_conditions.receipt",
-                return_value=document,
-            ), self.assertRaises(ValueError):
-                verify_navigation_conditions(pe, metadata)
 
 
 if __name__ == "__main__":

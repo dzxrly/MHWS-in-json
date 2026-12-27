@@ -300,6 +300,7 @@ export default {
     checkReference: "同一判断已在树的其他位置展开。",
     actionNameHelp: "没有已核实的中文名称时使用 ActionID 的类名。参数变体另行编号。",
     compactCheck: "这个内部检查读取的状态尚未核实，或当前设定不足以判断，因此保留两条分支。",
+    missingSceneInputs: "判定条件已知。当前场景信息不足或所需的位置引用失效，保留两条分支。",
     passedChecks: "途经的内部检查（{0} 个，按当前设定已确定）",
     checkResult: "{0}：{1}",
     reevaluate: "这里位于动作或状态变化之后，条件会重新判断。",

@@ -302,6 +302,7 @@ export default {
     checkReference: "同一判斷已在樹的其他位置展開。",
     actionNameHelp: "沒有已查證的繁體中文名稱時使用 ActionID 的類別名稱。參數變體另行編號。",
     compactCheck: "這個內部檢查讀取的狀態尚未查證，或目前的設定不足以判斷，因此保留兩條分支。",
+    missingSceneInputs: "判定條件已知。目前的場景資訊不足，或所需的位置參照已失效，因此保留兩條分支。",
     passedChecks: "途經的內部檢查（{0} 個，依目前的設定已確定）",
     checkResult: "{0}：{1}",
     reevaluate: "這裡位於動作或狀態變化之後，會重新判斷條件。",

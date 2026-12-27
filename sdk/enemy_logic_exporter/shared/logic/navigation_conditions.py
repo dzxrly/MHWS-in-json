@@ -6,16 +6,16 @@ not a substitute for running the whole condition helper.
 """
 
 import json
-import struct
 from pathlib import Path
 from copy import deepcopy
 from functools import lru_cache
-from ..native.evidence import read_image_pointer
+from ..native.unfair import unfair_receipt
 from ..config import (
     EVIDENCE_DIR,
     COMMON_COMMAND_PREFIX,
     CONDITION_FIELDS as FIELDS,
     OCCLUSION_QUERY,
+    UNFAIR_ROUTINE_COMMAND,
 )
 from .values import MissingState, enum_number, scalar
 from .expressions import runtime, compare, combined, invert
@@ -28,97 +28,6 @@ def receipt():
             encoding="utf-8"
         )
     )
-
-
-def verify_navigation_conditions(pe, metadata):
-    """Verify the specialized Unfair chain and its referenced constant data.
-
-    RIP targets are decoded from the current method identity, rather than
-    carrying unmigratable addresses for Nullable templates, classes or statics.
-    """
-    from capstone import CS_OP_MEM
-    from ..native.symbols import instructions, method_stem
-
-    document = receipt()
-    rows = document["evidence"]["unfair_active"]
-    by_method = {}
-    for row in rows:
-        method = (metadata.get(row["type"]) or {}).get("methods", {}).get(row["method"])
-        if method is None or int(method.get("function", "0"), 16) != int(
-            row["address"], 16
-        ):
-            raise ValueError(
-                "Unfair资格链方法身份变化：" + row["type"] + "." + row["method"]
-            )
-        signature = row["signature"]
-        if [p.get("type") for p in method.get("params", [])] != signature[
-            "params"
-        ] or method.get("returns", {}).get("type") != signature["returns"]:
-            raise ValueError("Unfair资格链方法签名变化：" + row["method"])
-        start, end = int(row["address"], 16), int(row["end"], 16)
-        expected = bytes.fromhex(row["nativeBytes"])
-        if end - start != len(expected) or pe.read(start, len(expected)) != expected:
-            raise ValueError("Unfair资格链原生字节变化：" + row["method"])
-        by_method[row["type"], method_stem(row["method"])] = row
-    for check in document["unfairFieldChecks"]:
-        field = metadata.fields(check["type"]).get(check["field"], {})
-        if (
-            field.get("type") != check["fieldType"]
-            or field.get("offset_from_base") != check["offset"]
-        ):
-            raise ValueError(
-                "Unfair资格链字段布局变化：" + check["type"] + "." + check["field"]
-            )
-    for check in document["unfairEnumChecks"]:
-        field = (
-            (metadata.get(check["type"]) or {})
-            .get("fields", {})
-            .get(check["field"], {})
-        )
-        if field.get("default") != check["value"]:
-            raise ValueError(
-                "Unfair资格链枚举变化：" + check["type"] + "." + check["field"]
-            )
-    for check in document["unfairRipChecks"]:
-        row = by_method[check["type"], check["method"]]
-        pc = int(row["address"], 16) + int(check["instructionOffset"], 16)
-        decoded, _ = instructions(pe, pc, pc + 16)
-        if not decoded:
-            raise ValueError("Unfair常量读取指令缺失")
-        ins = decoded[0]
-        operand = ins.operands[check.get("operand", 1)]
-        if (
-            operand.type != CS_OP_MEM
-            or ins.reg_name(operand.mem.base) != "rip"
-            or operand.mem.index
-        ):
-            raise ValueError("Unfair常量不再来自已审核的RIP读取")
-        address = ins.address + ins.size + operand.mem.disp + check.get("readOffset", 0)
-        if check["kind"] == "class":
-            expected = int(
-                (metadata.get(check["classType"]) or {}).get("address", "0"), 16
-            )
-            actual = read_image_pointer(
-                pe=pe,
-                address=address,
-            )
-        else:
-            format_code, size = {
-                "Int32": ("<i", 4),
-                "Single": ("<f", 4),
-                "Byte": ("<B", 1),
-            }[check["kind"]]
-            actual = struct.unpack(format_code, pe.read(address, size))[0]
-            expected = (
-                document["unfairConstants"][check["constant"]]
-                if "constant" in check
-                else check["value"]
-            )
-        if actual != expected:
-            raise ValueError(
-                "Unfair资格链引用常量或类型变化："
-                + check.get("constant", check["kind"])
-            )
 
 
 def bit(member, index):
@@ -252,120 +161,150 @@ def destination_relation(argument):
     )
 
 
-def unfair_qualification():
-    """Specialize checkTargetCharaUnfair to this command's actual arguments.
-
-    The position/float Nullable values are empty, both optional Boolean modes
-    are false, and the stage exclusion mode is true. Query inputs describe only
-    the named native query's normal return and its raw output fields.
-    """
-    constants = receipt()["unfairConstants"]
-    special = constants["specialCombatArea"]
-    area_limit = constants["combatAreaLimit"]
-    near_limit = constants["nearGroundDistanceSquared"]
+def unfair_area_relation(special, area_limit):
+    """Compare the monster's area with the hunter's bitset or the point query."""
 
     def current_area(value, operator="eq"):
         return compare(
-            "self_current_area_no", value, operator, source=FIELDS["area_no"]
+            key="self_current_area_no",
+            value=value,
+            operator=operator,
+            source=FIELDS["area_no_unfair"],
         )
 
-    source = "所选玩家 FieldAreaInfo._MergedAreaBit_EnemyCombatArea"
-    current_bit = combined(
+    source = "目标猎人 FieldAreaInfo._MergedAreaBit_EnemyCombatArea"
+    special_bit = runtime(
+        key="selected_hunter_combat_area_bit_special",
+        source=source + f" 的 bit {special}",
+    )
+    in_special = current_area(value=special)
+    # BT on a 64-bit register masks the index to six bits. If the two
+    # indices alias, the bit cannot be both clear and set on the same read.
+    same_bit = combined(
+        "any",
+        *(
+            current_area(value=index)
+            for index in range(
+                special,
+                area_limit,
+                64,
+            )
+        ),
+    )
+    near_area = combined(
         "any",
         combined(
             "all",
-            current_area(special),
-            runtime(
-                "selected_hunter_combat_area_bit_special", source + f" 的 bit {special}"
-            ),
+            in_special,
+            invert(item=special_bit),
         ),
         combined(
             "all",
-            current_area(special, "ne"),
-            runtime(
-                "selected_hunter_combat_area_bit_current",
-                source + " 的 bit (自身区域编号 & 63)",
+            invert(item=same_bit),
+            special_bit,
+            invert(
+                item=combined(
+                    "all",
+                    current_area(
+                        value=0,
+                        operator="ge",
+                    ),
+                    current_area(
+                        value=area_limit,
+                        operator="lt",
+                    ),
+                    runtime(
+                        key="selected_hunter_combat_area_bit_current",
+                        source=source + " 的 bit (怪物当前区域编号 & 63)",
+                    ),
+                )
             ),
         ),
     )
-    near = compare(
-        "unfair_ground_transform_distance_squared",
-        near_limit,
-        "lt",
-        source="本次检测位置与所选玩家 Transform.Pos 的三维差平方和（按原生单精度顺序）",
-    )
-    near_area = combined(
-        "all",
-        invert(
-            combined(
-                "all",
-                current_area(0, "ge"),
-                current_area(area_limit, "lt"),
-                current_bit,
-            )
-        ),
-        combined(
-            "any",
-            current_area(special),
-            runtime(
-                "selected_hunter_combat_area_bit_special", source + f" 的 bit {special}"
-            ),
-        ),
-    )
-    queried_area = runtime(
-        "unfair_point_combat_area_no",
-        "EnemyManager.getAreaNoNearPoint(本次检测位置, ST103) 的 Int32 返回值",
+    queried_special = compare(
+        key="unfair_point_combat_area_no",
+        value=special,
+        source="EnemyManager.getAreaNoNearPoint(检测点, 当前地图) 的战斗区域编号",
     )
     far_area = combined(
         "any",
         combined(
             "all",
-            current_area(special, "ne"),
-            compare(
-                "unfair_point_combat_area_no", special, source=queried_area["source"]
-            ),
+            invert(item=in_special),
+            queried_special,
         ),
         combined(
             "all",
-            current_area(special),
-            compare(
-                "unfair_point_combat_area_no",
-                special,
-                "ne",
-                source=queried_area["source"],
-            ),
+            in_special,
+            invert(item=queried_special),
         ),
     )
-    first = runtime(
-        "unfair_voxel_first_query_succeeded",
-        "本次 getDataInfoForNav 的第一次查询返回值；位置取玩家 GroundInfo.Pos，缺失则取 Transform.Pos",
+    return near_area, far_area
+
+
+def unfair_qualification(constants):
+    """Specialize checkTargetCharaUnfair to the command's actual arguments."""
+    near = compare(
+        key="unfair_ground_transform_distance_squared",
+        value=constants["distanceSquared"],
+        operator="lt",
+        source="检测点与目标猎人 Transform.Pos 的三维距离平方，按原生单精度顺序计算",
     )
     transform = runtime(
-        "selected_hunter_transform_valid", "所选玩家 GameObject.Transform 引用存在"
+        key="selected_hunter_transform_valid",
+        source="目标猎人的 GameObject.Transform 存在",
     )
     ground = runtime(
-        "selected_hunter_ground_info_exists", "CharacterBase.get_GroundInfo 返回非空"
+        key="selected_hunter_ground_info_exists",
+        source="目标猎人的 GroundInfo 存在",
     )
     error = dict(
         kind="unknown",
-        reason="此路径需要读取所选玩家Transform.Pos；GameObject或Transform缺失时调用错误处理0x46并终止正常路径，不是普通false返回",
+        reason="此路径需要读取目标猎人的 Transform.Pos，GameObject 或 Transform 缺失时原生调用异常",
     )
-    area = combined(
-        "any",
-        combined(
-            "all",
-            transform,
+    special_areas = []
+    for stage, special in constants["specialAreas"]:
+        near_area, far_area = unfair_area_relation(
+            special=special,
+            area_limit=constants["combatAreaLimit"],
+        )
+        special_areas.append(
             combined(
-                "any",
-                combined("all", near, near_area),
-                combined("all", invert(near), far_area),
-            ),
-        ),
-        combined("all", invert(transform), error),
+                "all",
+                compare(
+                    key="self_current_stage_no",
+                    value=stage,
+                    source=FIELDS["stage_no_unfair"],
+                ),
+                combined(
+                    "any",
+                    combined(
+                        "all",
+                        transform,
+                        near,
+                        near_area,
+                    ),
+                    combined(
+                        "all",
+                        transform,
+                        invert(item=near),
+                        far_area,
+                    ),
+                    combined(
+                        "all",
+                        invert(item=transform),
+                        error,
+                    ),
+                ),
+            )
+        )
+    first = runtime(
+        key="unfair_voxel_first_query_succeeded",
+        source="第一次 getDataInfoForNav 返回值，检测点优先使用 GroundInfo.Pos，缺失时使用 Transform.Pos",
     )
     terrain = combined(
         "any",
-        invert(first),
+        invert(item=first),
         combined(
             "all",
             first,
@@ -373,47 +312,56 @@ def unfair_qualification():
                 "any",
                 combined(
                     "all",
-                    category(2, "ne"),
-                    runtime(
-                        "unfair_voxel_first_nav_attr:10",
-                        "第一次查询命中体素的 _NavNodeAttrArray[_IndexNavNodeAttr] bit10",
+                    compare(
+                        key="self_basic_category",
+                        value=2,
+                        operator="ne",
+                        source="cEnemyContext.Basic.Category 不等于 ANIMAL",
                     ),
+                    runtime(
+                        key="unfair_voxel_first_nav_attr:10",
+                        source="第一次查询命中的导航节点属性 bit10 AI_MAP_ANIMAL_ONLY",
+                    ),
+                ),
+                runtime(
+                    key="unfair_voxel_hill_and_em_navi_ng",
+                    source="第一次查询后 getVoxelDataRW 返回的首字节 bit7 PQS_HILL_AND_EM_NAVI_NG",
                 ),
                 combined(
                     "all",
                     runtime(
-                        "unfair_voxel_second_query_succeeded",
-                        "本次 getDataInfoForNav 第二次查询的返回值（同位置，参数10、5、1）",
+                        key="unfair_voxel_second_query_succeeded",
+                        source="第二次 getDataInfoForNav 的返回值，检测点相同，参数为 10、5、1",
                     ),
                     runtime(
-                        "unfair_voxel_second_nav_attr:27",
-                        "第二次查询命中体素的 _NavNodeAttrArray[_IndexNavNodeAttr] bit27",
+                        key="unfair_voxel_second_nav_attr:27",
+                        source="第二次查询命中的导航节点属性 bit27 AI_MAP_ANIMAL_TRAIL",
                     ),
                 ),
-                combined(
-                    "all",
-                    compare("self_current_stage_no", 2, source=FIELDS["stage_no"]),
-                    area,
-                ),
+                *special_areas,
             ),
         ),
     )
-    source_valid = combined("any", ground, transform)
+    source_valid = combined(
+        "any",
+        ground,
+        transform,
+    )
     return combined(
         "any",
         combined(
             "all",
             runtime(
-                "selected_hunter_base_action_exists",
-                "所选玩家 BaseActionController.CurrentAction 不为空",
+                key="selected_hunter_base_action_exists",
+                source="目标猎人的 BaseActionController.CurrentAction 存在",
             ),
             runtime(
-                "selected_hunter_base_action_is_hunter_action",
-                "当前动作通过 cHunterActionBase 类型检查",
+                key="selected_hunter_base_action_is_hunter_action",
+                source="当前基础动作通过 cHunterActionBase 类型检查",
             ),
             runtime(
-                "selected_hunter_action_attr:29",
-                "当前动作 _Attr 中 TARZAN_ATTACH（bit29），不是ContinueFlag294",
+                key="selected_hunter_action_attr:29",
+                source="当前基础动作 _Attr 中的 ACTION_ATTR.TARZAN_ATTACH 位",
             ),
         ),
         combined(
@@ -421,106 +369,238 @@ def unfair_qualification():
             source_valid,
             terrain,
         ),
-        combined("all", invert(source_valid), error),
+        combined(
+            "all",
+            invert(item=source_valid),
+            error,
+        ),
     )
 
 
-def unfair_inputs():
+def unfair_inputs(stages, areas, constants):
     definitions = {
-        "selected_target_key_unique_high_bit_clear": "所选玩家访问键的UniqueIndex高位为0",
-        "self_permanent_flag:129": "自身永久标志DISABLE_CHECK_UNFAIR已设置",
-        "self_continue_flag:129": "自身持续标志DISABLE_CHECK_UNFAIR已设置",
-        "selected_hunter_base_action_exists": "目标玩家存在当前基础动作",
-        "selected_hunter_base_action_is_hunter_action": "目标玩家基础动作属于 cHunterActionBase",
-        "selected_hunter_action_attr:29": "目标玩家当前基础动作具有 TARZAN_ATTACH 属性",
-        "selected_hunter_ground_info_exists": "目标玩家存在当前GroundInfo",
-        "selected_hunter_transform_valid": "目标玩家存在有效的GameObject.Transform",
-        "unfair_voxel_first_query_succeeded": "目标位置的第一次导航体素查询成功",
-        "unfair_voxel_first_nav_attr:10": "第一次命中体素的导航节点属性 bit10",
-        "unfair_voxel_second_query_succeeded": "目标位置的第二次导航体素查询成功",
-        "unfair_voxel_second_nav_attr:27": "第二次命中体素的导航节点属性 bit27",
-        "selected_hunter_combat_area_bit_current": "目标玩家的合并战斗区域位包含自身当前区域",
-        "selected_hunter_combat_area_bit_special": "目标玩家的合并战斗区域位包含特殊区域17",
+        "selected_target_key_unique_high_bit_clear": "首个目标的玩家访问键有效",
+        "self_permanent_flag:144": "怪物已永久禁用特殊应对检查",
+        "self_continue_flag:144": "怪物已持续禁用特殊应对检查",
+        "unfair_disable_area_manager_valid": "能取得禁用区域表所需的怪物管理信息",
+        "selected_hunter_base_action_exists": "目标猎人有当前基础动作",
+        "selected_hunter_base_action_is_hunter_action": "当前基础动作属于猎人动作",
+        "selected_hunter_action_attr:29": "目标猎人当前基础动作带有绳索摆荡属性",
+        "selected_hunter_ground_info_exists": "目标猎人有地面位置信息",
+        "selected_hunter_transform_valid": "能取得目标猎人的角色位置",
+        "unfair_voxel_first_query_succeeded": "第一次导航查询找到检测点",
+        "unfair_voxel_first_nav_attr:10": "第一次查询命中的导航节点仅供动物使用",
+        "unfair_voxel_hill_and_em_navi_ng": "第一次查询命中的体素带有坡地与怪物导航受限标记",
+        "unfair_voxel_second_query_succeeded": "第二次导航查询找到检测点",
+        "unfair_voxel_second_nav_attr:27": "第二次查询命中的导航节点属于兽道",
+        "selected_hunter_combat_area_bit_current": "目标猎人的战斗区域包含怪物当前区域",
+        "selected_hunter_combat_area_bit_special": "目标猎人的战斗区域包含当前地图的特殊区域",
     }
     result = {
-        key: dict(label=label, boolean=True) for key, label in definitions.items()
+        key: dict(
+            label=label,
+            boolean=True,
+        )
+        for key, label in definitions.items()
     }
-    result["self_basic_category"] = dict(
-        label="自身怪物分类",
+    result["selected_hunter_combat_area_bit_special"][
+        "hint"
+    ] = "ST103 为 17 区，ST106 为 4 区。"
+    result["self_current_stage_no"] = dict(
+        label="怪物所在地图编号",
         options=[
-            dict(label=name, value=value)
+            dict(
+                label=name,
+                value=value,
+            )
+            for name, value in stages.items()
+            if name.startswith("ST") and name[2:].isdigit()
+        ],
+    )
+    # The native comparisons also include invalid and aliased area numbers.
+    # Only expose the real map areas as choices.
+    result["self_current_area_no"] = dict(
+        label="怪物所在区域编号",
+        options=[
+            dict(
+                label=str(object=area),
+                value=area,
+            )
+            for area in areas
+        ],
+    )
+    result["self_basic_category"] = dict(
+        label="怪物分类",
+        options=[
+            dict(
+                label=name,
+                value=value,
+            )
             for name, value in (("BOSS", 0), ("ZAKO", 1), ("ANIMAL", 2))
         ],
     )
+    distance = constants["distanceSquared"]
     result["unfair_ground_transform_distance_squared"] = dict(
-        label="目标检测位置与玩家Transform位置的三维距离平方",
+        label="检测点与目标猎人角色位置的距离平方",
         number=True,
         min=0,
         max=None,
         unit="游戏坐标单位的平方",
+        options=[
+            dict(
+                label=f"0 ≤ x < {distance:g}",
+                value=dict(
+                    min=0,
+                    max=distance,
+                    minClosed=True,
+                    maxClosed=False,
+                ),
+            ),
+            dict(
+                label=f"x ≥ {distance:g}",
+                value=dict(
+                    min=distance,
+                    max=None,
+                    minClosed=True,
+                    maxClosed=False,
+                ),
+            ),
+        ],
     )
+    low, high = sorted(area for _, area in constants["specialAreas"])
+    minimum, maximum = -(1 << 31), (1 << 31) - 1
     result["unfair_point_combat_area_no"] = dict(
-        label="getAreaNoNearPoint 返回的战斗区域编号",
+        label="检测点附近的战斗区域编号",
         number=True,
-        min=-(1 << 31),
-        max=(1 << 31) - 1,
+        min=minimum,
+        max=maximum,
+        options=[
+            dict(
+                label=f"x < {low}",
+                value=dict(
+                    min=minimum,
+                    max=low,
+                    minClosed=True,
+                    maxClosed=False,
+                ),
+            ),
+            dict(
+                label=str(object=low),
+                value=low,
+            ),
+            dict(
+                label=f"{low} < x < {high}",
+                value=dict(
+                    min=low,
+                    max=high,
+                    minClosed=False,
+                    maxClosed=False,
+                ),
+            ),
+            dict(
+                label=str(object=high),
+                value=high,
+            ),
+            dict(
+                label=f"x > {high}",
+                value=dict(
+                    min=high,
+                    max=maximum,
+                    minClosed=False,
+                    maxClosed=True,
+                ),
+            ),
+        ],
     )
     return result
 
 
-def unfair_guard():
-    return combined(
-        "all",
-        runtime("self_target_context_valid", FIELDS["target_context_unfair"]),
-        compare(
-            "selected_target_key_type",
-            0,
-            source="Target.getTarget(requireValid=True, slot=0)：命令只接受PLAYER键",
-        ),
-        runtime(
-            "selected_target_key_unique_high_bit_clear",
-            FIELDS["unique_index_mask"],
-        ),
-        runtime(
-            "selected_hunter_lookup_found",
-            FIELDS["hunter_lookup"],
-        ),
-        runtime(
-            "selected_hunter_character_valid",
-            FIELDS["hunter_character"],
-        ),
-        invert(
-            runtime(
-                "self_permanent_flag:129",
-                "cEnemyContext._PermanentFlag 中 DISABLE_CHECK_UNFAIR 位",
-            )
-        ),
-        invert(
-            runtime(
-                "self_continue_flag:129",
-                "cEnemyContext.ContinueFlag 中 DISABLE_CHECK_UNFAIR 位",
-            )
-        ),
-        invert(
-            combined(
-                "any",
+def unfair_guard(disabled, constants):
+    matches = []
+    for stage, area in disabled:
+        entry = compare(
+            key="self_current_stage_no",
+            value=stage,
+            source=FIELDS["stage_no_unfair"],
+        )
+        if area >= 0:
+            entry = combined(
+                "all",
+                entry,
                 compare(
-                    "self_current_stage_no",
-                    13,
-                    source=FIELDS["stage_no_unfair"],
-                ),
-                combined(
-                    "all",
-                    compare(
-                        "self_current_stage_no",
-                        10,
-                        source=FIELDS["stage_no_short"],
-                    ),
-                    compare("self_current_area_no", 4, source=FIELDS["area_no_short"]),
+                    key="self_current_area_no",
+                    value=area,
+                    source=FIELDS["area_no_unfair"],
                 ),
             )
+        matches.append(entry)
+    guards = [
+        compare(
+            key="selected_target_key_type",
+            value=0,
+            source="Target.getTarget(true, FIRST) 仅在首目标为 CHARA 时返回相应键，要求 Category 为 PLAYER",
         ),
-        unfair_qualification(),
+        runtime(
+            key="selected_target_key_unique_high_bit_clear",
+            source=FIELDS["unique_index_mask"],
+        ),
+        runtime(
+            key="selected_hunter_lookup_found",
+            source=FIELDS["hunter_lookup"],
+        ),
+        runtime(
+            key="selected_hunter_character_valid",
+            source=FIELDS["hunter_character"],
+        ),
+        invert(
+            item=runtime(
+                key="self_permanent_flag:144",
+                source="cEnemyContext._PermanentFlag 中 DISABLE_CHECK_UNFAIR 位",
+            )
+        ),
+        invert(
+            item=runtime(
+                key="self_continue_flag:144",
+                source="cEnemyContext.ContinueFlag 中 DISABLE_CHECK_UNFAIR 位",
+            )
+        ),
+    ]
+    if matches:
+        guards.append(
+            invert(
+                item=combined(
+                    "all",
+                    runtime(
+                        key="unfair_disable_area_manager_valid",
+                        source="按怪物自身键取得的管理信息通过有效性检查，可读取 Insurance.UnfairDisableArea",
+                    ),
+                    combined(
+                        "any",
+                        *matches,
+                    ),
+                )
+            )
+        )
+    context = runtime(
+        key="self_target_context_valid",
+        source=FIELDS["target_context_unfair"],
+    )
+    return combined(
+        "any",
+        combined(
+            "all",
+            context,
+            *guards,
+            unfair_qualification(constants=constants),
+        ),
+        combined(
+            "all",
+            invert(item=context),
+            dict(
+                kind="unknown",
+                reason="命令工作引用的目标上下文缺失，无法正常取得首个目标",
+            ),
+        ),
     )
 
 
@@ -695,7 +775,7 @@ def occlusion_hits(context):
     return False
 
 
-def recover_navigation_condition(node):
+def recover_navigation_condition(node, *, resources=None):
     command = node.get("commandType", node.get("expectedCommandType", ""))
     if not command.startswith(COMMON_COMMAND_PREFIX):
         return None
@@ -730,15 +810,37 @@ def recover_navigation_condition(node):
             detail="需要体素管理器、查到自身位置的体素信息且途中没有墙阻挡。自身高于目标时，要求体素地面不高于目标；否则要求天花板距离为负或天花板高度不低于目标。",
             queryContract=deepcopy(receipt()["queryContracts"]["voxel_terrain"]),
         )
-    if name == "cCheckUnfairRoutineActive":
+    if command == UNFAIR_ROUTINE_COMMAND:
+        proof = unfair_receipt()
+        constants = proof["constants"]
+        stages, areas, disabled = resources.unfair_areas()
         return dict(
-            expression=combined("all", guard, unfair_guard()),
-            summary="目标通过有效性与不公平行为资格检查",
+            expression=combined(
+                "all",
+                guard,
+                unfair_guard(
+                    disabled=disabled,
+                    constants=constants,
+                ),
+            ),
+            summary="目标猎人是否需要特殊应对",
             semanticStatus="reviewed_partial_native_semantics",
-            semanticEvidence=deepcopy(receipt()["evidence"]["unfair_active"]),
-            inputDefinitions=unfair_inputs(),
-            queryContract=deepcopy(receipt()["queryContracts"]["unfair_active"]),
-            detail="有效玩家及禁用标志、Stage/Area守卫通过后，按TARZAN_ATTACH动作属性、两次体素查询的实际返回和节点属性、ST103区域关系判断；真分支才写IsActiveUnfairRoutine=true。查询输入只表示具体查询的正常返回，缺失引用导致原生错误时不提供查询结果。",
+            semanticEvidence=deepcopy(x=proof["evidence"]),
+            inputDefinitions=unfair_inputs(
+                stages=stages,
+                areas=areas,
+                constants=constants,
+            ),
+            queryContract=deepcopy(x=proof["queryContract"]),
+            detail=(
+                "先核对首个目标的玩家访问键与猎人角色。永久或持续禁用标志生效时返回假。"
+                "取得有效管理信息后，按禁用表匹配地图与区域，负区域号覆盖全图。"
+                "当前基础动作带有 TARZAN_ATTACH 时返回真。否则优先使用 GroundInfo.Pos，缺失时使用 Transform.Pos。"
+                "首次导航查询失败、非动物命中仅供动物使用的节点、首个体素的 PQS_HILL_AND_EM_NAVI_NG 置位，"
+                "或二次查询成功且命中兽道，均返回真。其余情况检查 ST103 的 17 区或 ST106 的 4 区。"
+                "距离平方小于 0.25 时检查猎人的合并战斗区域位，否则比较检测点附近的战斗区域。"
+                "需要读取的位置引用异常时保留未知。仅真分支开启特殊应对状态。"
+            ),
         )
     if name == "cCheckOccludedToDest":
         selected = (

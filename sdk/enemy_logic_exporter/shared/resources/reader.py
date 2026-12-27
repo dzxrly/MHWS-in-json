@@ -4,8 +4,8 @@ import hashlib
 import json
 import re
 from pathlib import Path, PurePosixPath
-from ..logic.values import scalar
-from ..config import PARAMETER_SELECTION_EVIDENCE
+from ..logic.values import enum_number, scalar
+from ..config import PARAMETER_SELECTION_EVIDENCE, STAGE_ENUM, UNFAIR_COMMON_DATA
 
 EMPTY_GUID = "00000000-0000-0000-0000-000000000000"
 
@@ -98,6 +98,35 @@ class Resources:
 
     def reference(self, wrapper):
         return self.resolve(typed(wrapper)[1]["path"])
+
+    def unfair_areas(self):
+        """Match signed STAGE_Fixed values against this natives tree's own enums."""
+        source = "Enums_Internal.json"
+        self.accessed.add(source)
+        if source not in self.cache:
+            enums = json.loads(s=(self.root.parent / source).read_bytes())
+            self.cache[source] = enums[STAGE_ENUM], enums[STAGE_ENUM + "_Fixed"]
+        stages, fixed = self.cache[source]
+        common = self.read(relative=UNFAIR_COMMON_DATA)
+        rows = typed(value=common["Insurance"])[1]["UnfairDisableArea"]
+        disabled = []
+        for wrapper in rows:
+            row = typed(value=wrapper)[1]
+            value = enum_number(value=row["_Stage"])
+            names = [name for name, number in fixed.items() if value == number]
+            if len(names) != 1 or names[0] not in stages:
+                raise ValueError(
+                    f"{UNFAIR_COMMON_DATA} Insurance.UnfairDisableArea._Stage={value} "
+                    f"无法唯一关联 {STAGE_ENUM}_Fixed 与 {STAGE_ENUM}"
+                )
+            disabled.append((stages[names[0]], row["_Area"]))
+        packages = self.read(
+            relative="STM/GameDesign/Stage/Common/AreaData/AreaPackages.user.3.json"
+        )
+        areas = sorted(
+            {typed(value=row)[1]["_AreaNo"] for row in packages["_DataList"]}
+        )
+        return stages, areas, disabled
 
     def package_value(self, enemy_id, spec):
         """One value reached from the monster's own package resource.
