@@ -1,6 +1,8 @@
+export { default as GameIcon } from "./GameIcon.vue";
 export { default as Icon } from "./Icon.vue";
 export { default as LanguageMenu } from "./LanguageMenu.vue";
 export { default as LoadState } from "./LoadState.vue";
+export { default as MonsterIcon } from "./MonsterIcon.vue";
 export { default as SiteButton } from "./SiteButton.vue";
 export { default as SiteCard } from "./SiteCard.vue";
 export { default as SiteChip } from "./SiteChip.vue";

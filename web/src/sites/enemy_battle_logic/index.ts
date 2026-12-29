@@ -7,7 +7,7 @@ const DUMMY_ID = "DUMMY_\\d{3}";
 export default {
   id: "enemy_battle_logic",
   path: "/enemy_battle_logic/",
-  icon: "tree",
+  icon: "Paw",
   routes: [
     { path: "", name: "monsters", component: () => import("./MonsterIndexPage.vue") },
     // Pages of the former single-file site.

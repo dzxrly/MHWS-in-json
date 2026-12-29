@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, ref } from "vue";
-import { Icon, LoadState, SiteCard, SiteSearch } from "../../components";
+import { Icon, LoadState, MonsterIcon, SiteCard, SiteSearch } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { pageHeader, usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
@@ -79,8 +79,13 @@ const shown = computed(() => {
       <ul class="monster-grid">
         <li v-for="monster in shown" :key="monster.enemyId">
           <SiteCard class="monster-card" :to="{ name: 'monster', params: { enemyId: monster.enemyId } }">
-            <span v-if="monster.logicStatus !== 'missing'" class="monster-id mono">{{ monster.enemyId }}</span>
-            <span class="card-title">{{ monsterDisplayName(monster) }}</span>
+            <span class="monster-heading">
+              <MonsterIcon :target="monster" />
+              <span class="monster-name">
+                <span v-if="monster.logicStatus !== 'missing'" class="monster-id mono">{{ monster.enemyId }}</span>
+                <span class="card-title">{{ monsterDisplayName(monster) }}</span>
+              </span>
+            </span>
             <span class="monster-stats">
               <span v-if="monster.logicStatus === 'missing'">{{ t("missingLogic") }}</span>
               <template v-else>
@@ -128,12 +133,22 @@ const shown = computed(() => {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 16px;
 }
 .monster-card {
   height: 100%;
   padding: 20px 20px 16px 22px;
+}
+.monster-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.monster-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   gap: 2px;
 }
 .monster-id {
@@ -155,19 +170,14 @@ const shown = computed(() => {
 }
 @media (max-width: 559px) {
   .monster-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
   .monster-card {
+    --monster-size: 42px;
     padding: 14px 14px 12px;
   }
   .monster-stats {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-  }
-  .monster-stats .card-arrow {
-    display: none;
+    padding-top: 6px;
   }
 }
 </style>

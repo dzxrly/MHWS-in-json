@@ -17,7 +17,7 @@ export function legacySkillLocation(to: Pick<RouteLocation, "name" | "params" | 
 export default {
   id: "skill_details",
   path: "/skill_details/",
-  icon: "skill",
+  icon: "Star",
   routes: [
     {
       path: ":skillId?",

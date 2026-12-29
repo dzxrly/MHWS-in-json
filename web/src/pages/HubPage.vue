@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onServerPrefetch, shallowRef } from "vue";
 import { useRouter } from "vue-router";
-import { Icon, SiteCard } from "../components";
+import { GameIcon, Icon, SiteCard } from "../components";
 import { getPreloadedSlice, loadSiteInfo, setPreloadedSlice, useSsrDataContext, type SiteInfo } from "../composables/data";
 import { resolveSiteEntryPath, useSeoMeta } from "../composables/seo";
 import { LOCALES, localPath, messages, useLocale } from "../i18n";
@@ -58,7 +58,7 @@ useSeoMeta({
     <ul class="site-grid">
       <li v-for="site in cards" :key="site.id">
         <SiteCard class="site-card" :href="siteEntries[site.id] ?? localPath(locale, site.path)">
-          <span class="site-icon"><Icon :name="site.icon" /></span>
+          <span class="site-icon"><GameIcon :name="site.icon" /></span>
           <span class="site-text">
             <h2 class="card-title">{{ site.title }}</h2>
             <p>{{ site.description }}</p>
@@ -68,7 +68,7 @@ useSeoMeta({
       </li>
       <li>
         <SiteCard class="site-card" :href="RELEASES" target="_blank" rel="noopener noreferrer">
-          <span class="site-icon"><Icon name="archive" /></span>
+          <span class="site-icon"><GameIcon name="Download" /></span>
           <span class="site-text">
             <h2 class="card-title">{{ copy.download }}</h2>
             <p>{{ copy.downloadDescription }}</p>
@@ -100,6 +100,7 @@ useSeoMeta({
   user-select: none;
 }
 .site-icon {
+  --game-icon-size: 30px;
   width: 48px;
   height: 48px;
   flex-shrink: 0;

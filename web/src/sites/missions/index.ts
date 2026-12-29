@@ -4,7 +4,7 @@ import { MISSION_INDEX_PATH, type MissionListCatalog } from "./catalog";
 export default {
   id: "missions",
   path: "/missions/",
-  icon: "target",
+  icon: "Quest",
   routes: [
     {
       path: "",

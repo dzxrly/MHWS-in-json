@@ -107,10 +107,10 @@ _LABELS = {
         "尾部攻擊命中 · 尾部完全帶電",
     ),
     "failedSpecialBoost": (
-        "特殊攻击失败后的攻击强化期间",
-        "While attack is boosted after a failed special attack",
-        "特殊攻撃の失敗後、攻撃力が上昇している間",
-        "特殊攻擊失敗後的攻擊強化期間",
+        "三角攻击后强化期间",
+        "While powered up after Delta Attack",
+        "デルタアタック後の強化中",
+        "三角攻擊後強化期間",
     ),
     "scarredShell": (
         "击中留有旧伤的头部或翼部护壳",

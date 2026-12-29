@@ -35,6 +35,7 @@ from .enemy_battle_text import (
     official_monster_names,
     part_types,
 )
+from .mission_catalog import load_monster_icons
 
 BUNDLE_DIR = "enemy_battle_logic"
 INDEX_NAME = f"{BUNDLE_DIR}/index.json"
@@ -81,6 +82,7 @@ def _missing_record(*, enemy_id, enemy_name):
     return dict(
         enemyId=enemy_id,
         enemyName=enemy_name,
+        icon=160,  # E0000, unknown large monster
         logicStatus="missing",
     )
 
@@ -160,7 +162,9 @@ def export_battle_data(
             "Monster localization requires both the resource repository and text source"
         )
     names = {}
+    icons = None
     if text_source is not None:
+        icons = load_monster_icons(repository=repository)
         names = official_monster_names(
             repository=repository,
             text_source=text_source,
@@ -172,6 +176,8 @@ def export_battle_data(
         template_path=template_path,
         preview=preview,
     ):
+        if icons is not None:
+            record["icon"] = icons[enemy_id]
         files = page_files(graph=graph)
         for name, content in files.items():
             results.append((f"{BUNDLE_DIR}/{enemy_id}/{name}", content))

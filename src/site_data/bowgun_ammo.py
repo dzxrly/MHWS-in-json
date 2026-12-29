@@ -4,7 +4,7 @@ from collections import defaultdict
 import json
 from pathlib import Path
 
-from config import ENUMS_PATH
+from config import ENUMS_PATH, SUPPORT_FILES
 from src.processed_data.bowguns.exporter import (
     HEAVY_BOWGUN_PATH,
     LIGHT_BOWGUN_PATH,
@@ -15,7 +15,7 @@ from src.shared.action_values.catalog import (
     ACTION_DATA_RELATIVE,
     mapping_representatives,
 )
-
+from src.shared.source.user3 import normalize
 from src.shared.text.bowgun import compressed_ammo_symbol
 
 from .bowgun_text import export_bowgun_text
@@ -214,9 +214,41 @@ def _ammo_records(*, catalog, names):
     return groups
 
 
-def _build_ammo(*, repository, catalog, names):
+def _ammo_icons(*, repository, enums, base_guids):
+    items = defaultdict(list)
+    for item in repository.table(relative_path=SUPPORT_FILES["item"]):
+        if item["Type"] == "SHELL":
+            items[item["RawName"]].append(item)
+
+    icons = {}
+    for name, guid in base_guids.items():
+        matches = items[guid]
+        if len(matches) != 1:
+            raise ValueError(
+                f"{name}: expected one SHELL in itemData for _RawName={guid}, found {len(matches)}"
+            )
+        item = matches[0]
+        if (
+            item["AddIconType"]
+            or item["IconColor"] not in enums["app.ColorPreset.TYPE"]
+        ):
+            raise ValueError(f"Unsupported ammo icon for {name}: {item['ItemId']}")
+        # The atlas uses the ordinary enum, not the fixed ID stored in itemData.
+        icons[name] = {
+            "cell": enums["app.IconDef.ITEM"][item["IconType"]],
+            "color": item["IconColor"],
+        }
+    return icons
+
+
+def _build_ammo(*, repository, catalog, names, base_guids):
     root = repository.root
     enums = json.loads(s=(root.parent / ENUMS_PATH.name).read_text(encoding="utf-8"))
+    icons = _ammo_icons(
+        repository=repository,
+        enums=enums,
+        base_guids=base_guids,
+    )
     types = enums["app.WeaponGunDef.SHELL_TYPE"]
     conditions = status_types(enums=enums)
     skills = _ballistics(
@@ -290,6 +322,7 @@ def _build_ammo(*, repository, catalog, names):
         entry = {
             "id": name,
             "group": group,
+            "icon": icons[ordinary],
             "levels": sorted(levels["Wp12"] | levels["Wp13"]),
             "hits": [],
         }
@@ -318,6 +351,7 @@ def _build_ammo(*, repository, catalog, names):
                 hit["fixedStatus"] = status
             if values["_AttrValue"] != 0:
                 hit["element"] = values["_AttrValue"]
+                hit["elementType"] = normalize(value=values["_AttackAttrFixed._Value"])
             # NORMAL_LV1 is the shared request for all levels. Only the
             # three penetrate requests select distinct collisions by level.
             if base == "PENETRATE":
@@ -354,8 +388,17 @@ def _build_ammo(*, repository, catalog, names):
 
 def export_bowgun_ammo(*, output_dir, repository, text_source, catalog):
     names = mapping_representatives(catalog=catalog)
+    base_guids = {
+        binding.internal_name: binding.name_guid
+        for binding in names.values()
+        if binding.scope == "Ammo"
+        and binding.resource_role == "ammo"
+        and not binding.internal_name.startswith("COMP_")
+        and binding.name_source == "weapon_gun_static_item_table"
+    }
     ammo = _build_ammo(
         names=names,
+        base_guids=base_guids,
         repository=repository,
         catalog=catalog,
     )
@@ -378,7 +421,7 @@ def export_bowgun_ammo(*, output_dir, repository, text_source, catalog):
     )
     export_bowgun_text(
         output_dir=output_dir,
-        representatives=names,
+        base_guids=base_guids,
         text_source=text_source,
         ammo=ammo,
     )

@@ -4,7 +4,7 @@ import type { AmmoIndex } from "./types";
 export default {
   id: "bowgun_ammo",
   path: "/bowgun_ammo/",
-  icon: "target",
+  icon: "Ammo",
   routes: [
     {
       path: ":ammoId?",

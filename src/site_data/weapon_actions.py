@@ -681,6 +681,7 @@ def _localized_sheets(*, sheets, modifiers, text):
                     "condition": text.label(key="named_separator").join(labels) or None,
                     "fixedElement": (
                         {
+                            "type": element,
                             "name": text.game_name(key=ELEMENT_MESSAGES[element]),
                             "value": attr,
                         }
@@ -690,8 +691,8 @@ def _localized_sheets(*, sheets, modifiers, text):
                 }
                 if status is not None:
                     localized["fixedStatus"] = {
+                        **status,
                         "name": text.game_name(key=STATUS_MESSAGES[status["type"]]),
-                        "value": status["value"],
                     }
                 localized_rows.append(localized)
             localized_groups.append(

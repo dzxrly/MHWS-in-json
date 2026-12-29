@@ -126,7 +126,7 @@ interface MonsterIdentity {
   enemyId: string;
   enemyName: string;
 }
-export type MonsterSummary = MonsterIdentity & (
+export type MonsterSummary = MonsterIdentity & { icon: number } & (
   | { logicStatus: "recovered_with_boundaries"; behaviorTables: number; actions: number }
   | { logicStatus: "missing" }
 );

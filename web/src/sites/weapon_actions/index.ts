@@ -3,7 +3,7 @@ import type { SiteDefinition } from "../../site_types";
 export default {
   id: "weapon_actions",
   path: "/weapon_actions/",
-  icon: "sword",
+  icon: "Wp00",
   routes: [
     {
       path: ":weaponId?",

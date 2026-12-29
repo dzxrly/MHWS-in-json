@@ -20,6 +20,7 @@ from src.shared.text.catalog import TextSource
 
 from .locales import SITE_LANGUAGES
 from .mission_catalog import QUEST_CATEGORIES, load_monster_icons, quest_category
+from .mission_hitzones import HITZONE_NAME, TEXT_NAME, MissionHitzones
 from .mission_labels import MISSION_LABELS
 from .mission_rates import load_combat_profile, load_speed_bounds, target_combat
 from .mission_speed_variation import load_motion_sizes, motion_phases, target_sizes
@@ -159,7 +160,7 @@ def _spawn_text(entry: dict, names: list[str], labels: dict[str, str]) -> str:
 
 def _prepare_site_data(
     repository: SourceRepository,
-) -> tuple[MissionCatalog, dict, list]:
+) -> tuple[MissionCatalog, dict, list, MissionHitzones]:
     """Resolve resource relationships and combat values before choosing a locale."""
     natives = repository.root
     enums_path = natives.parent / "Enums_Internal.json"
@@ -187,12 +188,14 @@ def _prepare_site_data(
     icons = load_monster_icons(repository=repository)
     speed_bounds = load_speed_bounds(natives=natives)
     size_tables = load_motion_sizes(natives=natives)
+    hitzones = MissionHitzones(repository=repository)
     profiles = {}
     phases = {}
     quests = []
     for record in catalog.quests:
         q = record.data
         mission_id = _enum_symbol(value=q["_MissionId"])
+        stage = _enum_symbol(value=q["_Stage"])
         rank = quest_rank(level=q["_QuestLv"])
         order = q["_OrderCondition"]["app.user_data.QuestData.cOrderCondition"]
         targets = []
@@ -227,8 +230,8 @@ def _prepare_site_data(
                     "combat": None,
                 }
                 row = catalog.difficulty.targets.get((mission_id, i, j))
+                role = _enum_symbol(value=target["_RoleID"])
                 if row is not None:
-                    role = _enum_symbol(value=target["_RoleID"])
                     profile_key = (enemy, role, rank)
                     if profile_key not in profiles:
                         profiles[profile_key] = load_combat_profile(
@@ -256,13 +259,22 @@ def _prepare_site_data(
                     combat["phases"] = phases[phase_key]
                     combat["sizes"] = target_sizes(row=row, size_tables=size_tables)
                     data["combat"] = combat
+                hitzones.bind(
+                    target=data,
+                    role=role,
+                    stage=stage,
+                )
                 targets.append(data)
         waves = q["_BossRushParams"]
         if waves:
             for target, wave in zip(targets, waves, strict=True):
                 target["spawn"] = wave["app.user_data.QuestData.cBossRushParam"]
         quest_type = _enum_symbol(value=q["_QuestType"])
-        stage = _enum_symbol(value=q["_Stage"])
+        sub_bosses = hitzones.sub_bosses(
+            quest=q,
+            stage=stage,
+            icons=icons,
+        )
         quests.append(
             {
                 "id": mission_id,
@@ -282,6 +294,7 @@ def _prepare_site_data(
                 "stage": STAGE_TEXT[stage],
                 "prerequisite": _enum_symbol(value=order["_PremiseMission"]),
                 "targets": targets,
+                **({"subBosses": sub_bosses} if sub_bosses else {}),
                 "rewards": reward_pools[mission_id],
                 "rewardSlots": reward_slots,
                 "rankRewards": story_rewards.get(mission_id, []),
@@ -305,7 +318,7 @@ def _prepare_site_data(
             counter_order.get(quest["id"], float("inf")),
         )
     )
-    return catalog, item_guids, quests
+    return catalog, item_guids, quests, hitzones
 
 
 def _localize_combat(combat: dict | None, labels: dict[str, str]) -> dict | None:
@@ -373,6 +386,18 @@ def _display_text(value: str, text: MissionTextResolver) -> str:
     )
 
 
+def _localize_identity(raw: dict, text: MissionTextResolver) -> dict:
+    target = raw.copy()
+    form = FORM_TEXT.get(target["state"])
+    if target["id"] is not None and form:
+        form_name = text.local_name(name=f"{form}_{target['id']}")
+        if form_name:
+            target["formName"] = form_name
+    if "roleGuid" in target:
+        target["roleName"] = text.get_guid(guid=target.pop("roleGuid"))
+    return target
+
+
 def _localize_site_data(
     catalog: MissionCatalog,
     item_guids: dict,
@@ -435,16 +460,14 @@ def _localize_site_data(
             names,
             strict=True,
         ):
-            target = raw.copy()
+            target = _localize_identity(
+                raw=raw,
+                text=text,
+            )
             kind = target["objective"]
             value = target.pop("value")
             target.pop("item")
             wave = target["spawn"]
-            form = FORM_TEXT.get(target["state"])
-            if target["id"] is not None and form:
-                form_name = text.local_name(name=f"{form}_{target['id']}")
-                if form_name:
-                    target["formName"] = form_name
             targets.append(
                 {
                     **target,
@@ -469,6 +492,21 @@ def _localize_site_data(
                     ),
                 }
             )
+        if "subBosses" in base:
+            quest["subBosses"] = [
+                {
+                    **_localize_identity(
+                        raw=sub,
+                        text=text,
+                    ),
+                    "name": _enemy_name(
+                        catalog=catalog,
+                        text=text,
+                        enemy_id=sub["id"],
+                    ),
+                }
+                for sub in base["subBosses"]
+            ]
         localized.append(
             {
                 **quest,
@@ -529,7 +567,7 @@ def _localize_site_data(
 
 
 def build_site_data(repository: SourceRepository, text_source: TextSource) -> dict:
-    catalog, item_guids, quests = _prepare_site_data(repository=repository)
+    catalog, item_guids, quests, _ = _prepare_site_data(repository=repository)
     return _localize_site_data(
         catalog=catalog,
         item_guids=item_guids,
@@ -598,31 +636,32 @@ def build_mission_index(data: dict) -> dict:
     }
 
 
-def _write_missions(output_dir: Path, data: dict) -> None:
-    index_path = output_dir / INDEX_NAME
-    quests_dir = output_dir / QUESTS_DIR
-    quests_dir.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-    index_data = build_mission_index(data=data)
-    index_path.write_text(
+def _write_json(path: Path, data: dict) -> None:
+    path.write_text(
         data=json.dumps(
-            obj=index_data,
+            obj=data,
             ensure_ascii=False,
             separators=(",", ":"),
         ),
         encoding="utf-8",
     )
+
+
+def _write_missions(output_dir: Path, data: dict) -> None:
+    quests_dir = output_dir / QUESTS_DIR
+    quests_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+    _write_json(
+        path=output_dir / INDEX_NAME,
+        data=build_mission_index(data=data),
+    )
     for quest in data["quests"]:
         quest_path = output_dir / quest_file_name(quest_id=quest["id"])
-        quest_path.write_text(
-            data=json.dumps(
-                obj=quest,
-                ensure_ascii=False,
-                separators=(",", ":"),
-            ),
-            encoding="utf-8",
+        _write_json(
+            path=quest_path,
+            data=quest,
         )
 
 
@@ -632,7 +671,16 @@ def export_mission_locales(
     repository: SourceRepository,
     text_source: TextSource,
 ) -> None:
-    catalog, item_guids, quests = _prepare_site_data(repository=repository)
+    catalog, item_guids, quests, hitzones = _prepare_site_data(repository=repository)
+    shared = output_dir / HITZONE_NAME
+    shared.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+    _write_json(
+        path=shared,
+        data={"profiles": hitzones.profiles},
+    )
     for locale in SITE_LANGUAGES:
         data = _localize_site_data(
             catalog=catalog,
@@ -644,4 +692,14 @@ def export_mission_locales(
         _write_missions(
             output_dir=output_dir / locale,
             data=data,
+        )
+        _write_json(
+            path=output_dir / locale / TEXT_NAME,
+            data=hitzones.localize(
+                text=MissionTextResolver(
+                    source=text_source,
+                    language_id=SITE_LANGUAGES[locale],
+                ),
+                locale=locale,
+            ),
         )

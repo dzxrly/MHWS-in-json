@@ -14,6 +14,8 @@ committed folder src/site_data/data:
   <locale>/enemy_battle_logic/<id>/text.json localized graph text
   <locale>/skill_details/skills.json         skill effect values and meanings
   <locale>/missions/index.json               categorized quest summaries
+  missions/hitzones.json                     quest-selected monster hitzones
+  <locale>/missions/hitzone_text.json        part names and hitzone conditions
   <locale>/missions/quests/<questId>.json    full parameters of one quest
   <locale>/weapon_actions/actions.json       weapon actions in workbook order
 
@@ -50,6 +52,7 @@ def output_names(data_dir=DEFAULT_DIR):
     """Release file set, for the published monster roster."""
     names = [
         SITE_NAME,
+        missions.HITZONE_NAME,
         bowgun_ammo.OUTPUT_NAME,
         enemy_battle_logic.INDEX_NAME,
         *(
@@ -70,6 +73,7 @@ def output_names(data_dir=DEFAULT_DIR):
                 f"{locale}/{weapon_actions.OUTPUT_NAME}",
                 f"{locale}/{bowgun_text.OUTPUT_NAME}",
                 f"{locale}/{missions.INDEX_NAME}",
+                f"{locale}/{missions.TEXT_NAME}",
                 *(
                     f"{locale}/{missions.quest_file_name(quest_id=quest['id'])}"
                     for quest in mission_index["quests"]

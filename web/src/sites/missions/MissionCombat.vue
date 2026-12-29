@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
-import { SiteChip, SiteSelect } from "../../components";
+import { GameIcon, SiteChip, SiteSelect } from "../../components";
 import { useLocale, translator } from "../../i18n";
 import type { CombatState, TargetCombat } from "./catalog";
 import { number, rate } from "./format";
@@ -123,7 +123,11 @@ function gradeName(value: number) {
     <details v-if="combat.incomingConditions?.length" class="reward-slots">
       <summary>{{ t("partDamage") }}</summary>
       <div class="mission-table-scroll"><table class="data-table mission-table">
-        <thead><tr><th scope="col">{{ t("hitCondition") }}</th><th scope="col">{{ t("severBlunt") }}</th><th scope="col">{{ t("shot") }}</th></tr></thead>
+        <thead><tr>
+          <th scope="col">{{ t("hitCondition") }}</th>
+          <th scope="col"><GameIcon name="Wp00" /><GameIcon name="Wp04" /> {{ t("severBlunt") }}</th>
+          <th scope="col"><GameIcon name="Wp12" /> {{ t("shot") }}</th>
+        </tr></thead>
         <tbody>
           <tr v-for="entry in combat.incomingConditions" :key="entry.name">
             <th scope="row">{{ entry.name }}</th>
