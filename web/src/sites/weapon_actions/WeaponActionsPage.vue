@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, ref, shallowRef } from "vue";
 import { useRouter } from "vue-router";
-import { Icon, LoadState, SiteButton, SiteSearch } from "../../components";
+import { GameIcon, Icon, LoadState, SiteButton, SiteSearch } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { formatNumber } from "../../composables/numbers";
 import { usePageHeader } from "../../composables/page_header";
@@ -12,16 +12,21 @@ const columns = [
   "attack", "fixedElement", "fixed", "stun", "breakRate", "elementRate", "fixedStatus", "statusRate",
 ] as const;
 
+interface FixedValue {
+  type: string;
+  name: string;
+  value: number;
+}
 interface Hit {
   request: number;
   condition: string | null;
   attack: number;
-  fixedElement: { name: string; value: number } | null;
+  fixedElement: FixedValue | null;
   fixed: number;
   stun: number | null;
   breakRate: number | null;
   elementRate: number | null;
-  fixedStatus?: { name: string; value: number };
+  fixedStatus?: FixedValue;
   statusRate: number | null;
 }
 interface WeaponSheet {
@@ -179,7 +184,7 @@ function format(column: (typeof columns)[number], row: Hit) {
       >
         <summary v-if="layout === 'picker'" class="weapon-picker-trigger">
           <span>{{ copy.weaponTypes }}</span>
-          <strong>{{ sheet.name }}</strong>
+          <strong><GameIcon :name="sheet.id" />{{ sheet.name }}</strong>
           <Icon name="chevronDown" />
         </summary>
         <nav class="weapons" :aria-label="copy.weaponTypes">
@@ -191,12 +196,16 @@ function format(column: (typeof columns)[number], row: Hit) {
             :aria-current="item.id === sheet.id ? 'page' : undefined"
             @click="closeWeaponPicker"
           >
-            {{ item.name }}
+            <GameIcon :name="item.id" />
+            <span>{{ item.name }}</span>
           </RouterLink>
         </nav>
       </component>
       <header class="table-bar">
-        <div class="table-title"><h2>{{ sheet.name }}</h2><output class="count-label">{{ interpolate(count === 1 ? copy.singleHit : copy.count, { hits: formatCount.format(count) }) }}</output></div>
+        <div class="table-title">
+          <h2><GameIcon :name="sheet.id" />{{ sheet.name }}</h2>
+          <output class="count-label">{{ interpolate(count === 1 ? copy.singleHit : copy.count, { hits: formatCount.format(count) }) }}</output>
+        </div>
         <SiteSearch v-model="query" small :label="copy.search" />
       </header>
       <div v-if="count" :key="sheet.id" class="table-scroll action-scroll" role="region" tabindex="0" :aria-label="pageHeading">
@@ -233,7 +242,11 @@ function format(column: (typeof columns)[number], row: Hit) {
                 :key="key"
                 :class="{ power: key === 'attack' }"
                 :aria-label="row[key] == null ? copy.noValue : undefined"
-              >{{ format(key, row) }}</td>
+              >
+                <GameIcon v-if="key === 'fixedElement' && row.fixedElement" :name="row.fixedElement.type" class="hit-icon" />
+                <GameIcon v-else-if="key === 'fixedStatus' && row.fixedStatus" :name="row.fixedStatus.type" class="hit-icon" />
+                {{ format(key, row) }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -250,13 +263,14 @@ function format(column: (typeof columns)[number], row: Hit) {
 .weapon-picker { display: none; }
 .table-bar, .table-title { display: flex; align-items: center; gap: 14px; }
 .table-bar { justify-content: space-between; padding: 16px 24px; }
+.table-title h2, .weapon-picker-trigger strong { display: flex; align-items: center; gap: 8px; }
 .table-title h2 { font-size: 21px; }
 .table-bar .search-field { max-width: 240px; }
 .table-scroll { overflow: auto; max-height: 70vh; scrollbar-gutter: stable; }
 .action-table {
   --hit-width: min(30vw, 23rem);
   --head-height: 3.75rem;
-  min-width: calc(var(--hit-width) + 56rem);
+  min-width: calc(var(--hit-width) + 59rem);
   table-layout: fixed;
   overflow-wrap: anywhere;
 }
@@ -279,8 +293,9 @@ function format(column: (typeof columns)[number], row: Hit) {
   border-right: 1px solid var(--divider);
 }
 .action-table thead .hit-heading { z-index: 4; }
-.action-table thead .fixedElement { width: 7.5rem; }
-.action-table thead .fixedStatus { width: 9.5rem; }
+.action-table thead .fixedElement { width: 9rem; }
+.action-table thead .fixedStatus { width: 11rem; }
+.hit-icon { margin-inline-end: 4px; }
 .hit-heading > span:not(.condition) { white-space: nowrap; }
 .action-table tbody { clip-path: inset(0); }
 .action-table tbody .hit-heading { background: var(--surface); font-weight: 400; }
@@ -337,7 +352,7 @@ details.condition { display: inline; }
     cursor: pointer;
   }
   .weapon-picker-trigger::-webkit-details-marker { display: none; }
-  .weapon-picker-trigger span { grid-column: 1; font-size: 12px; }
+  .weapon-picker-trigger > span { grid-column: 1; font-size: 12px; }
   .weapon-picker-trigger strong { grid-column: 1; font-weight: 650; }
   .weapon-picker-trigger .icon { grid-column: 2; grid-row: 1 / span 2; }
   .weapon-picker[open] .weapon-picker-trigger .icon { transform: rotate(180deg); }
@@ -348,12 +363,12 @@ details.condition { display: inline; }
     padding: 10px 0 0;
     border-bottom: 0;
   }
-  .weapons .chip { min-height: 44px; padding-inline: 8px; text-align: center; }
+  .weapons .chip { min-height: 44px; padding-inline: 8px; text-align: center; overflow-wrap: anywhere; }
   .table-bar { padding: 14px; align-items: start; flex-wrap: wrap; }
   .table-title { flex-wrap: wrap; gap: 8px; }
   .table-bar .search-field { max-width: none; flex: 1 1 160px; }
   .action-scroll { container-type: inline-size; }
-  .action-table { --hit-width: min(47vw, calc(100cqi - 9.5rem)); --head-height: 4rem; min-width: calc(var(--hit-width) + 53rem); }
+  .action-table { --hit-width: min(47vw, calc(100cqi - 11rem)); --head-height: 4rem; min-width: calc(var(--hit-width) + 56rem); }
   .action-table :is(th, td), .action-table .hit-heading { padding: 8px 10px; }
   .action-table thead th { font-size: 13px; }
   .action-table thead th:nth-child(2) { width: 5.5rem; }

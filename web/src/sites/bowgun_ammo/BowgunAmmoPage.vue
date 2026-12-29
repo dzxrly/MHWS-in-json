@@ -7,10 +7,11 @@ import { usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
 import { dataPath, documentTitle, interpolate, messages, useLocale } from "../../i18n";
 import AmmoComparison from "./AmmoComparison.vue";
-import type { Ammo, AmmoData, AmmoIndex, AmmoName } from "./types";
+import AmmoLabel from "./AmmoIcon.vue";
+import type { Ammo, AmmoData, AmmoEntry, AmmoIndex } from "./types";
 
 interface PageData {
-  entries: (AmmoName & { group: Ammo["group"] })[];
+  entries: AmmoEntry[];
   labels: AmmoIndex["labels"];
   aimRate: number;
   ammo?: Ammo;
@@ -31,7 +32,10 @@ const error = shallowRef<Error | null>(null);
 const entries = computed(() => {
   if (!index.value || !data.value) return initial?.entries ?? [];
   const byId = new Map(data.value.ammo.map((item) => [item.id, item]));
-  return index.value.ammo.map((item) => ({ ...item, group: byId.get(item.id)!.group }));
+  return index.value.ammo.map((item) => {
+    const { group, icon } = byId.get(item.id)!;
+    return { ...item, group, icon };
+  });
 });
 const labels = computed(() => index.value?.labels ?? initial?.labels);
 const ready = computed(() => !!(initial || (index.value && data.value)));
@@ -100,7 +104,10 @@ function closePicker() {
     <div ref="heading" class="page-heading">
       <div>
         <p class="eyebrow">{{ copy.title }}</p>
-        <h1>{{ title }}</h1>
+        <h1>
+          <AmmoLabel v-if="selected" :entry="selected" />
+          <template v-else>{{ title }}</template>
+        </h1>
       </div>
     </div>
     <LoadState v-if="!ready || (selected && !ammo)" :error="error" />
@@ -112,7 +119,7 @@ function closePicker() {
         <summary>
           <Icon name="tune" /> {{ copy.pick }}
           <span>{{ copy.groups[selected.group] }}</span>
-          <strong>{{ selected.name }}</strong>
+          <strong><AmmoLabel :entry="selected" /></strong>
           <Icon name="chevronDown" class="chevron" />
         </summary>
         <SiteSearch v-model="query" small :label="copy.search" />
@@ -123,7 +130,9 @@ function closePicker() {
               <RouterLink
                 v-for="item in group.items" :key="item.id" :to="link(item.id)" class="chip"
                 :aria-current="item.id === selected.id ? 'page' : undefined" @click="closePicker"
-              >{{ item.name }}</RouterLink>
+              >
+                <AmmoLabel :entry="item" />
+              </RouterLink>
             </div>
           </div>
           <p v-if="!groups.length">{{ copy.noResults }}</p>
@@ -139,6 +148,9 @@ function closePicker() {
 
 <style scoped>
 .page-heading { flex-wrap: wrap; align-items: center; }
+h1 { --ammo-icon-size: 1.1em; }
+h1, summary strong { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 section, .picker[open] { padding: 0 24px 24px; }
 section { padding-top: 24px; }
 .picker { padding: 0 24px; margin-bottom: 16px; }
@@ -153,8 +165,8 @@ summary {
   list-style: none;
 }
 summary::-webkit-details-marker { display: none; }
-summary span, .group h2 { font-size: 14px; color: var(--on-surface-variant); }
-summary span { margin-left: auto; font-weight: 400; }
+summary > span, .group h2 { font-size: 14px; color: var(--on-surface-variant); }
+summary > span { margin-left: auto; font-weight: 400; }
 summary strong, summary .icon { color: var(--primary); }
 .chevron { transition: transform var(--dur-spring-fast) var(--spring); }
 [open] .chevron { transform: rotate(180deg); }
@@ -165,9 +177,14 @@ nav { display: grid; gap: 16px; margin-top: 20px; }
 @media (max-width: 650px) {
   .picker, .picker[open] { padding-inline: 16px; }
   summary { gap: 8px; font-size: 14px; }
-  summary span { display: none; }
+  summary > span { display: none; }
   summary strong { margin-left: auto; text-align: end; }
   .group { display: block; }
   .group h2 { padding: 0 0 6px; }
+}
+@media (max-width: 420px) {
+  summary { flex-wrap: wrap; }
+  summary .chevron { margin-left: auto; }
+  summary strong { order: 1; width: 100%; text-align: start; }
 }
 </style>

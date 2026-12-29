@@ -87,7 +87,10 @@
 .quest-facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; padding: 24px 0; }
 .quest-facts > div { min-width: 0; overflow-wrap: anywhere; }
 .detail-content { padding: 24px 0; border-top: 1px solid var(--divider); }
+.detail-content:is(section, details[open]):has(> .mission-hitzones:last-child .hitzone-table) + .detail-content { border-top: 0; }
 .detail-content > h2 { margin-bottom: 16px; }
+.mission-sub-bosses summary { width: fit-content; font-size: 17px; font-weight: 600; }
+.mission-sub-bosses[open] summary { margin-bottom: 16px; }
 .detail-targets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .detail-targets .chip { --monster-size: 32px; max-width: 100%; padding: 6px 12px; text-align: left; line-height: 1.35; }
 .detail-targets small, .detail-targets b { display: block; }

@@ -109,6 +109,8 @@
 .eb-levels button[aria-pressed="true"] { border-radius: 18px; color: var(--on-primary); background: var(--primary); }
 .eb-fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .eb-field, .eb-fields label { gap: 6px; font-size: .89rem; }
+.eb-resistance { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+.eb-conditions .eb-resistance { margin-inline-start: 4px; }
 .builder input[type="number"] {
   width: 84px;
   border: 1px solid var(--divider);

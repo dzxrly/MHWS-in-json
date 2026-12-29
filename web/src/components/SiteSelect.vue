@@ -91,7 +91,9 @@ function onKeydown(event: KeyboardEvent) {
     @click="open ? close() : show()"
     @keydown="onKeydown"
   >
-    <span class="site-select-caption">{{ selected?.label ?? label }}</span>
+    <span class="site-select-caption">
+      <slot v-if="selected" name="prefix" :value="selected.value" />{{ selected?.label ?? label }}
+    </span>
     <svg class="site-select-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="m6 9 6 6 6-6" />
     </svg>
@@ -147,7 +149,7 @@ function onKeydown(event: KeyboardEvent) {
             <svg v-if="option.value === model" class="site-select-check" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="m5 12 4 4L19 6" />
             </svg>
-            <span>{{ option.label }}</span>
+            <span><slot name="prefix" :value="option.value" />{{ option.label }}</span>
           </div>
         </div>
       </div>

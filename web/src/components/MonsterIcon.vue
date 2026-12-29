@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Icon } from "../../components";
-import type { MissionListTarget } from "./catalog";
+import Icon from "./Icon.vue";
 
-const props = defineProps<{ target: MissionListTarget }>();
+const props = defineProps<{
+  target: { icon: number | null; id?: string | null; state?: string };
+}>();
 const texture = `url(${import.meta.env.BASE_URL}quest-icons.webp)`;
 const cell = computed(() => props.target.icon ?? (props.target.id ? 160 : null));
 </script>

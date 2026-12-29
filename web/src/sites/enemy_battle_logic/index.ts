@@ -6,7 +6,7 @@ const ENEMY_ID = "EM\\d{4}_\\d{2}_\\d+";
 export default {
   id: "enemy_battle_logic",
   path: "/enemy_battle_logic/",
-  icon: "tree",
+  icon: "Paw",
   routes: [
     { path: "", name: "monsters", component: () => import("./MonsterIndexPage.vue") },
     // Pages of the former single-file site.

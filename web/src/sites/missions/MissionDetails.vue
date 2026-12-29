@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { SiteChip } from "../../components";
+import { MonsterIcon, SiteChip, SiteControlGroup } from "../../components";
 import { LOCALES, useLocale, translator } from "../../i18n";
-import MonsterIcon from "./MonsterIcon.vue";
 import MissionCombat from "./MissionCombat.vue";
+import MissionHitzones from "./MissionHitzones.vue";
+import { useMissionHitzones } from "./hitzones";
 import type { Mission, MissionReward } from "./catalog";
 import { number, targetName } from "./format";
 
@@ -13,6 +14,9 @@ const t = translator(locale, "missions");
 const itemList = new Intl.ListFormat(LOCALES[locale].tag, { type: "unit" });
 const targetIndex = ref(0);
 const target = computed(() => props.quest.targets[targetIndex.value]);
+const subBossIndex = ref(0);
+const subBoss = computed(() => props.quest.subBosses?.[subBossIndex.value]);
+const { data: hitzones, error: hitzoneError } = useMissionHitzones(props.quest, locale);
 const targetSummaries = computed(() =>
   props.quest.targets.map((item) => {
     const solo = item.combat?.parties.find((p) => p.players === 1)?.health.map((h) => h.hp) ?? [];
@@ -72,9 +76,23 @@ const rewardGroups = computed(() => {
           </div>
         </div>
         <MissionCombat v-if="target.combat" :combat="target.combat" />
+        <MissionHitzones v-if="target.hitzoneId" :key="targetIndex"
+          :hitzone-id="target.hitzoneId" :data="hitzones" :error="hitzoneError" />
       </template>
       <p v-else class="detail-note">{{ quest.type }}</p>
     </section>
+    <details v-if="subBoss" class="detail-content mission-sub-bosses">
+      <summary>{{ t("subBosses") }}</summary>
+      <SiteControlGroup class="detail-targets" role="group" :aria-label="t('subBosses')">
+        <SiteChip v-for="(item, index) in quest.subBosses" :key="index"
+          :pressed="subBossIndex === index" @click="subBossIndex = index">
+          <MonsterIcon :target="item" />
+          <b>{{ targetName(item, t) }}</b>
+        </SiteChip>
+      </SiteControlGroup>
+      <MissionHitzones :key="subBossIndex"
+        :hitzone-id="subBoss.hitzoneId" :data="hitzones" :error="hitzoneError" />
+    </details>
     <section class="detail-content" aria-labelledby="mission-rewards-heading">
       <h2 id="mission-rewards-heading">{{ t("rewards") }}</h2>
       <dl v-if="quest.hrPoints > 0 || quest.points > 0" class="quest-points">

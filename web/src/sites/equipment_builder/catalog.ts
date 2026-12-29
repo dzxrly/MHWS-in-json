@@ -3,7 +3,14 @@ import { messages, useLocale } from "../../i18n";
 import type { Data, Grant, Labels, Part, Piece, Slot } from "./types";
 
 export const parts: Part[] = ["HELM", "BODY", "ARM", "WAIST", "LEG"];
-export const elements = ["fire", "water", "thunder", "ice", "dragon"] as const;
+export const elements = [
+  ["fire", "FIRE"], ["water", "WATER"], ["thunder", "ELEC"], ["ice", "ICE"], ["dragon", "DRAGON"],
+] as const;
+export const weaponIcons: Record<string, string> = {
+  LongSword: "Wp00", ShortSword: "Wp01", TwinSword: "Wp02", Tachi: "Wp03", Hammer: "Wp04",
+  Whistle: "Wp05", Lance: "Wp06", Gunlance: "Wp07", SlashAxe: "Wp08", ChargeAxe: "Wp09",
+  Rod: "Wp10", Bow: "Wp11", HeavyBowgun: "Wp12", LightBowgun: "Wp13",
+};
 export const modes = ["all", "owned", "fixed", "none"] as const;
 export const engines = ["auto", "cpu", "gpu"] as const;
 export const categories = ["WEAPON", "EQUIP", "SERIES", "GROUP"] as const;

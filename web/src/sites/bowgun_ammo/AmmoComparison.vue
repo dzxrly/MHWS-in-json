@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { SiteChip, SiteSelect } from "../../components";
+import { GameIcon, SiteChip, SiteSelect } from "../../components";
 import { formatNumber as fmt } from "../../composables/numbers";
 import { interpolate, messages, useLocale } from "../../i18n";
 import DistanceChart from "./DistanceChart.vue";
 import { atDistance, skillRange } from "./range";
-import { modes, type Ammo, type Hit, type Mode, type Weapon } from "./types";
+import { modes, weaponIcons, type Ammo, type Hit, type Mode, type Weapon } from "./types";
 
 const props = defineProps<{ ammo: Ammo; labels: Record<string, string>; name: string; aimRate: number }>();
 const text = messages(useLocale());
@@ -128,7 +128,7 @@ const cards = computed(() => {
       <div v-if="cards.length" class="cards">
         <article v-for="card in cards" :key="card.key" class="surface">
           <header>
-            <h2>{{ card.title }}</h2>
+            <h2><GameIcon :name="weaponIcons[card.key]" /> {{ card.title }}</h2>
             <SiteSelect
               v-if="card.key === 'heavy' && customOptions.length" v-model="custom"
               :label="card.title" :options="customOptions"
@@ -174,7 +174,7 @@ const cards = computed(() => {
           </p>
           <dl v-if="card.attr != null || card.range" class="separate">
             <div v-if="card.attr != null">
-              <dt>{{ copy.attr }}</dt>
+              <dt><GameIcon v-if="hit.elementType" :name="hit.elementType" /> {{ copy.attr }}</dt>
               <dd>×{{ fmt(card.attr) }}</dd>
             </div>
             <div v-if="card.range">
@@ -209,6 +209,8 @@ const cards = computed(() => {
                 <span class="mono">{{ row.request }}</span>
               </th>
               <td v-for="key in rawColumns" :key="key">
+                <GameIcon v-if="key === 'element' && row.elementType" :name="row.elementType" />
+                <GameIcon v-if="key === 'fixedStatus' && row.fixedStatus" :name="row.fixedStatus.type" />
                 {{ formatRaw(key, row) }}
               </td>
             </tr>

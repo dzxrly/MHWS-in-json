@@ -61,13 +61,19 @@ export interface TargetCombat {
   parties: [CombatParty, ...CombatParty[]];
 }
 
-export interface MissionTarget {
+export interface MissionMonster {
   id: string | null;
   name: string;
   formName?: string;
+  roleName?: string;
   icon: number | null;
-  state: "NONE" | "NORMAL" | "KING";
+  state: string;
   count: number;
+}
+
+export interface MissionTarget extends MissionMonster {
+  state: "NONE" | "NORMAL" | "KING";
+  hitzoneId?: string;
   objective: string;
   spawn: string;
   combat: TargetCombat | null;
@@ -109,17 +115,13 @@ export interface Mission {
   stage: string;
   prerequisite: string;
   targets: MissionTarget[];
+  subBosses?: (MissionMonster & { id: string; hitzoneId: string })[];
   rewards: MissionReward[];
   rewardSlots: { count: number; probability: number }[];
   rankRewards: RankReward[];
 }
-export interface MissionListTarget {
-  id: string | null;
-  name: string;
-  formName?: string;
-  icon: number | null;
+export interface MissionListTarget extends MissionMonster {
   state: "NONE" | "NORMAL" | "KING";
-  count: number;
   soloHp?: number[];
 }
 

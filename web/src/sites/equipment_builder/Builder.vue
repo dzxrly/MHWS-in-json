@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
-import { Icon, SiteButton, SiteControlGroup, SiteSelect } from "../../components";
-import { elements, plain, provideCatalog } from "./catalog";
+import { GameIcon, Icon, SiteButton, SiteControlGroup, SiteSelect } from "../../components";
+import { elements, plain, provideCatalog, weaponIcons } from "./catalog";
 import { currentWeapon, initialProfile, makeQuery, type Favorite } from "./profile";
 import { useProfile } from "./storage";
 import { startSearch } from "./solver";
@@ -227,7 +227,11 @@ async function readFile(input: HTMLInputElement) {
           <SiteButton variant="text" @click="reset">{{ c.reset }}</SiteButton>
         </div>
         <button class="eb-weapon" @click="go('weapon')">
-          <span class="eb-row"><Icon name="sword" />{{ labels.weaponTypes[q.weapon.type] }} · {{ name(weapon.id) }}<Icon name="tune" /></span>
+          <span class="eb-row">
+            <GameIcon :name="weaponIcons[q.weapon.type]" />
+            <span class="eb-grow">{{ labels.weaponTypes[q.weapon.type] }} · {{ name(weapon.id) }}</span>
+            <Icon name="tune" />
+          </span>
           <span class="eb-row">
             <span v-for="(s, i) in weapon.slots" :key="i" class="eb-slot"><Icon name="jewel" />{{ s.level }}</span>
             <span v-if="weapon.defense">{{ c.defense }} +{{ weapon.defense }}</span>
@@ -250,7 +254,11 @@ async function readFile(input: HTMLInputElement) {
           <button @click="go('filters')">
             R{{ q.minRare }}–{{ q.maxRare }} · {{ q.upgrade ? c.upgrade : c.base }}
             <span v-if="q.minDefense"> · {{ c.defense }} ≥ {{ q.minDefense }}</span>
-            <span v-for="(v, i) in q.minResistance" :key="i">{{ v === -999 ? '' : ' · ' + c[elements[i]] + ' ≥ ' + v }}</span>
+            <template v-for="([key, icon], i) in elements" :key="key">
+              <span v-if="q.minResistance[i] !== -999" class="eb-resistance">
+                · <GameIcon :name="icon" /> {{ c[key] }} ≥ {{ q.minResistance[i] }}
+              </span>
+            </template>
             <span v-if="q.reserve.length"> · {{ c.reserve }} {{ slotsText(q.reserve) }}</span>
             <span v-if="Object.keys(q.locks).length"> · {{ c.lock }} {{ Object.values(q.locks).map(name).join(' / ') }}</span>
             <span v-if="q.excluded.length"> · {{ c.exclude }} {{ q.excluded.length }}</span>

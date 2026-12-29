@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { SiteChip, SiteControlGroup, SiteSearch, SiteSelect } from "../../components";
+import { GameIcon, SiteChip, SiteControlGroup, SiteSearch, SiteSelect } from "../../components";
 import { contains, elements, engines, parts, useCatalog } from "./catalog";
 import SlotEditor from "./SlotEditor.vue";
 import { armorSlots, defaultLimit, type Conditions } from "./profile";
@@ -56,7 +56,8 @@ function numeric(input: HTMLInputElement, min: number, max: number, fallback: nu
   </SiteControlGroup>
   <h3>{{ c.resistance }}</h3>
   <SiteControlGroup>
-    <label v-for="(key, i) in elements" :key="key" class="eb-field">{{ c[key] }}
+    <label v-for="([key, icon], i) in elements" :key="key" class="eb-field">
+      <span class="eb-resistance"><GameIcon :name="icon" /> {{ c[key] }}</span>
       <input type="number" placeholder="—" :value="q.minResistance[i] === -999 ? '' : q.minResistance[i]"
         @change="q.minResistance[i] = numeric($event.target as HTMLInputElement, -999, 999, -999)" />
     </label>

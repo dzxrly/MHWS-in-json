@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, ref, shallowRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { LoadState, SiteButton, SiteCard, SiteControlGroup, SiteSearch, SiteSelect } from "../../components";
+import { LoadState, MonsterIcon, SiteButton, SiteCard, SiteControlGroup, SiteSearch, SiteSelect } from "../../components";
 import { getCachedJson, getPreloadedSlice, loadJson, setPreloadedSlice, useSsrDataContext } from "../../composables/data";
 import { usePageHeader } from "../../composables/page_header";
 import { useSeoMeta } from "../../composables/seo";
 import { LOCALES, dataPath, translator, useLocale } from "../../i18n";
-import MonsterIcon from "./MonsterIcon.vue";
 import { MISSION_INDEX_PATH, type MissionListCatalog, type MissionListTarget } from "./catalog";
 import { targetName } from "./format";
 import "./missions.css";

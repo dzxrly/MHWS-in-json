@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Icon, SiteButton } from "../../components";
-import { elements, parts, useCatalog } from "./catalog";
+import { GameIcon, Icon, SiteButton } from "../../components";
+import { elements, parts, useCatalog, weaponIcons } from "./catalog";
 import { currentWeapon, type Favorite } from "./profile";
 import type { Grant } from "./types";
 
@@ -51,12 +51,17 @@ function decorations(piece: number) {
     </header>
     <div class="eb-stack">
       <div class="eb-row">
-        <span v-for="(key, i) in elements" :key="key">{{ c[key] }} {{ build.resistance[i] }}</span>
+        <span v-for="([key, icon], i) in elements" :key="key" class="eb-resistance">
+          <GameIcon :name="icon" /> {{ c[key] }} {{ build.resistance[i] }}
+        </span>
         <span v-if="item.upgrade">{{ c.upgrade }}</span>
       </div>
       <div v-for="(piece, i) in pieces" :key="i" class="eb-piece">
         <div>
-          <small>{{ piece.label }}{{ i === 0 ? ' · ' + cat.labels.weaponTypes[item.weapon.type] : '' }}</small>
+          <small>
+            <GameIcon v-if="i === 0" :name="weaponIcons[item.weapon.type]" />
+            {{ piece.label }}{{ i === 0 ? ' · ' + cat.labels.weaponTypes[item.weapon.type] : '' }}
+          </small>
           <small v-if="piece.offPool" class="eb-error"> · {{ c.offPool }}</small>
           <strong>{{ name(piece.id) }}</strong>
           <span v-if="i === 0 || i === 6" class="eb-caption">{{ skillText(piece.skills) }}</span>

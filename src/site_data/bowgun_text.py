@@ -36,15 +36,7 @@ def _message(*, entries, language_id, key):
     return text
 
 
-def export_bowgun_text(*, output_dir, representatives, text_source, ammo):
-    base_guids = {
-        binding.internal_name: binding.name_guid
-        for binding in representatives.values()
-        if binding.scope == "Ammo"
-        and binding.resource_role == "ammo"
-        and binding.name_source == "weapon_gun_static_item_table"
-    }
-
+def export_bowgun_text(*, output_dir, base_guids, text_source, ammo):
     messages = LABEL_MESSAGES.copy()
     for row in ammo:
         for hit in row["hits"]:

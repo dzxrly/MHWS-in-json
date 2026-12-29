@@ -1,4 +1,5 @@
 export type Weapon = "heavy" | "light";
+export const weaponIcons = { heavy: "Wp12", light: "Wp13" } as const;
 export const modes = ["motion", "rapid", "variable", "rapidLast"] as const;
 export type Mode = (typeof modes)[number];
 
@@ -6,6 +7,8 @@ export interface AmmoName {
   id: string;
   name: string;
 }
+
+export type AmmoEntry = AmmoName & Pick<Ammo, "group" | "icon">;
 
 export interface AmmoIndex {
   labels: Record<string, string>;
@@ -40,6 +43,7 @@ export interface Hit {
   attack: number;
   fixed: number;
   element?: number;
+  elementType?: string;
   elementRate: number;
   fixedStatus?: { type: string; value: number };
   statusRate: number;
@@ -51,6 +55,7 @@ export interface Hit {
 
 export interface Ammo {
   id: string;
+  icon: { cell: number; color: string };
   group: "physical" | "element" | "special" | "status" | "support";
   levels: number[];
   hits: Hit[];

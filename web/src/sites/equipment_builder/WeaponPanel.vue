@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { SiteSelect } from "../../components";
-import { useCatalog } from "./catalog";
+import { GameIcon, SiteSelect } from "../../components";
+import { useCatalog, weaponIcons } from "./catalog";
 import SkillEditor from "./SkillEditor.vue";
 import SlotEditor from "./SlotEditor.vue";
 import type { WeaponChoice } from "./profile";
@@ -42,7 +42,9 @@ function choose(id: string) {
     <label>{{ c.weaponType }}
       <SiteSelect :model-value="w.type" searchable :label="c.weaponType"
         :options="Object.entries(labels.weaponTypes).map(([value, label]) => ({ value, label }))"
-        @update:model-value="w.type = $event; choose('custom')" />
+        @update:model-value="w.type = $event; choose('custom')">
+        <template #prefix="{ value }"><GameIcon :name="weaponIcons[value]" /></template>
+      </SiteSelect>
     </label>
     <label>{{ c.weapon }}
       <SiteSelect :model-value="w.id" searchable :options="options" :label="c.weapon" @update:model-value="choose" />
@@ -64,3 +66,7 @@ function choose(id: string) {
     <SkillEditor v-model="w.custom.skills" :levels="skillLevels" />
   </template>
 </template>
+
+<style scoped>
+.game-icon { margin-inline-end: 6px; }
+</style>

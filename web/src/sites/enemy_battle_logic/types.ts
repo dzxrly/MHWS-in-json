@@ -128,7 +128,7 @@ interface MonsterIdentity {
 }
 export interface MonsterIndex {
   releaseReady: boolean;
-  monsters: (MonsterIdentity & { behaviorTables: number; actions: number })[];
+  monsters: (MonsterIdentity & { icon: number; behaviorTables: number; actions: number })[];
 }
 export interface BattleTree extends MonsterIdentity {
   entry: string;

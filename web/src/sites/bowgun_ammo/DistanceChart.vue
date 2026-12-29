@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { SiteButton, SiteChip, SiteSwitch } from "../../components";
+import { GameIcon, SiteButton, SiteChip, SiteSwitch } from "../../components";
 import { formatNumber as fmt } from "../../composables/numbers";
 import { messages, useLocale } from "../../i18n";
 import { atDistance, skillRange } from "./range";
-import type { ShotRange, Weapon } from "./types";
+import { weaponIcons, type ShotRange, type Weapon } from "./types";
 
 const props = defineProps<{
   ranges: { key: Weapon; name: string; range: ShotRange }[];
@@ -176,6 +176,7 @@ function download() {
           {{ ranges.length > 1 ? copy.compare : copy.currentLevel }}
         </SiteChip>
         <SiteChip v-for="gun in ranges" :key="gun.key" :pressed="focus?.key === gun.key" @click="compare = gun.key">
+          <GameIcon :name="weaponIcons[gun.key]" />
           {{ gun.name }} · Lv.0–{{ gun.range.skill.length - 1 }}
         </SiteChip>
       </div>
